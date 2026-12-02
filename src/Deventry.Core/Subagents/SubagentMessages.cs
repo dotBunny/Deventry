@@ -38,6 +38,9 @@ public static class SubagentMessages
     /// <summary>Codex's tool that starts a subagent (DESIGN.md §18, "Subagents").</summary>
     public const string CodexTool = "spawn_agent";
 
+    /// <summary>Copilot CLI's tool that starts a subagent (DESIGN.md §18, "GitHub Copilot CLI, through ACP").</summary>
+    public const string CopilotTool = "the task tool";
+
     /// <summary>The note on the user's next message after the tab's setting changed while its Claude Code ran.</summary>
     public static string ChangeNote(SubagentUse use, string tool = ClaudeTool) => use switch
     {

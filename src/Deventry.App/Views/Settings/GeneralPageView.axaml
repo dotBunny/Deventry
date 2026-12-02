@@ -54,7 +54,7 @@
             <c:SettingRow Key="general.keepAwakeWhen" IsEnabled="{Binding KeepAwake}">
               <c:SettingRow.Details>
                 <StackPanel Classes="options">
-                  <RadioButton GroupName="KeepAwakeWhen" Content="Only while Claude has work to finish" IsChecked="{Binding KeepAwakeWhileClaudeHasWork}" />
+                  <RadioButton GroupName="KeepAwakeWhen" Content="Only while an agent has work to finish" IsChecked="{Binding KeepAwakeWhileClaudeHasWork}" />
                   <RadioButton GroupName="KeepAwakeWhen" Content="Whenever Deventry is running" IsChecked="{Binding KeepAwakeWhileDeventryRuns}" />
                 </StackPanel>
               </c:SettingRow.Details>

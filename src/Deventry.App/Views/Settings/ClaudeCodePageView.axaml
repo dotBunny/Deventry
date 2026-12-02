@@ -284,7 +284,7 @@
     <!-- What a new Claude Code tab starts with, which its Tab settings… can change (DESIGN.md §14, "Per-tab overrides") -->
     <c:SettingsSection Key="newTabs">
       <c:SettingRow Key="newTabs.defaultModel">
-        <ComboBox ItemsSource="{Binding ModelChoices}" SelectedItem="{Binding DefaultModel}" />
+        <ComboBox ItemsSource="{Binding ModelChoices}" SelectedItem="{Binding DefaultModel}" ItemContainerTheme="{StaticResource ModelChoiceItem}" />
       </c:SettingRow>
       <c:SettingRow Key="newTabs.defaultEffort">
         <ComboBox ItemsSource="{Binding EffortChoices}" SelectedItem="{Binding DefaultEffort}" />
@@ -316,7 +316,7 @@
         <ToggleSwitch IsChecked="{Binding SubagentProgressSummaries}" />
       </c:SettingRow>
       <c:SettingRow Key="claudeCode.fallbackModel">
-        <ComboBox ItemsSource="{Binding FallbackModelChoices}" SelectedItem="{Binding FallbackModel}" />
+        <ComboBox ItemsSource="{Binding FallbackModelChoices}" SelectedItem="{Binding FallbackModel}" ItemContainerTheme="{StaticResource ModelChoiceItem}" />
       </c:SettingRow>
       <c:SettingRow Key="advanced.extraArguments" IsStacked="True">
         <TextBox Classes="mono" Text="{Binding ExtraArguments, UpdateSourceTrigger=LostFocus}" PlaceholderText="for example --add-dir ../shared"

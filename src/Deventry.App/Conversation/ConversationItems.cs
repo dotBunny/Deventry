@@ -187,6 +187,12 @@ public sealed partial class UserMessageItem(string text, string? suffixText = nu
     /// <summary>Restore files to before this message: it has a checkpoint to go back to.</summary>
     public bool CanRestoreFiles => Uuid is not null;
 
+    /// <summary>
+    /// <b>Edit and resend</b> and <b>Branch from here</b> are offered: the agent can copy its session from just before
+    /// this message, or it's the first, before which a new session starts (DESIGN.md §5, "Rewind and branch").
+    /// </summary>
+    public bool CanGoBack { get; set; } = true;
+
     /// <summary>Quick suffixes appended to the message, shown in a lighter style (DESIGN.md §5, "Quick suffixes").</summary>
     public string? SuffixText { get; } = suffixText;
 

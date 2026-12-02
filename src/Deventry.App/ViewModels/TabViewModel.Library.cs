@@ -20,7 +20,9 @@ public sealed partial class TabViewModel
     /// The tab copies its session to the library after each turn, so another machine can open it from History. Off
     /// unless the tab opted in; a tab that doesn't sync never writes to the library and ignores leases.
     /// </summary>
-    public bool SyncToLibrary => State.SyncToLibrary;
+    public bool SyncToLibrary => !IsCopilot && State.SyncToLibrary;
+
+    public bool OffersSessionLibrary => !IsCopilot;
 
     /// <summary>
     /// This tab's Claude Code was started as a copy (<b>Open a copy</b>, a branch, or a conflict copy) and hasn't had its
@@ -39,6 +41,10 @@ public sealed partial class TabViewModel
     /// </summary>
     public void SetSyncToLibrary(bool on)
     {
+        if (IsCopilot && on)
+        {
+            return;
+        }
         if (on == State.SyncToLibrary)
         {
             return;
@@ -74,7 +80,7 @@ public sealed partial class TabViewModel
         OnPropertyChanged(nameof(SyncToLibrary));
         OnSyncNowChanged();
         OnSyncSizeChanged();
-        LibraryCheckTicker.Run(State.SyncToLibrary && _session is not null);
+        LibraryCheckTicker.Run(SyncToLibrary && _session is not null);
         _services.SaveState();
     }
 
@@ -84,7 +90,7 @@ public sealed partial class TabViewModel
     /// What the session takes in the session library as of the tab's last copy there, "312 MB", while the tab syncs: on
     /// the info card, the row's sync icon and in Tab settings. Null before the session's first copy.
     /// </summary>
-    public string? SyncSize => State.SyncToLibrary && State.SyncedSize is { } size && size.SessionId == State.SessionId ? Formats.Size(size.Bytes) : null;
+    public string? SyncSize => SyncToLibrary && State.SyncedSize is { } size && size.SessionId == State.SessionId ? Formats.Size(size.Bytes) : null;
 
     /// <summary>The tip of the row's sync icon, with the size once there is one.</summary>
     public string SyncTip => SyncSize is { } size ? $"Synced to the session library · {size}" : "Synced to the session library";
@@ -113,7 +119,7 @@ public sealed partial class TabViewModel
     /// <b>Sync now</b> can run: the tab syncs, has a session of its own, and Claude Code isn't writing its transcript. A
     /// copy that hasn't had its first turn still has the original's id, so it waits for its own.
     /// </summary>
-    public bool CanSyncNow => State.SyncToLibrary && State.SessionId is not null && !IsWorking && !IsReadOnly && !State.ForkOnNextStart && !_forkAwaitingId;
+    public bool CanSyncNow => SyncToLibrary && State.SessionId is not null && !IsWorking && !IsReadOnly && !State.ForkOnNextStart && !_forkAwaitingId;
 
     /// <summary><b>Sync now</b>'s tip: what it does, or why it's disabled.</summary>
     public string SyncNowTip =>

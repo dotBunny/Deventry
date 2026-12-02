@@ -35,6 +35,8 @@ public static class SettingsCategory
 
     public const string Codex = "Codex";
 
+    public const string Copilot = "GitHub Copilot";
+
     public const string Sessions = "Sessions";
 
     public const string Files = "Files and diffs";
@@ -62,7 +64,7 @@ public static class SettingsCategory
 /// </summary>
 public static class SettingsSidebar
 {
-    /// <summary>What every agent shares, then each agent's page, Claude Code's first (DESIGN.md §18, "Codex, a second agent").</summary>
+    /// <summary>What every agent shares, then each agent's page, Claude Code's first (DESIGN.md §18).</summary>
     public const string Agents = "Agents";
 
     public const string ProjectTools = "Project tools";
@@ -80,7 +82,7 @@ public static class SettingsSidebar
     [
         ("Deventry", [SettingsCategory.General, SettingsCategory.Appearance, SettingsCategory.Conversation, SettingsCategory.Notifications, SettingsCategory.Keyboard,
             SettingsCategory.Tabs, SettingsCategory.Usage, SettingsCategory.Advanced]),
-        (Agents, [SettingsCategory.AllAgents, SettingsCategory.ClaudeCode, SettingsCategory.Codex]),
+        (Agents, [SettingsCategory.AllAgents, SettingsCategory.ClaudeCode, SettingsCategory.Codex, SettingsCategory.Copilot]),
         ("Your work", [SettingsCategory.Sessions, SettingsCategory.Files, SettingsCategory.TimedMessages]),
         (ProjectTools, [SettingsCategory.AllTools, .. types.Select(t => t.Name)]),
         (SourceControl, [SettingsCategory.Git, SettingsCategory.Perforce]),

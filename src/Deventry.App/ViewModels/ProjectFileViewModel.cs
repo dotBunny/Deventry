@@ -91,7 +91,7 @@ public sealed partial class ProjectFileViewModel : ViewModelBase, IMarkdownHost,
     public partial string TabLabel { get; set; }
 
     /// <summary>The tab's tip: where the file is, and who changed it.</summary>
-    public string Tip => Change is { } change ? $"{RelativePath}\nChanged by Claude in {change.AuthorNames}" : RelativePath;
+    public string Tip => Change is { } change ? $"{RelativePath}\nChanged by {change.AgentNames} in {change.AuthorNames}" : RelativePath;
 
     // ---- Loading -------------------------------------------------------------------------------------------------------
 
@@ -826,7 +826,7 @@ public sealed partial class ProjectFileViewModel : ViewModelBase, IMarkdownHost,
     /// </summary>
     public string BannerText => Banner switch
     {
-        FileBanner.Changed when Change is { } change && change.LastChanged >= _readAt => $"Claude changed {Name} in {change.AuthorNames} while you were editing it.",
+        FileBanner.Changed when Change is { } change && change.LastChanged >= _readAt => $"{change.AgentNames} changed {Name} in {change.AuthorNames} while you were editing it.",
         FileBanner.Changed => $"{Name} changed on disk while you were editing it.",
         FileBanner.Deleted => $"{Name} is gone from disk. Save to write it back.",
         _ => "",
@@ -914,8 +914,17 @@ public sealed partial class ProjectFileViewModel : ViewModelBase, IMarkdownHost,
     /// <summary>Who changed the file and when, from the project's open tabs; null when none of them did.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Tip), nameof(BannerText), nameof(PeekHeader), nameof(CanReview), nameof(CanShowChange), nameof(ShowChangeTip),
-        nameof(ShowsDiffModes), nameof(ShowsModeBar), nameof(ShowsModes), nameof(ShowsRevertClaudeChanges))]
+        nameof(ShowsDiffModes), nameof(ShowsModeBar), nameof(ShowsModes), nameof(ShowsRevertClaudeChanges), nameof(ReviewedTip), nameof(RevertChangesText), nameof(RevertChangesTip))]
     public partial ProjectFileChange? Change { get; private set; }
+
+    /// <summary>Who changed the file, by their agents: <c>Claude</c>, or <c>Codex and Claude</c>.</summary>
+    private string ChangedBy => Change is { AgentNames: { Length: > 0 } names } ? names : "Claude";
+
+    public string ReviewedTip => $"Mark this file as reviewed in every tab of the project that changed it. It stays reviewed until {ChangedBy} changes it again.";
+
+    public string RevertChangesText => $"Revert {ChangedBy}'s changes";
+
+    public string RevertChangesTip => $"Put the whole file back as it was before {ChangedBy} changed it, in the editor. Nothing is written until it's saved.";
 
     /// <summary>What the file is compared with: before Claude's first change, or at HEAD.</summary>
     private string? _before;
@@ -1248,7 +1257,7 @@ public sealed partial class ProjectFileViewModel : ViewModelBase, IMarkdownHost,
 
     /// <summary>The peek's header: who changed the file, and when.</summary>
     public string PeekHeader => Change is { } change
-        ? $"Changed by Claude in {change.AuthorNames} · {MessageTimes.Short(change.LastChanged, _services.Time)}"
+        ? $"Changed by {change.AgentNames} in {change.AuthorNames} · {MessageTimes.Short(change.LastChanged, _services.Time)}"
         : _baselineLabel.Length > 0 ? $"Changed, {_baselineLabel}" : "Changed";
 
     /// <summary>The tab that changed the file last, which the peek's header goes to.</summary>

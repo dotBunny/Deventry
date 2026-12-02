@@ -16,6 +16,8 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 project="$root/src/Deventry.App/Deventry.App.csproj"
+source "$root/tools/source-profile.sh"
+set_source_profile "$root" "${XDG_DATA_HOME:-$HOME/.local/share}/deventry-branches"
 
 # dotnet reads global.json from the folder it runs in, so it runs in the checkout. Deventry starts in the folder this
 # was run from, so a relative --folder means what it did there.

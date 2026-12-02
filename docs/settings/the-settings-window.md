@@ -28,7 +28,7 @@ Settings opens on the page you left it on. It's a window of its own that stays o
 The sidebar lists the pages in groups:
 
 - **Deventry**: General, Appearance, Conversation, Notifications, Keyboard, Tabs, Usage and [Advanced](advanced.md). [About Deventry](about.md) is a window of its own.
-- **Agents**: All agents, which has what every agent's tabs share (**Subagents**, and offering the other agent at a usage limit), then a page for each agent, with its icon: Claude Code, with the [accounts](../accounts/index.md) its tabs run under, and [Codex](../codex/adding-codex.md).
+- **Agents**: All agents, with switches for enabled agents, **Subagents**, and offering the other agent at a usage limit; then a page for each enabled agent, with its icon: Claude Code, with its [accounts](../accounts/index.md), [Codex](../codex/adding-codex.md), and [GitHub Copilot](../copilot/index.md).
 - **Your work**: Sessions, Files and diffs, and [Timed messages](../away/timed-messages.md).
 - **Project tools**: All tools, which has what every kind of project shares, then a page for each kind of project Deventry knows, Unreal Engine, Unity and Godot, each with its own icon (Unreal Engine's and Godot's are their logos). A kind of project you've switched off says *Off* beside its name, and its page is still there to switch it back on.
 - **Source control**: [Git](git.md), with a branch for its icon, then [Perforce](../project-tools/perforce.md), with Perforce's logo.
@@ -39,6 +39,16 @@ A project's own settings, its links, actions and the like, are in a window of th
 The arrow keys go up and down through the pages. [Every setting](every-setting.md) has a table for each.
 
 Each page starts with a line saying what's on it, then its sections. In the Claude and Codex styles each section is a card.
+
+## Enabled agents
+
+{% include unreleased.html %}
+
+{% include shot.html name="guide/settings/enabled-agents" alt="All agents settings with Claude Code, Codex and GitHub Copilot enabled" %}
+
+Under **Agents → All agents**, Claude Code, Codex and GitHub Copilot are all on by default. Turn one off to hide its settings page, tabs, History entries and new-session choices on this computer. Sessions and drafts are kept, and work already running continues. Turn it back on to see its sessions again.
+
+Disabled agents skip optional discovery, sign-in checks and History scans. Scheduled usage, status and update checks pause where supported; an in-flight check may finish. If Claude Code is disabled, launching Deventry doesn't require its installation or sign-in.
 
 ## A setting
 

@@ -69,7 +69,7 @@ public class LocalAccountTabTests
         await using var h = new TabTestHarness();
         await AddOllamaAsync(h);
 
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.Status == TabStatus.Error, "the tab to fail to start");
 
@@ -85,7 +85,7 @@ public class LocalAccountTabTests
         await using var h = new TabTestHarness(http: ollama);
         await AddOllamaAsync(h, l => l.Model = "gemma4");
 
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.Status == TabStatus.Error, "the tab to fail to start");
 

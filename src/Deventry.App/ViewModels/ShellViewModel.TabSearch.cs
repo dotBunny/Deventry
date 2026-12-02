@@ -45,7 +45,7 @@ public sealed partial class ShellViewModel
 
     internal List<TabSearchEntry> TabSearchEntries() =>
     [
-        .. Groups.SelectMany(group => group.Tabs.Select(tab =>
+        .. Groups.SelectMany(group => group.SidebarTabs.Select(tab =>
             new TabSearchEntry(tab, tab.DisplayName, group.Label, group.Brush, tab.Folder, tab.BranchBadge))),
     ];
 

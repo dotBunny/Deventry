@@ -41,7 +41,9 @@ The first build fetches Deventry's packages and takes a few minutes. After that 
 
 The script builds with the first `dotnet` that has the SDK `global.json` names: the one in `DOTNET_ROOT`, the one on your `PATH`, then the one in `~/.dotnet` (`.dotnet` in your user folder on Windows). Deventry runs on that .NET too. When none has the SDK, the script says which one it needs and how to install it. Double-clicked on Windows, its window waits for a key when something goes wrong, so you can read why.
 
-While Deventry is running, the script's launch goes to it, as starting Deventry a second time does. A Deventry the script started before offers **New build ready** once the build has changed ([below](#when-a-new-build-is-ready)).
+Run the script **from the checkout or worktree whose changes you want to try**. On a feature branch it opens a separate Deventry beside your normal one, and prints its profile folder. Running it again on that branch in the same checkout reuses its settings, tabs and window. Another worktree has its own profile, as does a detached checkout. `main`, `dev` and a source download without Git use your normal profile. An explicit `DEVENTRY_HOME` still wins. Agent CLI sign-ins aren't isolated: sending a prompt still uses that agent's account.
+
+A Deventry the script started before offers **New build ready** once the build has changed ([below](#when-a-new-build-is-ready)).
 
 ## Running from a copy
 

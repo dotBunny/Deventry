@@ -2,9 +2,9 @@
 
 > This was made for our own usage, it's not meant for everyone and is opinionated. The core pillar is to minimize token usage by default.
 
-**An agentic development environment (ADE) for your desktop**, formerly Claudette. Deventry is made for [Claude Code](https://code.claude.com/docs) first, with OpenAI's [Codex](https://deventry.app/codex/) beside it, and puts them in a real desktop window: every session in its own tab, every change ready to review, and your plan's usage on screen the whole time, so you never have to run `/usage` again. It's light on tokens out of the box: it asks Claude for little on its own, and whatever else would spend them waits for you to turn it on.
+**An agentic development environment (ADE) for your desktop**, formerly Claudette. Deventry is made for [Claude Code](https://code.claude.com/docs) first, with OpenAI's [Codex](https://deventry.app/codex/) and [GitHub Copilot CLI](https://deventry.app/copilot/) beside it, and puts them in a real desktop window: every session in its own tab, every change ready to review, and usage on screen where the agent reports it. It's light on tokens out of the box: it asks Claude for little on its own, and whatever else would spend them waits for you to turn it on.
 
-It isn't a reimplementation. Each tab runs the real `claude` CLI, with your settings, `CLAUDE.md`, MCP servers, hooks and permissions, or the real `codex`, and Deventry draws it as proper native UI instead of a terminal. It runs on Windows, macOS and Linux (from source for now), and every change is built and tested on all three. Built with .NET 10 and Avalonia.
+It isn't a reimplementation. Each tab runs the real `claude`, `codex` or `copilot` CLI, with that agent's own settings and sign-in, and Deventry draws its session as native UI instead of a terminal. It runs on Windows, macOS and Linux (from source for now), and every change is built and tested on all three. Built with .NET 10 and Avalonia.
 
 **[deventry.app](https://deventry.app)** · [Download](https://deventry.app/downloads/) · [The user guide](https://deventry.app/guide/) · [Changelog](CHANGELOG.md)
 
@@ -27,6 +27,10 @@ The Tasks page follows Claude's plan as it writes it and every task it makes fro
 ### Codex beside Claude Code
 
 Open a tab on Codex, signed in with your own ChatGPT account, beside your Claude Code tabs. Its replies, plans, subagents, threads and rewind work as a Claude Code tab's do, the header shows Codex's limits while its tab is selected, and a tab stopped at one agent's limit can offer to carry the work on in the other. [Codex →](https://deventry.app/codex/)
+
+### GitHub Copilot CLI beside Claude Code
+
+Open a tab on GitHub Copilot CLI beside your Claude Code tabs, using Copilot's own sign-in, models and advertised modes. History lets you continue conversations saved on this computer by Copilot CLI or the GitHub Copilot desktop app. [GitHub Copilot →](https://deventry.app/copilot/)
 
 ### Know how fast you're burning your plan
 
@@ -96,7 +100,7 @@ You need [Claude Code](https://code.claude.com/docs) installed. Deventry finds `
   ./run-linux.sh      # Linux
   ```
 
-  `dotnet run --project src/Deventry.App` builds and starts it in Debug instead. [Running from source](https://deventry.app/getting-started/running-from-source/) has the details.
+  Run the script **in the checkout or worktree you want to test**. On a feature branch it opens a separate Deventry window with its own settings and tabs. `main` and `dev` keep the normal profile. `dotnet run --project src/Deventry.App` builds and starts it in Debug instead. [Running from source](https://deventry.app/getting-started/running-from-source/) has the details.
 
 ### Try it without an account
 

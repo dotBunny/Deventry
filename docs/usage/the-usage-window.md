@@ -2,18 +2,25 @@
 title: The Usage window
 parent: Usage and limits
 nav_order: 3
-summary: "The Usage window is the header's detail: a larger chart of the session, where the tokens went and which tab, project, model and tool used the most, the week, and how past sessions and weeks went."
+summary: "The Usage window is the header's detail: a larger chart of the session, where the tokens went and which tab, project, agent, model and tool used the most, the week, and how past sessions and weeks went."
 ---
 
 # The Usage window
 
-The Usage window is the header's detail: a larger chart of the session, where the tokens went and which tab, project, model and tool used the most, the week, and how past sessions and weeks went. It's a window of its own, so it can sit beside your work.
+The Usage window is the header's detail: a larger chart of the session, where the tokens went and which tab, project, agent, model and tool used the most, the week, and how past sessions and weeks went. It's a window of its own, so it can sit beside your work.
 
 {% include shot.html name="guide/usage/usage-window" alt="The Usage window: the session chart with its projection, Tokens over This session window, where the tokens went as bars of tokens and cost with each kind's share, and the tabs, the costliest first, each with a bar of its cost" %}
 
 ## Opening it
 
 Click the usage header, or its charts when [the detailed header](the-detailed-header.md) is on. A usage alert's notification opens it too. While a tab on an API-key account is selected, clicking the header's spend opens it.
+
+The window follows the same agent as the header. Under its session, each other enabled agent has a section of its own with its icon and latest readings; one with no reading yet says why rather than showing zero. With GitHub Copilot shown, its quotas take the session chart's place: its meters in a line, what's unlimited, the latest session counters, kept separate, and **Refresh usage**, which asks Copilot again. Copilot's section under another agent has **Refresh usage** too.
+
+Deventry keeps each agent's readings in the [usage history](usage-history.md), so the charts below follow the agent shown:
+
+- **Claude Code** and **Codex** have [This week](#this-week)'s chart and [past sessions and weeks](#past-sessions-and-past-weeks). After a restart, Codex's meters and sparkline show its last reading before a Codex tab reports again.
+- **GitHub Copilot** has a chart of its premium requests over the month before they reset, such as *Premium requests since Oct 14*, from each time Copilot's quotas were read. Its quotas have no session window, so it has no past sessions.
 
 ## This session (5-hour window)
 
@@ -48,6 +55,7 @@ Each tab's tokens over the period, the costliest first: its name, its project, a
 - Costs are Claude Code's estimates at list price, not your bill. On a plan, the limits are what count.
 - A tab you've closed says *closed* and keeps the last name it had, even after a restart. If Deventry doesn't know one, it's *A closed tab*. Its breakdown still opens, from the usage history: its turns go by their numbers, as its conversation isn't open.
 - A tab on an [API-key account](../accounts/index.md) says the account's name.
+- A Codex or GitHub Copilot tab says its agent, such as *api · closed · Codex*. Neither reports what its turns cost, so their cost reads $0.00.
 - With [usage sharing](sharing-usage-across-machines.md) on, tabs from your other machines show too, with the machine's name, such as *starfall · Laptop*.
 
 This list used to be **Tabs in this session window**, of your Default account's tabs only. [The detailed header](the-detailed-header.md)'s busiest tabs still are.
@@ -60,11 +68,19 @@ A row is named for its folder. When two share a name, the parent folder is added
 
 With usage sharing on, a project adds up the tabs other machines sync to the [session library](../history/the-session-library.md), matched by the repository and the folder inside it, whatever each machine calls the folder. Hover over a row for what each machine spent, such as *This machine: $3.10 · 12 turns*.
 
+## Agents
+
+{% include unreleased.html %}
+
+Once more than one agent has turns in the period, **Agents** appears under **Projects**: a row for each of Claude Code, [Codex](../codex/index.md) and [GitHub Copilot](../copilot/index.md), with its icon, a bar of its share of the period's tokens, its tokens, estimated cost and turns, heaviest first. Codex and Copilot don't report what their turns cost, so their cost says *not reported*.
+
+Each agent's turns use its own plan. Only Claude Code's count toward Claude's session limit, a tab's share of it, the header's charts and busiest tabs, and the accounts below.
+
 ## Accounts
 
-Once you have an API-key account besides Default, **Accounts** appears under **Projects**, over the same period: the tokens, estimated cost and turns each account has used, with Default's turns as one row. Hover over a row for the split by machine.
+Once you have an API-key account besides Default, **Accounts** appears under **Projects** and **Agents**, over the same period: the tokens, estimated cost and turns each account has used, with Default's turns as one row. Hover over a row for the split by machine. Accounts are Claude Code's, so Codex's and Copilot's turns aren't in it.
 
-Only turns under your Default account count in the header's charts and busiest tabs, because a key's turns don't use your plan. See [Spend and its warnings](../accounts/spend-and-its-warnings.md).
+Only Claude Code's turns under your Default account count in the header's charts and busiest tabs, because a key's turns don't use your plan, and nor do other agents'. See [Spend and its warnings](../accounts/spend-and-its-warnings.md).
 
 ## Models
 

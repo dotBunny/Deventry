@@ -2,22 +2,23 @@
 title: Your first tab
 parent: Getting started
 nav_order: 7
-summary: "A tab is one Claude Code session, run as its own claude in a folder you pick."
+summary: "A tab is one agent session in a folder you pick."
 ---
 
 # Your first tab
 
-A tab is one Claude Code session, run as its own `claude` in a folder you pick. You can have as many as you like, and several can share a folder.
+A tab is one agent session in a folder you pick. You can have as many as you like, and several can share a folder.
 
 ## Opening a tab
 
 1. Press `Ctrl/Cmd+T`, or choose **New tab** at the top of the sidebar. The **New tab** picker opens.
-2. Pick the project's folder:
+2. Choose **Claude Code**, **Codex** or **GitHub Copilot** under **Agent type**. If the sidebar is on **All agents**, you need to choose; otherwise its agent is preselected.
+3. Pick the project's folder:
    - Type in the search box to filter the list by folder name or path.
    - Choose a folder in the list. Favorites come first, then your recent folders, most recent first. Each shows its path, its git branch if it has one, when you last used it, and how many tabs are open in it.
    - Press `Enter` to open the selected folder, or `1` to `9` to open one of the first nine.
    - Choose **Browse…** for any other folder.
-3. The tab opens and starts Claude Code in that folder.
+4. The tab opens with that agent in the folder. The examples below use Claude Code; see [Codex](../codex/index.md) or [GitHub Copilot](../copilot/index.md) for their setup and controls.
 
 {% include shot.html name="guide/getting-started/new-tab" alt="The New tab picker open over the window, listing recent project folders with their branches and paths" %}
 
@@ -49,7 +50,7 @@ Click the message box, which says *Message Claude…*, and type. `Enter` sends t
 
 ## Closing and coming back
 
-`Ctrl/Cmd+W` closes the tab. Closing one where Claude is working asks first. Pinned tabs come back every time Deventry starts, resuming their sessions: see [Names, marks and pins](../tabs/names-marks-and-pins.md).
+`Ctrl/Cmd+W` closes the tab. Closing one where its agent is working asks first. Pinned tabs come back every time Deventry starts, resuming their sessions: see [Names, marks and pins](../tabs/names-marks-and-pins.md).
 
 ## Settings
 

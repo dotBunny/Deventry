@@ -15,14 +15,16 @@ public sealed partial class CloneRepositoryViewModel : ViewModelBase
     private readonly AppServices _services;
     private readonly ShellViewModel _shell;
     private readonly GitClone _clone;
+    private readonly Core.Agents.IAgentType? _agent;
     private bool _nameEdited;
     private bool _settingName;
 
-    public CloneRepositoryViewModel(AppServices services, ShellViewModel shell, bool empty = false)
+    public CloneRepositoryViewModel(AppServices services, ShellViewModel shell, bool empty = false, Core.Agents.IAgentType? agent = null)
     {
         _services = services;
         _shell = shell;
         _clone = new GitClone(services.Git);
+        _agent = agent;
         Parent = DefaultParent();
         IsEmpty = empty;
     }
@@ -166,13 +168,19 @@ public sealed partial class CloneRepositoryViewModel : ViewModelBase
         Error = null;
         try
         {
+            var agent = _agent is not null && AgentsService.IsEnabled(_services.Settings, _agent.Kind)
+                ? _agent : await _shell.ChooseNewAgentAsync();
+            if (agent is null)
+            {
+                return;
+            }
             var result = IsEmpty ? await _clone.CreateEmptyAsync(Parent, Name, InitGit) : await _clone.CloneAsync(Url, Parent, Name);
             // Done before the dialog closes: CloseClone keeps it while a clone runs.
             IsCloning = false;
             if (result.Path is { } path)
             {
                 _shell.CloseClone();
-                await _shell.OpenFolderAsync(path);
+                await _shell.OpenFolderAsync(path, agent: agent);
             }
             else
             {

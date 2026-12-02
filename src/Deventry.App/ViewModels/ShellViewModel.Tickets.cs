@@ -67,7 +67,7 @@ public sealed partial class ShellViewModel
         if (ReferenceEquals(Selected, tickets))
         {
             Selected = _panes.Count > 0 ? _panes[Math.Min(pane, _panes.Count - 1)]
-                : group.Tabs.FirstOrDefault() ?? (IShellTab?)group.Files ?? AllTabs.FirstOrDefault();
+                : group.SidebarTabs.FirstOrDefault() ?? (IShellTab?)group.Files ?? VisibleTabs.FirstOrDefault();
         }
         else if (pane >= 0)
         {

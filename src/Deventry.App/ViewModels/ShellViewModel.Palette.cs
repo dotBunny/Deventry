@@ -38,7 +38,7 @@ public sealed partial class ShellViewModel
     [RelayCommand]
     private void SelectNextNeedingInput()
     {
-        var tabs = AllTabs.ToList();
+        var tabs = VisibleTabs.ToList();
         var start = SelectedTab is null ? -1 : tabs.IndexOf(SelectedTab);
         for (var step = 1; step <= tabs.Count; step++)
         {
@@ -87,7 +87,7 @@ public sealed partial class ShellViewModel
         {
             Command("Reset zoom", ResetZoom, KeyboardShortcuts.ResetZoom, $"{zoom}%");
         }
-        if (AllTabs.Any(t => t.NeedsInput && !ReferenceEquals(t, SelectedTab)))
+        if (VisibleTabs.Any(t => t.NeedsInput && !ReferenceEquals(t, SelectedTab)))
         {
             Command("Go to the next tab waiting for you", SelectNextNeedingInput, KeyboardShortcuts.NextTabNeedingInput);
         }
@@ -196,7 +196,10 @@ public sealed partial class ShellViewModel
             {
                 Command(tab.CollapseMenuText, () => tab.ToggleRowsCollapsedCommand.Execute(null));
             }
-            AsyncCommand("Duplicate tab", () => DuplicateTabAsync(tab));
+            if (tab.CopiesSessions)
+            {
+                AsyncCommand("Duplicate tab", () => DuplicateTabAsync(tab));
+            }
             if (CanOpenWorktreeTab(tab))
             {
                 AsyncCommand("New tab in a worktree", () => OpenWorktreeTabAsync(tab.GroupFolder));
@@ -236,7 +239,7 @@ public sealed partial class ShellViewModel
             AsyncCommand("Close tab", () => CloseTabAsync(tab), KeyboardShortcuts.CloseTab);
         }
 
-        foreach (var open in AllTabs)
+        foreach (var open in VisibleTabs)
         {
             entries.Add(new PaletteEntry(open.DisplayName, "Tab", () =>
             {

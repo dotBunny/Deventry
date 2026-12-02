@@ -27,6 +27,11 @@ public sealed partial class ShellViewModel
     /// <param name="select">Select the new tab; false leaves the tab the user is in selected, unless none is.</param>
     public async Task OpenWorktreeTabAsync(string folder, Action<TabViewModel>? opened = null, string? named = null, TabOverrides? overrides = null, bool select = true)
     {
+        if (!_services.Settings.Agents.ClaudeCode)
+        {
+            Notify("Claude Code is disabled", "Enable Claude Code in Settings → Agents → All agents to start a worktree session.");
+            return;
+        }
         if (!Directory.Exists(folder))
         {
             return;
@@ -58,7 +63,7 @@ public sealed partial class ShellViewModel
         var tab = new TabViewModel(_services, this, state, isRestored: false);
         AddTab(tab);
         opened?.Invoke(tab);
-        if (select || Selected is null)
+        if (select || Selected is null && InAgentFilter(tab))
         {
             SelectedTab = tab;
         }
@@ -79,7 +84,7 @@ public sealed partial class ShellViewModel
     private ILogger WorktreesLog => field ??= _services.Loggers.CreateLogger("Worktrees");
 
     /// <summary>The selected tab's group folder can have worktrees: the palette offers one.</summary>
-    private bool CanOpenWorktreeTab(TabViewModel tab) => Groups.FirstOrDefault(g => g.Tabs.Contains(tab)) is { CanMakeWorktrees: true };
+    private bool CanOpenWorktreeTab(TabViewModel? tab) => tab is not null && GroupOf(tab) is { CanMakeWorktrees: true };
 
     /// <summary>
     /// Tabs closed: for each worktree no open tab still works in, asks whether to remove it. One with nothing of its

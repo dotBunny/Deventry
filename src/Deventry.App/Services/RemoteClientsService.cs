@@ -601,7 +601,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     }
 
     /// <summary>
-    /// The computer shuts down or sleeps at <paramref name="at"/>, Claude being done (DESIGN.md §9, "When Claude is done"):
+    /// The computer shuts down or sleeps at <paramref name="at"/>, the agents being done (DESIGN.md §9, "When the agents are done"):
     /// always said, as closing is, silently at the desk, so it can be cancelled from the phone.
     /// </summary>
     internal void OnWhenDoneCounting(WhenDone action, DateTimeOffset at)
@@ -679,6 +679,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
         {
             LimitKind.Session => "Session",
             LimitKind.WeeklyAll => "Week",
+            LimitKind.Quota => l.Label,
             _ => $"Week, {l.Label}",
         }, l.Percent, l.ResetsAt)).ToList();
         var spend = new List<RemoteSpend>();
@@ -730,8 +731,13 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
                 return RemoteResult.No("Deventry isn't ready yet.");
             }
             TabViewModel? opened = null;
+            var agent = AgentsService.ForFolder(_services.State, folder);
+            if (!AgentsService.IsEnabled(_services.Settings, agent.Kind))
+            {
+                return RemoteResult.No($"{agent.Name} is disabled. Enable it in Settings → Agents → All agents.");
+            }
             // As the folder picker opens one: it starts, and asks about trust at the desk if the folder needs it.
-            _ = shell.OpenFolderAsync(folder, tab => opened = tab);
+            _ = shell.OpenFolderAsync(folder, tab => opened = tab, agent: agent);
             return opened is null ? RemoteResult.No("That folder isn't there any more.") : new RemoteResult(true, null, opened.Id);
         }, cancellationToken).ConfigureAwait(false);
     }

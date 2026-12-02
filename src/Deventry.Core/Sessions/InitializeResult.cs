@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Deventry.Core.Claude;
 using Deventry.Core.Protocol;
 
@@ -16,14 +17,45 @@ public sealed record ModelInfo(
     /// <summary>Auto mode works with this model (DESIGN.md §7). Claude Code leaves the field out for one that it doesn't.</summary>
     public bool SupportsAutoMode { get; init; }
 
-    /// <summary>Codex's own default model (<c>isDefault</c>). Claude Code's is its <c>default</c> entry instead.</summary>
+    /// <summary>
+    /// Codex's own default model (<c>isDefault</c>), or the model a new Copilot session starts on. Claude Code's is its
+    /// <c>default</c> entry instead.
+    /// </summary>
     public bool IsDefault { get; init; }
 
-    /// <summary>The effort Codex starts this model at (<c>defaultReasoningEffort</c>); Claude Code doesn't say.</summary>
+    /// <summary>
+    /// The effort Codex starts this model at (<c>defaultReasoningEffort</c>), or Copilot's, from its model list or the
+    /// level a new session started at; Claude Code doesn't say.
+    /// </summary>
     public string? DefaultEffort { get; init; }
 
     /// <summary>Added by <see cref="ModelAliases.WithFamilyAliases"/>, not offered by Claude Code.</summary>
     public bool IsNewestAlias { get; init; }
+
+    /// <summary>Usage information advertised by the agent, not an estimate of the cost of a turn.</summary>
+    public string? UsageDetails { get; init; }
+
+    [JsonIgnore]
+    public string PickerTip
+    {
+        get
+        {
+            var lines = new List<string>();
+            if (!string.IsNullOrWhiteSpace(Description) && Description != DisplayName)
+            {
+                lines.Add(Description);
+            }
+            if (SupportedEffortLevels.Count > 0)
+            {
+                lines.Add($"Reasoning: {string.Join(", ", SupportedEffortLevels)}");
+            }
+            if (UsageDetails is not null)
+            {
+                lines.Add(UsageDetails);
+            }
+            return lines.Count > 0 ? string.Join(Environment.NewLine, lines) : "The agent didn't report details for this model.";
+        }
+    }
 }
 
 /// <summary>A slash command, as <c>initialize</c> and <c>system/commands_changed</c> list them (DESIGN.md §5, "Composer").</summary>

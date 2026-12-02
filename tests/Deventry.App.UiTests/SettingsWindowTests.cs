@@ -21,6 +21,69 @@ namespace Deventry.App.UiTests;
 /// <summary>The Settings window rendered headlessly, a page at a time (DESIGN.md §14).</summary>
 public class SettingsWindowTests
 {
+    [AvaloniaFact]
+    public async Task Copilot_settings_actions_keep_their_size_on_hover_and_each_model_has_its_own_tip()
+    {
+        var launcher = new FakeLauncher
+        {
+            OnStart = (spec, process) =>
+            {
+                if (spec.ContentLengthFraming)
+                {
+                    process.WriteOutput("""{"id":1,"result":{"isAuthenticated":true}}""");
+                    process.WriteOutput("""{"id":2,"result":{"models":[{"id":"first","supportedReasoningEfforts":["low","high"]},{"id":"second","supportedReasoningEfforts":["medium"]}],"auto":{"defaultTier":"balance","tiers":[{"id":"balance","displayName":"Standard","description":"Balances quality, speed and cost.","status":{"enabled":true}}]}}}""");
+                }
+                else
+                {
+                    process.Exit(1);
+                }
+            },
+        };
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher(), launcher: launcher);
+        h.Services.UseCopilotInstall(new Core.Installation.CopilotInstall("fake-copilot", new Version(1, 0)));
+        using var settings = new SettingsViewModel(h.Services, null) { SelectedCategory = SettingsCategory.Copilot };
+        var window = new SettingsWindow { DataContext = settings, Width = 1000, Height = 950 };
+        window.Show();
+        try
+        {
+            await Waiting.UntilAsync(() => settings.Copilot.CanChooseModel, "the account's two models", poll: () => Dispatcher.UIThread.RunJobs());
+            UiText.Settle(window);
+            var buttons = window.GetVisualDescendants().OfType<Button>().ToList();
+            var primary = buttons.Single(b => Equals(b.Content, "Check now"));
+            var secondary = buttons.Single(b => Equals(b.Content, "What's new"));
+            var size = secondary.Bounds.Size;
+            Assert.Equal(primary.Bounds.Height, size.Height);
+            window.MouseMove(secondary.TranslatePoint(new Point(size.Width / 2, size.Height / 2), window)!.Value);
+            UiText.Settle(window);
+            Assert.True(secondary.IsPointerOver);
+            Assert.Equal(size, secondary.Bounds.Size);
+
+            foreach (var row in window.GetVisualDescendants().OfType<SettingRow>().Where(r => r.Key is "copilot.defaultModel" or "copilot.defaultAutoTier"))
+            {
+                var title = row.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Title");
+                var box = row.GetVisualDescendants().OfType<ComboBox>().Single();
+                Assert.Equal(box.TranslatePoint(default, row)!.Value.Y, title.TranslatePoint(default, row)!.Value.Y, 1);
+            }
+            var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b => AutomationProperties.GetName(b) == "Model");
+            Assert.Same(settings.Copilot.DefaultModel, picker.SelectedItem);
+            picker.IsDropDownOpen = true;
+            UiText.Settle(window);
+            Assert.Equal("Reasoning: low, high", ToolTip.GetTip(picker.ContainerFromIndex(1)!));
+            Assert.Equal("Reasoning: medium", ToolTip.GetTip(picker.ContainerFromIndex(2)!));
+            picker.SelectedIndex = 2;
+            picker.IsDropDownOpen = false;
+            settings.Copilot.Setup.CheckAgainCommand.Execute(null);
+            await Waiting.UntilAsync(() => settings.Copilot.CanChooseModel, "the refreshed model list", poll: () => Dispatcher.UIThread.RunJobs());
+            UiText.Settle(window);
+            Assert.Equal("second", Assert.IsType<Choice>(picker.SelectedItem).Value);
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "Reasoning: medium");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData("General")]
     [InlineData("Tabs")]

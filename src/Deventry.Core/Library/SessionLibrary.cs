@@ -723,7 +723,7 @@ public sealed class SessionLibrary(string libraryFolder, TimeProvider time)
         IsValidId(sessionId) ? sessionId : throw new ArgumentException($"'{sessionId}' isn't a valid session id.", nameof(sessionId));
 
     /// <summary>Session ids become folder names, so they mustn't be able to point anywhere else.</summary>
-    private static bool IsValidId(string? sessionId) =>
+    internal static bool IsValidId(string? sessionId) =>
         !string.IsNullOrWhiteSpace(sessionId)
         && sessionId is not ("." or "..")
         && sessionId.IndexOfAny(['/', '\\', ':']) < 0

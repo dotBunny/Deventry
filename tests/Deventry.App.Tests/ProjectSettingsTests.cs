@@ -966,7 +966,7 @@ public class ProjectSettingsTests
         // Advanced is the last of Deventry's own pages.
         Assert.Equal(["General", "Appearance", "Conversation", "Notifications", "Keyboard", "Tabs", "Usage", "Advanced"], PagesUnder(settings, "Deventry"));
         // What every agent shares, then a page for each agent (DESIGN.md §18, "Codex, a second agent").
-        Assert.Equal(["All agents", "Claude Code", "Codex"], PagesUnder(settings, SettingsSidebar.Agents));
+        Assert.Equal(["All agents", "Claude Code", "Codex", "GitHub Copilot"], PagesUnder(settings, SettingsSidebar.Agents));
         Assert.Equal(["Sessions", "Files and diffs", "Timed messages"], PagesUnder(settings, "Your work"));
         Assert.Equal(["All tools", "Unreal Engine", "Unity", "Godot"], PagesUnder(settings, SettingsSidebar.ProjectTools));
         Assert.Equal(["Git", "Perforce"], PagesUnder(settings, SettingsSidebar.SourceControl));

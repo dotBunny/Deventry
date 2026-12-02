@@ -2187,10 +2187,16 @@ items:
   - id: "projects/<project>/<session-id>.jsonl"
     kind: file
     status: undocumented
-    usedIn: src/Deventry.Core/History/HistoryIndex.cs, src/Deventry.Core/Transcripts/TranscriptReader.cs
+    usedIn: src/Deventry.Core/History/HistoryIndex.cs, src/Deventry.Core/Transcripts/TranscriptReader.cs, src/Deventry.Core/History/SessionFiles.cs
     docs: https://code.claude.com/docs/en/sessions
-    test: HistoryIndexTests
-    fallback: History lists only Deventry's saved tabs and the session library; resuming by session id still works.
+    test: HistoryIndexTests, SessionFilesTests
+    fallback: History lists only Deventry's saved tabs and the session library; resuming by session id still works. Delete session… moves the transcript, the copies beside it named <session-id>.* and its <session-id>/ folder to the trash, in every project folder.
+  - id: "file-history/<session-id>/, session-env/<session-id>/, image-cache/<session-id>/, uploads/<session-id>/, dev-mods/<session-id>/, debug/<session-id>.*"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Core/History/SessionFiles.cs
+    test: SessionFilesTests
+    fallback: In Claude Code's config folder. Only Delete session… uses them, moving the ones named by the session's id to the trash with its transcript; one that moves or is renamed stays behind, and Claude Code cleans it up on its own schedule. Never what sessions share (history.jsonl, projects/<project>/memory, ~/.claude.json).
   - id: "<session-id>/subagents/*.jsonl"
     kind: file
     status: undocumented

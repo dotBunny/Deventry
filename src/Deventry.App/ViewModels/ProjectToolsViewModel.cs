@@ -53,7 +53,7 @@ internal interface IProjectToolsHost : ITabAreaHost
     /// <summary>One of the project's launch actions started a program, such as the editor: its log goes under this tab.</summary>
     void ProjectLaunched();
 
-    /// <summary>A job started or stopped running: what's left before <b>When Claude is done</b> changes (DESIGN.md §9).</summary>
+    /// <summary>A job started or stopped running: what's left before <b>When the agents are done</b> changes (DESIGN.md §9).</summary>
     void JobRunningChanged();
 }
 
@@ -360,7 +360,7 @@ public sealed partial class ProjectToolsViewModel : ViewModelBase, IProjectRunsH
         if (_noteSent is not null)
         {
             // A header line can be a sentence of its own, such as an engine that wasn't found.
-            text += text.EndsWith('.') ? " Claude was told how to build it." : ". Claude was told how to build it.";
+            text += $"{(text.EndsWith('.') ? "" : ".")} {_host.Agent.ShortName} was told how to build it.";
         }
         rows.Add(new InfoRow("Project", text));
     }

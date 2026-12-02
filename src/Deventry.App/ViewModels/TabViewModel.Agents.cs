@@ -56,7 +56,16 @@ public sealed partial class TabViewModel
     }
 
     /// <summary>The top of the Agents page.</summary>
-    public string AgentsHeader => Agents.Summary ?? "Claude hasn't started any subagents in this tab.";
+    public string AgentsHeader => Agents.Summary ?? AgentsEmptyText;
+
+    /// <summary>What the Agents page says with no subagents.</summary>
+    public string AgentsEmptyText => $"{AgentShortName} hasn't started any subagents in this tab.";
+
+    /// <summary>The Agents page's tree with nothing in it.</summary>
+    public string AgentTreeEmptyText => $"When {AgentShortName} hands work to subagents, they show here as a tree under the agent that started them.";
+
+    /// <summary>The tip on a subagent's tokens in its details.</summary>
+    public string AgentTokensTip => $"Tokens as {Agent.Name} reports them: the subagent's latest request, not a running total";
 
     /// <summary>The node whose prompt and result show below the tree.</summary>
     [ObservableProperty]
@@ -122,7 +131,7 @@ public sealed partial class TabViewModel
         {
             _shell.Confirm(
                 $"Stop \"{node.Title}\"?",
-                "Claude Code stops this subagent, and any subagents it started, and tells Claude it was stopped. The rest of the turn carries on.",
+                $"{Agent.Name} stops this subagent, and any subagents it started, and tells {AgentShortName} it was stopped. The rest of the turn carries on.",
                 "Stop subagent",
                 async () =>
                 {
@@ -142,7 +151,7 @@ public sealed partial class TabViewModel
         {
             _shell.Confirm(
                 "Stop the whole turn?",
-                "Claude Code hasn't given this subagent an ID to stop it by, so Deventry can only stop the whole turn, like the Stop button.",
+                $"{Agent.Name} hasn't given this subagent an ID to stop it by, so Deventry can only stop the whole turn, like the Stop button.",
                 "Stop turn",
                 StopAsync);
         }

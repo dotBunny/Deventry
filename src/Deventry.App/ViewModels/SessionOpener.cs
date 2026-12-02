@@ -49,7 +49,7 @@ internal sealed class SessionOpener
     /// <summary>Resumes a past session in a new tab, with its earlier conversation loaded.</summary>
     public async Task OpenAsync(HistoryEntry entry)
     {
-        if (!entry.IsConflictCopy && _host.AllTabs.FirstOrDefault(t => t.State.SessionId == entry.SessionId) is { } open)
+        if (!entry.IsConflictCopy && _host.AllTabs.FirstOrDefault(t => t.State.SessionId == entry.SessionId && t.Agent.Kind == AgentsService.Find(entry.Agent).Kind) is { } open)
         {
             _host.SelectTab(open);
             return;
@@ -224,7 +224,8 @@ internal sealed class SessionOpener
             // on this machine stays here (DESIGN.md §9, "Session library").
             SyncToLibrary = record is not null,
             // A tab opened from History is a new tab here; the phone connection belongs to this machine, not the record.
-            RemoteControl = remoteControl,
+            // The Claude app reaches only Claude Code's sessions (DESIGN.md §18, "Remote Control").
+            RemoteControl = remoteControl && AgentsService.Find(entry.Agent).Features.HasFlag(AgentFeatures.RemoteControl),
         };
         if (record is not null)
         {

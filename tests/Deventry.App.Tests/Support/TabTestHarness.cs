@@ -4,6 +4,7 @@ using System.Threading.Channels;
 using Deventry.App.Services;
 using Deventry.App.ViewModels;
 using Deventry.Core;
+using Deventry.Core.Copilot;
 using Deventry.Core.Processes;
 using Deventry.Core.Protocol;
 using Deventry.Core.Sessions;
@@ -86,12 +87,40 @@ internal sealed class ScriptedTransport : IClaudeTransport
     };
 
     /// <summary>
-    /// Answers to a Codex session's JSON-RPC requests by method (DESIGN.md §18, "Codex, a second agent"): given the params,
-    /// the result; null leaves the request unanswered. A method without one is answered with an empty result.
+    /// Answers to Codex or Copilot sessions' JSON-RPC requests by method (DESIGN.md §18): given the params, the result;
+    /// null leaves the request unanswered. A method without one is answered with an empty result.
     /// </summary>
     public ConcurrentDictionary<string, Func<JsonObject, JsonObject?>> RpcAnswers { get; } = new()
     {
-        ["initialize"] = _ => new JsonObject { ["userAgent"] = "deventry/0.169.0 (test)" },
+        ["initialize"] = _ => new JsonObject
+        {
+            ["userAgent"] = "deventry/0.169.0 (test)",
+            ["agentInfo"] = new JsonObject { ["name"] = "GitHub Copilot", ["version"] = "1.0.117" },
+            ["agentCapabilities"] = new JsonObject { ["loadSession"] = true },
+        },
+        ["session/new"] = _ => new JsonObject
+        {
+            ["sessionId"] = CopilotSessionId,
+            ["models"] = new JsonObject
+            {
+                ["currentModelId"] = "auto",
+                ["availableModels"] = new JsonArray(new JsonObject { ["modelId"] = "auto", ["name"] = "Auto" }),
+            },
+            ["modes"] = new JsonObject
+            {
+                ["currentModeId"] = Core.Copilot.CopilotModes.Agent,
+                ["availableModes"] = new JsonArray(
+                    new JsonObject { ["id"] = Core.Copilot.CopilotModes.Agent },
+                    new JsonObject { ["id"] = Core.Copilot.CopilotModes.Plan },
+                    new JsonObject { ["id"] = Core.Copilot.CopilotModes.Autopilot }),
+            },
+        },
+        ["session/load"] = parameters => new JsonObject { ["sessionId"] = parameters.GetString("sessionId") },
+        ["session/prompt"] = _ => new JsonObject
+        {
+            ["stopReason"] = "end_turn",
+            ["usage"] = new JsonObject { ["inputTokens"] = 100, ["outputTokens"] = 20 },
+        },
         ["model/list"] = _ => new JsonObject
         {
             ["data"] = new JsonArray(new JsonObject
@@ -119,6 +148,8 @@ internal sealed class ScriptedTransport : IClaudeTransport
     public const string CodexThread = "codex-thread-1";
 
     public const string CodexTurn = "codex-turn-1";
+
+    public const string CopilotSessionId = "copilot-session-1";
 
     /// <summary>The JSON-RPC methods a Codex session sent, in order.</summary>
     public IEnumerable<string> SentRpcMethods => Sent.Where(m => m["method"] is not null).Select(m => m["method"]!.GetValue<string>());
@@ -398,6 +429,42 @@ internal sealed class ScriptedCodexFactory(ScriptedTransport transport, TimeProv
             _launches.Add(options);
         }
         var session = new Core.Codex.CodexSession(connection, time);
+        try
+        {
+            await session.StartAsync(options.Start, cancellationToken);
+        }
+        catch
+        {
+            await session.DisposeAsync();
+            throw;
+        }
+        return session;
+    }
+}
+
+internal sealed class ScriptedCopilotFactory(ScriptedTransport transport, TimeProvider time) : ICopilotSessionFactory
+{
+    private readonly List<CopilotLaunchOptions> _launches = [];
+
+    public IReadOnlyList<CopilotLaunchOptions> Launches
+    {
+        get
+        {
+            lock (_launches)
+            {
+                return [.. _launches];
+            }
+        }
+    }
+
+    public async Task<CopilotSession> StartAsync(CopilotLaunchOptions options, CancellationToken cancellationToken = default)
+    {
+        var connection = transport.ForSession();
+        lock (_launches)
+        {
+            _launches.Add(options);
+        }
+        var session = new CopilotSession(connection, time);
         try
         {
             await session.StartAsync(options.Start, cancellationToken);
@@ -782,6 +849,7 @@ internal sealed class TabTestHarness : IAsyncDisposable
         Services.RemoteControl.EnvironmentVariable = _ => null;
         // Nor whether it has Codex (DESIGN.md §18, "Codex, a second agent"): not found, unless a test says it is.
         Services.FindCodex = _ => Task.FromResult(new Core.Installation.CodexLocateResult(null, Core.Installation.CodexInstallProblem.NotFound, "Codex wasn't found."));
+        Services.FindCopilot = _ => Task.FromResult(new Core.Installation.CopilotLocateResult(null, Core.Installation.CopilotInstallProblem.NotFound, "GitHub Copilot CLI wasn't found."));
         // Ollama's and llama-server's programs aren't found, whatever this machine has, unless a test says where they are.
         Services.LocalServers.FileExists = _ => false;
         // Nor do its organization's managed Claude Code settings (DESIGN.md §7, "Starting mode").
@@ -809,6 +877,7 @@ internal sealed class TabTestHarness : IAsyncDisposable
         Services.UseSessionFactory(Factory);
         CodexFactory = new ScriptedCodexFactory(Transport, Time);
         Services.UseCodexSessionFactory(CodexFactory);
+        CopilotFactory = new ScriptedCopilotFactory(Transport, Time);
         Shell = new ShellViewModel(Services, () => OnAuthenticationRequired());
     }
 
@@ -842,7 +911,7 @@ internal sealed class TabTestHarness : IAsyncDisposable
     /// <summary>Stands in for waking the computer for a timed message (DESIGN.md §18, "Timed messages").</summary>
     public FakeWakeTimer WakeTimer { get; } = new();
 
-    /// <summary>Stands in for shutting the computer down or putting it to sleep once Claude is done (DESIGN.md §9).</summary>
+    /// <summary>Stands in for shutting the computer down or putting it to sleep once the agents are done (DESIGN.md §9).</summary>
     public FakeComputerPower ComputerPower { get; } = new();
 
     /// <summary>Stands in for the OS's reduce-motion setting (DESIGN.md §3, "Accessibility").</summary>
@@ -879,6 +948,8 @@ internal sealed class TabTestHarness : IAsyncDisposable
     public ScriptedSessionFactory Factory { get; }
 
     public ScriptedCodexFactory CodexFactory { get; }
+
+    public ScriptedCopilotFactory CopilotFactory { get; }
 
     public AppServices Services { get; }
 
@@ -923,7 +994,7 @@ internal sealed class TabTestHarness : IAsyncDisposable
 
     public async Task<TabViewModel> OpenTabAsync()
     {
-        await Shell.OpenFolderAsync(WorkFolder);
+        await Shell.OpenFolderAsync(WorkFolder, agent: Shell.AgentFilter.Agent ?? AgentsService.ForFolder(Services.State, WorkFolder));
         var tab = Shell.SelectedTab!;
         // Idle comes first; the start's own events and context usage request follow, and would undo a status a test sets.
         await Eventually(() => tab.Status == TabStatus.Idle && tab.IsSettled, "the tab to start");

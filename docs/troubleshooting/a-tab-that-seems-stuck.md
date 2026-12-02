@@ -29,7 +29,7 @@ By default a check-in starts after 15 minutes of running or 5 minutes without ou
 
 - **Waiting on you.** A tab waiting on a permission prompt, a question or a plan isn't counted: it shows *needs input*, and `Ctrl/Cmd+J` goes to the next tab waiting for you.
 - **A usage limit.** A tab stopped at a limit waits for the reset, and carries on by itself if you've left that on. See [When a limit stops a task](../usage/when-a-limit-stops-a-task.md).
-- **Claude is having trouble.** Retries and overloaded errors can come from Claude's side. Check the dot in the header: see [Claude is having problems](claude-is-having-problems.md).
+- **Claude is having trouble.** Retries and overloaded errors can come from the agent's side. Check the header's **Status** button: see [An agent's service is having problems](claude-is-having-problems.md).
 - **A message you sent while Claude was working.** It waits for the next step, or for the turn to end if you chose to queue them.
 
 ## Settings

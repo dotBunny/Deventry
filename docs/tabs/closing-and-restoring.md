@@ -2,19 +2,19 @@
 title: Closing and restoring
 parent: Tabs and sessions
 nav_order: 14
-summary: "Closing a tab stops its Claude Code, and Deventry asks first when something would be lost."
+summary: "Closing a tab stops its agent, and Deventry asks first when something would be lost."
 ---
 
 # Closing and restoring
 
-Closing a tab stops its Claude Code, and Deventry asks first when something would be lost. When Deventry starts again, pinned tabs come back and resume their sessions, and so do the others unless you turned that off.
+Closing a tab stops its agent, and Deventry asks first when something would be lost. When Deventry starts again, pinned tabs come back and resume their sessions, and so do the others unless you turned that off.
 
 ## Closing a tab
 
 Click the **×** on the tab's row, press `Ctrl/Cmd+W`, or choose **Close** in the tab's menu. A tab that's idle closes at once. Otherwise a question, *Close "‹the tab's name›"?*, lists what would be lost:
 
 - *This tab is pinned; closing it also unpins it.*
-- *Claude is still working in it and will be stopped.* This one is asked only while Settings → General → **Confirm before closing a tab where Claude is working** is on, which it is by default.
+- *Claude is still working in it and will be stopped.*, naming the tab's agent: Claude, Codex or Copilot. This one is asked only while Settings → General → **Confirm before closing a tab where an agent is working** is on, which it is by default.
 - *It started 2 processes that are still running: …*, naming up to five. The tab's MCP servers aren't among them, though Claude Code runs them as programs too: they're Claude Code's own, and it stops them as it closes.
 
 Choose **Close** to go ahead, or **Cancel**. When there are processes running, the choices are **Close and stop them** and **Close, leave running**. Deventry lets `claude` finish its transcript first, then ends whatever it left behind, unless you chose to leave it running. See [Processes](processes.md).
@@ -76,8 +76,8 @@ Closing the Deventry window interrupts running turns and stops each tab's `claud
 ## Settings
 
 - Settings → General → **Also restore unpinned tabs when Deventry starts**: see above.
-- Settings → General → **Unload idle tabs to save memory** (off by default): a tab left idle for **After being idle for (minutes)**, 60 by default, stops its `claude`, giving back the few hundred MB it holds. The tab stays as it is, with its conversation, and your next message starts it again on the same session. A tab isn't unloaded while Claude works or waits for you, while tasks or subagents run in it, while a program Claude started in it is still running, such as a dev server, or while it's connected to the Claude app.
-- Settings → General → **Confirm before closing a tab where Claude is working**: on by default.
+- Settings → General → **Unload idle tabs to save memory** (off by default): a tab left idle for **After being idle for (minutes)**, 60 by default, stops its agent, giving back the few hundred MB it holds. The tab stays as it is, with its conversation, and your next message starts it again on the same session. A tab isn't unloaded while its agent works or waits for you, while tasks or subagents run in it, while a program the agent started in it is still running, such as a dev server, or while it's connected to the Claude app.
+- Settings → General → **Confirm before closing a tab where an agent is working**: on by default.
 
 ## Shortcuts
 

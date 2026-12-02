@@ -18,7 +18,7 @@ public class TabSearchTests
         notes.State.UserName = "Orbit notes";
         var orbit = Path.Combine(Path.GetDirectoryName(h.WorkFolder)!, "orbit");
         Directory.CreateDirectory(orbit);
-        await h.Shell.OpenFolderAsync(orbit);
+        await h.Shell.OpenFolderAsync(orbit, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var auth = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => auth.Status == TabStatus.Idle && auth.IsSettled, "the orbit tab to start");
         auth.State.UserName = "Refactor auth";

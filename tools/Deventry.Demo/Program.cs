@@ -30,9 +30,70 @@
 // tools/Deventry.Demo/screenshots.ps1 takes the README's screenshots with it, on Windows.
 using Deventry.Core.Demo;
 using Deventry.Core.Development;
+using Deventry.Core.Processes;
 using Deventry.Core.Settings;
 using Deventry.Demo;
 using Deventry.Usage.Demo;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+// The guide runs a copy named copilot on its own PATH. Only account metadata calls are supported.
+if (Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "copilot")
+{
+    if (args is ["--version"])
+    {
+        Console.WriteLine("GitHub Copilot CLI 1.0.117");
+        return 0;
+    }
+    if (args is ["config", "model"])
+    {
+        Console.WriteLine("auto"); // The guide shows Auto as the default model, with its description and discount.
+        return 0;
+    }
+    if (args is ["config", "fusionTier" or "autoTier"])
+    {
+        return 1; // No routing preference: the guide shows the account's default tier.
+    }
+    if (args is ["--headless", "--stdio", "--no-auto-update"])
+    {
+        using var input = new BufferedStream(Console.OpenStandardInput());
+        using var output = Console.OpenStandardOutput();
+        while (await ContentLengthMessages.ReadAsync(input) is { } message)
+        {
+            var request = JsonNode.Parse(message)!;
+            object result = (string?)request["method"] switch
+            {
+                "auth.getStatus" => new { isAuthenticated = true, login = "demo", host = "https://github.com" },
+                "account.getQuota" => new
+                {
+                    quotaSnapshots = new
+                    {
+                        premium_interactions = new { isUnlimitedEntitlement = false, entitlementRequests = 300, usedRequests = 54, remainingPercentage = 82 },
+                        chat = new { isUnlimitedEntitlement = true, entitlementRequests = -1 },
+                    },
+                },
+                "models.list" => new
+                {
+                    models = new object[] { new { id = "auto", name = "Auto", billing = new { discountPercent = 10 } }, new { id = "demo", name = "Demo model" } },
+                    auto = new
+                    {
+                        defaultTier = "balance",
+                        tiers = new[]
+                        {
+                            new { id = "balance", displayName = "Standard", description = "Balance quality, speed and cost.", fusionTier = "standard", status = new { enabled = true, pickerVisible = true } },
+                            new { id = "hydrafusion", displayName = "High", description = "Prioritize quality for harder tasks.", fusionTier = "high", status = new { enabled = true, pickerVisible = true } },
+                        },
+                    },
+                },
+                "account.logoutCurrent" => true,
+                _ => throw new InvalidDataException("Not a demo account request."),
+            };
+            await ContentLengthMessages.WriteAsync(output, JsonSerializer.Serialize(new { jsonrpc = "2.0", id = request["id"], result }));
+        }
+        return 0;
+    }
+    return 2;
+}
 
 if (args is ["--stand-in-editor", var standInProject])
 {
@@ -133,6 +194,7 @@ Console.WriteLine($"""
       FAKE_CLAUDE_USAGE={usage}
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
       CODEX_HOME={written.CodexHome}
+      COPILOT_HOME={Path.Combine(folder, "copilot-home")}
       FAKE_CODEX_USAGE=demo
     """);
 return 0;

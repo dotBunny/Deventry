@@ -94,17 +94,17 @@ public sealed partial class TabsPage : SettingsPage
             // This machine's folders, not a setting: never reset.
             Setting("state.favoriteFolders", "Favorite folders", null, null, "Always at the top of the new tab picker.", keywords: ["pinned folders", "favourites"]),
         ]);
-        Section("claudeProjects", "Claude Code's projects",
+        Section("claudeProjects", "Projects with past sessions",
         [
-            Setting("sidebar.showClaudeProjects", "Show Claude Code's projects in the sidebar", s => s.Sidebar.ShowClaudeProjects, (s, v) => s.Sidebar.ShowClaudeProjects = v,
-                "Every folder Claude Code has sessions in gets a group, with its past sessions under it, tab or no tab.",
-                "The sessions are the ones History lists: Claude Code's own on this machine, including ones started in a terminal, and the session library's. A group's past sessions fold away under its tabs; click one to pick it up in a new tab. Turning this off closes the groups that have nothing open.",
-                ["claude projects", "past sessions", "folders", "history", "sidebar"]),
+            Setting("sidebar.showClaudeProjects", "Show projects with past sessions in the sidebar", s => s.Sidebar.ShowClaudeProjects, (s, v) => s.Sidebar.ShowClaudeProjects = v,
+                "Each project folder on this computer gets a group if it has sessions in History, even with no tabs open.",
+                "Includes Claude Code, Codex and local GitHub Copilot conversations. Click a past session under its folder to continue it. Turning this off closes the groups that have nothing open.",
+                ["claude projects", "codex", "copilot", "past sessions", "folders", "history", "sidebar"]),
             // This machine's choices, not a setting: never reset.
             Info("state.removedPastSessions", "Past sessions removed from the sidebar",
                 "The ones you took off with × or a group's menu. History lists them all the same.",
                 keywords: ["hidden", "removed", "past sessions", "restore", "show again"]),
-        ], description: "Work in the folders Claude Code already knows, straight from the sidebar.");
+        ], description: "Continue sessions in their project folders straight from the sidebar.");
         LoadFavorites();
     }
 

@@ -686,6 +686,22 @@ public sealed class ChangedFilesTests : IDisposable
     }
 
     [Fact]
+    public void A_find_and_replace_is_taken_back_from_the_file_for_its_before()
+    {
+        // Copilot reports an edit as the text it replaced, with \n in a file with Windows line endings.
+        var path = PathOf("README.md");
+        File.WriteAllText(path, "one\r\ntwo, edited\r\nthree\r\n");
+        var call = new ToolCall(ToolKind.Edit, "Edit file") { Path = path, OldText = "one\ntwo", NewText = "one\ntwo, edited" };
+
+        _files.RecordToolCall("c1", call, []);
+        var file = _files.RecordToolResult("c1", false, null);
+
+        Assert.NotNull(file);
+        Assert.Equal(("one\r\ntwo\r\nthree\r\n", true, false), (file.Before, file.BeforeKnown, file.IsNew));
+        Assert.Equal(("one\r\ntwo, edited\r\nthree\r\n", true), (file.After, file.AfterKnown));
+    }
+
+    [Fact]
     public void A_new_file_reported_with_its_content_is_new()
     {
         var path = PathOf("notes.txt");

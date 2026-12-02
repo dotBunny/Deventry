@@ -246,6 +246,9 @@
                 <DataTemplate DataType="settings:CodexPage">
                   <pages:CodexPageView />
                 </DataTemplate>
+                <DataTemplate DataType="settings:CopilotPage">
+                  <pages:CopilotPageView />
+                </DataTemplate>
                 <DataTemplate DataType="settings:AllAgentsPage">
                   <pages:AllAgentsPageView />
                 </DataTemplate>

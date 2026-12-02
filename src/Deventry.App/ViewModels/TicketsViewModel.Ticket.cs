@@ -166,6 +166,12 @@ public sealed partial class TicketsViewModel
     /// <summary>The group's folder is in git: <b>A new tab in a worktree</b> is offered.</summary>
     public bool CanUseWorktree => Group.CanMakeWorktrees;
 
+    internal void WorktreeAvailabilityChanged()
+    {
+        OnPropertyChanged(nameof(CanUseWorktree));
+        OnPropertyChanged(nameof(WorkOnItTip));
+    }
+
     /// <summary>The button's tip: what a click does, as Settings → Tickets says.</summary>
     public string WorkOnItTip => _services.Settings.Tickets.WorkIn == TicketWorkIn.Worktree && CanUseWorktree
         ? "Start a tab on this ticket, in a worktree of its own"

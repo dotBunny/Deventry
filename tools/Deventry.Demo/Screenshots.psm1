@@ -709,6 +709,7 @@ function Start-Deventry([string] $app, [string] $work, [hashtable] $environment 
     $start.EnvironmentVariables['FAKE_CLAUDE_USAGE'] = Join-Path $work 'usage.json'
     # The demo's own Codex folder, for its Codex tab, whose usage fake-codex reports.
     $start.EnvironmentVariables['CODEX_HOME'] = Join-Path $work 'codex-home'
+    $start.EnvironmentVariables['COPILOT_HOME'] = Join-Path $work 'copilot-home'
     $start.EnvironmentVariables['FAKE_CODEX_USAGE'] = 'demo'
     $start.EnvironmentVariables['CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'] = '1'
     # A source build otherwise copies itself to its data folder and runs from there.

@@ -103,7 +103,7 @@
                        the name's first line (Controls/FirstLine). -->
                   <CheckBox Classes="reviewed" IsChecked="{Binding IsReviewed, Mode=OneWay}" controls:FirstLine.CenterOn="{Binding #FileName}"
                             Command="{Binding $parent[UserControl].((vm:TabViewModel)DataContext).ChangedFiles.ToggleFileReviewedCommand}" CommandParameter="{Binding}"
-                            AutomationProperties.Name="Reviewed" ToolTip.Tip="Reviewed. Unticks when Claude changes the file again." />
+                            AutomationProperties.Name="Reviewed" ToolTip.Tip="{Binding $parent[UserControl].((vm:TabViewModel)DataContext).ReviewedFileTip}" />
                   <!-- The letter and the counts are monospace, beside the name: on its baseline (Controls/Baseline). -->
                   <TextBlock Grid.Column="1" Classes="mono" FontWeight="SemiBold" Text="{Binding Status}" Classes.added="{Binding IsAdded}" Classes.removed="{Binding IsDeleted}"
                              controls:Baseline.AlignWith="{Binding #FileName}" />
@@ -285,7 +285,7 @@
                     <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="4" Margin="0,2,0,0" IsVisible="{Binding HasDetailLine}">
                       <TextBlock Classes="muted small" Text="{Binding DetailText}" IsVisible="{Binding HasDetail}" VerticalAlignment="Center" />
                       <Button Classes="flat turnfiles" Padding="0" VerticalAlignment="Center" IsVisible="{Binding HasFiles}"
-                              ToolTip.Tip="The files Claude changed while this task was in progress">
+                              ToolTip.Tip="{Binding $parent[UserControl].((vm:TabViewModel)DataContext).TaskFilesTip}">
                         <TextBlock Classes="small" Foreground="{DynamicResource AccentStatusBrush}" Text="{Binding FilesLinkText}" />
                         <Button.Flyout>
                           <Flyout Placement="BottomEdgeAlignedLeft">
@@ -470,7 +470,7 @@
 
       <!-- Processes (DESIGN.md §4, "Process monitor") -->
       <DockPanel x:Name="ProcessesPage" IsVisible="False">
-        <TextBlock DockPanel.Dock="Top" Classes="muted small" Margin="12,0,12,6" Text="{Binding ProcessMonitor.SummaryText, TargetNullValue='Only Claude Code is running.'}" TextWrapping="Wrap" />
+        <TextBlock DockPanel.Dock="Top" Classes="muted small" Margin="12,0,12,6" Text="{Binding ProcessMonitor.WindowSummaryText}" TextWrapping="Wrap" />
         <!-- A process's text wraps at the width shown and its numbers line up at the right edge, however deep it's nested;
              only a row nested past the edge scrolls sideways. Its command line is in its tooltip. -->
         <ScrollViewer x:Name="ProcessesScroller" HorizontalScrollBarVisibility="Auto">

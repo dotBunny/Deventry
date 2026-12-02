@@ -25,7 +25,7 @@ This policy covers Deventry, the desktop app for Claude Code, however you got it
 Deventry itself reaches a few services, none of them ours, and sends them nothing about you:
 
 - **GitHub**, to check for a new version of Deventry and download it. The check is a plain request, without signing in. A copy from the Microsoft Store doesn't check: the Store updates it. You can turn the check off in Settings → General.
-- **Anthropic's status page** (status.claude.com), to show when Claude is having problems. You can turn it off in Settings → General.
+- **The agents' status pages** (status.claude.com for Claude, status.openai.com for Codex and githubstatus.com for GitHub Copilot, for the agents you've switched on), to show when one is having problems. You can turn it off in Settings → General.
 - **An image's own address**, only when you choose **Load image** on a web image in a reply.
 
 Some things leave your computer only if you set them up:

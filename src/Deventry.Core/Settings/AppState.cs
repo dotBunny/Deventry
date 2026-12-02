@@ -1,4 +1,5 @@
 using Deventry.Core.Accounts;
+using Deventry.Core.Auth;
 using Deventry.Core.Development;
 using Deventry.Core.LoginItems;
 using Deventry.Core.Sessions;
@@ -19,6 +20,9 @@ public sealed class AppState
     public List<TabState> Tabs { get; set; } = [];
 
     public string? SelectedTabId { get; set; }
+
+    /// <summary>The sidebar and History's agent filter; null shows every agent.</summary>
+    public string? SidebarAgent { get; set; }
 
     /// <summary>The tabs side by side, left to right (DESIGN.md §18, "Split panes"); null with one on screen.</summary>
     public List<string>? PaneTabIds { get; set; }
@@ -59,6 +63,13 @@ public sealed class AppState
     /// (DESIGN.md §18, "A tab's agent"). A folder that isn't here starts Claude Code.
     /// </summary>
     public Dictionary<string, string> FolderAgents { get; set; } = [];
+
+    /// <summary>
+    /// The output style each folder's Copilot tabs last chose (<see cref="Copilot.CopilotOutputStyles"/>), which its next
+    /// new Copilot tab starts with (DESIGN.md §18, "GitHub Copilot CLI, through ACP"). Claude Code keeps its own in the
+    /// folder's settings.
+    /// </summary>
+    public Dictionary<string, string> CopilotOutputStyles { get; set; } = [];
 
     /// <summary>
     /// The time each timed message was last sent or skipped for, by its id (DESIGN.md §18, "Timed messages"), so a
@@ -244,6 +255,17 @@ public sealed class AppState
     /// </summary>
     public List<ModelInfo> KnownCodexModels { get; set; } = [];
 
+    public List<ModelInfo> KnownCopilotModels { get; set; } = [];
+
+    /// <summary>
+    /// The Auto routing tiers Copilot last listed for the account (<c>models.list</c>), for a Copilot tab's Routing menu
+    /// (DESIGN.md §18, "GitHub Copilot CLI, through ACP").
+    /// </summary>
+    public List<CopilotAutoTier> KnownCopilotTiers { get; set; } = [];
+
+    /// <summary>The routing tier Copilot uses when Deventry doesn't name one: the account's preference, else its default.</summary>
+    public string? KnownCopilotDefaultTier { get; set; }
+
     /// <summary>The main window's position and size when Deventry last closed on this machine (DESIGN.md §14).</summary>
     public WindowPlacement? Window { get; set; }
 
@@ -273,6 +295,12 @@ public sealed class AppState
     /// (DESIGN.md §18, "Service status"). Forgotten once everything is back to operational.
     /// </summary>
     public ServiceStatusDismissal? DismissedServiceStatus { get; set; }
+
+    /// <summary>
+    /// The same for the other agents' status pages, by agent (<see cref="Agents.AgentKinds"/>): Codex's and GitHub
+    /// Copilot's. Claude Code's stays in <see cref="DismissedServiceStatus"/>.
+    /// </summary>
+    public Dictionary<string, ServiceStatusDismissal> DismissedServiceStatuses { get; set; } = [];
 
     /// <summary>
     /// Which copy of Deventry the login entry starts, and the installed release a source build prefers to it (DESIGN.md
@@ -429,6 +457,14 @@ public sealed class TabState
     /// </summary>
     public string? ConfirmedOtherAccount { get; set; }
 
+    /// <summary>The GitHub login and host this Copilot session first ran under, so a resume can warn before switching accounts.</summary>
+    public string? CopilotAccountLogin { get; set; }
+
+    public string? CopilotAccountHost { get; set; }
+
+    /// <summary>The session and account the user chose to resume under, as the session id and normalized host/login.</summary>
+    public string? ConfirmedCopilotAccount { get; set; }
+
     public TabOverrides Overrides { get; set; } = new();
 
     /// <summary>Quick suffixes kept on this tab, by suffix id.</summary>
@@ -487,6 +523,12 @@ public sealed class TabState
 
     /// <summary>Ultracode is on in this tab, applied each time its Claude Code starts (DESIGN.md §5, "Model and effort").</summary>
     public bool Ultracode { get; set; }
+
+    /// <summary>
+    /// The output style a Copilot tab's Copilot is told to reply in, from Deventry's own (DESIGN.md §18, "GitHub Copilot, a
+    /// third agent"); null for Copilot's own way. Claude Code keeps its style in the folder's settings instead.
+    /// </summary>
+    public string? OutputStyle { get; set; }
 
     /// <summary>
     /// The main checkout whose worktree the tab works in (DESIGN.md §4, "Worktree tabs"): the group it's in. Null for a
@@ -604,6 +646,9 @@ public sealed class TabOverrides
 
     public string? Effort { get; set; }
 
+    /// <summary>A Copilot tab's Auto routing tier (<c>--auto-tier</c>), or null for Settings → Agents → GitHub Copilot.</summary>
+    public string? AutoTier { get; set; }
+
     public string? PermissionMode { get; set; }
 
     public CheckInSettings? CheckIns { get; set; }
@@ -632,7 +677,7 @@ public sealed class TabOverrides
     /// </summary>
     public bool? FoldChains { get; set; }
 
-    public bool HasAny => Model is not null || Effort is not null || PermissionMode is not null || CheckIns is not null || ShowProcessMonitor is not null
+    public bool HasAny => Model is not null || Effort is not null || AutoTier is not null || PermissionMode is not null || CheckIns is not null || ShowProcessMonitor is not null
         || ContinueAfterLimitReset is not null || UseUsageCredits is not null || Subagents is not null || FoldChains is not null;
 }
 

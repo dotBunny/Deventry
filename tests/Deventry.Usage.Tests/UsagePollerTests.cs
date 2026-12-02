@@ -43,6 +43,20 @@ public sealed class UsagePollerTests : IAsyncDisposable
     }
 
     [Fact]
+    public void Pausing_stops_scheduled_and_turn_checks_until_started_again()
+    {
+        _poller.Start();
+        var reading = _poller.Current;
+        _poller.Pause();
+        _time.Advance(UsagePoller.PollInterval * 2);
+        _poller.NotifyTurnCompleted();
+        Assert.Equal(1, _source.Calls);
+        Assert.Same(reading, _poller.Current);
+        _poller.Start();
+        Assert.Equal(2, _source.Calls);
+    }
+
+    [Fact]
     public void It_polls_every_five_minutes()
     {
         _poller.Start();

@@ -19,7 +19,7 @@ public partial class NewTabPickerView : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (ViewModel is not { } picker)
+        if (ViewModel is not { } picker || AgentChoice.IsKeyboardFocusWithin || AgentChoice.IsDropDownOpen)
         {
             return;
         }

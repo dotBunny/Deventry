@@ -7,7 +7,7 @@ namespace Deventry.Platform.Power;
 public static class ComputerPowers
 {
     /// <summary>
-    /// What shuts this computer down or puts it to sleep once Claude is done (DESIGN.md §9, "When Claude is done"): the
+    /// What shuts this computer down or puts it to sleep once the agents are done (DESIGN.md §9, "When the agents are done"): the
     /// system's own commands, and on Windows its sleep through <see cref="WindowsSleep"/>.
     /// </summary>
     public static IComputerPower CreateForCurrentOS(IProcessLauncher launcher, TimeProvider time)

@@ -344,7 +344,7 @@ public partial class ComposerTests
     {
         await using var h = new TabTestHarness();
         var first = await h.OpenTabAsync();
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var second = h.Shell.SelectedTab!;
         Assert.NotSame(first, second);
 

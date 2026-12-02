@@ -98,8 +98,8 @@ public sealed record RemoteProjectAction(string? TabId, string Title, string Bod
 public sealed record RemoteDeskClosing : RemoteEvent;
 
 /// <summary>
-/// Claude is done, and the computer shuts down or goes to sleep at <paramref name="At"/> unless the user cancels it,
-/// at the desk or with a client's <b>Cancel</b> (DESIGN.md §9, "When Claude is done"). Always sent: silently at the desk.
+/// The agents are done, and the computer shuts down or goes to sleep at <paramref name="At"/> unless the user cancels it,
+/// at the desk or with a client's <b>Cancel</b> (DESIGN.md §9, "When the agents are done"). Always sent: silently at the desk.
 /// </summary>
 public sealed record RemoteWhenDoneCounting(WhenDone Action, DateTimeOffset At) : RemoteEvent;
 
@@ -109,7 +109,7 @@ public enum RemoteWhenDoneEnd
     CancelledAtDesk,
     CancelledFromClient,
 
-    /// <summary>Claude has work again: it waits for that to finish, and counts down again then.</summary>
+    /// <summary>An agent has work again: it waits for that to finish, and counts down again then.</summary>
     WorkStarted,
 
     /// <summary>It's shutting down or going to sleep now.</summary>

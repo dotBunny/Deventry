@@ -10,12 +10,53 @@ using Deventry.App.Services;
 using Deventry.App.Tests.Support;
 using Deventry.App.ViewModels;
 using Deventry.App.Views;
+using Deventry.Core.Agents;
+using Deventry.Core.Settings;
 
 namespace Deventry.App.UiTests;
 
 /// <summary>History's list (DESIGN.md §9, "History").</summary>
 public class HistoryUiTests
 {
+    [AvaloniaFact]
+    public async Task Picking_an_agent_in_History_scopes_the_sidebar_and_new_tabs_without_closing_other_agents()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        h.Services.State.Tabs = [new TabState { Folder = h.WorkFolder }, new TabState { Folder = h.WorkFolder, Agent = AgentKinds.Codex }];
+        h.Services.UseCopilotSessionFactory(h.CopilotFactory);
+        h.Shell.Restore(null);
+        var group = Assert.Single(h.Shell.Groups);
+        var window = UiText.Show(new ShellView { DataContext = h.Shell }, 1100, 800);
+        h.Shell.OpenHistoryCommand.Execute(null);
+        await UiText.SettleUntilAsync(window, () => h.Shell.History is { IsLoading: false }, "History to load");
+        var selector = window.GetVisualDescendants().OfType<HistoryView>().Single().GetVisualDescendants().OfType<ComboBox>().Single();
+        selector.SelectedItem = SessionAgentFilter.For(AgentKinds.Codex);
+        UiText.Settle(window);
+        Assert.True(Assert.Single(group.SidebarTabs).IsCodex);
+        Assert.Same(h.Shell.SelectedTab, group.SidebarTabs[0]);
+        var codex = group.SidebarTabs[0];
+        codex.ComposerText = "Unsent draft";
+        selector.SelectedItem = SessionAgentFilter.For(AgentKinds.Copilot);
+        UiText.Settle(window);
+        Assert.Empty(group.SidebarTabs);
+        Assert.Null(h.Shell.Selected);
+        Assert.False(group.IsInSidebar);
+        Assert.Equal(2, h.Shell.OpenTabs.Count);
+        h.Shell.CloseHistory();
+
+        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        Assert.True(Assert.Single(group.SidebarTabs).IsCopilot);
+        Assert.Equal(3, h.Shell.OpenTabs.Count);
+        await h.Shell.CloseGroupCommand.ExecuteAsync(group);
+        Assert.Equal(2, h.Shell.OpenTabs.Count);
+        Assert.Null(h.Shell.Selected);
+        h.Shell.AgentFilter = SessionAgentFilter.For(AgentKinds.Codex);
+        Assert.Same(codex, h.Shell.SelectedTab);
+        Assert.Equal("Unsent draft", codex.ComposerText);
+        h.Shell.AgentFilter = SessionAgentFilter.For(null);
+        Assert.Equal([AgentKinds.ClaudeCode, AgentKinds.Codex], group.SidebarTabs.Select(t => t.Agent.Kind));
+    }
+
     [AvaloniaFact]
     public async Task A_long_history_builds_only_the_rows_on_screen()
     {
@@ -79,7 +120,7 @@ public class HistoryUiTests
         await refresh;
 
         history.Search = "nothing-matches-this";
-        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Search Claude's replies too");
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Search replies too");
         var search = history.SearchRepliesCommand.ExecuteAsync(null);
         Assert.True(history.IsSearchingReplies);
         Assert.True(button.IsVisible);
@@ -109,7 +150,7 @@ public class HistoryUiTests
         // Inside it, even off its controls, it stays.
         var view = window.GetVisualDescendants().OfType<HistoryView>().Single();
         var title = view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "History");
-        Click(window, title.TranslatePoint(new Point(title.Bounds.Width + 40, title.Bounds.Height / 2), window)!.Value);
+        Click(window, title.TranslatePoint(new Point(title.Bounds.Width / 2, title.Bounds.Height / 2), window)!.Value);
         Assert.True(h.Shell.IsHistoryOpen);
 
         // History is 760 wide, centred in the 1100 window: the right edge is outside it.

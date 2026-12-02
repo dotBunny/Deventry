@@ -42,6 +42,10 @@ public static class ClaudeEnvironment
         "CODEX_SANDBOX_NETWORK_DISABLED",
         "CODEX_VERSION",
         "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS",
+        // Copilot CLI's, documented by `copilot help environment` (1.0.117).
+        "COPILOT_AGENT_SESSION_ID",
+        "COPILOT_PROJECT_DIR",
+        "COPILOT_SESSION_CWD",
     };
 
     /// <summary>The current process environment, cleaned, with <paramref name="overrides"/> applied.</summary>

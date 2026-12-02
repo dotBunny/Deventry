@@ -63,7 +63,7 @@ public sealed partial class ShellViewModel
         {
             _panes.RemoveAt(pane);
         }
-        Selected = back ?? (_panes.Count > 0 ? _panes[Math.Min(Math.Max(pane, 0), _panes.Count - 1)] : null) ?? AllTabs.FirstOrDefault();
+        Selected = back ?? (_panes.Count > 0 ? _panes[Math.Min(Math.Max(pane, 0), _panes.Count - 1)] : null) ?? VisibleTabs.FirstOrDefault();
     }
 
     /// <summary>

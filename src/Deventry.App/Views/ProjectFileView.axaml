@@ -71,7 +71,7 @@
                         IsChecked="{Binding WordWrap}" ToolTip.Tip="{x:Static vm:ProjectFileViewModel.WordWrapTip}" />
           <ToggleButton x:Name="ReviewedButton" IsVisible="{Binding CanReview}" IsChecked="{Binding IsReviewed, Mode=OneWay}"
                         Command="{Binding ToggleReviewedCommand}"
-                        ToolTip.Tip="Mark this file as reviewed in every tab of the project that changed it. It stays reviewed until Claude changes it again.">
+                        ToolTip.Tip="{Binding ReviewedTip}">
             <StackPanel Orientation="Horizontal" Spacing="5">
               <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource OkTextBrush}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform"
                     VerticalAlignment="Center" IsVisible="{Binding IsReviewed}" />
@@ -82,9 +82,9 @@
         <!-- Always there for a file that can be edited, dimmed with nothing to do, so the bar doesn't change while typing;
              Save is in the accent while there's something to save. Both reverts ask first, under the bar. -->
         <StackPanel Classes="savebuttons" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" IsVisible="{Binding ShowsSaveButtons}">
-          <Button x:Name="RevertClaudeChangesButton" Content="Revert Claude's changes" Command="{Binding AskRevertClaudeChangesCommand}"
+          <Button x:Name="RevertClaudeChangesButton" Content="{Binding RevertChangesText}" Command="{Binding AskRevertClaudeChangesCommand}"
                   IsVisible="{Binding ShowsRevertClaudeChanges}" IsEnabled="{Binding CanRevertClaudeChanges}"
-                  ToolTip.Tip="Put the whole file back as it was before Claude changed it, in the editor. Nothing is written until it's saved." />
+                  ToolTip.Tip="{Binding RevertChangesTip}" />
           <Button x:Name="RevertButton" Content="Revert" Command="{Binding AskRevertEditsCommand}" IsEnabled="{Binding IsModified}"
                   ToolTip.Tip="Discard your unsaved edits, and read the file from disk again" />
           <Button x:Name="SaveButton" Content="Save" Command="{Binding SaveFileCommand}" IsEnabled="{Binding CanSave}" Classes.accent="{Binding CanSave}"

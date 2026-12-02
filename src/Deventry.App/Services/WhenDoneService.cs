@@ -9,8 +9,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Deventry.App.Services;
 
-/// <summary>What's left before <b>When Claude is done</b> can happen, across the tabs (DESIGN.md §9, "When Claude is done").</summary>
-/// <param name="Claude">What keeping the computer awake counts: turns running, tasks in the background, tabs waiting for a usage limit to reset.</param>
+/// <summary>What's left before <b>When the agents are done</b> can happen, across the tabs (DESIGN.md §9, "When the agents are done").</summary>
+/// <param name="Claude">What keeping the computer awake counts, for every agent's tabs: turns running, tasks in the background, tabs waiting for a usage limit to reset.</param>
 /// <param name="WaitingOnYou">Tabs with a prompt, a question or a plan waiting.</param>
 /// <param name="ProjectJobs">Project tools' jobs running, such as a build.</param>
 public readonly record struct WorkLeft(ClaudeWork Claude, int WaitingOnYou, int ProjectJobs)
@@ -19,7 +19,7 @@ public readonly record struct WorkLeft(ClaudeWork Claude, int WaitingOnYou, int 
 }
 
 /// <summary>
-/// <b>When Claude is done</b>, in the header cup's menu (DESIGN.md §9): <b>Shut down</b> or <b>Sleep</b>, once nothing is
+/// <b>When the agents are done</b>, in the header cup's menu (DESIGN.md §9): <b>Shut down</b> or <b>Sleep</b>, once nothing is
 /// left: no tab working, waiting for a usage limit to reset or waiting on the user, no project job running, and no timed
 /// message due within the hour (or, for sleep on a computer Deventry can wake, about to go). First a minute's countdown,
 /// which the banner, a notification and the remote clients show, any of them cancelling it. Once only: it's off once it
@@ -62,7 +62,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
     /// <summary>What shuts the computer down or puts it to sleep.</summary>
     public IComputerPower Power { get; }
 
-    /// <summary>What happens once Claude is done: nothing, unless the cup's menu says.</summary>
+    /// <summary>What happens once the agents are done: nothing, unless the cup's menu says.</summary>
     public WhenDone Choice { get; private set; }
 
     public bool ShutsDown => Choice == WhenDone.ShutDown;
@@ -102,7 +102,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
         // What it needs asked, it asks now, while the user is here: macOS's permission to tell System Events to shut down.
         if (await Power.PrepareAsync(action).ConfigureAwait(true) is { } why)
         {
-            SetProblem(action == WhenDone.Sleep ? "Can't sleep when Claude is done:" : "Can't shut down when Claude is done:", why);
+            SetProblem(action == WhenDone.Sleep ? "Can't sleep when the agents are done:" : "Can't shut down when the agents are done:", why);
             return;
         }
         // The other one's countdown, if it was counting, ends here.
@@ -117,16 +117,16 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
 
     public bool ShowsProblem => Choice == WhenDone.Nothing && Problem is not null;
 
-    /// <summary>Waiting for Claude: the banner is quiet, as an info one; its countdown and a problem are cautions.</summary>
+    /// <summary>Waiting for the agents: the banner is quiet, as an info one; its countdown and a problem are cautions.</summary>
     public bool IsWaiting => Choice != WhenDone.Nothing && _endsAt is null && !ShutsDownOnClose;
 
-    /// <summary>"Shutting down in 42 seconds.", "Sleeps once Claude is done:", or the problem's title.</summary>
+    /// <summary>"Shutting down in 42 seconds.", "Sleeps once the agents are done:", or the problem's title.</summary>
     public string BannerTitle => Choice switch
     {
         WhenDone.Nothing => _problemTitle ?? "",
         _ when ShutsDownOnClose => "Shutting down:",
         _ when _endsAt is { } ends => $"{(Sleeps ? "Going to sleep" : "Shutting down")} in {Seconds(ends - _services.Time.GetUtcNow())}.",
-        _ => Sleeps ? "Sleeps once Claude is done:" : "Shuts down once Claude is done:",
+        _ => Sleeps ? "Sleeps once the agents are done:" : "Shuts down once the agents are done:",
     };
 
     /// <summary>What it waits for, or why it can't.</summary>
@@ -134,7 +134,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
     {
         WhenDone.Nothing => Problem ?? "",
         _ when ShutsDownOnClose => "Deventry is closing first.",
-        _ when _endsAt is not null => "Claude is done.",
+        _ when _endsAt is not null => "The agents are done.",
         _ => $"waiting for {WaitingFor()}.",
     };
 
@@ -228,7 +228,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
         {
             parts.Add($"a timed message at {TimeZoneInfo.ConvertTime(at, _services.Time.LocalTimeZone).ToString("t", CultureInfo.CurrentCulture)}");
         }
-        return parts.Count > 0 ? string.Join(", ", parts) : "Claude";
+        return parts.Count > 0 ? string.Join(", ", parts) : "the agents";
     }
 
     /// <summary>Counts down once nothing is left, and stops counting once something is again.</summary>
@@ -251,8 +251,8 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
         }
         // Held awake until it happens, so it gets there.
         _services.KeepAwake.SetWhenDone(Choice, done
-            ? $"{(Sleeps ? "Going to sleep" : "Shutting down")} in a minute: Claude is done."
-            : $"{(Sleeps ? "Sleeps" : "Shuts down")} once Claude is done: waiting for {WaitingFor()}.");
+            ? $"{(Sleeps ? "Going to sleep" : "Shutting down")} in a minute: the agents are done."
+            : $"{(Sleeps ? "Sleeps" : "Shuts down")} once the agents are done: waiting for {WaitingFor()}.");
         Changed();
     }
 
@@ -266,7 +266,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
         _tick.Run(true);
         _countdown.Restart(Countdown, Fire);
         _services.Notifications.Notify(NotificationKind.WhenDone, Sleeps ? "Going to sleep in a minute" : "Shutting down in a minute",
-            "Claude is done. Open Deventry to cancel.");
+            "The agents are done. Open Deventry to cancel.");
         _services.RemoteClients.OnWhenDoneCounting(Choice, ends);
     }
 
@@ -304,7 +304,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
             return;
         }
         StopCountdown(RemoteWhenDoneEnd.Now, null);
-        _logger.LogInformation("Claude is done: {Action}.", action == WhenDone.Sleep ? "going to sleep" : "closing to shut down");
+        _logger.LogInformation("The agents are done: {Action}.", action == WhenDone.Sleep ? "going to sleep" : "closing to shut down");
         if (action == WhenDone.ShutDown)
         {
             // Closing as from the window, which shuts the computer down once it's done (App.OnMainWindowClosing).

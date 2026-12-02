@@ -4,8 +4,8 @@ using Deventry.Core.Installation;
 namespace Deventry.Core.Tests;
 
 /// <summary>
-/// Keeps compat/surface.yaml, compat/codex-surface.yaml for Codex and compat/local-servers-surface.yaml for Ollama and
-/// llama.cpp honest (DESIGN.md §16, §18).
+/// Keeps compat/surface.yaml, compat/codex-surface.yaml for Codex, compat/copilot-surface.yaml for GitHub Copilot and
+/// compat/local-servers-surface.yaml for Ollama and llama.cpp honest (DESIGN.md §16, §18).
 /// </summary>
 public partial class CompatibilitySurfaceTests
 {
@@ -24,6 +24,7 @@ public partial class CompatibilitySurfaceTests
     [Theory]
     [InlineData("surface.yaml")]
     [InlineData("codex-surface.yaml")]
+    [InlineData("copilot-surface.yaml")]
     [InlineData("local-servers-surface.yaml")]
     public void Every_used_in_file_exists(string file)
     {
@@ -40,6 +41,7 @@ public partial class CompatibilitySurfaceTests
     [Theory]
     [InlineData("surface.yaml")]
     [InlineData("codex-surface.yaml")]
+    [InlineData("copilot-surface.yaml")]
     [InlineData("local-servers-surface.yaml")]
     public void Undocumented_entries_have_a_fallback(string file)
     {
@@ -56,6 +58,7 @@ public partial class CompatibilitySurfaceTests
     [Theory]
     [InlineData("surface.yaml")]
     [InlineData("codex-surface.yaml")]
+    [InlineData("copilot-surface.yaml")]
     [InlineData("local-servers-surface.yaml")]
     public void Every_test_named_exists(string file)
     {

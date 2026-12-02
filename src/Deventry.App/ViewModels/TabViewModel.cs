@@ -57,11 +57,17 @@ public sealed partial class SuffixChip(QuickSuffix suffix, bool isKept) : Observ
 /// <param name="IsOn">The suffix is on the message, as a chip: the menu shows a check mark, and picking it takes it off.</param>
 public sealed record SuffixMenuItem(QuickSuffix Suffix, int? Number, string? Shortcut, bool IsOn);
 
-/// <summary>An effort level of the composer's menu: Claude Code's value, and how the menu writes it.</summary>
-public sealed record EffortChoice(string Value)
+/// <summary>
+/// An effort level of the composer's menu, or one of Copilot's Auto routing tiers: the agent's value, how the menu writes
+/// it, and what it does, shown as the item's tip.
+/// </summary>
+public sealed record EffortChoice(string Value, string? Description = null, string? Name = null)
 {
-    public string Label => Formats.Capitalize(Value);
+    public string Label => Name ?? Formats.Capitalize(Value);
 }
+
+/// <summary>A model of the composer's menu, and the name it has there.</summary>
+public sealed record ModelMenuItem(ModelInfo Model, string Name);
 
 /// <summary>One row of the tab info card (DESIGN.md §4).</summary>
 /// <param name="CanCopy">The tab info's card has <b>Copy</b> for it: an ID or name to paste elsewhere.</param>
@@ -104,6 +110,10 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         _services = services;
         _shell = shell;
         State = state;
+        if (IsCopilot && state.Overrides.Effort is { } effort && !Core.Copilot.CopilotModelCatalog.IsReasoningLevel(effort))
+        {
+            state.Overrides.Effort = null;
+        }
         // A new tab runs under its group's account (DESIGN.md §4, "Accounts").
         if (!isRestored && state.AccountId is null)
         {
@@ -148,7 +158,12 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         _conversation.WithdrawnOutcome = RemoteControl.WithdrawnPromptOutcome;
         // The cards name the tab's agent, and offer its modes (DESIGN.md §18, "Codex, a second agent").
         _conversation.AgentName = AgentShortName;
+        _conversation.AgentFullName = Agent.Name;
+        TodoList.AgentName = AgentShortName;
+        Media.NameAgent(AgentShortName);
         _conversation.OffersAcceptingEdits = !IsCodex;
+        // Only the first message can be gone back to when the agent can't copy a session (DESIGN.md §5, "Rewind and branch").
+        _conversation.CopiesSessions = CopiesSessions;
         // In Plan mode Claude's Write or Edit to a Markdown file is the plan's draft (DESIGN.md §5, "Tasks").
         _conversation.IsInPlanMode = () => PermissionMode == "plan";
         TodoList.PropertyChanged += OnTodoListChanged;
@@ -288,6 +303,10 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         IsRenaming = false;
         var name = RenameText.Trim();
         State.UserName = name.Length == 0 || name == State.AutoName ? null : name;
+        if (IsCopilot && State.UserName is not null)
+        {
+            _copilotRenameExplicitlyRequested = true;
+        }
         NameChanged();
         await _claudeNameSync;
     }
@@ -598,24 +617,51 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     public IReadOnlyList<ModelInfo> Models => Account is { Local: { } local } && _session?.Initialization?.Models is { } offered
         // Every alias leads to the account's model on a local server: it's offered once (DESIGN.md §18).
         ? [.. offered.Where(m => m.Value == local.Model).DefaultIfEmpty(offered.FirstOrDefault(m => m.ResolvedModel == local.Model && m.Value != "default")).OfType<ModelInfo>().Take(1)]
-        : _session?.Initialization?.Models.Where(m => m.Value != "default").ToArray()
-        ?? _services.KnownModels(Agent);
+        : _session?.Initialization?.Models.Where(m => m.Value != "default").ToArray() is { } models
+        // A Copilot session only says the effort levels of the model it's on: the others' are its catalog's.
+        ? IsCopilot ? _services.WithKnownEfforts(Agent, models) : models
+        : _services.KnownModels(Agent);
+
+    /// <summary>
+    /// The composer's model menu: <see cref="Models"/>, with the one Copilot starts a new session on named
+    /// <c>Default - …</c>, as Claude Code's own default entry is its first.
+    /// </summary>
+    public IReadOnlyList<ModelMenuItem> ModelMenu
+    {
+        get
+        {
+            var models = Models;
+            var defaultModel = IsCopilot
+                ? models.FirstOrDefault(m => m.IsDefault)?.Value ?? _services.KnownDefaultModel(Agent)
+                : null;
+            return [.. models.Select(m => new ModelMenuItem(m, m.Value == defaultModel ? $"Default - {m.DisplayName}" : m.DisplayName))];
+        }
+    }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ModelBadge), nameof(InfoRows), nameof(EffortLevels), nameof(PermissionModeChoices), nameof(IsAutoModeAvailable), nameof(RowDetail))]
+    [NotifyPropertyChangedFor(nameof(ModelBadge), nameof(InfoRows), nameof(EffortLevels), nameof(EffortDefaultLabel), nameof(EffortDefaultTip), nameof(IsRouting), nameof(EffortName), nameof(PermissionModeChoices), nameof(IsAutoModeAvailable), nameof(RowDetail))]
     public partial string? ModelName { get; set; }
 
     /// <summary>The model id Claude Code reports (for example <c>claude-opus-5-5[1m]</c>).</summary>
     private string? _modelId;
 
-    /// <summary>The effort level in use. Null means the model's default; Claude Code doesn't report it.</summary>
+    /// <summary>
+    /// The effort level in use. Null means the model's default; Claude Code doesn't report it. Copilot reports the level
+    /// its session is at, its default included, and none on Auto.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EffortName), nameof(ModelBadge), nameof(InfoRows), nameof(RowDetail))]
     public partial string? Effort { get; set; }
 
-    public string EffortName => (Effort is null ? "Default effort" : Formats.Capitalize(Effort)) + (IsUltracode ? " · Ultracode" : "");
+    /// <summary>The composer's effort menu button: the level, or the tier Copilot's Auto routes by.</summary>
+    public string EffortName => IsRouting ? $"Routing: {RoutingName}"
+        : (Effort is null ? "Default effort" : Formats.Capitalize(Effort)) + (IsUltracode ? " · Ultracode" : "");
 
-    public string ModelBadge => IsOnLocalModel ? ShortModel(ModelName) : $"{ShortModel(ModelName)} · {(Effort is null ? "Default" : Formats.Capitalize(Effort))}";
+    public string ModelBadge => IsOnLocalModel ? ShortModel(ModelName)
+        : $"{BadgeModel} · {(IsRouting ? RoutingName : Effort is null ? "Default" : Formats.Capitalize(Effort))}";
+
+    // Copilot's models are named by maker and family ("Claude Sonnet 5.5", "GPT-6.2 Sol"): the first word alone says neither.
+    private string BadgeModel => IsCopilot ? ModelName ?? "Default" : ShortModel(ModelName);
 
     /// <summary>
     /// Until its agent starts, the row and the info card show the model and effort it will start with, named from what
@@ -625,10 +671,13 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     {
         var known = _services.KnownModels(Agent);
         var model = State.Overrides.Model ?? DefaultModelSetting;
-        if (IsCodex)
+        if (IsCodex || IsCopilot)
         {
-            var info = model is null ? known.FirstOrDefault(m => m.IsDefault) : known.FirstOrDefault(m => m.Value == model || m.ResolvedModel == model);
-            ModelName = info?.DisplayName ?? model;
+            var defaultLabel = IsCodex ? "Codex's default" : "Copilot CLI's default";
+            var info = model is null
+                ? known.FirstOrDefault(m => m.IsDefault)
+                : known.FirstOrDefault(m => m.Value == model || m.ResolvedModel == model);
+            ModelName = info?.DisplayName ?? model ?? defaultLabel;
             Effort = State.Overrides.Effort ?? info?.DefaultEffort;
             return;
         }
@@ -637,10 +686,12 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     }
 
     /// <summary>The model Settings starts a new tab of the tab's agent with; null for the agent's own default.</summary>
-    public string? DefaultModelSetting => IsCodex ? _services.Settings.Codex.DefaultModel : _services.Settings.NewTabs.DefaultModel;
+    public string? DefaultModelSetting => IsCodex ? _services.Settings.Codex.DefaultModel
+        : IsCopilot ? _services.Settings.Copilot.DefaultModel
+        : _services.Settings.NewTabs.DefaultModel;
 
     /// <summary>The effort Settings starts a new tab of the tab's agent at; null for the model's. Codex has no setting for it.</summary>
-    public string? DefaultEffortSetting => IsCodex ? null : _services.Settings.NewTabs.DefaultEffort;
+    public string? DefaultEffortSetting => IsCodex || IsCopilot ? null : _services.Settings.NewTabs.DefaultEffort;
 
     /// <summary>
     /// The second line of the tab's row in the sidebar (DESIGN.md §4): the model and effort, or what needs attention
@@ -667,17 +718,39 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             return;
         }
         State.Tokens.Add(turn.Usage);
-        _services.Usage?.OnTurnCutShort(Id, DisplayName, turn.Usage, turn.Log, State.SessionId, Folder, Account?.Id, Account?.Name, State.Tokens.Turns);
+        _services.Usage?.OnTurnCutShort(Id, DisplayName, turn.Usage, turn.Log, State.SessionId, Folder, Account?.Id, Account?.Name, State.Tokens.Turns, Agent.Kind);
     }
 
-    /// <summary>The last line Claude Code wrote to standard error, or the exit code when it wrote nothing.</summary>
-    internal static string ExitErrorMessage(TransportExit exit)
+    /// <summary>The last line the agent wrote to standard error, or the exit code when it wrote nothing.</summary>
+    /// <param name="agent">The agent's name, as "Claude Code".</param>
+    internal static string ExitErrorMessage(TransportExit exit, string agent)
     {
         var lastLine = exit.StandardErrorTail.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault();
-        return lastLine ?? $"Claude Code stopped unexpectedly (exit code {exit.ExitCode?.ToString(CultureInfo.InvariantCulture) ?? "unknown"})";
+        return lastLine ?? $"{agent} stopped unexpectedly (exit code {exit.ExitCode?.ToString(CultureInfo.InvariantCulture) ?? "unknown"})";
     }
 
-    public IReadOnlyList<EffortChoice> EffortLevels => IsOnLocalModel ? [] : [.. (CurrentModelInfo?.SupportedEffortLevels ?? []).Select(level => new EffortChoice(level))];
+    public IReadOnlyList<EffortChoice> EffortLevels => IsOnLocalModel ? [] : [.. (CurrentModelInfo?.SupportedEffortLevels ?? []).Select(level => new EffortChoice(level, EffortDescription(level)))];
+
+    /// <summary>The effort menu's first item, which goes back to the model's own level: named when the agent says it.</summary>
+    public string EffortDefaultLabel => CurrentModelInfo?.DefaultEffort is { } level ? $"Default - {Formats.Capitalize(level)}" : "Default";
+
+    public string EffortDefaultTip => CurrentModelInfo?.DefaultEffort is { } level && EffortDescription(level) is { } description
+        ? $"The model's own level. {description}"
+        : "The model's own level.";
+
+    // What a level does, in the menu's tip: Copilot says it for its levels, and these are the others'.
+    private static readonly IReadOnlyDictionary<string, string> EffortDescriptions = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["minimal"] = "The least reasoning; the fastest replies.",
+        ["low"] = "Little reasoning before replying; fast.",
+        ["medium"] = "A balance of reasoning and speed.",
+        ["high"] = "More thorough reasoning; slower replies.",
+        ["xhigh"] = "Extensive reasoning, for the hardest problems.",
+        ["max"] = "The most reasoning; the slowest and most thorough.",
+    };
+
+    private string? EffortDescription(string level) =>
+        (_session as Core.Copilot.CopilotSession)?.EffortDescriptions.GetValueOrDefault(level) ?? EffortDescriptions.GetValueOrDefault(level);
 
     private ModelInfo? CurrentModelInfo => FindModel(_modelId) ?? _session?.Initialization?.Models.FirstOrDefault(m => m.Value == "default");
 
@@ -710,6 +783,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     /// <summary>The modes to pick from: Auto only while the model supports it and no settings file turns it off.</summary>
     public IReadOnlyList<PermissionModeChoice> PermissionModeChoices =>
         IsCodex ? PermissionModeInfo.CodexChoices
+        : IsCopilot ? PermissionModeInfo.CopilotChoices.Where(choice => _session is not Core.Copilot.CopilotSession copilot || copilot.AvailableModes.Contains(choice.Value, StringComparer.Ordinal)).ToArray()
         : IsAutoModeAvailable ? PermissionModeInfo.Choices : PermissionModeInfo.Choices.Where(c => !c.IsAuto).ToArray();
 
     /// <summary>What Claude Code's settings files say about the mode this tab starts in, read as it starts (DESIGN.md §7).</summary>
@@ -719,7 +793,9 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     /// Auto mode can be used: the model supports it and no settings file turns it off. The mode picker and a plan's
     /// <b>Approve, auto mode</b> offer it only then (DESIGN.md §7).
     /// </summary>
-    public bool IsAutoModeAvailable => _startingMode?.AutoModeDisabled != true && CurrentModelInfo?.SupportsAutoMode != false;
+    public bool IsAutoModeAvailable => IsCopilot
+        ? _session is Core.Copilot.CopilotSession copilot && copilot.AvailableModes.Contains(Core.Copilot.CopilotModes.Agent, StringComparer.Ordinal)
+        : _startingMode?.AutoModeDisabled != true && CurrentModelInfo?.SupportsAutoMode != false;
 
     /// <summary>
     /// The mode this tab starts in when neither its settings nor Deventry's choose one, once Claude Code's settings files
@@ -732,6 +808,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     /// <summary>Until its claude reports a mode, the tab shows the one it starts in.</summary>
     private void ShowStartingMode() =>
         ExpectedPermissionMode = IsCodex ? Core.Codex.CodexModes.Normalize(State.Overrides.PermissionMode ?? _services.Settings.Codex.DefaultMode)
+            : IsCopilot ? Core.Copilot.CopilotModes.Normalize(State.Overrides.PermissionMode ?? _services.Settings.Copilot.DefaultMode)
             : State.Overrides.PermissionMode ?? _services.Settings.NewTabs.DefaultPermissionMode ?? ClaudeCodeStartingMode;
 
     /// <summary>
@@ -877,7 +954,9 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             return;
         }
         var message = $"Switching to {model.DisplayName} resets this tab's cached context. The new model has to re-read the whole conversation, so your next message will use more of your limits.";
-        if (Effort is { } effort && !model.SupportedEffortLevels.Contains(effort))
+        // Copilot keeps the level the tab chose when the new model has it; a model without levels has nothing to say.
+        var chosenEffort = IsCopilot ? State.Overrides.Effort : Effort;
+        if (chosenEffort is { } effort && (!IsCopilot || model.SupportedEffortLevels.Count > 0) && !model.SupportedEffortLevels.Contains(effort))
         {
             message += $" {model.DisplayName} doesn't support {effort} effort, so effort goes back to the model's default.";
         }
@@ -905,7 +984,17 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             _modelId = model.ResolvedModel ?? model.Value;
             ModelName = model.DisplayName;
             ForgetPromptCache();
-            if (Effort is { } effort && !model.SupportedEffortLevels.Contains(effort))
+            if (_session is Core.Copilot.CopilotSession copilot)
+            {
+                // Copilot keeps the level when the new model has it, and goes to the model's own otherwise.
+                Effort = copilot.Effort;
+                if (State.Overrides.Effort is { } chosen && chosen != copilot.Effort)
+                {
+                    State.Overrides.Effort = null;
+                }
+                OnCopilotCatalogChanged();
+            }
+            else if (Effort is { } effort && !model.SupportedEffortLevels.Contains(effort))
             {
                 await _session.SetEffortAsync(null);
                 Effort = null;
@@ -947,7 +1036,8 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         try
         {
             await _session.SetEffortAsync(level);
-            Effort = level;
+            // Copilot says the level it went to: the model's own, for Default.
+            Effort = _session is Core.Copilot.CopilotSession copilot ? copilot.Effort : level;
             State.Overrides.Effort = level;
             OnPropertyChanged(nameof(HasOverrides));
             _services.SaveState();
@@ -1146,6 +1236,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         }
         // Send with may have changed what the placeholder says.
         OnPropertyChanged(nameof(ComposerPlaceholder));
+        _ = OnCopilotSubagentsChangedAsync();
     }
 
     /// <summary>
@@ -1423,9 +1514,9 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             await EnsureStartedAsync();
             if (_session is null)
             {
-                if (IsAskingTrust || IsAskingOtherAccount)
+                if (IsAskingTrust || IsAskingOtherAccount || IsReviewingCopilotConfiguration || IsAskingCopilotAccount)
                 {
-                    // It waits for the answer about the folder (DESIGN.md §7, "Folder trust").
+                    // It waits for a folder, configuration or account decision before a session can start.
                     _heldForTrust.Add(pending);
                     return;
                 }
@@ -1725,9 +1816,9 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         {
             return;
         }
-        if (IsCodex)
+        if (IsCodex || IsCopilot)
         {
-            // Codex keeps the conversation, and reads it back only once it has started (DESIGN.md §18, "History").
+            // These agents replay their own conversations on resume.
             _ = EnsureStartedAsync();
             return;
         }
@@ -1751,6 +1842,10 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     /// <summary>Starts the process if it isn't running: restored tabs start with their first message.</summary>
     public async Task EnsureStartedAsync()
     {
+        if (!AgentsService.IsEnabled(_services.Settings, Agent.Kind))
+        {
+            return;
+        }
         if (_unloading is { } unloading)
         {
             // A message as the tab unloads: its claude stops first, or stays (DESIGN.md §9, "Unloading idle tabs"). One
@@ -1783,6 +1878,11 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         if (IsCodex)
         {
             await StartCodexAsync();
+            return;
+        }
+        if (IsCopilot)
+        {
+            await StartCopilotAsync();
             return;
         }
         if (_services.Sessions is not { } sessions)
@@ -2004,6 +2104,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             _modelId = session.Model ?? State.Overrides.Model;
             ModelName = ModelDisplayName(_modelId ?? settings.NewTabs.DefaultModel) ?? CurrentModelInfo?.DisplayName;
             OnPropertyChanged(nameof(Models));
+            OnPropertyChanged(nameof(ModelMenu));
             OnPropertyChanged(nameof(EffortLevels));
             OnPropertyChanged(nameof(PermissionModeChoices));
             OnPropertyChanged(nameof(IsAutoModeAvailable));
@@ -2242,40 +2343,9 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             Agents.IsReplaying = true;
             // Reading the conversation back opens the pinned list; the user may have closed it.
             var todoListClosed = State.TodoListClosed;
-            // Read again after going back (DESIGN.md §5, "Rewind and branch"), the prompts are already there to recall.
-            var recallPrompts = _recall.Count == 0;
             // The view hears of the earlier conversation once, as a whole, rather than once per item.
             using var deferred = Items.DeferNotifications();
-            foreach (var item in transcript.Items)
-            {
-                switch (item)
-                {
-                    case TranscriptTaskNotification notification:
-                        Agents.OnTaskNotification(notification);
-                        break;
-                    case TranscriptPrompt prompt:
-                        _conversation.ReplayUserMessage(prompt.Text, prompt.Images, prompt.Time, prompt.Uuid, prompt.ParentUuid);
-                        if (recallPrompts)
-                        {
-                            _recall.Add(prompt.Text);
-                        }
-                        break;
-                    case TranscriptNote note:
-                        _conversation.AddNote(note.Text);
-                        break;
-                    case TranscriptMessage { Message: AssistantMessage assistant }:
-                        var assistantEvent = new AssistantMessageReceived(assistant);
-                        _conversation.Replay(assistantEvent, item.Time);
-                        ChangedFiles.Record(assistantEvent, live: false, item.Time);
-                        ReplayForPromptCache(assistant, item.Time);
-                        break;
-                    case TranscriptMessage { Message: UserMessage results }:
-                        var resultsEvent = new ToolResultsReceived(results);
-                        _conversation.Replay(resultsEvent, item.Time);
-                        ChangedFiles.Record(resultsEvent, live: false, item.Time);
-                        break;
-                }
-            }
+            ReplayTranscriptItems(transcript.Items);
             RestoreChosenPlan();
             RestoreTodoListClosed(todoListClosed);
             RefreshPromptCache();
@@ -2383,6 +2453,44 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     /// <summary>The session's state as its last state change applied here said: what it starts in until one is.</summary>
     private SessionState _appliedState = SessionState.Starting;
 
+    private void ReplayTranscriptItems(IReadOnlyList<TranscriptItem> items)
+    {
+        var recallPrompts = _recall.Count == 0;
+        foreach (var item in items)
+        {
+            switch (item)
+            {
+                case TranscriptTaskNotification notification:
+                    Agents.OnTaskNotification(notification);
+                    break;
+                case TranscriptPrompt prompt:
+                    _conversation.ReplayUserMessage(prompt.Text, prompt.Images, prompt.Time, prompt.Uuid, prompt.ParentUuid);
+                    if (recallPrompts)
+                    {
+                        _recall.Add(prompt.Text);
+                    }
+                    break;
+                case TranscriptNote note:
+                    _conversation.AddNote(note.Text);
+                    break;
+                case TranscriptMessage { Message: AssistantMessage assistant }:
+                    var assistantEvent = new AssistantMessageReceived(assistant);
+                    _conversation.Replay(assistantEvent, item.Time);
+                    ChangedFiles.Record(assistantEvent, live: false, item.Time);
+                    if (!IsCopilot)
+                    {
+                        ReplayForPromptCache(assistant, item.Time);
+                    }
+                    break;
+                case TranscriptMessage { Message: UserMessage results }:
+                    var resultsEvent = new ToolResultsReceived(results);
+                    _conversation.Replay(resultsEvent, item.Time);
+                    ChangedFiles.Record(resultsEvent, live: false, item.Time);
+                    break;
+            }
+        }
+    }
+
     /// <summary>
     /// For tests: the start has finished, every session event so far is applied, and the start's context usage request
     /// has finished. A tab shows Idle as soon as its session starts, while the start's own events (its state changes)
@@ -2453,8 +2561,8 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         TrackPromptCache(sessionEvent);
         if (ApiTrouble.Reports(sessionEvent))
         {
-            // Claude's status may explain it: check now rather than at the next poll (DESIGN.md §18, "Service status").
-            _services.ServiceStatus.OnApiTrouble();
+            // The agent's status may explain it: check now rather than at the next poll (DESIGN.md §18, "Service status").
+            _services.StatusFor(Agent.Kind).OnApiTrouble();
         }
         switch (sessionEvent)
         {
@@ -2564,6 +2672,13 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                     _autoContinue.RateLimit(rejected);
                 }
                 break;
+            case Core.Copilot.CopilotUsageReported copilotUsage:
+                // ACP reports cumulative counters, not a remaining quota: show those counts without percentages or projections.
+                _services.Usage?.OnCopilotUsage(copilotUsage);
+                break;
+            case Core.Copilot.CopilotConfigChanged copilotConfig:
+                OnCopilotConfigChanged(copilotConfig);
+                break;
             case RateLimitUpdated rateLimit:
                 // The header's plan usage is the Default account's (DESIGN.md §4, "Accounts").
                 if (Account is null)
@@ -2592,7 +2707,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                     card.TurnNumber = State.Tokens.Turns;
                     card.TurnId = turnId;
                 }
-                _services.Usage?.OnTurnCompleted(Id, DisplayName, completed, Folder, Account?.Id, Account?.Name, turnId, State.Tokens.Turns);
+                _services.Usage?.OnTurnCompleted(Id, DisplayName, completed, Folder, Account?.Id, Account?.Name, turnId, State.Tokens.Turns, Agent.Kind);
                 // Only a tab that syncs writes to the library (DESIGN.md §9, "Session library").
                 CopyToLibrary();
                 _services.SaveState();
@@ -2639,6 +2754,11 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                     var turn = _turnsStarted;
                     _services.Dispatcher.Post(() => _ = RestartForAccountAsync(afterTurn: turn));
                 }
+                else if (_restartCopilot)
+                {
+                    var turn = _turnsStarted;
+                    _services.Dispatcher.Post(() => _ = RestartCopilotAsync(afterTurn: turn));
+                }
                 break;
             case ConversationReset:
                 // Later calls no longer read what was in it (DESIGN.md §18, "Token breakdown").
@@ -2671,20 +2791,20 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 FollowTaskFolder();
                 _checkIns.TurnEnded();
                 _waitingOnUser.Clear();
-                // Held messages can't go to a Claude Code that's gone: they come back to the composer.
+                // Held messages can't go to an agent that's gone: they come back to the composer.
                 TakeBack(TakeAllHeld());
-                ErrorMessage = exited.Exit.ExitCode == 0 ? null : ExitErrorMessage(exited.Exit);
+                ErrorMessage = exited.Exit.ExitCode == 0 ? null : ExitErrorMessage(exited.Exit, Agent.Name);
                 // What it was doing for a thread ended with it (DESIGN.md §18, "Threads").
                 _threadMessagesSent = 0;
-                OnThreadWorkEnded(SubThreadOutcome.Failed, ErrorMessage ?? "Claude Code exited.");
+                OnThreadWorkEnded(SubThreadOutcome.Failed, ErrorMessage ?? $"{Agent.Name} exited.");
                 Status = exited.Exit.ExitCode == 0 ? TabStatus.Exited : TabStatus.Error;
                 OnPropertyChanged(nameof(CanRestart));
                 _services.Notifications.ClearTab(Id, NotificationKind.NeedsInput);
                 if (exited.Exit.ExitCode != 0)
                 {
                     NotifyProcessError(exited.Exit.ExitCode is { } code
-                        ? $"Claude Code stopped unexpectedly (exit code {code.ToString(CultureInfo.InvariantCulture)})."
-                        : "Claude Code stopped unexpectedly.");
+                        ? $"{Agent.Name} stopped unexpectedly (exit code {code.ToString(CultureInfo.InvariantCulture)})."
+                        : $"{Agent.Name} stopped unexpectedly.");
                 }
                 break;
         }
@@ -2789,7 +2909,9 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         try
         {
             // Codex's own default is a model on its list, and its effort the model's, which it goes back to by name.
-            var model = State.Overrides.Model ?? DefaultModelSetting ?? (IsCodex ? Models.FirstOrDefault(m => m.IsDefault)?.Value : null);
+            // Copilot's is the model it starts a new session on, which a resumed one only knows from an earlier tab.
+            var model = State.Overrides.Model ?? DefaultModelSetting
+                ?? (IsCodex || IsCopilot ? Models.FirstOrDefault(m => m.IsDefault)?.Value ?? _services.KnownDefaultModel(Agent) : null);
             if (State.Overrides.Model != previous.Model)
             {
                 await _session.SetModelAsync(model);
@@ -2811,6 +2933,11 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                     var codexMode = Core.Codex.CodexModes.Normalize(State.Overrides.PermissionMode ?? _services.Settings.Codex.DefaultMode);
                     PermissionMode = await _session.SetPermissionModeAsync(codexMode);
                 }
+                else if (IsCopilot)
+                {
+                    var copilotMode = Core.Copilot.CopilotModes.Normalize(State.Overrides.PermissionMode ?? _services.Settings.Copilot.DefaultMode);
+                    PermissionMode = await _session.SetPermissionModeAsync(copilotMode);
+                }
                 else if ((State.Overrides.PermissionMode ?? _services.Settings.NewTabs.DefaultPermissionMode) is { } mode)
                 {
                     PermissionMode = await _session.SetPermissionModeAsync(mode);
@@ -2825,6 +2952,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         {
             _conversation.AddNote($"Couldn't apply the tab settings: {ex.Message}", NoteKind.Error);
         }
+        await OnCopilotSubagentsChangedAsync();
     }
 
     /// <param name="killProcesses">Also end every process the session started (DESIGN.md §4, "Cleanup").</param>
@@ -2940,7 +3068,8 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     }
 
     /// <summary>"Opus (1M context)" for <c>claude-opus-5-5[1m]</c>, or the id itself if Claude Code didn't list it.</summary>
-    private string? ModelDisplayName(string? id) => id is null ? null
+    private string? ModelDisplayName(string? id) => IsCopilot && id is "auto" or "fusion" ? Core.Copilot.CopilotModelCatalog.AutoName
+        : id is null ? null
         : FindModel(id) is not { } model ? id
         : model.IsNewestAlias && model.Value != id ? ModelAliases.NameOf(id) ?? model.DisplayName
         : model.DisplayName;

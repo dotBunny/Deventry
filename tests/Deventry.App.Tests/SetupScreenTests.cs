@@ -13,6 +13,41 @@ public class SetupScreenTests
     private static readonly ClaudeLocateResult Missing = new(null, ClaudeInstallProblem.NotFound, "Claude Code wasn't found.");
 
     [Fact]
+    public async Task Disabled_agents_do_not_block_startup_on_Claude_install_or_sign_in()
+    {
+        var launcher = new FakeLauncher();
+        await using var h = new TabTestHarness(launcher: launcher);
+        h.Services.Settings.Agents = new Core.Settings.AgentSettings { ClaudeCode = false, Codex = false, Copilot = false };
+        h.Services.Settings.ClaudeCode.ClaudePath = DesktopCopy(h);
+        await using var main = new MainWindowViewModel(h.Services);
+
+        await main.StartAsync();
+
+        Assert.IsType<ShellViewModel>(main.CurrentPage);
+        Assert.True(main.ShowsAllAgentUsage);
+        Assert.True(main.ServiceStatus.IsAllAgents);
+        Assert.DoesNotContain(launcher.Started, s => s.Arguments.Contains("--version") || s.Arguments.Contains("auth") || s.ContentLengthFraming);
+    }
+
+    [Fact]
+    public async Task With_one_agent_that_can_start_All_agents_shows_its_usage_rather_than_the_overview()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.Settings.Agents = new Core.Settings.AgentSettings { ClaudeCode = false, Codex = true, Copilot = false };
+        await using var main = new MainWindowViewModel(h.Services);
+
+        await main.StartAsync();
+
+        var shell = Assert.IsType<ShellViewModel>(main.CurrentPage);
+        Assert.Null(shell.AgentFilter.Agent);
+        Assert.Equal(Core.Agents.AgentKinds.Codex, shell.SelectedAgent.Kind);
+        Assert.False(main.ShowsAllAgentUsage);
+        Assert.Equal(Core.Agents.AgentKinds.Codex, main.Usage!.ShownAgent.Kind);
+        Assert.False(main.ServiceStatus.IsAllAgents);
+        Assert.True(main.ShowsCodexAccount);
+    }
+
+    [Fact]
     public async Task Install_shows_the_installers_output_then_looks_for_Claude_Code_again()
     {
         var checks = new List<string?>();

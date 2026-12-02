@@ -159,8 +159,11 @@ public sealed partial class ProcessMonitorViewModel : ViewModelBase
 
     /// <summary>For example <c>3 procs · 42% CPU · 1.1 GB</c>, in the composer bar.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowSummary))]
+    [NotifyPropertyChangedFor(nameof(ShowSummary), nameof(WindowSummaryText))]
     public partial string? SummaryText { get; set; }
+
+    /// <summary>The Processes window's line: the summary, or that only the agent is running.</summary>
+    public string WindowSummaryText => SummaryText ?? $"Only {_host.Agent.Name} is running.";
 
     /// <summary>In the composer bar, unless the Processes tool window shows the tab's processes already.</summary>
     public bool ShowSummary => SummaryText is not null && !_host.IsProcessesWindowShowing;
@@ -425,8 +428,8 @@ public sealed partial class ProcessMonitorViewModel : ViewModelBase
         _host.Confirm(
             $"Stop {row.Name} (PID {row.Pid})?",
             taskId is not null
-                ? "It's a background task Claude started. Claude Code stops it and tells Claude it ended."
-                : "Deventry asks it to close, then ends it if it doesn't. Claude isn't told directly.",
+                ? $"It's a background task {_host.Agent.ShortName} started. {_host.Agent.Name} stops it and tells {_host.Agent.ShortName} it ended."
+                : $"Deventry asks it to close, then ends it if it doesn't. {_host.Agent.ShortName} isn't told directly.",
             "Stop",
             async () =>
             {

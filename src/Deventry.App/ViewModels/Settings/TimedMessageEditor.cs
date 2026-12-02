@@ -54,7 +54,7 @@ public sealed partial class TimedMessageEditor : ObservableObject
         FolderChoices = Folders(services, message.Folder);
 
         var models = services.State.KnownModels;
-        ModelChoices = [new Choice(null, "Project default"), .. models.Select(m => new Choice(m.Value, m.DisplayName))];
+        ModelChoices = [new Choice(null, "Project default"), .. models.Select(Choice.ForModel)];
         if (message.Model is { } model && ModelChoices.All(c => c.Value != model))
         {
             ModelChoices = [.. ModelChoices, new Choice(model, model)];

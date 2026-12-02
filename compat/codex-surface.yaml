@@ -315,9 +315,9 @@ items:
   - id: "sessions/<year>/<month>/<day>/rollout-<time>-<thread id>.jsonl"
     kind: file
     status: undocumented
-    usedIn: src/Deventry.Core/History/CodexHistory.cs, src/Deventry.App/ViewModels/TabViewModel.Codex.cs, src/Deventry.App/ViewModels/SessionOpener.cs
-    test: CodexHistoryTests, FakeCodexTests, CodexLibraryTests
-    fallback: "In CODEX_HOME. Copied whole to the session library as a Codex session's transcript, and brought into another machine's sessions folder under the same kind of name, where Codex resumes it by its id (the spike's finding: resuming by path from another home failed). Read for History, a line at a time: the session_meta line's id, cwd and cli_version, and response_item messages' text for the first prompt and search. A file without a session_meta line is passed over; History lists Codex's sessions without what it can't read, and a tab's own conversation comes from thread/turns/list, not the file."
+    usedIn: src/Deventry.Core/History/CodexHistory.cs, src/Deventry.Core/History/SessionFiles.cs, src/Deventry.App/ViewModels/TabViewModel.Codex.cs, src/Deventry.App/ViewModels/SessionOpener.cs
+    test: CodexHistoryTests, FakeCodexTests, CodexLibraryTests, SessionFilesTests
+    fallback: "In CODEX_HOME. Copied whole to the session library as a Codex session's transcript, and brought into another machine's sessions folder under the same kind of name, where Codex resumes it by its id (the spike's finding: resuming by path from another home failed). Read for History, a line at a time: the session_meta line's id, cwd and cli_version, and response_item messages' text for the first prompt and search. Reply search uses assistant-role message payloads' output_text blocks. A file without a session_meta line is passed over; History lists Codex's sessions without what it can't read, and a tab's own conversation comes from thread/turns/list, not the file. Delete session… moves the files named rollout-*-<thread id>.jsonl to the trash and leaves session_index.jsonl and Codex's databases, which no longer find the thread's file."
   - id: "session_index.jsonl"
     kind: file
     status: undocumented

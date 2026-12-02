@@ -121,6 +121,7 @@ public class MainWindowTests
         await h.OpenTabAsync();
         h.Trees.Trees[4242].Children.Add((5001, "node"));
         h.Time.Advance(Deventry.Platform.Processes.ProcessSampler.SummaryInterval);
+        h.Shell.AgentFilter = SessionAgentFilter.For(Core.Agents.AgentKinds.ClaudeCode);
         var main = new MainWindowViewModel(h.Services);
         main.UseShell(h.Shell);
         main.Account.Status = new AuthStatus(true, "claude.ai", null, "me@example.com", null, "max", null, null);
@@ -268,14 +269,14 @@ public class MainWindowTests
         Assert.Equal("Keep this computer awake: keeping it awake", AutomationProperties.GetName(cup));
         Assert.StartsWith("Keeping this computer awake.", ToolTip.GetTip(cup) as string, StringComparison.Ordinal);
 
-        // Its menu chooses when: only while Claude has work, which this tab has none of.
+        // Its menu chooses when: only while an agent has work, which this tab has none of.
         var menu = Assert.IsType<ContextMenu>(cup.ContextMenu);
         menu.Open(cup);
         UiText.Settle(window);
-        // In sections: the timed messages (DESIGN.md §18), none yet, then keeping awake, then what happens when Claude is done.
-        Assert.Equal(["Timed messages", "Keep awake", "When Claude is done"], menu.Items.OfType<MenuItem>().Where(i => i.Classes.Contains("menusection")).Select(i => i.Header as string));
+        // In sections: the timed messages (DESIGN.md §18), none yet, then keeping awake, then what happens when the agents are done.
+        Assert.Equal(["Timed messages", "Keep awake", "When the agents are done"], menu.Items.OfType<MenuItem>().Where(i => i.Classes.Contains("menusection")).Select(i => i.Header as string));
         var items = menu.Items.OfType<MenuItem>().Where(i => !i.Classes.Contains("menusection")).ToArray();
-        Assert.Equal(["Add a timed message…", "Only while Claude has work to finish", "Whenever Deventry is running", "Shut down", "Sleep", "Keep-awake settings…", "Timed messages settings…"],
+        Assert.Equal(["Add a timed message…", "Only while an agent has work to finish", "Whenever Deventry is running", "Shut down", "Sleep", "Keep-awake settings…", "Timed messages settings…"],
             items.Select(i => i.Header as string));
         Assert.Equal([false, false, true, false, false, false, false], items.Select(i => i.IsChecked));
         Assert.All(items[3..5], i => Assert.Equal(MenuItemToggleType.CheckBox, i.ToggleType));
@@ -294,7 +295,7 @@ public class MainWindowTests
     }
 
     [AvaloniaFact]
-    public async Task When_Claude_is_done_its_bar_says_what_it_waits_for_then_counts_down_with_Cancel()
+    public async Task When_the_agents_are_done_its_bar_says_what_it_waits_for_then_counts_down_with_Cancel()
     {
         await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
         var tab = await h.OpenTabAsync();
@@ -315,7 +316,7 @@ public class MainWindowTests
         // Waiting, quietly.
         Assert.True(bar.IsEffectivelyVisible);
         Assert.Contains("info", bar.Classes);
-        Assert.Equal("Shuts down once Claude is done: waiting for 1 tab working.", Text(bar));
+        Assert.Equal("Shuts down once the agents are done: waiting for 1 tab working.", Text(bar));
         Assert.Equal(["Cancel"], VisibleButtons(bar));
 
         h.Transport.EmitTurn();
@@ -323,7 +324,7 @@ public class MainWindowTests
 
         // Counting down, as a caution, with the way to go now.
         Assert.DoesNotContain("info", bar.Classes);
-        Assert.Equal("Shutting down in 60 seconds. Claude is done.", Text(bar));
+        Assert.Equal("Shutting down in 60 seconds. The agents are done.", Text(bar));
         Assert.Equal(["Shut down now", "Cancel"], VisibleButtons(bar));
 
         var cancel = bar.GetVisualDescendants().OfType<Button>().Single(b => b is { IsEffectivelyVisible: true, Content: "Cancel" });
@@ -444,6 +445,29 @@ public class MainWindowTests
     }
 
     /// <summary>
+    /// An agent without limits to draw, such as Copilot before Deventry has its quotas, says why in the header in place
+    /// of its meters, and has no charts for the chevron to open (DESIGN.md §6, "Each agent's usage").
+    /// </summary>
+    [AvaloniaFact]
+    public async Task An_agent_without_meters_says_why_in_the_header()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        using var usage = new UsageViewModel(h.Services, tracker);
+        usage.ShowAgent(Core.Agents.CopilotAgent.Instance);
+        var main = new MainWindowViewModel(h.Services) { CurrentPage = h.Shell, Usage = usage };
+        var window = new MainWindow { DataContext = main, Width = 2400, Height = 800 };
+        window.Show();
+        UiText.Settle(window);
+
+        var status = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "UsageStatusLine");
+        Assert.True(status.IsEffectivelyVisible);
+        Assert.Contains("Find and sign in", status.Text, StringComparison.Ordinal);
+        Assert.False(window.GetVisualDescendants().OfType<UsageMetersPanel>().Single(p => p.Name == "FullMeters").IsVisible);
+        Assert.False(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "UsageDetailsToggle").IsVisible);
+    }
+
+    /// <summary>
     /// As the window narrows, the header leaves out the trendline, then the session's countdown, then the weekly meters,
     /// and last narrows the session's bar, rather than cutting the meters off: the session's meter always shows, whole,
     /// before the chevron (DESIGN.md §6, "Header meters"). The compact header leaves out its weekly meters.
@@ -471,9 +495,11 @@ public class MainWindowTests
         window.Show();
         UiText.Settle(window);
         var panel = window.GetVisualDescendants().OfType<UsageMetersPanel>().Single(p => p.Name == "FullMeters");
-        var (email, accountIcon) = (window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "AccountName"),
-            window.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.Name == "AccountIcon"));
-        Assert.True(email.IsVisible && !accountIcon.IsVisible);
+        var account = window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Account");
+        var (accountName, accountIcon) = (account.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "AccountName"),
+            account.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.Classes.Contains("accountpersonicon")));
+        Assert.Equal("Claude", accountName.Text);
+        Assert.True(accountName.IsVisible && accountIcon.IsVisible);
         Control Part(string name) => panel.Children.Single(c => c.Name == name);
         var (session, countdown, trend, weekly) = (Part("SessionBar"), Part("SessionReset"), Part("Sparkline"), Part("WeeklyMeters"));
         var chevron = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "UsageDetailsToggle");
@@ -491,11 +517,11 @@ public class MainWindowTests
             }
             Assert.False(UsageMetersPanel.GetIsLeftOut(session));
             Assert.True(Right(panel) <= chevron.TranslatePoint(default, window)!.Value.X + 0.5, $"At {at}, the meters run past the chevron");
-            // The header's end folds, the plan going and the email becoming its icon, before the weekly meters go; and
-            // while it's folded, the trendline and the countdown stay out.
+            // The header's end folds, the plan going before the weekly meters go; the agent name and person icon stay.
+            // While it's folded, the trendline and the countdown stay out.
             Assert.True(!UsageMetersPanel.GetIsLeftOut(weekly) || main.IsHeaderNarrow, $"At {at}, the weekly meters went before the header's end folded");
-            Assert.Equal(main.IsHeaderNarrow, !email.IsVisible);
-            Assert.Equal(main.IsHeaderNarrow, accountIcon.IsVisible);
+            Assert.True(accountName.IsVisible);
+            Assert.True(accountIcon.IsVisible);
             Assert.True(!main.IsHeaderNarrow || (UsageMetersPanel.GetIsLeftOut(trend) && UsageMetersPanel.GetIsLeftOut(countdown)));
         }
 
@@ -540,7 +566,7 @@ public class MainWindowTests
         Assert.Equal(seen[0], Shown());
         Assert.Equal(160, bar.Bounds.Width);
         Assert.False(main.IsHeaderNarrow);
-        Assert.True(email.IsVisible);
+        Assert.True(accountName.IsVisible);
 
         // Compact, the weekly meters go before the session's.
         h.Services.Settings.Usage.CompactHeader = true;

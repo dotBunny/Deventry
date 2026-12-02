@@ -1,5 +1,7 @@
 using Deventry.App.Conversation;
+using Deventry.App.Services;
 using Deventry.Core;
+using Deventry.Core.Agents;
 using Deventry.Core.Sessions;
 using Deventry.Core.Settings;
 
@@ -24,6 +26,8 @@ internal sealed class FolderProjectToolsHost(ShellViewModel shell, TabGroupViewM
     public TabState State => _state;
 
     public IAgentSession? Session => null;
+
+    public IAgentType Agent => AgentsService.Find(null);
 
     public string FolderName => Formats.FolderName(group.Folder);
 

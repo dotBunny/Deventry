@@ -241,12 +241,14 @@ public partial class MainWindow : Window
         tracker.TurnRecorded += OnTurnRecorded;
         tracker.SamplesImported += panel.Refresh;
         tracker.TurnsImported += OnTurnsImported;
+        tracker.AgentReadingRecorded += panel.OnAgentReadingRecorded;
         _usageWindow = new UsageWindow { DataContext = panel };
         _usageWindow.Closed += (_, _) =>
         {
             tracker.TurnRecorded -= OnTurnRecorded;
             tracker.SamplesImported -= panel.Refresh;
             tracker.TurnsImported -= OnTurnsImported;
+            tracker.AgentReadingRecorded -= panel.OnAgentReadingRecorded;
             panel.Dispose();
             _usageWindow = null;
         };
@@ -267,6 +269,14 @@ public partial class MainWindow : Window
     /// <summary>An entry of the remote clients' menu was picked: the menu closes, as a menu does, once its command has run.</summary>
     private void OnRemoteClientsEntryClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
         Avalonia.Threading.Dispatcher.UIThread.Post(() => RemoteClientsIndicator.Flyout?.Hide());
+
+    /// <summary>Another agent's status was picked from the Status button's menu: its page opens and the menu closes.</summary>
+    private void OnServiceStatusEntryClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            ServiceStatusMore.Flyout?.Hide();
+            ServiceStatusAll.Flyout?.Hide();
+        });
 
     /// <summary>The timed messages' section of the cup's menu, as it was last made.</summary>
     private readonly List<object> _timedMenuItems = [];

@@ -18,6 +18,7 @@ set "PROJECT=%~dp0src\Deventry.App\Deventry.App.csproj"
 rem dotnet reads global.json from the folder it runs in, so it runs in the checkout. Deventry starts in the folder
 rem this was run from, so a relative --folder means what it did there.
 pushd "%~dp0" || exit /b 1
+if not defined DEVENTRY_HOME if not defined CLAUDETTE_HOME if exist ".git" call :profile || goto :failed
 set "DOTNET="
 set "FOUND="
 if defined DOTNET_ROOT call :try "%DOTNET_ROOT%\dotnet.exe"
@@ -40,6 +41,18 @@ rem when it's only in %USERPROFILE%\.dotnet.
 for %%d in ("%DOTNET%") do set "DOTNET_ROOT=%%~dpd"
 set "DOTNET_ROOT=%DOTNET_ROOT:~0,-1%"
 start "" "%APP%" %*
+exit /b 0
+
+:profile
+git rev-parse --verify HEAD >nul || exit /b 1
+for /f "delims=" %%b in ('git rev-parse --symbolic-full-name HEAD') do (
+    if "%%b"=="refs/heads/main" exit /b 0
+    if "%%b"=="refs/heads/dev" exit /b 0
+)
+rem Hash the checkout and ref, without expanding a branch name as batch syntax.
+for /f "delims=" %%h in ('git rev-parse --show-toplevel --symbolic-full-name HEAD ^| git hash-object --stdin') do set "DEVENTRY_HOME=%LOCALAPPDATA%\Deventry-Branches\%%h"
+if not defined DEVENTRY_HOME exit /b 1
+echo Development profile: "%DEVENTRY_HOME%"
 exit /b 0
 
 :try

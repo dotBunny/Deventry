@@ -14,6 +14,7 @@ namespace Deventry.App.ViewModels;
 public sealed partial class MainWindowViewModel(AppServices services, string? initialFolder = null) : ViewModelBase, IAsyncDisposable, IRestartHost
 {
     private ShellViewModel? _shell;
+    private bool _claudeEnabled;
 
     [ObservableProperty]
     public partial ViewModelBase CurrentPage { get; set; } = new BusyViewModel("Starting…");
@@ -22,6 +23,7 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     partial void OnCurrentPageChanged(ViewModelBase oldValue, ViewModelBase newValue)
     {
         (oldValue switch { SetupViewModel setup => setup.Codex, SignInViewModel signIn => signIn.Codex, _ => null })?.Dispose();
+        (oldValue switch { SetupViewModel setup => setup.Copilot, SignInViewModel signIn => signIn.Copilot, _ => null })?.Dispose();
     }
 
     /// <summary>The account menu, the sign-in banner and its dialog, and signing out (DESIGN.md §11).</summary>
@@ -30,16 +32,30 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>Codex's account, which the header shows in place of Claude Code's while a Codex tab is selected (DESIGN.md §18).</summary>
     public CodexAccountViewModel CodexAccount { get; } = new(services);
 
+    /// <summary>GitHub Copilot's account, which the header shows in place of Claude Code's while a Copilot tab is selected (DESIGN.md §18).</summary>
+    public CopilotAccountViewModel CopilotAccount { get; } = new(services);
+
     /// <summary>The selected tab is a Codex tab: the header names Codex's account rather than Claude Code's.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsClaudeAccount))]
     public partial bool ShowsCodexAccount { get; private set; }
 
-    /// <summary>The header names Claude Code's account: it's known, and the selected tab isn't a Codex tab.</summary>
-    public bool ShowsClaudeAccount => Account.Status is not null && !ShowsCodexAccount;
+    /// <summary>The selected tab is a Copilot tab: the header names Copilot's account rather than Claude Code's.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsClaudeAccount))]
+    public partial bool ShowsCopilotAccount { get; private set; }
 
-    /// <summary>Claude's service status: the header's dot and the banner (DESIGN.md §18, "Service status").</summary>
-    public ServiceStatusViewModel ServiceStatus { get; } = new(services);
+    /// <summary>The header names Claude Code's account: it's known, and the selected tab isn't another agent's.</summary>
+    public bool ShowsClaudeAccount => services.Settings.Agents.ClaudeCode && Account.Status is not null && !ShowsCodexAccount && !ShowsCopilotAccount;
+
+    /// <summary>
+    /// The sidebar shows every agent's tabs: the Status button checks every agent's service. The usage header still
+    /// follows the selected tab's agent. Unless one agent alone can start, when the Status button is that agent's.
+    /// </summary>
+    public bool ShowsAllAgentUsage => _shell is { AgentFilter.Agent: null, AvailableAgents.Count: not 1 };
+
+    /// <summary>Each agent's service status: the header's Status button and the banner (DESIGN.md §18, "Service status").</summary>
+    public ServiceStatusesViewModel ServiceStatus { get; } = new(services);
 
     /// <summary>The header's remote clients icon, beside the cup (DESIGN.md §18, "Remote clients").</summary>
     public RemoteClientsIndicatorViewModel RemoteClients { get; } = new(services);
@@ -50,7 +66,7 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>The timed messages, for the cup's clock and menu (DESIGN.md §18, "Timed messages").</summary>
     public TimedMessagesService TimedMessages { get; } = services.TimedMessages;
 
-    /// <summary>The cup's <b>When Claude is done</b>, and its banner (DESIGN.md §9, "When Claude is done").</summary>
+    /// <summary>The cup's <b>When the agents are done</b>, and its banner (DESIGN.md §9, "When the agents are done").</summary>
     public WhenDoneService WhenDone { get; } = services.WhenDone;
 
     /// <summary>The signed-in email and plan, or null when signed out.</summary>
@@ -179,11 +195,16 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
 
     public Task StartAsync()
     {
+        _claudeEnabled = services.Settings.Agents.ClaudeCode;
+        services.SettingsChanged += OnEnabledAgentsChanged;
         services.Notifications.Activated += OnNotificationActivated;
-        // Claude is done and the minute is up: Deventry closes as from its window, then shuts the computer down.
+        // The agents are done and the minute is up: Deventry closes as from its window, then shuts the computer down.
         services.WhenDone.CloseRequested += OnWhenDoneClose;
         // From launch, before Claude Code is found or signed in: an incident can be why those fail.
-        services.ServiceStatus.Start();
+        foreach (var status in services.ServiceStatuses)
+        {
+            status.Start();
+        }
         Account.CheckSignIn = CheckSignInAsync;
         services.ClaudeEnvironmentTokenChanged += Account.OnEnvironmentTokenChanged;
         // Signed out from the account menu or Settings: the tabs wait for the next sign-in (DESIGN.md §11), and the
@@ -206,7 +227,17 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
 
     private async Task CheckInstallAsync(string? path)
     {
-        CurrentPage = new BusyViewModel("Looking for Claude Code…");
+        if (!services.Settings.Agents.ClaudeCode)
+        {
+            _ = services.LocateCodexAsync();
+            _ = services.LocateCopilotAsync();
+            await OpenShellAsync(new AuthStatus(false, null, null, null, null, null, null, null));
+            return;
+        }
+        if (_shell is null)
+        {
+            CurrentPage = new BusyViewModel("Looking for Claude Code…");
+        }
         var result = await services.Locator.LocateAsync(path);
         if (result.Install is { } found && services.State.UpdateClaudeOnNextLaunch)
         {
@@ -229,8 +260,17 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
                 : null;
             // Codex, the second agent, is offered beside it (DESIGN.md §18, "Installing and signing in").
             _ = services.LocateCodexAsync();
+            _ = services.LocateCopilotAsync();
+            if (_shell is not null)
+            {
+                // Claude Code turned back on while the other agents' tabs are open: they stay, rather than the setup
+                // screen taking the window, and Settings is where it's set up.
+                _shell.Notify("Claude Code isn't set up", result.Detail ?? "Install it, or point Deventry at it, in Settings → Agents → Claude Code.");
+                return;
+            }
             CurrentPage = new SetupViewModel(result, services.Platform, CheckInstallAsync, update, () => CheckInstallAsync(path), install, new Demo.DemoStarter(services),
-                new CodexSetupViewModel(services));
+                services.Settings.Agents.Codex ? new CodexSetupViewModel(services) : null,
+                services.Settings.Agents.Copilot ? new CopilotSetupViewModel(services) : null);
             return;
         }
         if (path != services.Settings.ClaudeCode.ClaudePath)
@@ -243,12 +283,23 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         services.UseInstall(result.Install!);
         // Codex, the second agent, is looked for alongside, without holding up the window (DESIGN.md §18).
         _ = services.LocateCodexAsync();
+        _ = services.LocateCopilotAsync();
         if (_launchUpdate is { } launchUpdate)
         {
             services.ClaudeUpdates!.RecordLaunchUpdate(launchUpdate);
             _launchUpdate = null;
         }
         await CheckSignInAsync();
+    }
+
+    private void OnEnabledAgentsChanged(object? sender, EventArgs e)
+    {
+        var wasEnabled = _claudeEnabled;
+        _claudeEnabled = services.Settings.Agents.ClaudeCode;
+        if (_claudeEnabled && !wasEnabled && services.Sessions is null)
+        {
+            _ = CheckInstallAsync(services.Settings.ClaudeCode.ClaudePath);
+        }
     }
 
     /// <summary>
@@ -325,7 +376,13 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
             }
             else
             {
-                CurrentPage = new SignInViewModel(services, CheckSignInAsync) { Error = message, Codex = new CodexSetupViewModel(services), LocalAccount = new LocalAccountOfferViewModel(services, CheckSignInAsync) };
+                CurrentPage = new SignInViewModel(services, CheckSignInAsync)
+                {
+                    Error = message,
+                    Codex = services.Settings.Agents.Codex ? new CodexSetupViewModel(services) : null,
+                    Copilot = services.Settings.Agents.Copilot ? new CopilotSetupViewModel(services) : null,
+                    LocalAccount = new LocalAccountOfferViewModel(services, CheckSignInAsync),
+                };
             }
             return;
         }
@@ -346,11 +403,21 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
             }
             else
             {
-                CurrentPage = new SignInViewModel(services, CheckSignInAsync) { Codex = new CodexSetupViewModel(services), LocalAccount = new LocalAccountOfferViewModel(services, CheckSignInAsync) };
+                CurrentPage = new SignInViewModel(services, CheckSignInAsync)
+                {
+                    Codex = services.Settings.Agents.Codex ? new CodexSetupViewModel(services) : null,
+                    Copilot = services.Settings.Agents.Copilot ? new CopilotSetupViewModel(services) : null,
+                    LocalAccount = new LocalAccountOfferViewModel(services, CheckSignInAsync),
+                };
             }
             return;
         }
 
+        await OpenShellAsync(status);
+    }
+
+    private async Task OpenShellAsync(AuthStatus status)
+    {
         if (status.LoggedIn)
         {
             Account.OnSignedIn(status);
@@ -360,7 +427,10 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         services.ClaudeConfigDirectory = status.ConfigDirectory
             ?? (status.ProjectsDirectory is { } projects ? Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(projects)) : null);
         // Claude Code's prefersReducedMotion is in its config folder, now known (DESIGN.md §3, "Accessibility").
-        _ = services.ReadMotionPreferencesAsync();
+        if (services.Settings.Agents.ClaudeCode)
+        {
+            _ = services.ReadMotionPreferencesAsync();
+        }
         if (_shell is null)
         {
             _shell = new ShellViewModel(services, ShowSignIn);
@@ -373,11 +443,9 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
                     Spend?.Show(_shell.SelectedAccount);
                 }
                 // And the selected tab's agent: its plan and its account (DESIGN.md §18).
-                if (e.PropertyName is nameof(ShellViewModel.SelectedAgent) or nameof(ShellViewModel.HasSeveralAgents))
+                if (e.PropertyName is nameof(ShellViewModel.SelectedAgent) or nameof(ShellViewModel.HasSeveralAgents) or nameof(ShellViewModel.AvailableAgents))
                 {
-                    Usage?.ShowAgent(_shell.SelectedAgent);
-                    Usage?.HasSeveralAgents = _shell.HasSeveralAgents;
-                    ShowsCodexAccount = _shell.SelectedAgent.Kind == Core.Agents.AgentKinds.Codex;
+                    ShowShellAgent(_shell);
                 }
             };
             OnPropertyChanged(nameof(Shell));
@@ -395,7 +463,8 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
                 _shell.Restore(initialFolder);
             }
             // Plan usage is asked for once Claude Code is signed in.
-            StartUsage(poll: status.LoggedIn);
+            StartUsage(poll: status.LoggedIn && services.Settings.Agents.ClaudeCode);
+            ShowShellAgent(_shell);
             // The tabs are up: a remote client Settings turns on can reach them (DESIGN.md §18, "Remote clients").
             services.RemoteClients.Start(_shell);
             StartUpdateChecks(_shell);
@@ -411,6 +480,18 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
             services.Usage?.Start();
             await _shell.OnSignedInAgainAsync();
         }
+    }
+
+    private void ShowShellAgent(ShellViewModel shell)
+    {
+        Usage?.ShowAgent(shell.SelectedAgent);
+        Usage?.HasSeveralAgents = shell.HasSeveralAgents;
+        ServiceStatus.ShowAgent(shell.SelectedAgent.Kind, ShowsAllAgentUsage);
+        ShowsCodexAccount = shell.SelectedAgent.Kind == Core.Agents.AgentKinds.Codex;
+        ShowsCopilotAccount = shell.SelectedAgent.Kind == Core.Agents.AgentKinds.Copilot;
+        OnPropertyChanged(nameof(ShowsAllAgentUsage));
+        // Turning Claude Code off in Settings changes the agents that can start, and its account goes from the header.
+        OnPropertyChanged(nameof(ShowsClaudeAccount));
     }
 
     /// <summary>Starts plan usage tracking and the header. A failure here never stops the tabs from working.</summary>
@@ -703,9 +784,11 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
             closing?.Advance();
         }
         services.Notifications.Activated -= OnNotificationActivated;
+        services.SettingsChanged -= OnEnabledAgentsChanged;
         services.WhenDone.CloseRequested -= OnWhenDoneClose;
         services.ClaudeEnvironmentTokenChanged -= Account.OnEnvironmentTokenChanged;
         ServiceStatus.Dispose();
+        CopilotAccount.Dispose();
         RemoteClients.Dispose();
         Usage?.Dispose();
         Spend?.Dispose();

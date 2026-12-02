@@ -89,6 +89,18 @@ public sealed record TurnRecord(
     public int? Index { get; init; }
 
     /// <summary>
+    /// The agent that ran the turn, by its kind (<see cref="Deventry.Core.Agents.AgentKinds"/>, DESIGN.md §6, "Each agent's
+    /// usage"); null for Claude Code, as every turn recorded before it was kept.
+    /// </summary>
+    public string? Agent { get; init; }
+
+    /// <summary>
+    /// Whether the turn counts toward Claude's plan limits: Claude Code's, on the Default account. Codex's and Copilot's
+    /// have no account either, and count toward their own.
+    /// </summary>
+    public bool UsesPlan => Account is null && UsageAgents.IsClaudeCode(Agent);
+
+    /// <summary>
     /// One record per model a turn used, from its share of the result's running totals (<see cref="TurnCompleted.Usage"/>),
     /// as <c>TokenTotals.Add</c> counts it.
     /// </summary>
@@ -244,6 +256,31 @@ public sealed record AccountTokenSum(string? Account, long Input, long Output, l
 
     /// <summary>The machine that shared these turns; null for this machine's.</summary>
     public string? Machine { get; init; }
+}
+
+/// <summary>An agent's tokens over a period, every machine's together (DESIGN.md §6, "Each agent's usage").</summary>
+/// <param name="Agent">The agent's kind (<see cref="Deventry.Core.Agents.AgentKinds"/>): Claude Code's for turns recorded before agents were kept.</param>
+/// <param name="CostUsd">What the agent reported its turns cost; Codex and Copilot report none.</param>
+/// <param name="Turns">Turns, not records: a turn that used two models counts once.</param>
+public sealed record AgentTokenSum(string Agent, long Input, long Output, long CacheWrite, long CacheRead, double CostUsd, int Turns)
+{
+    public long Total => Input + Output + CacheWrite + CacheRead;
+}
+
+/// <summary>How the usage history names the agent that ran a turn (DESIGN.md §6, "Usage history").</summary>
+public static class UsageAgents
+{
+    /// <summary>
+    /// What the history stores for <paramref name="kind"/>: null for Claude Code, so its turns are stored as every turn
+    /// before agents were kept is, and the kind for the others.
+    /// </summary>
+    public static string? Stored(string? kind) => IsClaudeCode(kind) ? null : kind;
+
+    /// <summary>Whether a turn stored with <paramref name="agent"/> is Claude Code's.</summary>
+    public static bool IsClaudeCode(string? agent) => agent is null or Deventry.Core.Agents.AgentKinds.ClaudeCode;
+
+    /// <summary>The kind a turn stored with <paramref name="agent"/> was run by.</summary>
+    public static string KindOf(string? agent) => agent ?? Deventry.Core.Agents.AgentKinds.ClaudeCode;
 }
 
 /// <summary>A plan window of the usage history: the 5-hour session or the week across all models.</summary>

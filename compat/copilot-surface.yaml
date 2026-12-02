@@ -1,0 +1,266 @@
+# What Deventry relies on from GitHub Copilot CLI and ACP (DESIGN.md, "GitHub Copilot CLI, through ACP").
+#
+# The ACP protocol and CLI arguments are tracked here; unlike Claude Code and Codex, no real Copilot CLI version has
+# been recorded yet. Tests use a scripted transport, not a real CLI or account.
+#
+# Fields follow compat/codex-surface.yaml: id, kind, status, usedIn, docs, test, fallback.
+
+items:
+  - id: "copilot --acp --stdio --no-auto-update"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSessionFactory.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server
+    fallback: "If the ACP server flags change, stop starting the session and report the CLI output; do not silently fall back to an interactive CLI."
+  - id: "COPILOT_AUTO_UPDATE=false"
+    kind: env
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSessionFactory.cs, src/Deventry.Core/Auth/CopilotAuth.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
+    fallback: "Deventry also passes --no-auto-update to the ACP process; retain that explicit flag if this variable stops disabling updates."
+  - id: "COPILOT_HOME"
+    kind: env
+    status: documented
+    usedIn: src/Deventry.App/App.axaml.cs, src/Deventry.Core/Copilot/CopilotSessionFactory.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
+    fallback: "Use the CLI's default ~/.copilot only when COPILOT_HOME is unset."
+  - id: "COPILOT_CUSTOM_INSTRUCTIONS_DIRS"
+    kind: env
+    status: documented
+    usedIn: src/Deventry.App/ViewModels/TabViewModel.Copilot.cs, src/Deventry.Core/Copilot/CopilotInstructions.cs, src/Deventry.Core/Copilot/CopilotOutputStyles.cs
+    docs: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+    test: CopilotTabTests
+    fallback: "If the variable is rejected or changes format, omit only Deventry's added directory and report that the tab's project instructions and output style weren't supplied."
+  - id: "copilot login --web-flow"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs
+    docs: https://docs.github.com/en/copilot/reference/cli-command-reference
+    test: CopilotAuthTests
+    fallback: "Report failure without displaying the OAuth URL or login transcript; the user can sign in through Copilot CLI directly."
+  - id: "copilot login --host <https://host>"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotAuthTests
+    fallback: "If --host is rejected, report the sign-in failure; the user can sign in with copilot login in a terminal."
+  - id: "COPILOT_GH_HOST"
+    kind: env
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotAccountTypes.cs, src/Deventry.Core/Auth/CopilotAuth.cs, src/Deventry.App/ViewModels/TabViewModel.Copilot.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
+    test: CopilotAuthTests
+    fallback: "Set only for a GitHub Enterprise account; GitHub accounts leave the user's own GH_HOST in effect."
+  - id: "copilot --auto-tier <id>"
+    kind: flag
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSessionFactory.cs, src/Deventry.App/ViewModels/TabViewModel.Copilot.cs
+    test: CopilotSessionTests
+    fallback: "Passed at every start, resumes included, while a tier is chosen in Settings or the tab's Routing menu; Copilot reads it only when it starts and ignores it unless the model is Auto. If it's rejected, the tab reports the start failure; choosing Default routing starts without it."
+  - id: "copilot --headless --stdio --no-auto-update: auth.getStatus, models.list, account.logoutCurrent"
+    kind: control
+    status: undocumented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs, src/Deventry.App/ViewModels/CopilotAccountViewModel.cs
+    docs: https://github.com/github/copilot-sdk/blob/main/nodejs/src/client.ts
+    test: CopilotAuthTests
+    fallback: "If isAuthenticated or models (id, name, policy.state) cannot be read, report the error and keep the picker disabled. login, host and authType (user, env, gh-cli) are optional: without authType the header's account menu doesn't say where the sign-in came from. auth.getStatus says no plan, so the menu names none. auto.tiers (id, displayName, fusionTier, status.enabled, status.pickerVisible) empty the Auto routing picker when missing. account.logoutCurrent's 'not managed by Copilot' error means GitHub CLI or GH_TOKEN signed in. Never inspect credentials or create a session to probe the account."
+  - id: "copilot --headless --stdio --no-auto-update: session.delete"
+    kind: control
+    status: undocumented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs
+    docs: https://github.com/github/copilot-sdk/blob/main/nodejs/src/client.ts
+    fallback: "Delete session… asks Copilot to delete its own session, never its files. 'Session file not found' is a session with nothing stored, so nothing to delete; any other error, such as 'currently in use by another process', is reported and nothing else of the session is deleted."
+  - id: "account.getQuota: quotaSnapshots[kind].{isUnlimitedEntitlement,entitlementRequests,usedRequests,remainingPercentage,resetDate}"
+    kind: control
+    status: undocumented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs, src/Deventry.Core/Copilot/CopilotQuota.cs
+    docs: https://github.com/github/copilot-sdk/blob/main/nodejs/src/generated/rpc.ts
+    test: CopilotAuthTests, UsageHeaderTests
+    fallback: "Experimental SDK endpoint, not ACP. Send no token or selection override; use the CLI's signed-in account and configured host. Unknown kinds remain readable labels, malformed snapshots are skipped, and missing/unsupported quotas show an unavailable message, never zero usage. No conversation or model request is made."
+  - id: "copilot version"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Core/Installation/CopilotLocator.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    fallback: "Report the failed version check without attempting an update."
+  - id: "copilot --reasoning-effort <level>"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSessionFactory.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotSessionTests
+    fallback: "Pass only a level reported for the selected model; if the CLI rejects it, report the start failure and leave the model's own default available."
+  - id: "copilot --excluded-tools task run_dynamic_workflow"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSessionFactory.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotTabTests
+    fallback: "Passed only while Subagents is Don't allow them, which Copilot's task tool has no permission request to refuse. Checked with Copilot CLI 1.0.117: the flag takes a list of names, a later flag still parses, and the excluded tools aren't offered to the model. The tool names, task and run_dynamic_workflow, are Copilot's own and undocumented; if they change, Copilot keeps its subagent tools and the note still tells it not to use them."
+  - id: "session/new, session/load: commands[].name; session/prompt /rename"
+    kind: control
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    test: CopilotSessionTests
+    fallback: "Send /rename only when the session advertises it; otherwise leave the tab's Deventry name unchanged."
+  - id: "Project Copilot configuration: .github/hooks/*.json, .github/copilot/settings.json, .github/copilot/settings.local.json, .claude/settings.json, .claude/settings.local.json, .mcp.json, .github/mcp.json, AGENTS.md, .github/copilot-instructions.md, .github/instructions, .github/agents, .github/skills"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotProjectConfiguration.cs
+    docs: https://docs.github.com/en/copilot/reference/hooks-reference, https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers, https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+    test: CopilotProjectConfigurationTests
+    fallback: "Read only the discovered project-local files to summarize relevant hooks, MCP servers and instruction sources before start; redact known credentials and let the user cancel. Unreadable files are reported without blocking the review."
+  - id: "copilot config model, copilot config fusionTier, copilot config autoTier"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotTabTests
+    fallback: "Exit 1 with no output is an unset preference. On other failures explain that preferences couldn't be checked, without blocking model selection. Never request the full configuration."
+  - id: "models.list: auto.defaultTier, tiers[].description, models[].{description,modelPickerCategory}, supportedReasoningEfforts, capabilities.limits.max_context_window_tokens, billing.{multiplier,discountPercent,tokenPrices}"
+    kind: control
+    status: undocumented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs, src/Deventry.Core/Copilot/CopilotModelCatalog.cs
+    docs: https://github.com/github/copilot-sdk/blob/main/nodejs/src/generated/rpc.ts
+    test: CopilotTabTests
+    fallback: "Missing optional metadata omits that detail. Without a reported tier or readable preferences, show the default as unavailable instead of naming a tier."
+  - id: "models.listTokenPriceUnits: units[].{modelId,unit}; billing.tokenPrices.{batchSize,maxPromptTokens,inputPrice,cacheReadPrice,outputPrice,longContext}"
+    kind: control
+    status: undocumented
+    usedIn: src/Deventry.Core/Auth/CopilotAuth.cs, src/Deventry.Core/Copilot/CopilotModelCatalog.cs
+    docs: https://github.com/github/copilot-sdk/blob/main/nodejs/src/generated/rpc.ts
+    test: CopilotTabTests
+    fallback: "Match units by model id. Hide prices with unknown units or batch sizes. Failure leaves the models selectable and their non-price details intact."
+  - id: "session/new, session/load: models.availableModels[]._meta.copilotUsage"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    fallback: "Show Copilot's usage label as supplied; omit it if the session doesn't report one."
+  - id: "session/new: models.{currentModelId,availableModels[].{modelId,name,description}}"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    test: CopilotTabTests
+    fallback: "A new session's currentModelId is the model Copilot chose without a preference, shown as the default; session/load's names the resumed session's model and never the default. Merge models listed twice by modelId. Without currentModelId, name no default and ask for a model rather than assuming auto."
+  - id: "initialize, initialized"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/initialization
+    test: CopilotSessionTests
+  - id: "session/new, session/load"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/session-setup
+    test: CopilotSessionTests
+  - id: "COPILOT_HOME/session-state/<id>/{events.jsonl,workspace.yaml}"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Core/History/CopilotHistory.cs
+    docs: https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/session-data
+    test: CopilotTabTests
+    fallback: "The CLI and desktop app share the documented local store. Read the journal's session.start/journal_link sessionId, context.cwd and branch, root user.message and assistant.message content; workspace name, summary, cwd and branch are optional. Prefer the workspace name for the title, then summary, then first prompt. Reply search reads assistant.message data.content without an agentId. Skip malformed records. Never write these files or open the account database."
+  - id: "initialize.agentCapabilities.loadSession; session/load replay via session/update"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs, src/Deventry.Core/Copilot/CopilotReplay.cs
+    docs: https://agentclientprotocol.com/protocol/session-setup
+    test: CopilotTabTests
+    fallback: "Join user_message_chunk, agent_message_chunk and agent_thought_chunk by role and optional messageId, interleaved with tool_call and tool_call_update, before the load response. An unsupported or rejected load is an error, never a new conversation."
+  - id: "session/prompt, session/cancel"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/session-prompt
+    test: CopilotSessionTests
+  - id: "session/set_mode, session/set_config_option"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/session-modes
+    test: CopilotSessionTests
+    fallback: "Offer only modes and config options advertised by the running session; surface a rejected update instead of pretending it took effect."
+  - id: "configOptions: model, reasoning_effort (options[].{value,name,description}, currentValue); session/update config_option_update"
+    kind: message
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/session-config-options
+    test: CopilotSessionTests
+    fallback: "The composer's effort menu lists reasoning_effort's options (or 'effort' when that's the id), except none, with their descriptions as tooltips. Without the option, the menu offers only Default; Settings still lists models.list's supportedReasoningEfforts for new tabs."
+  - id: "session/update"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/session-notifications
+    test: CopilotSessionTests
+    fallback: "Ignore unknown update kinds, count them for diagnostics, and keep reading later messages."
+  - id: "tool_call, tool_call_update: toolCallId, kind, title, status, locations[].path, content[] diff {path,oldText,newText}"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotToolCalls.cs, src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/tool-calls
+    test: CopilotToolCallsTests
+    fallback: "Classify by kind (read, edit, execute, fetch) and the first location when rawInput says nothing; a call none of them matches shows as Other under Copilot's title."
+  - id: "tool_call rawInput: {path,file_text} create, {path,old_str,new_str} edit, {path,view_range} view, {command,description} shell, {pattern,paths} grep/glob, {url} web_fetch, {description,prompt,agent_type,name} task, {shellId} read/stop shell; rawOutput.{message,code} on failure"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotToolCalls.cs, src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/tool-calls
+    test: CopilotToolCallsTests
+    fallback: "Seen with Copilot CLI 1.0.117 through a BYOK spike. If the keys change, ACP's kind, locations and diff content still classify most calls; a failed call without rawOutput.message shows no result text."
+  - id: "tool_call of an MCP server's tool: kind other, title <server>-<tool>; session/request_permission toolCall.title the tool's own title"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotToolCalls.cs, src/Deventry.Core/Copilot/CopilotSession.cs, src/Deventry.Core/Copilot/CopilotReplay.cs
+    docs: https://agentclientprotocol.com/protocol/tool-calls
+    test: CopilotToolCallsTests
+    fallback: "Seen with Copilot CLI 1.0.117 through a BYOK spike with an MCP server of its own, live and on session/load; ACP carries no server name. Match the title against the known servers' names first, then split a lowercase hyphenated title at its first hyphen once Copilot's own tools' input shapes have been tried. If the title's shape changes, the call shows as Other under Copilot's title."
+  - id: "MCP servers' names: COPILOT_HOME/mcp-config.json, .mcp.json and .github/mcp.json (mcpServers keys); built-in github-mcp-server and computer-use"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotProjectConfiguration.cs, src/Deventry.Core/Copilot/CopilotToolCalls.cs, src/Deventry.App/ViewModels/TabViewModel.Copilot.cs
+    docs: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers, https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
+    test: CopilotProjectConfigurationTests
+    fallback: "The files are documented; the built-in servers' names were read from Copilot CLI 1.0.117's package. Read once when the session starts, from the user environment's COPILOT_HOME or ~/.copilot; a plugin's servers aren't read. A server missing from them still gets an MCP tile when its name has no hyphen."
+  - id: "session/request_permission: toolCall.{toolCallId,title}, rawInput {fileName,diff} or {command,commands}"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs, src/Deventry.Core/Copilot/CopilotToolCalls.cs
+    docs: https://agentclientprotocol.com/protocol/permissions
+    test: CopilotSessionTests
+    fallback: "The card shows the earlier tool_call with the same toolCallId; without one, it classifies the request's own rawInput, then its title."
+  - id: "session/update _meta[\"github.com/copilot\"].agentId"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSubagents.cs, src/Deventry.Core/Copilot/CopilotSession.cs, src/Deventry.Core/Copilot/CopilotReplay.cs
+    test: CopilotSessionTests
+    fallback: "Seen with Copilot CLI 1.0.117. Without it, a subagent's replies and tool calls show in the main conversation, as if the main agent made them."
+  - id: "session/request_permission"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://agentclientprotocol.com/protocol/permissions
+    test: CopilotSessionTests
+    fallback: "If no supported allow or reject option is advertised, cancel the request rather than choosing an unadvertised option."
+  - id: "elicitation/create"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation
+    test: CopilotSessionTests
+    fallback: "Decline the request if Deventry isn't showing elicitation cards."
+  - id: "github.com/copilot/sessionEvent"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server
+    test: CopilotSessionTests
+    fallback: "Ignore events for other sessions; display usage only from a checkpoint for this session."
+  - id: "github.com/copilot/sessionEvent: subagent.started {toolCallId,executionMode}, subagent.completed, subagent.failed {toolCallId}; agentId"
+    kind: message
+    status: undocumented
+    usedIn: src/Deventry.Core/Copilot/CopilotSession.cs, src/Deventry.Core/Copilot/CopilotSubagents.cs
+    test: CopilotSessionTests
+    fallback: "Seen with Copilot CLI 1.0.117, requested in initialize's clientCapabilities._meta. Without them, a tagged update goes under the one task call still open; with several open, its calls show in the turn and its words are left out rather than shown as the reply."

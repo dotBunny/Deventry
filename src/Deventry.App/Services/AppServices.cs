@@ -6,6 +6,7 @@ using Deventry.Core.Agents;
 using Deventry.Core.Auth;
 using Deventry.Core.Claude;
 using Deventry.Core.Codex;
+using Deventry.Core.Copilot;
 using Deventry.Core.Composer;
 using Deventry.Core.Credentials;
 using Deventry.Core.Demo;
@@ -13,6 +14,7 @@ using Deventry.App.Editor;
 using Deventry.Core.Diffs;
 using Deventry.Core.Files;
 using Deventry.Core.Git;
+using Deventry.Core.History;
 using Deventry.Core.Installation;
 using Deventry.Core.LoginItems;
 using Deventry.Core.Power;
@@ -25,6 +27,7 @@ using Deventry.Core.Remote;
 using Deventry.Core.RemoteControl;
 using Deventry.Core.Sessions;
 using Deventry.Core.Settings;
+using Deventry.Core.Status;
 using Deventry.Core.TimedMessages;
 using Deventry.Core.Updates;
 using Deventry.Platform.Notifications;
@@ -58,6 +61,7 @@ public sealed class AppServices : IAsyncDisposable
     /// <summary>Asked to read while a read was under way: it reads again once that ends, as it may know more now.</summary>
     private int _readMotionAgain;
     private DateTimeOffset? _motionReadAt;
+    private (bool Codex, bool Copilot) _enabledOptionalAgents;
 
     /// <param name="processTrees">
     /// Tracks each <c>claude</c> process and everything it starts (DESIGN.md §4, "Process monitor"); the launcher must
@@ -101,7 +105,7 @@ public sealed class AppServices : IAsyncDisposable
     /// Wakes the computer for the next timed message (DESIGN.md §18, "Timed messages"). Null can't: tests.
     /// </param>
     /// <param name="computerPower">
-    /// Shuts the computer down or puts it to sleep once Claude is done (DESIGN.md §9, "When Claude is done"). Null can't:
+    /// Shuts the computer down or puts it to sleep once the agents are done (DESIGN.md §9, "When the agents are done"). Null can't:
     /// tests, and a demo.
     /// </param>
     /// <param name="demo">This Deventry is a demo (DESIGN.md §11, "Demo mode"); null for any other.</param>
@@ -149,10 +153,12 @@ public sealed class AppServices : IAsyncDisposable
         Platform = platform;
         Dispatcher = dispatcher;
         Loggers = loggerFactory ?? NullLoggerFactory.Instance;
+        CopilotHistory = new CopilotHistory(Loggers.CreateLogger("CopilotHistory"));
         ProcessTrees = processTrees;
         _settingsStore = new JsonFileStore<AppSettings>(paths.SettingsFile, Loggers.CreateLogger("Settings"));
         _stateStore = new JsonFileStore<AppState>(paths.StateFile, Loggers.CreateLogger("State"));
         Settings = _settingsStore.Load();
+        _enabledOptionalAgents = (Settings.Agents.Codex, Settings.Agents.Copilot);
         State = _stateStore.Load();
         if (State.MachineId is not { Length: > 0 })
         {
@@ -180,6 +186,9 @@ public sealed class AppServices : IAsyncDisposable
             ? Task.FromResult(new CodexLocateResult(new CodexInstall(path, Version.Parse(StandInCodex.Version)), null, null))
             : CodexLocator.LocateAsync(path);
         CodexInstallerFactory = () => new CodexInstaller(ToolOSExtensions.Current, Paths.UtilityDirectory, _launcher, Time, UserEnvironment.Probe, UserEnvironment);
+        CopilotLocator = new CopilotLocator(launcher, timeProvider, UserEnvironment);
+        CopilotUpdates = new CopilotUpdateService(this);
+        FindCopilot = path => CopilotLocator.LocateAsync(path);
         // Settings → Git → Path to git, read as each run starts (DESIGN.md §14).
         Git = new GitWorkingTree(launcher, timeProvider, environment: UserEnvironment, logger: Loggers.CreateLogger("Git")) { ConfiguredPath = () => Settings.Git.Path };
         MentionFolders = new MentionFolderReader(Git, timeProvider);
@@ -201,7 +210,9 @@ public sealed class AppServices : IAsyncDisposable
         Tickets = new TicketsService(this, credentials ?? new UnavailableCredentialStore());
         TimedMessages = new TimedMessagesService(this, wakeTimer ?? new NoWakeTimer());
         ProjectTools = new ProjectToolsService(this, systemProcesses, unrealRegistry ?? NoUnrealEngineRegistry.Instance, otherPrograms);
-        ServiceStatus = new ServiceStatusService(this);
+        ServiceStatuses = [.. StatusPage.All.Select(page => new ServiceStatusService(this, page))];
+        ServiceStatus = StatusFor(AgentKinds.ClaudeCode);
+        CopilotUsage = new CopilotUsageService(this);
         LiveSessions = new LiveSessionsService(this, systemProcesses);
         EditorLogs = new EditorLogService(this);
         UpdaterFactory = path => new ClaudeUpdater(path, Paths.UtilityDirectory, _launcher, Time, UserEnvironment.Probe,
@@ -210,6 +221,17 @@ public sealed class AppServices : IAsyncDisposable
             ClaudeVariables, UserEnvironment);
         SettingsChanged += (_, _) =>
         {
+            var enabled = (Settings.Agents.Codex, Settings.Agents.Copilot);
+            var previous = _enabledOptionalAgents;
+            _enabledOptionalAgents = enabled;
+            if (enabled.Codex && !previous.Codex)
+            {
+                _ = LocateCodexAsync();
+            }
+            if (enabled.Copilot && !previous.Copilot)
+            {
+                _ = LocateCopilotAsync();
+            }
             // Turning Use my login shell's environment on reads it now, if this run hasn't yet.
             UserEnvironment.Start();
             UpdateMotion();
@@ -218,10 +240,14 @@ public sealed class AppServices : IAsyncDisposable
             Mascot.OnSettingsChanged();
             Games.OnSettingsChanged();
             ClaudeUpdates?.OnSettingsChanged();
+            CopilotUpdates.OnSettingsChanged();
             Notifications.OnSettingsChanged();
             KeepAwake.OnSettingsChanged();
             RemoteClients.OnSettingsChanged();
-            ServiceStatus.OnSettingsChanged();
+            foreach (var status in ServiceStatuses)
+            {
+                status.OnSettingsChanged();
+            }
             Tips.Refresh();
         };
     }
@@ -410,7 +436,7 @@ public sealed class AppServices : IAsyncDisposable
     /// </summary>
     public KeepAwakeService KeepAwake { get; }
 
-    /// <summary>Shutting down or sleeping once Claude is done: the header cup's menu (DESIGN.md §9, "When Claude is done").</summary>
+    /// <summary>Shutting down or sleeping once the agents are done: the header cup's menu (DESIGN.md §9, "When the agents are done").</summary>
     public WhenDoneService WhenDone { get; }
 
     /// <summary>The timed messages, sent at their times while Deventry runs (DESIGN.md §18, "Timed messages").</summary>
@@ -420,10 +446,19 @@ public sealed class AppServices : IAsyncDisposable
     public ITrash Trash { get; }
 
     /// <summary>
-    /// Claude's service status from status.claude.com (DESIGN.md §18, "Service status"): the header's dot and the banner.
-    /// The window starts it at launch; tabs report API errors to it.
+    /// Claude's service status from status.claude.com (DESIGN.md §18, "Service status"), the first of
+    /// <see cref="ServiceStatuses"/>.
     /// </summary>
     public ServiceStatusService ServiceStatus { get; }
+
+    /// <summary>
+    /// Each agent's service status from its status page, in the order of <see cref="StatusPage.All"/>: the header's
+    /// Status button and the banner. The window starts them at launch; tabs report API errors to their agent's.
+    /// </summary>
+    public IReadOnlyList<ServiceStatusService> ServiceStatuses { get; }
+
+    /// <summary>The service status of an agent (<see cref="AgentKinds"/>); Claude Code's for one Deventry doesn't know.</summary>
+    public ServiceStatusService StatusFor(string? agentKind) => ServiceStatuses.FirstOrDefault(s => s.Page.AgentKind == agentKind) ?? ServiceStatuses[0];
 
     /// <summary>The Claude Code sessions running on this machine, and the names they're reached by (DESIGN.md §13).</summary>
     public LiveSessionsService LiveSessions { get; }
@@ -602,15 +637,163 @@ public sealed class AppServices : IAsyncDisposable
     /// <summary>What looking for Codex last found, for Settings → Agents → Codex.</summary>
     public CodexLocateResult? CodexFound { get; private set; }
 
+    public CopilotInstall? CopilotInstall { get; private set; }
+
+    public ICopilotSessionFactory? CopilotSessions { get; private set; }
+
+    public event Action? CopilotChanged;
+
+    public CopilotLocateResult? CopilotFound { get; private set; }
+
+    public CopilotLocator CopilotLocator { get; }
+
+    public CopilotUpdateService CopilotUpdates { get; }
+
+    public Func<string?, Task<CopilotLocateResult>> FindCopilot { get; set; }
+
+    private int _copilotLookup;
+
+    public async Task<CopilotLocateResult> LocateCopilotAsync()
+    {
+        if (!Settings.Agents.Copilot)
+        {
+            return new(null, CopilotInstallProblem.NotFound, "GitHub Copilot is disabled in Settings.");
+        }
+        var lookup = Interlocked.Increment(ref _copilotLookup);
+        var result = await FindCopilot(Settings.Copilot.CopilotPath).ConfigureAwait(false);
+        Dispatcher.Post(() =>
+        {
+            if (lookup != Volatile.Read(ref _copilotLookup) || !Settings.Agents.Copilot)
+            {
+                return;
+            }
+            CopilotFound = result;
+            if (result is { IsUsable: true, Install: { } install })
+            {
+                UseCopilotInstall(install);
+                CheckCopilotAccount(CopilotAuth!, lookup);
+            }
+            else
+            {
+                CopilotInstall = null;
+                CopilotAuth = null;
+                CopilotSessions = null;
+                CopilotUpdates.SetInstall(null);
+                UseCopilotAccount(null);
+            }
+            CopilotChanged?.Invoke();
+        });
+        return result;
+    }
+
+    public void UseCopilotInstall(CopilotInstall install)
+    {
+        CopilotInstall = install;
+        CopilotSessions = new CopilotSessionFactory(install.Path, _launcher, Time, Loggers, UserEnvironment);
+        CopilotAuth = new CopilotAuth(install.Path, _launcher, Time, UserEnvironment);
+        CopilotUpdates.SetInstall(install);
+        CopilotUpdates.Start();
+    }
+
+    public string? CopilotHome { get; set; }
+
+    internal CopilotHistory CopilotHistory { get; }
+
+    public CopilotAuth? CopilotAuth { get; private set; }
+
+    public CopilotUsageService CopilotUsage { get; }
+
+    /// <summary>
+    /// The account Copilot is signed in to, as Copilot last said it (<c>auth.getStatus</c>): from the check once it's found,
+    /// Settings, the setup screen, or a Copilot tab that started. The header's while a Copilot tab is selected (DESIGN.md
+    /// §18, "The header follows the selected tab's agent"). Null until one has said, and once Copilot isn't found.
+    /// </summary>
+    public CopilotAccountStatus? CopilotAccount { get; private set; }
+
+    /// <summary><see cref="CopilotAccount"/> changed (on the UI thread).</summary>
+    public event Action? CopilotAccountChanged;
+
+    /// <summary>Deventry is asking Copilot which account it's signed in to, for the header, since it was found.</summary>
+    public bool IsCheckingCopilotAccount { get; private set; }
+
+    // How many times Copilot has said its account, on the UI thread: a check at launch drops its answer once anything else has.
+    private int _copilotAccountSaid;
+
+    /// <summary>Copilot said its account, or isn't found (null): the header follows, on the UI thread.</summary>
+    internal void UseCopilotAccount(CopilotAccountStatus? account) => Dispatcher.Post(() => SetCopilotAccount(account));
+
+    private void SetCopilotAccount(CopilotAccountStatus? account)
+    {
+        ++_copilotAccountSaid;
+        // Who it's signed in as, not the record: its models are a list, which a record compares by reference.
+        if ((account?.SignedIn, account?.Login, account?.Host, account?.AuthType)
+            != (CopilotAccount?.SignedIn, CopilotAccount?.Login, CopilotAccount?.Host, CopilotAccount?.AuthType))
+        {
+            CopilotAccount = account;
+            CopilotAccountChanged?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Once Copilot is found, asks it in the background which account it's signed in to (<c>auth.getStatus</c>, without
+    /// its models), so the header names it from launch rather than once Settings opens or a Copilot tab starts (DESIGN.md
+    /// §18, "GitHub Copilot CLI, through ACP"). Only while the header doesn't know yet; what Settings or a tab says
+    /// meanwhile wins, and so does a newer lookup. On the UI thread.
+    /// </summary>
+    private void CheckCopilotAccount(CopilotAuth auth, int lookup)
+    {
+        var host = CopilotAccountTypes.Host(Settings.Copilot);
+        if (CopilotAccount is not null || IsCheckingCopilotAccount
+            || Settings.Copilot.AccountType == CopilotAccountTypes.Enterprise && host is null)
+        {
+            return;
+        }
+        var said = _copilotAccountSaid;
+        IsCheckingCopilotAccount = true;
+        CopilotAccountChanged?.Invoke();
+        _ = Task.Run(async () =>
+        {
+            CopilotAccountStatus? status = null;
+            try
+            {
+                status = await auth.GetAccountAsync(Paths.DataDirectory, includeModels: false, host).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception or InvalidDataException or JsonException)
+            {
+                Loggers.CreateLogger("Copilot").LogInformation(ex, "Couldn't check which account Copilot is signed in to.");
+            }
+            finally
+            {
+                Dispatcher.Post(() =>
+                {
+                    IsCheckingCopilotAccount = false;
+                    if (status is not null && said == _copilotAccountSaid && lookup == Volatile.Read(ref _copilotLookup) && Settings.Agents.Copilot)
+                    {
+                        SetCopilotAccount(status);
+                    }
+                    CopilotAccountChanged?.Invoke();
+                });
+            }
+        });
+    }
+
     /// <summary>
     /// Looks for Codex, as Settings → Agents → Codex names it or where it's installed. Found and usable, Codex tabs can
     /// start. Called at launch, and again from Settings and the setup screen.
     /// </summary>
     public async Task<CodexLocateResult> LocateCodexAsync()
     {
+        if (!Settings.Agents.Codex)
+        {
+            return new(null, CodexInstallProblem.NotFound, "Codex is disabled in Settings.");
+        }
         var result = await FindCodex(Settings.Codex.CodexPath).ConfigureAwait(false);
         Dispatcher.Post(() =>
         {
+            if (!Settings.Agents.Codex)
+            {
+                return;
+            }
             CodexFound = result;
             if (result is { IsUsable: true, Install: { } install })
             {
@@ -686,6 +869,12 @@ public sealed class AppServices : IAsyncDisposable
 
     /// <summary>For tests: Codex tabs' sessions come from <paramref name="factory"/> instead of a real <c>codex</c>.</summary>
     internal void UseCodexSessionFactory(ICodexSessionFactory factory) => CodexSessions = factory;
+
+    internal void UseCopilotSessionFactory(ICopilotSessionFactory factory)
+    {
+        CopilotSessions = factory;
+        CopilotChanged?.Invoke();
+    }
 
     public ClaudeAuth? Auth { get; private set; }
 
@@ -800,17 +989,31 @@ public sealed class AppServices : IAsyncDisposable
 
     /// <summary>
     /// Keeps the models a session of <paramref name="agent"/> offered (Claude Code's <c>initialize</c> reply, Codex's
-    /// <c>model/list</c>), for the model and effort lists in Settings and Tab settings, and the rows of tabs that haven't
-    /// started (DESIGN.md §14). Claude Code's own "default" entry isn't a model to pick.
+    /// <c>model/list</c>, Copilot's new or loaded session), for the model and effort lists in Settings and Tab settings,
+    /// and the rows of tabs that haven't started (DESIGN.md §14). Claude Code's own "default" entry isn't a model to pick.
     /// </summary>
     public void RememberModels(IAgentType agent, IReadOnlyList<ModelInfo>? models)
     {
         var offered = models?.Where(m => m.Value != "default").ToList() ?? [];
+        // A resumed Copilot session reports its own model, not the one a new session starts on: keep the one known.
+        if (!offered.Any(m => m.IsDefault) && KnownDefaultModel(agent) is { } known)
+        {
+            offered = [.. offered.Select(m => m.Value == known ? m with { IsDefault = true } : m)];
+        }
+        if (agent.Kind == AgentKinds.Copilot)
+        {
+            // ACP only says the levels of the model a session is on: keep the others' from Copilot's catalog.
+            offered = [.. WithKnownEfforts(agent, offered)];
+        }
         if (offered.Count > 0 && !offered.SequenceEqual(KnownModels(agent), ModelInfoComparer.Instance))
         {
             if (agent.Kind == AgentKinds.Codex)
             {
                 State.KnownCodexModels = offered;
+            }
+            else if (agent.Kind == AgentKinds.Copilot)
+            {
+                State.KnownCopilotModels = offered;
             }
             else
             {
@@ -822,7 +1025,132 @@ public sealed class AppServices : IAsyncDisposable
 
     /// <summary>The models <paramref name="agent"/> last offered on this machine (<see cref="RememberModels"/>).</summary>
     public IReadOnlyList<ModelInfo> KnownModels(IAgentType agent) =>
-        agent.Kind == AgentKinds.Codex ? State.KnownCodexModels : State.KnownModels;
+        agent.Kind switch
+        {
+            AgentKinds.Codex => State.KnownCodexModels,
+            AgentKinds.Copilot => State.KnownCopilotModels,
+            _ => State.KnownModels,
+        };
+
+    /// <summary>
+    /// The model <paramref name="agent"/> last said it starts a new session on, when it says (Codex and Copilot); null
+    /// when it never has.
+    /// </summary>
+    public string? KnownDefaultModel(IAgentType agent) => KnownModels(agent).FirstOrDefault(m => m.IsDefault)?.Value;
+
+    /// <summary>
+    /// <paramref name="models"/>, with the effort levels, default effort and description <paramref name="agent"/> last
+    /// gave each one that has none: a Copilot session only says those of the model it's on.
+    /// </summary>
+    public IReadOnlyList<ModelInfo> WithKnownEfforts(IAgentType agent, IReadOnlyList<ModelInfo> models)
+    {
+        var known = KnownModels(agent);
+        if (known.Count == 0)
+        {
+            return models;
+        }
+        return [.. models.Select(model => known.FirstOrDefault(k => k.Value == model.Value) is { } other ? WithDetails(model, other) : model)];
+    }
+
+    // The model as offered, with what it doesn't say taken from what's known of it.
+    private static ModelInfo WithDetails(ModelInfo model, ModelInfo known) => model with
+    {
+        SupportsEffort = model.SupportedEffortLevels.Count > 0 ? model.SupportsEffort : known.SupportsEffort,
+        SupportedEffortLevels = model.SupportedEffortLevels.Count > 0 ? model.SupportedEffortLevels : known.SupportedEffortLevels,
+        DefaultEffort = model.DefaultEffort ?? known.DefaultEffort,
+        Description = model.Description ?? known.Description,
+        UsageDetails = model.UsageDetails ?? known.UsageDetails,
+    };
+
+    private Task? _copilotCatalog;
+
+    /// <summary>
+    /// Once a run, asks Copilot for its catalog, in the background: the effort levels of the models a session isn't on,
+    /// and the Auto routing tiers, for a Copilot tab's menus (DESIGN.md §18, "GitHub Copilot CLI, through ACP"). Every
+    /// caller gets the same task, which ends once what it found is kept, on the UI thread.
+    /// </summary>
+    public Task LearnCopilotCatalogAsync(string workingDirectory, string? host)
+    {
+        if (CopilotAuth is not { } auth)
+        {
+            return Task.CompletedTask;
+        }
+        var learned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (Interlocked.CompareExchange(ref _copilotCatalog, learned.Task, null) is { } started)
+        {
+            return started;
+        }
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var status = await auth.GetAccountAsync(workingDirectory, includeModels: true, host).ConfigureAwait(false);
+                UseCopilotAccount(status);
+                Dispatcher.Post(() =>
+                {
+                    RememberCopilotCatalog(status);
+                    learned.TrySetResult();
+                });
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception or InvalidDataException or JsonException)
+            {
+                Loggers.CreateLogger("Copilot").LogInformation(ex, "Couldn't read Copilot's model catalog.");
+                learned.TrySetResult();
+            }
+        });
+        return learned.Task;
+    }
+
+    /// <summary>
+    /// Keeps what Copilot's catalog says of the models it offers and its Auto routing tiers (<c>models.list</c>), from
+    /// Settings or <see cref="LearnCopilotCatalogAsync"/>.
+    /// </summary>
+    public void RememberCopilotCatalog(CopilotAccountStatus status)
+    {
+        if (!status.SignedIn)
+        {
+            return;
+        }
+        var changed = false;
+        if (status.Models.Count > 0)
+        {
+            var known = State.KnownCopilotModels;
+            List<ModelInfo> models = known.Count == 0 ? [.. status.Models]
+                : [.. known.Select(model => status.Models.FirstOrDefault(m => m.Value == model.Value) is { } listed
+                    ? model with
+                    {
+                        SupportsEffort = listed.SupportedEffortLevels.Count > 0 ? listed.SupportsEffort : model.SupportsEffort,
+                        SupportedEffortLevels = listed.SupportedEffortLevels.Count > 0 ? listed.SupportedEffortLevels : model.SupportedEffortLevels,
+                        DefaultEffort = listed.DefaultEffort ?? model.DefaultEffort,
+                        Description = listed.Description ?? model.Description,
+                        UsageDetails = listed.UsageDetails ?? model.UsageDetails,
+                    }
+                    : model)];
+            if (!models.SequenceEqual(known, ModelInfoComparer.Instance))
+            {
+                State.KnownCopilotModels = models;
+                changed = true;
+            }
+        }
+        if (status.AutoTiers.Count > 0 && !status.AutoTiers.SequenceEqual(State.KnownCopilotTiers))
+        {
+            State.KnownCopilotTiers = [.. status.AutoTiers];
+            changed = true;
+        }
+        if ((status.Preferences?.Tier ?? status.DefaultTier) is { Length: > 0 } tier && tier != State.KnownCopilotDefaultTier)
+        {
+            State.KnownCopilotDefaultTier = tier;
+            changed = true;
+        }
+        if (changed)
+        {
+            SaveState();
+            CopilotCatalogChanged?.Invoke();
+        }
+    }
+
+    /// <summary>What Copilot's catalog says of its models or Auto's tiers changed (on the UI thread).</summary>
+    public event Action? CopilotCatalogChanged;
 
     /// <summary>For tests: sessions come from <paramref name="factory"/> instead of a real <c>claude</c>.</summary>
     internal void UseSessionFactory(IClaudeSessionFactory factory) => Sessions = factory;
@@ -960,7 +1288,10 @@ public sealed class AppServices : IAsyncDisposable
         TimedMessages.Dispose();
         WhenDone.Dispose();
         KeepAwake.Dispose();
-        ServiceStatus.Dispose();
+        foreach (var status in ServiceStatuses)
+        {
+            status.Dispose();
+        }
         LiveSessions.Dispose();
         EditorLogs.Dispose();
         // The servers Deventry started for Ollama and llama.cpp accounts: nothing else was using them.
@@ -970,6 +1301,8 @@ public sealed class AppServices : IAsyncDisposable
             await ClaudeUpdates.DisposeAsync();
             ClaudeUpdates = null;
         }
+        await CopilotUpdates.DisposeAsync();
+        await CopilotUsage.DisposeAsync();
         if (Usage is not null)
         {
             await Usage.DisposeAsync();
@@ -1038,7 +1371,8 @@ internal sealed class ModelInfoComparer : IEqualityComparer<ModelInfo>
     public bool Equals(ModelInfo? x, ModelInfo? y) =>
         ReferenceEquals(x, y) || x is not null && y is not null && x.Value == y.Value && x.DisplayName == y.DisplayName
             && x.SupportsEffort == y.SupportsEffort && x.SupportedEffortLevels.SequenceEqual(y.SupportedEffortLevels)
-            && x.IsDefault == y.IsDefault && x.DefaultEffort == y.DefaultEffort;
+            && x.IsDefault == y.IsDefault && x.DefaultEffort == y.DefaultEffort
+            && x.Description == y.Description && x.UsageDetails == y.UsageDetails;
 
     public int GetHashCode(ModelInfo obj) => HashCode.Combine(obj.Value, obj.DisplayName);
 }

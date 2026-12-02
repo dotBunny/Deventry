@@ -7,7 +7,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace Deventry.Platform.Tests.Power;
 
 /// <summary>
-/// Shutting the computer down and putting it to sleep once Claude is done (DESIGN.md §9, "When Claude is done"). What
+/// Shutting the computer down and putting it to sleep once the agents are done (DESIGN.md §9, "When the agents are done"). What
 /// Deventry runs goes through a fake launcher, and Windows' sleep is a stand-in: nothing here ever shuts a computer down
 /// or puts it to sleep.
 /// </summary>

@@ -119,6 +119,8 @@ foreach ($style in $Styles) {
 
             # The detailed usage header, down to its edge: just above the sidebar's first button.
             Set-Step 'the usage header'
+            Send-Click (Find-ByType $window 'ComboBox' 'Filter tabs by agent')
+            Invoke-ByText $window 'Claude Code'
             Invoke-ByText $window 'Expand the usage header'
             Start-Sleep -Seconds 3
             $sidebarTop = (Find-ByText $window 'New tab').Current.BoundingRectangle.Top

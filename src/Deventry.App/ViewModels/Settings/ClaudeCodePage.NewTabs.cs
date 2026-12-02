@@ -51,7 +51,7 @@ public sealed partial class ClaudeCodePage
     private IReadOnlyList<Choice> BuildModelChoices()
     {
         var known = Services.State.KnownModels;
-        IReadOnlyList<Choice> models = known.Count > 0 ? [.. known.Select(m => new Choice(m.Value, m.DisplayName))] : BuiltInModels;
+        IReadOnlyList<Choice> models = known.Count > 0 ? [.. known.Select(Choice.ForModel)] : BuiltInModels;
         var choices = new List<Choice> { new(null, "Claude Code's default") };
         choices.AddRange(models);
         if (Settings.NewTabs.DefaultModel is { } current && choices.All(c => c.Value != current))

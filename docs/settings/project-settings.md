@@ -11,7 +11,7 @@ What belongs to a project rather than to Deventry is in a window of its own, one
 
 ## Opening them
 
-- Right-click a group's label in the sidebar, or its color in the rail, and choose **Project settings…**. It works for a group with nothing open in it too, such as one of [Claude Code's projects](../tabs/folder-groups.md#claude-codes-projects).
+- Right-click a group's label in the sidebar, or its color in the rail, and choose **Project settings…**. This works even if the group has [only past sessions](../tabs/folder-groups.md#projects-with-past-sessions).
 - Right-click a tab and choose **Project settings…**, after **Tab settings…**, for the tab's folder.
 - **Open** beside **Project actions** in [Tab settings…](../tabs/tab-settings.md) opens it at **Actions**.
 

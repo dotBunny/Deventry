@@ -1,6 +1,6 @@
 namespace Deventry.Core.Power;
 
-/// <summary>What the computer does once Claude is done: the header cup's <b>When Claude is done</b> (DESIGN.md §9).</summary>
+/// <summary>What the computer does once the agents are done: the header cup's <b>When the agents are done</b> (DESIGN.md §9).</summary>
 public enum WhenDone
 {
     Nothing,
@@ -13,7 +13,7 @@ public enum WhenDone
 }
 
 /// <summary>
-/// Shuts the computer down or puts it to sleep, for <b>When Claude is done</b> (DESIGN.md §9, "When Claude is done").
+/// Shuts the computer down or puts it to sleep, for <b>When the agents are done</b> (DESIGN.md §9, "When the agents are done").
 /// Neither is forced: an app with unsaved work can still hold a shutdown up. The implementations are in
 /// Deventry.Platform: <c>shutdown.exe</c> and <c>SetSuspendState</c> or the display turning off on Windows, System Events
 /// and <c>pmset</c> on macOS, <c>systemctl</c> on Linux.

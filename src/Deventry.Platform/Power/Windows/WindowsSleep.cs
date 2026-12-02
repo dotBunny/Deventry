@@ -4,7 +4,7 @@ using System.Runtime.Versioning;
 namespace Deventry.Platform.Power.Windows;
 
 /// <summary>
-/// Puts a Windows computer to sleep, as its Start menu's Sleep does (DESIGN.md §9, "When Claude is done"): one with S3
+/// Puts a Windows computer to sleep, as its Start menu's Sleep does (DESIGN.md §9, "When the agents are done"): one with S3
 /// through <c>SetSuspendState</c>, which needs the shutdown privilege enabled first; one with Modern Standby (S0 low
 /// power idle, which has no S3) by turning its display off, which is how such a computer goes to sleep.
 /// </summary>

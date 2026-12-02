@@ -20,14 +20,16 @@ public partial class TabViewModel
 
     public bool IsCodex => Agent.Kind == AgentKinds.Codex;
 
+    public bool IsCopilot => Agent.Kind == AgentKinds.Copilot;
+
     /// <summary>What the tab's words call its agent: "Claude", "Codex".</summary>
     public string AgentShortName => Agent.ShortName;
 
     /// <summary>The agent's icon, by its key in App.axaml (DESIGN.md §18, "Its icon").</summary>
-    public string AgentIconKey => IsCodex ? "IconAgentCodex" : "IconAgentClaudeCode";
+    public string AgentIconKey => AgentsService.IconKeyOf(Agent.Kind);
 
     /// <summary>The icon on the agent's replies: Claude's own card icon, or the agent's.</summary>
-    public string ReplyIconKey => IsCodex ? "IconAgentCodex" : "IconCardClaude";
+    public string ReplyIconKey => IsCodex ? "IconAgentCodex" : IsCopilot ? "IconAgentCopilot" : "IconCardClaude";
 
     /// <summary>The row shows the agent's icon: while tabs of more than one agent are open, which the shell says.</summary>
     [ObservableProperty]
@@ -38,6 +40,9 @@ public partial class TabViewModel
 
     /// <summary>Ultracode, in the effort menu: Claude Code's alone.</summary>
     public bool OffersUltracode => Offers(AgentFeatures.Ultracode);
+
+    /// <summary>The session can go on as a copy from any point in it: not GitHub Copilot's (DESIGN.md §5, "Rewind and branch").</summary>
+    public bool CopiesSessions => Offers(AgentFeatures.SessionCopies);
 
     /// <summary>What only some agents have, which this tab offers.</summary>
     public bool Offers(AgentFeatures feature) => Agent.Features.HasFlag(feature);
@@ -154,6 +159,7 @@ public partial class TabViewModel
             _modelId = session.Model;
             ModelName = ModelDisplayName(_modelId) ?? CurrentModelInfo?.DisplayName;
             OnPropertyChanged(nameof(Models));
+            OnPropertyChanged(nameof(ModelMenu));
             OnPropertyChanged(nameof(EffortLevels));
             OnPropertyChanged(nameof(PermissionModeChoices));
             if (!session.SandboxReady)

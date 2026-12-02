@@ -174,6 +174,7 @@ public sealed class UsageAlerts(TimeProvider clock)
         {
             LimitKind.Session => "Session",
             LimitKind.WeeklyAll => "Weekly",
+            LimitKind.Quota => reading.Label,
             _ => $"{reading.Label} weekly",
         };
         return new UsageAlert(

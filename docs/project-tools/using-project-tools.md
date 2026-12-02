@@ -32,7 +32,7 @@ An item that's greyed out says why in its tooltip, for example "Generate project
 
 ### A folder with no tab open
 
-A group with nothing open in it, such as one of [Claude Code's projects](../tabs/folder-groups.md#claude-codes-projects) listing only its past sessions, has its project's icon and menu too, from its folder. Anything that starts or opens something works from there: launching the editor, opening the solution, a link, your own `launch` actions. A build, or any other action that shows its output under a tab, needs a tab to run in: until you open one in the group, it's greyed out, with *Open a tab here to run it*. **Show output…** comes with a tab too.
+A group with nothing open, such as a project with [only past sessions](../tabs/folder-groups.md#projects-with-past-sessions), has its project's icon and menu too, from its folder. Anything that starts or opens something works from there: launching the editor, opening the solution, a link, your own `launch` actions. A build, or any other action that shows its output under a tab, needs a tab to run in: until you open one in the group, it's greyed out, with *Open a tab here to run it*. **Show output…** comes with a tab too.
 
 ## How a project is found
 

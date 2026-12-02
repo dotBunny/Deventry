@@ -159,7 +159,7 @@ public sealed partial class ProjectFilesViewModel
     }
 
     /// <summary>A reason, as a sentence after another: a space before it, and a full stop at its end.</summary>
-    private static string Sentence(string? reason) =>
+    internal static string Sentence(string? reason) =>
         reason is not { Length: > 0 } said ? "" : said.TrimEnd().EndsWith('.') ? $" {said.Trim()}" : $" {said.Trim()}.";
 
     /// <summary>It's gone: its open files close everywhere, its folder is read again, and the row after it is selected.</summary>

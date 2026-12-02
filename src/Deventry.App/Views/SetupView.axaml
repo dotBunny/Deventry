@@ -51,6 +51,7 @@
       <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap"
                  IsVisible="{Binding ResultText, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <views:CodexOfferView DataContext="{Binding Codex}" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <views:CopilotOfferView DataContext="{Binding Copilot}" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
   </Border>
 </UserControl>

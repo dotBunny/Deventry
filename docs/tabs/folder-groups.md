@@ -65,7 +65,7 @@ Dragging a tab out onto the conversation shows it beside the tab you're in inste
 
 ## Pinning a group
 
-With many projects, the ones you work in all the time can be hard to find. Right-click a group's label and choose **Pin to the top** to put the group first in the sidebar, or **Unpin from the top** to let it go. Pinned groups sit in a shaded band of their own at the top, with a line between them and the rest. They keep the order they were in among themselves, and stay ahead of the others. It works on [Claude Code's projects](#claude-codes-projects) too, so a project with nothing open in it can be at the top.
+With many projects, the ones you work in all the time can be hard to find. Right-click a group's label and choose **Pin to the top** to put the group first in the sidebar, or **Unpin from the top** to let it go. Pinned groups sit in a shaded band of their own at the top, with a line between them and the rest. They keep the order they were in among themselves, and stay ahead of the others. It works on [projects with past sessions](#claude-codes-projects) too, so a project with nothing open in it can be at the top.
 
 Dragging a group by its label moves it among the pinned groups, or among the others, not from one to the other. The pins are remembered for each folder, on this computer.
 
@@ -102,18 +102,20 @@ Then, under a line:
 
 | Item | What it does |
 |---|---|
-| **Remove from the sidebar** | For one of Claude Code's projects with nothing open in it, in place of **Close group**: takes all of its past sessions off the sidebar at once, and the group with them. See [Removing past sessions](#removing-past-sessions). |
+| **Remove from the sidebar** | For a project with only past sessions, in place of **Close group**: takes all of its past sessions off the sidebar at once, and the group with them. See [Removing past sessions](#removing-past-sessions). |
 | **Remove past sessions** | The same for a group with tabs open, which stay. Shown while it lists past sessions. |
-| **Close group** | Closes the group's tabs, except pinned ones. Not shown while the group is one of Claude Code's projects with nothing open in it. |
+| **Close group** | Closes the group's tabs, except pinned ones. Not shown while the group is a project with only past sessions. |
 
 **Close group** doesn't touch pinned tabs. See [Closing and restoring](closing-and-restoring.md).
 
-## Claude Code's projects
+<a id="claude-codes-projects"></a>
 
-The sidebar can list every folder Claude Code has sessions in on this machine, so you work in your projects straight from the sidebar, as you would from their folders in a terminal, instead of through the new tab picker or History.
+## Projects with past sessions
 
-1. Open Settings → Tabs → **Claude Code's projects**.
-2. Turn on **Show Claude Code's projects in the sidebar**.
+The sidebar can list every folder with sessions in History on this machine, so you work in your projects straight from the sidebar, as you would from their folders in a terminal, instead of through the new tab picker or History.
+
+1. Open Settings → Tabs → **Projects with past sessions**.
+2. Turn on **Show projects with past sessions in the sidebar**.
 
 The first time Deventry starts with sessions to show, a card at the top of the sidebar asks instead: **Show them in the sidebar** turns the setting on, and **Not now** leaves it off. Either way it asks only once; the switch is in Settings after that.
 
@@ -121,22 +123,22 @@ With it on:
 
 - **Every folder with sessions is a group**, whether or not a tab is open in it. The ones with nothing open come after the groups with tabs, the most recently used first, and each works like any group: its **+** opens a tab there, its project's icon has the project's menu ([A folder with no tab open](../project-tools/using-project-tools.md#a-folder-with-no-tab-open)), and its menu has **New tab here**, **History for this folder** and the rest. A group with nothing open has no **Close group**; it goes when you turn the setting off, when you [remove its past sessions](#removing-past-sessions), or when its folder no longer exists.
 - **Past sessions.** A group with nothing open lists the folder's latest sessions straight away. Once a tab is open in it, they fold away under its tabs into a row such as *12 past sessions*: click it to unfold the latest five, newest first, each with its name and, under it, when it was last used and how many messages it has. Click a session to pick it up in a new tab in the group, as [History](../history/history.md) does. **Show all in History…**, under the five, opens History on the folder when there are more. A session that's open in a tab isn't listed, since its tab is above. Deventry remembers which folders you unfolded.
-- The sessions are the ones History lists: Claude Code's own on this machine, including sessions you started in a terminal, and the session library's. Deventry reads them when it starts, when you turn the setting on, and when it comes to the front, so a session started in a terminal meanwhile shows up.
+- The sessions are the ones History lists: local Claude Code, Codex and GitHub Copilot conversations, including local sessions from the Copilot desktop app, and sessions from the library. Deventry reads them when it starts, when you turn the setting on, and when it comes to the front, so a session started in a terminal meanwhile shows up.
 
 ### Removing past sessions
 
 To take a session you're done with off the sidebar, point at it and click the **×** at its right, or right-click it and choose **Remove from the sidebar**. To take all of a folder's at once, right-click the group's label: a group showing only past sessions ends its menu with **Remove from the sidebar**, which takes them all and the group with them. A group with tabs open has **Remove past sessions** there instead, and stays, with its tabs. Removing a group's last past session with its **×** hides the project too.
 
-- Only the sidebar forgets them. [History](../history/history.md) still lists every one, and nothing is deleted.
+- Only the sidebar forgets them. [History](../history/history.md) still lists every one, and nothing is deleted. To delete a session itself, right-click it and choose **Delete session…** ([Deleting a session](../history/history.md#deleting-a-session)).
 - A session you use again comes back: open it from History, or pick it up in a terminal or on another computer, and it's listed again, its folder too.
 - A new session in the folder brings the group back, with only the new one listed.
-- Settings → Tabs → **Claude Code's projects** → **Past sessions removed from the sidebar** brings them all back with **Show 12 again**.
+- Settings → Tabs → **Projects with past sessions** → **Past sessions removed from the sidebar** brings them all back with **Show 12 again**.
 - Deventry remembers what you removed on this computer.
 
 ### Settings
 
-- Settings → Tabs → **Claude Code's projects** → **Show Claude Code's projects in the sidebar**: off until you choose. It belongs to this machine, since the folders differ from one machine to the next.
-- Settings → Tabs → **Claude Code's projects** → **Past sessions removed from the sidebar**: how many you've removed, with a button to show them again. See [Removing past sessions](#removing-past-sessions).
+- Settings → Tabs → **Projects with past sessions** → **Show projects with past sessions in the sidebar**: off until you choose. It belongs to this machine, since the folders differ from one machine to the next.
+- Settings → Tabs → **Projects with past sessions** → **Past sessions removed from the sidebar**: how many you've removed, with a button to show them again. See [Removing past sessions](#removing-past-sessions).
 
 ## The Project files button
 

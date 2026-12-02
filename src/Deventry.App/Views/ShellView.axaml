@@ -520,7 +520,7 @@
         <!-- New tab, History and collapsing: the sidebar's head, over a line (DESIGN.md §4, "Sidebar") -->
         <Border Grid.Row="0" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="6,8,6,6">
           <Panel>
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto" IsVisible="{Binding Layout.IsSidebarExpanded}">
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto" IsVisible="{Binding Layout.IsSidebarExpanded}">
               <Button Classes="flat side" Command="{Binding NewTabCommand}" ToolTip.Tip="{Binding Tips.NewTab}" AutomationProperties.Name="New tab">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Path Classes="icon" Data="{StaticResource IconPlus}" />
@@ -541,6 +541,11 @@
                       ToolTip.Tip="{Binding Tips.CollapseSidebar}" AutomationProperties.Name="Collapse the sidebar">
                 <Path Data="{StaticResource IconSidebar}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" Width="13" Height="13" Stretch="Uniform" />
               </Button>
+              <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="4,4" Spacing="4">
+                <TextBlock Classes="small muted" Text="Agent type" />
+                <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="Filter tabs by agent"
+                          ItemsSource="{Binding AgentChoices}" SelectedItem="{Binding AgentFilter}" />
+              </StackPanel>
             </Grid>
             <StackPanel Spacing="2" IsVisible="{Binding Layout.IsSidebarCollapsed}">
               <Button Classes="flat side" Command="{Binding Layout.ToggleSidebarCommand}" ToolTip.Tip="{Binding Tips.ExpandSidebar}" AutomationProperties.Name="Expand the sidebar">
@@ -579,7 +584,7 @@
               <DataTemplate DataType="vm:TabGroupViewModel">
                 <!-- Pinned groups are a band of their own at the top, shaded, and a divider parts the rest from them (DESIGN.md §4,
                      "Pinning a group") -->
-                <Border Classes="groupband" Classes.pinned="{Binding IsPinned}" Classes.lastpinned="{Binding IsLastPinned}"
+                <Border Classes="groupband" IsVisible="{Binding IsInSidebar}" Classes.pinned="{Binding IsPinned}" Classes.lastpinned="{Binding IsLastPinned}"
                         Classes.afterpinned="{Binding HasDividerAbove}">
                   <StackPanel>
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
@@ -618,14 +623,18 @@
                             <MenuItem Header="New tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewTabInGroupCommand}" CommandParameter="{Binding}">
                               <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
                             </MenuItem>
-                            <!-- Either agent, which the folder's next new tabs take too, once Codex is found (DESIGN.md §18, "A tab's agent") -->
+                            <!-- The folder remembers which agent each explicit new-tab command chose (DESIGN.md §18, "A tab's agent"). -->
                             <MenuItem Header="New Claude Code tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewClaudeCodeTabInGroupCommand}" CommandParameter="{Binding}"
-                                      IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCodexAvailable}">
+                                      IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsClaudeCodeAvailable}">
                               <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentClaudeCode}" /></MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="New Codex tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCodexTabInGroupCommand}" CommandParameter="{Binding}"
                                       IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCodexAvailable}">
                               <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCodex}" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="New GitHub Copilot tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCopilotTabInGroupCommand}" CommandParameter="{Binding}"
+                                      IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCopilotAvailable}">
+                              <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCopilot}" /></MenuItem.Icon>
                             </MenuItem>
                             <!-- Its own git worktree, so its edits don't meet the other tabs' (DESIGN.md §4, "Worktree tabs") -->
                             <MenuItem Header="New tab in a worktree" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewWorktreeTabCommand}" CommandParameter="{Binding}"
@@ -726,7 +735,7 @@
                       <ContentControl Content="{Binding Files}" IsVisible="{Binding HasFiles}" ContentTemplate="{StaticResource ProjectFilesRow}" />
                       <ContentControl Content="{Binding Tickets}" IsVisible="{Binding HasTickets}" ContentTemplate="{StaticResource TicketsRow}" />
                       <!-- Unclipped, as the rows are, so a row's chevron can sit out on the line -->
-                      <ItemsControl ItemsSource="{Binding Tabs}" ClipToBounds="False">
+                      <ItemsControl ItemsSource="{Binding SidebarTabs}" ClipToBounds="False">
                         <ItemsControl.ItemsPanel>
                           <ItemsPanelTemplate>
                             <StackPanel />
@@ -948,6 +957,7 @@
                                     </MenuItem>
                                     <MenuItem Header="Clear mark" Command="{Binding ClearMarkCommand}" IsVisible="{Binding HasMark}" />
                                     <MenuItem Header="Duplicate tab" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).DuplicateTabCommand}" CommandParameter="{Binding}"
+                                              IsVisible="{Binding CopiesSessions}"
                                               ToolTip.Tip="A new tab that carries this session on as a copy">
                                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSettingsTabs}" /></MenuItem.Icon>
                                     </MenuItem>
@@ -1050,7 +1060,7 @@
                                     <Separator />
                                     <MenuItem Classes="menusection" Header="Other devices" IsEnabled="False" />
                                     <!-- The item ticks itself as it's clicked, then runs the command, so the binding stays one-way -->
-                                    <MenuItem Header="Sync to other machines" ToggleType="CheckBox" IsChecked="{Binding SyncToLibrary, Mode=OneWay}"
+                                    <MenuItem Header="Sync to other machines" ToggleType="CheckBox" IsChecked="{Binding SyncToLibrary, Mode=OneWay}" IsVisible="{Binding OffersSessionLibrary}"
                                               Command="{Binding ToggleSyncToLibraryCommand}">
                                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSync}" /></MenuItem.Icon>
                                     </MenuItem>
@@ -1074,6 +1084,11 @@
                                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconClose}" /></MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Close other tabs" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).CloseOtherTabsCommand}" CommandParameter="{Binding}" />
+                                    <!-- Gone from its agent's own storage, not only from Deventry (DESIGN.md §9, "Deleting a session") -->
+                                    <MenuItem Header="Delete session…" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).DeleteTabSessionCommand}" CommandParameter="{Binding}"
+                                              IsVisible="{Binding HasSessionId}" ToolTip.Tip="{x:Static vm:ShellViewModel.DeleteSessionTip}">
+                                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                                    </MenuItem>
                                   </ContextMenu>
                                 </Button.ContextMenu>
                               </Button>
@@ -1289,6 +1304,8 @@
                                     <Separator />
                                     <MenuItem Header="Remove from the sidebar" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).RemovePastSessionCommand, FallbackValue={x:Null}}"
                                               CommandParameter="{Binding}" ToolTip.Tip="{x:Static vm:PastSessionRow.RemoveTip}" />
+                                    <MenuItem Header="Delete session…" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).DeletePastSessionCommand, FallbackValue={x:Null}}"
+                                              CommandParameter="{Binding}" ToolTip.Tip="{x:Static vm:ShellViewModel.DeleteSessionTip}" />
                                   </ContextMenu>
                                 </Button.ContextMenu>
                               </Button>
@@ -1317,7 +1334,7 @@
           <ItemsControl ItemsSource="{Binding Groups}" Margin="0,0,0,8">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="vm:TabGroupViewModel">
-                <StackPanel Margin="0,6,0,0" Spacing="1">
+                <StackPanel Margin="0,6,0,0" Spacing="1" IsVisible="{Binding IsInSidebar}">
                   <Button Classes="flat grouplabel" Width="38" Padding="0,5" HorizontalAlignment="Center" HorizontalContentAlignment="Center"
                           ToolTip.Tip="{Binding Label}" ToolTip.Placement="Right" AutomationProperties.Name="{Binding Label}"
                           Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).ToggleGroupCollapsedCommand}" CommandParameter="{Binding}">
@@ -1337,14 +1354,18 @@
                         <MenuItem Header="New tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewTabInGroupCommand}" CommandParameter="{Binding}">
                           <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
                         </MenuItem>
-                        <!-- Either agent, which the folder's next new tabs take too, once Codex is found (DESIGN.md §18, "A tab's agent") -->
+                        <!-- The folder remembers which agent each explicit new-tab command chose (DESIGN.md §18, "A tab's agent"). -->
                         <MenuItem Header="New Claude Code tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewClaudeCodeTabInGroupCommand}" CommandParameter="{Binding}"
-                                  IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCodexAvailable}">
+                                  IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsClaudeCodeAvailable}">
                           <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentClaudeCode}" /></MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="New Codex tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCodexTabInGroupCommand}" CommandParameter="{Binding}"
                                   IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCodexAvailable}">
                           <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCodex}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="New GitHub Copilot tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCopilotTabInGroupCommand}" CommandParameter="{Binding}"
+                                  IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCopilotAvailable}">
+                          <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCopilot}" /></MenuItem.Icon>
                         </MenuItem>
                         <!-- Its own git worktree, so its edits don't meet the other tabs' (DESIGN.md §4, "Worktree tabs") -->
                         <MenuItem Header="New tab in a worktree" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewWorktreeTabCommand}" CommandParameter="{Binding}"
@@ -1413,7 +1434,7 @@
                   </Button>
                   <ContentControl Content="{Binding Files}" IsVisible="{Binding HasFiles}" ContentTemplate="{StaticResource ProjectFilesSquare}" />
                   <ContentControl Content="{Binding Tickets}" IsVisible="{Binding HasTickets}" ContentTemplate="{StaticResource TicketsSquare}" />
-                  <ItemsControl ItemsSource="{Binding Tabs}" IsVisible="{Binding IsExpanded}">
+                  <ItemsControl ItemsSource="{Binding SidebarTabs}" IsVisible="{Binding IsExpanded}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
                         <StackPanel />
@@ -1465,6 +1486,7 @@
                               </MenuItem>
                               <MenuItem Header="Clear mark" Command="{Binding ClearMarkCommand}" IsVisible="{Binding HasMark}" />
                               <MenuItem Header="Duplicate tab" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).DuplicateTabCommand}" CommandParameter="{Binding}"
+                                        IsVisible="{Binding CopiesSessions}"
                                         ToolTip.Tip="A new tab that carries this session on as a copy">
                                 <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSettingsTabs}" /></MenuItem.Icon>
                               </MenuItem>
@@ -1556,7 +1578,7 @@
                               <Separator />
                               <MenuItem Classes="menusection" Header="Other devices" IsEnabled="False" />
                               <!-- The item ticks itself as it's clicked, then runs the command, so the binding stays one-way -->
-                              <MenuItem Header="Sync to other machines" ToggleType="CheckBox" IsChecked="{Binding SyncToLibrary, Mode=OneWay}"
+                              <MenuItem Header="Sync to other machines" ToggleType="CheckBox" IsChecked="{Binding SyncToLibrary, Mode=OneWay}" IsVisible="{Binding OffersSessionLibrary}"
                                         Command="{Binding ToggleSyncToLibraryCommand}">
                                 <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSync}" /></MenuItem.Icon>
                               </MenuItem>
@@ -1578,6 +1600,10 @@
                               <Separator />
                               <MenuItem Header="Close" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
                                 <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconClose}" /></MenuItem.Icon>
+                              </MenuItem>
+                              <MenuItem Header="Delete session…" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).DeleteTabSessionCommand}" CommandParameter="{Binding}"
+                                        IsVisible="{Binding HasSessionId}" ToolTip.Tip="{x:Static vm:ShellViewModel.DeleteSessionTip}">
+                                <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
                               </MenuItem>
                             </ContextMenu>
                           </Button.ContextMenu>
@@ -1861,9 +1887,11 @@
         </Canvas>
 
         <!-- No tabs -->
-        <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasTabs}">
-          <TextBlock Classes="title" Text="Start a Claude Code session" HorizontalAlignment="Center" />
-          <TextBlock Classes="muted" Text="Pick the folder Claude should work in." HorizontalAlignment="Center" />
+        <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNull}}">
+          <TextBlock Classes="title" Text="Start a session" HorizontalAlignment="Center" />
+          <ComboBox HorizontalAlignment="Center" AutomationProperties.Name="Session agent"
+                    ItemsSource="{Binding AgentChoices}" SelectedItem="{Binding AgentFilter}" />
+          <TextBlock Classes="muted" Text="Choose a folder for your new tab." HorizontalAlignment="Center" />
           <Button Classes="accent" Content="New tab" HorizontalAlignment="Center" Command="{Binding NewTabCommand}" />
         </StackPanel>
       </Panel>

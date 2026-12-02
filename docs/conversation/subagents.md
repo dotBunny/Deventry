@@ -54,13 +54,13 @@ A tab that's restored when Deventry starts brings back rows only for its last tu
 
 ## Discouraging or turning off subagents
 
-Settings → Agents → All agents → **Subagents** says whether Claude hands parts of its work to subagents, and Codex too in a [Codex tab](../codex/codex-tabs.md):
+Settings → Agents → All agents → **Subagents** says whether Claude hands parts of its work to subagents, and Codex and Copilot too in a [Codex tab](../codex/codex-tabs.md) or a [Copilot tab](../copilot/index.md):
 
 - **The agent decides** (the default): Claude uses them when it judges they help.
 - **Discourage them**: Claude is asked to do the work itself, in the conversation, and to use a subagent only when you ask for one.
-- **Don't allow them**: Claude is told it can't, and Deventry turns down any subagent Claude starts anyway. Its card says *Not started: subagents are turned off for this tab*, and Claude carries on by itself.
+- **Don't allow them**: Claude is told it can't, and Deventry turns down any subagent Claude starts anyway. Its card says *Not started: subagents are turned off for this tab*, and Claude carries on by itself. Copilot's task tool doesn't ask Deventry first, so a Copilot tab's Copilot starts without its subagent and workflow tools instead: it can't start one, even when you ask.
 
-It applies at once, in tabs already open too. Claude hears about the change with your next message, and the message's card says so under it, such as *Told Claude to avoid subagents*. One tab can have its own, from its [Tab settings…](../tabs/tab-settings.md).
+It applies at once, in tabs already open too. Claude hears about the change with your next message, and the message's card says so under it, such as *Told Claude to avoid subagents*. Copilot reads its tools only when it starts, so turning **Don't allow them** on or off starts a Copilot tab's Copilot again, keeping its conversation, once it's done with its turn: *Started Copilot again to take its subagent tools away*. One tab can have its own, from its [Tab settings…](../tabs/tab-settings.md).
 
 Workflows, and skills that run in a subagent of their own, aren't affected.
 

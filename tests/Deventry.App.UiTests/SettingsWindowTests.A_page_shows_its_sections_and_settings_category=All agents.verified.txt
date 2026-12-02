@@ -1,6 +1,15 @@
 ﻿"All agents"
 "This computer"
 "What applies to every agent's tabs."
+"Enabled agents"
+[button] Reset to defaults
+"Disabled agents are hidden from settings, tabs, History and new-session choices. Their sessions and drafts are kept; work already running isn't stopped."
+"Claude Code"
+[toggle on] Claude Code
+"Codex"
+[toggle on] Codex
+"GitHub Copilot"
+[toggle on] GitHub Copilot
 "Subagents"
 [button] Reset to defaults
 "Each tab can change this for itself, from Tab settings… in its menu."
@@ -12,3 +21,7 @@
 "Offer to continue in the other agent"
 "A tab stopped at its plan's limit offers a tab of the other agent, which carries the work on.  "
 [toggle] Offer to continue in the other agent
+[button] Line up
+[button] Page up
+[button] Page down
+[button] Line down

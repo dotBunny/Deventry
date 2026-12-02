@@ -1,4 +1,5 @@
 using Deventry.Core.Sessions;
+using Deventry.Usage.Tests.Support;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Deventry.Usage.Tests;
@@ -271,6 +272,22 @@ public sealed class TokenBreakdownTests : IDisposable
         CallRecord[] calls = [Call("a1", 1, T0.AddMinutes(80), 0, 0, 0, cost: 1) with { TabId = "tab-a" }];
 
         Assert.Equal(new LimitShare(15, 15, 0), LimitShare.Of("tab-a", samples, calls, new HashSet<string> { "a1" }));
+    }
+
+    [Fact]
+    public void Another_agents_calls_have_no_share_of_the_session_limit()
+    {
+        Directory.CreateDirectory(_root);
+        using var store = new UsageStore(Path.Combine(_root, "usage.db"), new FakeTimeProvider(T0.AddMinutes(30)));
+        store.AddTurns([new TurnRecord(T0.AddMinutes(10), "tab-a", "s1", "opus", 1, 1, 0, 0, 1) { Turn = "a1" }],
+            new TurnDetail([Call("a1", 1, T0.AddMinutes(10), 0, 0, 0, cost: 1) with { TabId = "tab-a" }], [], []));
+        // A Codex tab working at the same time, on its own plan.
+        store.AddTurns([new TurnRecord(T0.AddMinutes(20), "tab-c", "s2", "gpt-5.5", 1, 1, 0, 0, 3) { Turn = "c1", Agent = "codex" }],
+            new TurnDetail([Call("c1", 1, T0.AddMinutes(20), 0, 0, 0, cost: 3) with { TabId = "tab-c" }], [], []));
+        store.AddSample(UsageFixtures.Snapshot(T0.AddMinutes(30), 20, T0.AddHours(5)));
+
+        Assert.Equal(new LimitShare(20, 20, 0), LimitShare.Read(store, "tab-a", T0.AddHours(1)));
+        Assert.Equal(new LimitShare(0, 20, 0), LimitShare.Read(store, "tab-c", T0.AddHours(1)));
     }
 
     private static UsageSample Sample(DateTimeOffset at, double session, DateTimeOffset resets) => new(at, session, resets, null, null, []);

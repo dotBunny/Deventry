@@ -43,7 +43,8 @@ public class ServiceStatusUiTests
     /// <summary>The main window, signed in, once the status page has answered with <paramref name="summary"/>.</summary>
     private static async Task<(TabTestHarness H, MainWindow Window)> ShowAsync(string summary)
     {
-        var page = new FakeHttpHandler().OnJson(StatusFeed.SummaryUrl, summary);
+        var page = new FakeHttpHandler().OnJson(StatusPage.Claude.SummaryUrl, summary)
+            .OnJson(StatusPage.GitHub.SummaryUrl, """{"status":{"indicator":"none"},"components":[{"name":"Copilot","status":"operational"}]}""");
         var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher(), http: page);
         var main = new MainWindowViewModel(h.Services) { CurrentPage = h.Shell };
         main.Account.Status = new AuthStatus(true, "claude.ai", null, "me@example.com", null, "max", null, null);
@@ -87,8 +88,12 @@ public class ServiceStatusUiTests
         Assert.Contains("outage", dot.GetVisualDescendants().OfType<Ellipse>().Single().Classes);
         // Just before the account name, at the header's right.
         var account = window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Account");
-        var row = Assert.IsType<StackPanel>(dot.Parent);
-        Assert.Equal(row.Children.IndexOf(account) - 1, row.Children.IndexOf(dot));
+        var buttons = Assert.IsType<StackPanel>(dot.Parent);
+        Assert.Equal("ServiceStatusButtons", buttons.Name);
+        var row = Assert.IsType<StackPanel>(buttons.Parent);
+        Assert.Equal(row.Children.IndexOf(account) - 1, row.Children.IndexOf(buttons));
+        // Only Claude's page is checked here: no other agent for the menu.
+        Assert.False(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ServiceStatusMore").IsVisible);
         Assert.True(banner.IsEffectivelyVisible);
         Assert.DoesNotContain("info", banner.Classes);
 
@@ -112,6 +117,82 @@ public class ServiceStatusUiTests
 
         Assert.Equal(["https://status.claude.com"], h.Platform.OpenedUrls);
         Assert.Equal(["4xvtc2gnq73l"], h.Services.State.DismissedServiceStatus?.IncidentIds);
+    }
+
+    [AvaloniaFact]
+    public async Task The_selected_agent_status_has_no_text_label_and_each_account_button_shows_its_agent_and_person_icon()
+    {
+        var (h, window) = await ShowAsync(Incident);
+        await using var _ = h;
+        var status = Dot(window);
+        Assert.True(status.IsEffectivelyVisible);
+        Assert.DoesNotContain(status.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Status");
+        Assert.Single(status.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>());
+        Assert.Single(status.GetVisualDescendants().OfType<Ellipse>());
+
+        var accounts = new[]
+        {
+            (Deventry.Core.Agents.AgentKinds.ClaudeCode, "Claude", "Account"),
+            (Deventry.Core.Agents.AgentKinds.Codex, "Codex", "Codex account"),
+            (Deventry.Core.Agents.AgentKinds.Copilot, "GitHub Copilot", "GitHub Copilot account"),
+        };
+
+        foreach (var (kind, name, accessibleName) in accounts)
+        {
+            var account = window.GetVisualDescendants().OfType<Button>()
+                .Single(button => AutomationProperties.GetName(button) == accessibleName);
+            Assert.Equal(kind == Deventry.Core.Agents.AgentKinds.ClaudeCode, account.IsEffectivelyVisible);
+            var content = Assert.IsType<StackPanel>(account.Content);
+            Assert.Equal(name, Assert.Single(content.Children.OfType<TextBlock>()).Text);
+            Assert.Single(content.Children.OfType<Avalonia.Controls.Shapes.Path>(),
+                path => path.Classes.Contains("accountpersonicon"));
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task The_other_agents_chevron_is_drawn_at_the_center_of_its_button()
+    {
+        var (h, window) = await ShowAsync(Incident);
+        await using var _ = h;
+        window.Width = 800;
+        h.Services.StatusFor(StatusPage.GitHub.AgentKind).Start();
+        var more = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ServiceStatusMore");
+        await UiText.SettleUntilAsync(window, () => more.IsEffectivelyVisible && more.Bounds.Width > 0, "the other agents' button");
+        var center = new Rect(more.Bounds.Size).Center;
+        window.MouseMove(more.TranslatePoint(center, window)!.Value);
+        UiText.Settle(window);
+        Assert.True(more.IsPointerOver);
+        var chevron = more.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+        var drawn = chevron.TranslatePoint(chevron.RenderedGeometry!.Bounds.Center, more)!.Value;
+        Assert.True(Math.Abs(drawn.X - center.X) <= 0.5 && Math.Abs(drawn.Y - center.Y) <= 0.5,
+            $"Chevron center: {drawn}; button center: {center}");
+    }
+
+    [AvaloniaFact]
+    public async Task All_agents_has_a_generic_status_dropdown_instead_of_showing_Claude()
+    {
+        var (h, window) = await ShowAsync(Incident);
+        await using var _ = h;
+        var main = Assert.IsType<MainWindowViewModel>(window.DataContext);
+        main.ServiceStatus.ShowAgent(Deventry.Core.Agents.AgentKinds.ClaudeCode, allAgents: true);
+        UiText.Settle(window);
+
+        var all = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ServiceStatusAll");
+        Assert.True(all.IsEffectivelyVisible);
+        Assert.NotNull(all.Flyout);
+        Assert.False(Dot(window).IsEffectivelyVisible);
+        Assert.False(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ServiceStatusMore").IsEffectivelyVisible);
+        Assert.Contains(all.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Status");
+
+        var flyout = Assert.IsType<Flyout>(all.Flyout);
+        flyout.ShowAt(all);
+        var content = Assert.IsType<StackPanel>(flyout.Content);
+        await UiText.SettleUntilAsync(window, () => content.GetVisualDescendants().OfType<Button>().Any(), "the agent status menu");
+        var entry = content.GetVisualDescendants().OfType<Button>().Single();
+        Assert.Equal("Claude's service status: Claude has an outage", AutomationProperties.GetName(entry));
+        var icon = entry.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+        Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center, icon.HorizontalAlignment);
+        Assert.Equal(Avalonia.Layout.VerticalAlignment.Center, icon.VerticalAlignment);
     }
 
     [AvaloniaFact]

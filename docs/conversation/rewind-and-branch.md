@@ -43,6 +43,12 @@ The tab's `claude` has to be running, and Claude Code has to have kept copies. W
 
 **Duplicate tab**, in the tab's menu ([The tab's menu](../tabs/the-tabs-menu.md)), opens a copy of the whole session in a new tab, or a new session in the same folder for a tab that hasn't had a turn yet. Any copy keeps the tab's settings, its kept quick suffixes, whether it syncs, and which files you marked reviewed.
 
+## In a GitHub Copilot tab
+
+Copilot can't copy a session or carry one on from an earlier point, so a [Copilot tab](../copilot/index.md) goes back only to its first message: **Edit and resend…** there starts a new session, and **Branch from here** opens a new tab with the message in its composer. Later messages don't offer either, and the tab's menu has no **Duplicate tab**.
+
+**Restore files to before this…** isn't limited to the first message. Deventry puts the files back from its own record of what each turn changed, as it does in a Codex tab, so only the turns the tab saw count: the turns of a conversation continued from History, before you opened it, aren't in the record. The tab's Copilot has to be running.
+
 ## Settings
 
 | Setting | Default | Where |

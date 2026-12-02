@@ -1,5 +1,7 @@
 using Deventry.App.Tests.Support;
+using Deventry.App.Services;
 using Deventry.App.ViewModels;
+using Deventry.Core.Agents;
 using Deventry.Core.Settings;
 
 namespace Deventry.App.Tests;
@@ -13,6 +15,93 @@ public class NewTabPickerTests
     {
         h.Shell.NewTabCommand.Execute(null);
         return Assert.IsType<NewTabPickerViewModel>(h.Shell.Picker);
+    }
+
+    [Fact]
+    public async Task All_agents_requires_a_choice_and_cancel_does_not_create_a_tab()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.UseCopilotSessionFactory(h.CopilotFactory);
+        await InlineDispatcher.RunAsync(() => h.Shell.OpenFolderAsync(h.WorkFolder));
+        Assert.Empty(h.Shell.AllTabs);
+        Assert.Equal(["Claude Code", "Codex", "GitHub Copilot"], Assert.Single(h.Platform.Menus));
+
+        h.Platform.ChoiceToPick = 2;
+        await InlineDispatcher.RunAsync(() => h.Shell.OpenFolderAsync(h.WorkFolder));
+        Assert.Equal(AgentKinds.Copilot, Assert.Single(h.Shell.AllTabs).Agent.Kind);
+    }
+
+    [Fact]
+    public async Task A_specific_filter_preselects_its_agent_and_a_picker_choice_takes_precedence()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.UseCopilotSessionFactory(h.CopilotFactory);
+        h.Shell.AgentFilter = SessionAgentFilter.For(AgentKinds.ClaudeCode);
+        var picker = Open(h);
+        Assert.Equal(AgentKinds.ClaudeCode, picker.Agent?.Kind);
+        picker.Agent = CopilotAgent.Instance;
+        h.Platform.FolderToPick = h.WorkFolder;
+
+        await InlineDispatcher.RunAsync(() => picker.BrowseCommand.ExecuteAsync(null));
+
+        Assert.Equal(AgentKinds.Copilot, Assert.Single(h.Shell.AllTabs).Agent.Kind);
+        Assert.Empty(h.Platform.Menus);
+    }
+
+    [Fact]
+    public async Task Disabled_agents_leave_choices_and_settings_but_keep_their_tabs_and_drafts()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.UseCopilotSessionFactory(h.CopilotFactory);
+        var tab = await h.OpenTabAsync();
+        tab.ComposerText = "Keep this draft";
+        using var settings = new SettingsViewModel(h.Services, accountText: null);
+        Assert.Equal(3, AgentsService.Enabled(new AppSettings()).Count);
+        Assert.Equal(3, AgentsService.Enabled(System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{}")!).Count);
+
+        InlineDispatcher.Run(() =>
+        {
+            settings.SelectedCategory = SettingsCategory.ClaudeCode;
+            settings.AllAgents.ClaudeCodeEnabled = false;
+        });
+
+        Assert.Equal(SettingsCategory.AllAgents, settings.SelectedCategory);
+        Assert.DoesNotContain(settings.Pages, p => p.Title == SettingsCategory.ClaudeCode);
+        Assert.DoesNotContain(h.Shell.AgentChoices, c => c.Agent?.Kind == AgentKinds.ClaudeCode);
+        Assert.Empty(h.Shell.Groups.SelectMany(g => g.SidebarTabs));
+        Assert.Same(tab, Assert.Single(h.Shell.AllTabs));
+        Assert.Equal("Keep this draft", tab.ComposerText);
+        Assert.Equal(2, Open(h).Agents.Count);
+
+        InlineDispatcher.Run(() => settings.AllAgents.ClaudeCodeEnabled = true);
+        Assert.Same(tab, Assert.Single(h.Shell.Groups.SelectMany(g => g.SidebarTabs)));
+        Assert.Contains(settings.Pages, p => p.Title == SettingsCategory.ClaudeCode);
+    }
+
+    [Fact]
+    public async Task With_no_agents_enabled_creation_stops_and_explains_how_to_enable_one()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.Settings.Agents = new AgentSettings { ClaudeCode = false, Codex = false, Copilot = false };
+        await InlineDispatcher.RunAsync(() => h.Shell.OpenFolderAsync(h.WorkFolder));
+        Assert.Empty(h.Shell.AllTabs);
+        Assert.Empty(h.Platform.Menus);
+        Assert.Equal("No agents available", h.Shell.Confirmation?.Title);
+    }
+
+    [Fact]
+    public async Task Agents_that_are_enabled_but_not_found_are_left_out_so_the_only_one_found_starts_without_a_choice()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.Settings.Agents = new AgentSettings { ClaudeCode = true, Codex = false, Copilot = true };
+
+        Assert.Equal([AgentKinds.ClaudeCode], h.Shell.AvailableAgents.Select(a => a.Kind));
+        Assert.Equal(AgentKinds.ClaudeCode, Open(h).Agent?.Kind);
+        h.Shell.ClosePicker();
+        await InlineDispatcher.RunAsync(() => h.Shell.OpenFolderAsync(h.WorkFolder));
+
+        Assert.Equal(AgentKinds.ClaudeCode, Assert.Single(h.Shell.AllTabs).Agent.Kind);
+        Assert.Empty(h.Platform.Menus);
     }
 
     [Fact]
@@ -65,6 +154,7 @@ public class NewTabPickerTests
         FolderHistory.Touch(h.Services.State, web, h.Time.GetUtcNow(), 10);
         var picker = Open(h);
 
+        picker.Agent = Core.Agents.ClaudeCodeAgent.Instance;
         await picker.OpenNumberAsync(2);
 
         Assert.Null(h.Shell.Picker);
@@ -130,6 +220,7 @@ public class NewTabPickerTests
         await using var h = new TabTestHarness();
         var picker = Open(h);
         h.Platform.FolderToPick = h.WorkFolder;
+        picker.Agent = Core.Agents.ClaudeCodeAgent.Instance;
 
         await picker.BrowseCommand.ExecuteAsync(null);
 

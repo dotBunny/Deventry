@@ -254,6 +254,7 @@ public class TicketsTests
         await using var h = new TabTestHarness(http: GitHub());
         Sources(h);
         var (first, tickets) = await OpenTicketsAsync(h);
+        h.Platform.ChoiceToPick = 0;
         await ChooseAsync(tickets, "#142");
 
         await InlineDispatcher.RunAsync(() => tickets.WorkOnItCommand.ExecuteAsync(null));
@@ -292,6 +293,7 @@ public class TicketsTests
         var (_, tickets) = await OpenTicketsAsync(h);
         await ChooseAsync(tickets, "#142");
 
+        h.Platform.ChoiceToPick = 0;
         await InlineDispatcher.RunAsync(() => tickets.WorkOnItCommand.ExecuteAsync("tab"));
 
         var tab = h.Shell.SelectedTab!;
@@ -306,6 +308,7 @@ public class TicketsTests
         Sources(h);
         var (_, tickets) = await OpenTicketsAsync(h);
         await ChooseAsync(tickets, "#142");
+        h.Platform.ChoiceToPick = 0;
         await InlineDispatcher.RunAsync(() => tickets.WorkOnItCommand.ExecuteAsync("tab"));
         var tab = h.Shell.SelectedTab!;
         InlineDispatcher.Run(() => tickets.SelectedRow = tickets.Rows.Single(r => r.Key == "#139"));

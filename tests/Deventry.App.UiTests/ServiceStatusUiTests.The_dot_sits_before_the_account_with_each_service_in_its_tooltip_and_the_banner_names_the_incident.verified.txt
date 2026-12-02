@@ -1,7 +1,7 @@
 ﻿[image] "Deventry"
 [toggle] Keep this computer awake
 [button] Claude's service status: Claude has an outage
-[button] Account: me@example.com
+[button] Account: Claude
 [button] Plan usage: Max plan
 "Claude is having problems: Elevated errors on claude.ai, Claude Code, Claude Cowork and the Claude API (investigating)"
 [button] Status page
@@ -10,8 +10,11 @@
 [button] Find a tab
 [button] History
 [button] Collapse the sidebar
-"Start a Claude Code session"
-"Pick the folder Claude should work in."
+"Agent type"
+[choice] "All agents"
+"Start a session"
+[choice] "All agents"
+"Choose a folder for your new tab."
 [button] New tab
 [button] Changed files
 [button] Agents

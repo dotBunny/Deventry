@@ -111,7 +111,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Classes="muted small" FontStyle="Italic" Text="Claude is choosing its next step…" IsVisible="{Binding IsChoosing}" />
+        <TextBlock Classes="muted small" FontStyle="Italic" Text="{Binding ChoosingText}" IsVisible="{Binding IsChoosing}" />
       </StackPanel>
 
       <!-- The context, filling up -->

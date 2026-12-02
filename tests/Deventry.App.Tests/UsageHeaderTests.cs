@@ -1,8 +1,11 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Deventry.App.Services;
 using Deventry.App.Tests.Support;
 using Deventry.App.ViewModels;
 using Deventry.Core;
+using Deventry.Core.Agents;
+using Deventry.Core.Copilot;
 using Deventry.Core.Files;
 using Deventry.Core.Protocol;
 using Deventry.Core.Sessions;
@@ -14,6 +17,146 @@ namespace Deventry.App.Tests;
 /// <summary>The usage header (DESIGN.md §6), fed by rate-limit events rather than polling.</summary>
 public class UsageHeaderTests
 {
+    [Fact]
+    public async Task Each_agent_keeps_its_charts_and_the_Usage_window_lists_the_other_agents()
+    {
+        await using var h = new TabTestHarness();
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        using var header = new UsageViewModel(h.Services, tracker);
+        using var panel = new UsagePanelViewModel(h.Services, tracker, header, _ => null);
+        Assert.True(header.ShowsQuotaChart);
+        Assert.True(header.ShowsStoredHistory);
+        Assert.True(header.ShowsReadingHistory);
+        Assert.True(header.ShowsPastWindows);
+        Assert.False(header.CanRefreshUsage);
+        Assert.Equal(["Codex", "GitHub Copilot"], panel.AgentUsage.Select(a => a.Name));
+        Assert.True(Assert.Single(panel.AgentUsage, a => a.Name == "GitHub Copilot").CanRefresh);
+        Assert.False(Assert.Single(panel.AgentUsage, a => a.Name == "Codex").CanRefresh);
+
+        header.ShowAgent(CopilotAgent.Instance);
+        Assert.True(header.CanRefreshUsage);
+        Assert.False(header.ShowsQuotaChart);
+        Assert.False(header.ShowsStoredHistory);
+        // Its quotas are kept and charted, but have no sessions to list.
+        Assert.True(header.ShowsReadingHistory);
+        Assert.False(header.ShowsPastWindows);
+        Assert.Equal(["Claude Code", "Codex"], panel.AgentUsage.Select(a => a.Name));
+
+        header.ShowAgent(CodexAgent.Instance);
+        // Codex's plan has a session window, so its sparkline and charts are drawn, and the history keeps its readings for
+        // the week's chart and its past windows; the busiest tabs are only Claude's.
+        Assert.True(header.ShowsQuotaChart);
+        Assert.False(header.ShowsStoredHistory);
+        Assert.True(header.ShowsReadingHistory);
+        Assert.True(header.ShowsPastWindows);
+        Assert.False(header.CanRefreshUsage);
+        header.ShowAgent(CopilotAgent.Instance);
+
+        InlineDispatcher.Run(() =>
+        {
+            h.Services.Settings.Agents.ClaudeCode = false;
+            h.Services.SaveSettings();
+        });
+        Assert.Equal(["Codex"], panel.AgentUsage.Select(a => a.Name));
+    }
+
+    [Fact]
+    public async Task Under_all_agents_the_header_shows_the_selected_tabs_plan()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.Settings.Agents = new AgentSettings { ClaudeCode = false, Codex = true, Copilot = true };
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        h.Services.UseUsageTracker(tracker);
+        await using var main = new MainWindowViewModel(h.Services);
+        await main.StartAsync();
+        var shell = Assert.IsType<ShellViewModel>(main.CurrentPage);
+        // Copilot isn't installed here: once Deventry has looked, its tabs come from the test's factory.
+        await TabTestHarness.Eventually(() => h.Services.CopilotFound is not null, "Copilot to be looked for");
+        InlineDispatcher.Run(() => h.Services.UseCopilotSessionFactory(h.CopilotFactory));
+        Assert.Equal(2, shell.AvailableAgents.Count);
+        // No tab yet, and Claude Code is off: the header is the first agent that can start, not Claude's.
+        Assert.Equal(AgentKinds.Codex, main.Usage!.ShownAgent.Kind);
+        Assert.False(main.ShowsClaudeAccount);
+
+        await InlineDispatcher.RunAsync(() => shell.OpenFolderAsync(h.WorkFolder, agent: CodexAgent.Instance));
+        var tab = shell.SelectedTab!;
+        await TabTestHarness.Eventually(() => tab.Status == TabStatus.Idle && tab.IsSettled, "the Codex tab to start");
+        InlineDispatcher.Run(() => tracker.OnCodexRateLimits(new JsonObject
+        {
+            ["primary"] = new JsonObject { ["usedPercent"] = 42, ["windowDurationMins"] = 300, ["resetsAt"] = h.Time.GetUtcNow().AddHours(2).ToUnixTimeSeconds() },
+        }));
+
+        // The sidebar shows both agents' tabs, and the header is still the selected tab's plan, with its charts.
+        Assert.True(main.ShowsAllAgentUsage);
+        Assert.Equal(AgentKinds.Codex, main.Usage!.ShownAgent.Kind);
+        Assert.True(main.HasUsage);
+        Assert.False(main.ShowsTitle);
+        Assert.True(main.ShowsCodexAccount);
+        InlineDispatcher.Run(() => main.Usage.IsDetailed = true);
+        Assert.True(main.ShowsUsageDetails);
+    }
+
+    [Fact]
+    public async Task Copilot_quotas_are_cached_and_account_changes_discard_them_without_model_requests()
+    {
+        var launcher = new FakeLauncher();
+        await using var h = new TabTestHarness(launcher: launcher);
+        h.Services.Settings.Copilot.CheckForUpdates = false;
+        h.Services.UseCopilotInstall(new Core.Installation.CopilotInstall("copilot", new Version(1, 0, 0)));
+        launcher.OnStart = (spec, process) =>
+        {
+            if (spec.ContentLengthFraming)
+            {
+                process.WriteOutput("""{"id":1,"result":{"quotaSnapshots":{"premium_interactions":{"remainingPercentage":80,"entitlementRequests":300,"usedRequests":60}}}}""");
+            }
+        };
+        await InlineDispatcher.RunAsync(() => h.Services.CopilotUsage.RefreshAsync());
+        Assert.Equal(20, Assert.Single(h.Services.CopilotUsage.Quotas).PercentUsed);
+        await InlineDispatcher.RunAsync(() => h.Services.CopilotUsage.RefreshAsync());
+        Assert.Single(launcher.Started, s => s.ContentLengthFraming);
+
+        InlineDispatcher.Run(() =>
+        {
+            h.Services.Settings.Copilot.AccountType = CopilotAccountTypes.Enterprise;
+            h.Services.Settings.Copilot.EnterpriseHost = "example.ghe.com";
+            h.Services.SaveSettings();
+        });
+        Assert.Empty(h.Services.CopilotUsage.Quotas);
+        await InlineDispatcher.RunAsync(() => h.Services.CopilotUsage.RefreshAsync());
+        Assert.Equal("https://example.ghe.com", launcher.Started.Last(s => s.ContentLengthFraming).Environment!["COPILOT_GH_HOST"]);
+        InlineDispatcher.Run(() =>
+        {
+            h.Services.Settings.Agents.Copilot = false;
+            h.Services.SaveSettings();
+        });
+        await InlineDispatcher.RunAsync(() => h.Services.CopilotUsage.RefreshAsync(force: true));
+        Assert.Empty(h.Services.CopilotUsage.Quotas);
+        Assert.Equal(2, launcher.Started.Count(s => s.ContentLengthFraming));
+    }
+
+    [Fact]
+    public async Task A_late_quota_response_cannot_restore_a_previous_accounts_readings()
+    {
+        var launcher = new FakeLauncher();
+        await using var h = new TabTestHarness(launcher: launcher);
+        h.Services.Settings.Copilot.CheckForUpdates = false;
+        h.Services.UseCopilotInstall(new Core.Installation.CopilotInstall("copilot", new Version(1, 0, 0)));
+        var reading = InlineDispatcher.RunAsync(() => h.Services.CopilotUsage.RefreshAsync());
+        await TabTestHarness.Eventually(() => launcher.Started.Any(s => s.ContentLengthFraming), "the quota request");
+        var process = launcher.ProcessFor(Assert.Single(launcher.Started, s => s.ContentLengthFraming));
+
+        InlineDispatcher.Run(() => h.Services.CopilotUsage.Invalidate());
+        process.WriteOutput("""{"id":1,"result":{"quotaSnapshots":{"premium_interactions":{"remainingPercentage":20}}}}""");
+        await reading;
+
+        Assert.Empty(h.Services.CopilotUsage.Quotas);
+        Assert.Null(h.Services.CopilotUsage.CheckedAt);
+        launcher.OnStart = (_, next) => next.WriteOutput("""{"id":1,"error":{"code":-32601}}""");
+        await InlineDispatcher.RunAsync(() => h.Services.CopilotUsage.RefreshAsync());
+        Assert.Empty(h.Services.CopilotUsage.Quotas);
+        Assert.StartsWith("Copilot account usage unavailable:", h.Services.CopilotUsage.Status, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_rate_limit_event_fills_the_meters()
     {
@@ -30,6 +173,99 @@ public class UsageHeaderTests
         var weekly = Assert.Single(header.Weekly);
         Assert.Equal("Weekly", weekly.Label);
         Assert.Equal("38%", weekly.PercentText);
+    }
+
+    [Fact]
+    public async Task Copilot_explains_missing_account_quotas_and_keeps_session_counters_separate()
+    {
+        await using var h = new TabTestHarness();
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        using var header = new UsageViewModel(h.Services, tracker);
+        tracker.OnRateLimitEvent(Event(0.62, h.Time.GetUtcNow().AddHours(2), 0.38));
+        await TabTestHarness.Eventually(() => header.HasData, "Claude's plan readings");
+
+        header.ShowAgent(CopilotAgent.Instance);
+        Assert.True(header.HasData);
+        Assert.False(header.HasMeters);
+        Assert.False(header.CanShowDetails);
+        Assert.Contains("Find and sign in", header.UsageStatus, StringComparison.Ordinal);
+        Assert.Equal(header.UsageStatus, header.ProjectionText);
+
+        tracker.OnCopilotUsage(new CopilotUsageReported(123456, 7, new JsonObject()));
+
+        Assert.True(header.HasData);
+        Assert.False(header.HasMeters);
+        Assert.Contains("123,456 nano-AIU", header.UsageNote, StringComparison.Ordinal);
+        Assert.Contains("7 premium requests", header.UsageNote, StringComparison.Ordinal);
+        Assert.Equal(header.UsageNote, header.ProjectionText);
+        Assert.Empty(header.Weekly);
+        Assert.False(header.ShowDetails);
+        Assert.Equal("", header.Session.PercentText);
+        tracker.OnCopilotUsage(new CopilotUsageReported(null, 1, new JsonObject()));
+        Assert.DoesNotContain("nano-AIU", header.UsageNote, StringComparison.Ordinal);
+
+        // Back on Claude Code, its meters and charts are as they were.
+        header.ShowAgent(ClaudeCodeAgent.Instance);
+        Assert.True(header.HasMeters);
+        Assert.Equal("Session", header.Session.Label);
+        Assert.Equal("62%", header.Session.PercentText);
+        Assert.Equal("38%", Assert.Single(header.Weekly).PercentText);
+    }
+
+    [Fact]
+    public async Task Copilots_account_quotas_are_its_meters()
+    {
+        var launcher = new FakeLauncher();
+        await using var h = new TabTestHarness(launcher: launcher);
+        h.Services.Settings.Copilot.CheckForUpdates = false;
+        h.Services.UseCopilotInstall(new Core.Installation.CopilotInstall("copilot", new Version(1, 0, 0)));
+        launcher.OnStart = (spec, process) =>
+        {
+            if (spec.ContentLengthFraming)
+            {
+                process.WriteOutput("""{"id":1,"result":{"quotaSnapshots":{"premium_interactions":{"remainingPercentage":80,"entitlementRequests":300,"usedRequests":60},"chat":{"isUnlimitedEntitlement":true}}}}""");
+            }
+        };
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        using var header = new UsageViewModel(h.Services, tracker);
+
+        header.ShowAgent(CopilotAgent.Instance);
+        await TabTestHarness.Eventually(() => header.HasMeters, "Copilot's quotas");
+
+        // Its first quota takes the session meter's place, by its own name; what has no limit is said under it.
+        Assert.NotEqual("Session", header.Session.Label);
+        Assert.Equal("20%", header.Session.PercentText);
+        Assert.Null(header.UsageStatus);
+        Assert.Contains("60 of 300", header.UsageNote, StringComparison.Ordinal);
+        Assert.Contains("unlimited", header.UsageNote, StringComparison.Ordinal);
+        Assert.Empty(header.SessionPoints);
+        Assert.False(header.CanShowDetails);
+    }
+
+    [Fact]
+    public async Task An_agent_without_a_usage_reading_says_so()
+    {
+        await using var h = new TabTestHarness();
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        using var header = new UsageViewModel(h.Services, tracker);
+
+        var source = header.SourceOf(new UnknownAgent());
+
+        Assert.IsType<NullUsageSource>(source);
+        Assert.Equal(AgentUsageCapabilities.None, source.Capabilities);
+        Assert.Null(source.Current);
+        Assert.NotNull(source.Status);
+    }
+
+    private sealed class UnknownAgent : IAgentType
+    {
+        public string Kind => "someone-else";
+
+        public string Name => "Someone Else";
+
+        public string ShortName => "Else";
+
+        public AgentFeatures Features => AgentFeatures.None;
     }
 
     /// <summary>The compact header's names (DESIGN.md §6, "Compact header"): a first letter, or as many as tell it apart.</summary>
@@ -313,6 +549,99 @@ public class UsageHeaderTests
     }
 
     [Fact]
+    public async Task Codexs_last_reading_and_its_sessions_readings_come_back_after_a_restart()
+    {
+        await using var h = new TabTestHarness();
+        var path = Path.Combine(h.Root, "usage.db");
+        var resets = h.Time.GetUtcNow().AddHours(2);
+        using (var store = new UsageStore(path, h.Time))
+        {
+            await using var tracker = new UsageTracker(h.Services, store);
+            var saved = 0;
+            tracker.AgentReadingRecorded += _ => saved++;
+            InlineDispatcher.Run(() => tracker.OnCodexRateLimits(CodexLimits(30, resets)));
+            await TabTestHarness.Eventually(() => saved == 1, "the first reading to be saved");
+            h.Time.Advance(TimeSpan.FromMinutes(5));
+            InlineDispatcher.Run(() => tracker.OnCodexRateLimits(CodexLimits(36, resets)));
+            await TabTestHarness.Eventually(() => saved == 2, "the second reading to be saved");
+        }
+
+        // Before a Codex tab reports again, its header has the last reading and the session's sparkline.
+        await using var restarted = new UsageTracker(h.Services, new UsageStore(path, h.Time));
+        Assert.Equal(36, restarted.CodexCurrent?.Session?.Percent);
+        Assert.Equal([30.0, 36.0], restarted.CodexHistory.Select(p => p.Percent));
+    }
+
+    [Fact]
+    public async Task The_usage_panel_charts_Codexs_week_and_lists_its_past_sessions()
+    {
+        await using var h = new TabTestHarness();
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        using var header = new UsageViewModel(h.Services, tracker);
+        using var panel = new UsagePanelViewModel(h.Services, tracker, header, _ => null);
+        tracker.AgentReadingRecorded += panel.OnAgentReadingRecorded;
+        var saved = 0;
+        tracker.AgentReadingRecorded += _ => saved++;
+        var week = h.Time.GetUtcNow().AddDays(5);
+        header.ShowAgent(CodexAgent.Instance);
+
+        // A session that has reset since, then the one under way, in the same week.
+        InlineDispatcher.Run(() => tracker.OnCodexRateLimits(CodexLimits(64, h.Time.GetUtcNow().AddHours(1), 20, week)));
+        await TabTestHarness.Eventually(() => saved == 1, "the first reading to be saved");
+        h.Time.Advance(TimeSpan.FromHours(2));
+        InlineDispatcher.Run(() => tracker.OnCodexRateLimits(CodexLimits(12, h.Time.GetUtcNow().AddHours(3), 25, week)));
+
+        await TabTestHarness.Eventually(() => panel.WeekPoints.Count == 2 && panel.PastSessions.Count == 1, "the panel to take in the second reading");
+        Assert.Equal([20.0, 25.0], panel.WeekPoints.Select(p => p.Value));
+        Assert.Equal("peaked at 64%", panel.PastSessions[0].Peak);
+        Assert.Empty(panel.PastWeeks);
+    }
+
+    [Fact]
+    public async Task The_usage_panel_charts_Copilots_quota_over_the_month_before_it_resets()
+    {
+        var launcher = new FakeLauncher();
+        await using var h = new TabTestHarness(launcher: launcher);
+        h.Services.Settings.Copilot.CheckForUpdates = false;
+        h.Services.UseCopilotInstall(new Core.Installation.CopilotInstall("copilot", new Version(1, 0, 0)));
+        var resets = DateTimeOffset.FromUnixTimeSeconds(h.Time.GetUtcNow().AddDays(10).ToUnixTimeSeconds());
+        var response = new JsonObject
+        {
+            ["id"] = 1,
+            ["result"] = new JsonObject
+            {
+                ["quotaSnapshots"] = new JsonObject
+                {
+                    ["premium_interactions"] = new JsonObject { ["remainingPercentage"] = 80, ["resetDate"] = resets.ToString("O", CultureInfo.InvariantCulture) },
+                },
+            },
+        }.ToJsonString();
+        launcher.OnStart = (spec, process) =>
+        {
+            if (spec.ContentLengthFraming)
+            {
+                process.WriteOutput(response);
+            }
+        };
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        // The day before's reading.
+        tracker.Store.AddAgentSample(AgentKinds.Copilot, new UsageSnapshot(
+            [new LimitReading(LimitKind.Quota, "Premium requests", 5, resets, null, true)], h.Time.GetUtcNow(), UsageSource.GetUsage));
+        h.Time.Advance(TimeSpan.FromDays(1));
+        using var header = new UsageViewModel(h.Services, tracker);
+        using var panel = new UsagePanelViewModel(h.Services, tracker, header, _ => null);
+        tracker.AgentReadingRecorded += panel.OnAgentReadingRecorded;
+
+        header.ShowAgent(CopilotAgent.Instance);
+
+        await TabTestHarness.Eventually(() => panel.QuotaPoints.Count == 2, "Copilot's quota to be charted");
+        Assert.Equal([5.0, 20.0], panel.QuotaPoints.Select(p => p.Value));
+        Assert.Equal(resets, panel.QuotaEnd);
+        Assert.StartsWith("Premium requests since ", panel.QuotaTitle, StringComparison.Ordinal);
+        Assert.Empty(panel.PastSessions);
+    }
+
+    [Fact]
     public async Task The_usage_panel_lists_projects_for_the_period_picked()
     {
         await using var h = new TabTestHarness();
@@ -448,6 +777,20 @@ public class UsageHeaderTests
 
     private static UsageSnapshot UsageSnapshotAt(DateTimeOffset asOf, double session, DateTimeOffset resetsAt) =>
         new([new LimitReading(LimitKind.Session, "Session", session, resetsAt, null, false)], asOf, UsageSource.GetUsage);
+
+    /// <summary>Codex's <c>rateLimits</c>: its five-hour window, and its week's when given.</summary>
+    private static JsonObject CodexLimits(double session, DateTimeOffset sessionResets, double? weekly = null, DateTimeOffset? weekResets = null)
+    {
+        var limits = new JsonObject
+        {
+            ["primary"] = new JsonObject { ["usedPercent"] = session, ["windowDurationMins"] = 300, ["resetsAt"] = sessionResets.ToUnixTimeSeconds() },
+        };
+        if (weekly is { } percent && weekResets is { } resets)
+        {
+            limits["secondary"] = new JsonObject { ["usedPercent"] = percent, ["windowDurationMins"] = 10080, ["resetsAt"] = resets.ToUnixTimeSeconds() };
+        }
+        return limits;
+    }
 
     [Fact]
     public async Task A_tab_turn_is_recorded_for_the_usage_panel()

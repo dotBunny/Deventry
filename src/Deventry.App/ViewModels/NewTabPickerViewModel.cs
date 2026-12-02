@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Deventry.App.Services;
 using Deventry.Core;
+using Deventry.Core.Agents;
 using Deventry.Core.Git;
 using Deventry.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -75,12 +76,27 @@ public sealed partial class NewTabPickerViewModel : ViewModelBase
     public ShortcutTips Tips => _services.Tips;
     private readonly ShellViewModel _shell;
 
+    public ShellViewModel Shell => _shell;
+
     public NewTabPickerViewModel(AppServices services, ShellViewModel shell)
     {
         _services = services;
         _shell = shell;
+        var agents = shell.AvailableAgents;
+        Agent = shell.AgentFilter.Agent ?? (agents.Count == 1 ? agents[0] : null);
         Refresh();
     }
+
+    /// <summary>The agents a new tab can start: enabled, and found on this machine.</summary>
+    public IReadOnlyList<IAgentType> Agents => _shell.AvailableAgents;
+
+    [ObservableProperty]
+    public partial IAgentType? Agent { get; set; }
+
+    public string AgentHint => Agents.Count == 0 ? "Enable or set up an agent in Settings → Agents." : "Choose an agent for the new session.";
+
+    private async Task<IAgentType?> ChosenAgentAsync() =>
+        Agent is { } chosen && Agents.Contains(chosen) ? chosen : await _shell.ChooseNewAgentAsync();
 
     [ObservableProperty]
     public partial string Search { get; set; } = "";
@@ -108,8 +124,12 @@ public sealed partial class NewTabPickerViewModel : ViewModelBase
     {
         if (entry is { Exists: true })
         {
+            if (await ChosenAgentAsync() is not { } agent)
+            {
+                return;
+            }
             _shell.ClosePicker();
-            await _shell.OpenFolderAsync(entry.Path);
+            await _shell.OpenFolderAsync(entry.Path, agent: agent);
         }
     }
 
@@ -119,10 +139,14 @@ public sealed partial class NewTabPickerViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowseAsync()
     {
+        if (await ChosenAgentAsync() is not { } agent)
+        {
+            return;
+        }
         if (await _services.Platform.PickFolderAsync("Choose a working folder") is { } folder)
         {
             _shell.ClosePicker();
-            await _shell.OpenFolderAsync(folder);
+            await _shell.OpenFolderAsync(folder, agent: agent);
         }
     }
 
@@ -173,12 +197,18 @@ public sealed partial class NewTabPickerViewModel : ViewModelBase
     private Task RevealAsync(FolderEntry? entry) =>
         entry is { Exists: true } ? _services.Platform.RevealFolderAsync(entry.Path) : Task.CompletedTask;
 
-    private void Refresh()
+    internal void Refresh()
     {
+        if (Agent is not null && !Agents.Contains(Agent))
+        {
+            Agent = null;
+        }
+        OnPropertyChanged(nameof(Agents));
+        OnPropertyChanged(nameof(AgentHint));
         var state = _services.State;
         var search = Search.Trim();
         bool Matches(string path) => search.Length == 0 || path.Contains(search, StringComparison.OrdinalIgnoreCase);
-        int OpenTabs(string path) => _shell.AllTabs.Count(t => FolderHistory.SamePath(t.GroupFolder, path));
+        int OpenTabs(string path) => _shell.VisibleTabs.Count(t => FolderHistory.SamePath(t.GroupFolder, path));
         DateTimeOffset? LastUsed(string path) => state.RecentFolders.FirstOrDefault(r => FolderHistory.SamePath(r.Path, path))?.LastUsed;
 
         var number = 1;

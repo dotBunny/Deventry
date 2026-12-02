@@ -14,11 +14,12 @@ namespace Deventry.App.ViewModels;
 public sealed partial class TabViewModel
 {
     /// <summary>The agent the work would go on in: the other one.</summary>
-    public IAgentType OtherAgent => IsCodex ? ClaudeCodeAgent.Instance : CodexAgent.Instance;
+    public IAgentType OtherAgent => IsCodex || IsCopilot ? ClaudeCodeAgent.Instance : CodexAgent.Instance;
 
     /// <summary>The bar offers it: the tab waits for its agent's limit, the setting is on, and the other agent can start.</summary>
     public bool OffersOtherAgent => LimitWait is { Cause: LimitWaitCause.Limit } && _services.Settings.Codex.OfferOtherAgentAtLimit
-        && (IsCodex ? _services.Sessions is not null : _services.CodexSessions is not null);
+        && Services.AgentsService.IsEnabled(_services.Settings, OtherAgent.Kind)
+        && (OtherAgent.Kind == AgentKinds.ClaudeCode ? _services.Sessions is not null : _services.CodexSessions is not null);
 
     public string ContinueInOtherAgentText => $"Continue in {OtherAgent.Name}";
 

@@ -22,11 +22,12 @@ public sealed partial class TabViewModel
     public event Action? ComposerFocusRequested;
 
     /// <summary>
-    /// The message can be gone back to: it's in this tab's conversation, and there's a point before it to resume at,
-    /// or it's the conversation's first, before which there's nothing to keep.
+    /// The message can be gone back to: it's in this tab's conversation, and there's a point before it to resume at that
+    /// the agent can carry on as a copy, or it's the conversation's first, before which there's nothing to keep.
     /// </summary>
     private bool HasPointBefore(UserMessageItem message) =>
-        Items.Contains(message) && (message.ResumeAt is not null || !Items.TakeWhile(i => !ReferenceEquals(i, message)).OfType<UserMessageItem>().Any());
+        Items.Contains(message) && ((CopiesSessions && message.ResumeAt is not null)
+            || !Items.TakeWhile(i => !ReferenceEquals(i, message)).OfType<UserMessageItem>().Any());
 
     private bool IsLastPrompt(UserMessageItem message) =>
         !Items.SkipWhile(i => !ReferenceEquals(i, message)).Skip(1).OfType<UserMessageItem>().Any();
@@ -170,8 +171,8 @@ public sealed partial class TabViewModel
         var counts = preview.Insertions > 0 || preview.Deletions > 0 ? $" (+{preview.Insertions} −{preview.Deletions})" : "";
         _shell.Confirm(
             "Restore files to before this message?",
-            $"{(IsCodex ? "Deventry" : "Claude Code")} puts {DescribeFiles(preview.FilesChanged)}{counts} back as {(preview.FilesChanged.Count == 1 ? "it was" : "they were")} before it. "
-            + "Later changes to them, Claude's or yours, are lost. The conversation stays as it is.",
+            $"{(RewindsFromTurns ? "Deventry" : Agent.Name)} puts {DescribeFiles(preview.FilesChanged)}{counts} back as {(preview.FilesChanged.Count == 1 ? "it was" : "they were")} before it. "
+            + $"Later changes to them, {AgentShortName}'s or yours, are lost. The conversation stays as it is.",
             "Restore files",
             async () =>
             {
@@ -212,7 +213,7 @@ public sealed partial class TabViewModel
                 _conversation.AddNote(NoCheckpointText(result), NoteKind.Error);
                 return false;
             }
-            if (IsCodex && result.Error is { } error)
+            if (RewindsFromTurns && result.Error is { } error)
             {
                 // Some went back, and not these.
                 _conversation.AddNote($"Couldn't put every file back: {error}, or it changed meanwhile.", NoteKind.Warning);
@@ -230,16 +231,20 @@ public sealed partial class TabViewModel
         }
     }
 
-    private string NoCheckpointText(RewindResult result) => IsCodex
+    private string NoCheckpointText(RewindResult result) => RewindsFromTurns
         ? $"Deventry can't put files back to before that message: {result.Error ?? "it didn't see what they held then"}."
         : $"Claude Code can't put files back to before that message: {result.Error ?? "it has no copies of them from then"}."
             + " It keeps them while Settings → Claude Code → Keep copies of files Claude changes, so prompts can be rewound is on.";
 
     /// <summary>
-    /// What puts files back: Claude Code's own copies of them, or for a Codex tab, which keeps none, Deventry's record of
-    /// each turn's changes (DESIGN.md §18, "Rewind and branch"). Null while the tab's agent isn't running.
+    /// What puts files back: Claude Code's own copies of them, or for an agent that keeps none (Codex, GitHub Copilot),
+    /// Deventry's record of each turn's changes (DESIGN.md §18, "Rewind and branch"). Null while the tab's agent isn't
+    /// running.
     /// </summary>
-    private IRewindsFiles? FileRewinder => _session is null ? null : IsCodex ? new TurnFilesRewinder(this) : _session as IRewindsFiles;
+    private IRewindsFiles? FileRewinder => _session is null ? null : _session as IRewindsFiles ?? new TurnFilesRewinder(this);
+
+    /// <summary>Deventry puts files back from its record of the turns, rather than the agent from its own copies.</summary>
+    private bool RewindsFromTurns => _session is not IRewindsFiles;
 
     /// <summary>Puts files back from the footers of the turns since a message, by the message's id.</summary>
     private sealed class TurnFilesRewinder(TabViewModel tab) : IRewindsFiles

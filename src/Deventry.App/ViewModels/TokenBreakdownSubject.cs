@@ -22,7 +22,7 @@ public interface ITokenBreakdownSubject
 
     string? SessionId { get; }
 
-    /// <summary>It runs on the plan, so it has a share of the session limit; a tab on an API key's account doesn't.</summary>
+    /// <summary>It runs on the plan, so it has a share of the session limit: a tab on an API key's account doesn't, nor another agent's.</summary>
     bool UsesPlan { get; }
 
     /// <summary>Its conversation, for each turn's prompt; nothing for a tab that isn't open.</summary>
@@ -53,7 +53,7 @@ public sealed class OpenTabBreakdown(TabViewModel tab) : ITokenBreakdownSubject
 
     public string? SessionId => tab.State.SessionId;
 
-    public bool UsesPlan => tab.Account is null;
+    public bool UsesPlan => tab.UsesPlan;
 
     public IEnumerable<ConversationItem> Conversation => tab.Items;
 

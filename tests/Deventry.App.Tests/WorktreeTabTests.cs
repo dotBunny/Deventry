@@ -194,7 +194,7 @@ public class WorktreeTabTests
         // reached it: on macOS a folder under /var is really under /private/var.
         var link = Path.Combine(h.Root, "linked");
         using var linked = FolderLinks.Create(link, h.WorkFolder);
-        await h.Shell.OpenFolderAsync(GitWorktrees.PathFor(link, Path.GetFileName(path)));
+        await h.Shell.OpenFolderAsync(GitWorktrees.PathFor(link, Path.GetFileName(path)), agent: Core.Agents.ClaudeCodeAgent.Instance);
         Assert.NotSame(tab, h.Shell.SelectedTab);
 
         await InlineDispatcher.RunAsync(() => h.Shell.CloseTabCommand.ExecuteAsync(tab));

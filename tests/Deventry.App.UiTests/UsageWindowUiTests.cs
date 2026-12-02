@@ -80,6 +80,31 @@ public class UsageWindowUiTests
         window.Close();
     }
 
+    /// <summary>
+    /// An agent with no session window and no stored history (Copilot) shows its own section in place of the session's
+    /// chart, saying why it has no meters, and leaves out the history Deventry keeps only for Claude Code
+    /// (DESIGN.md §6, "Each agent's usage").
+    /// </summary>
+    [AvaloniaFact]
+    public async Task An_agent_without_a_session_window_shows_its_own_section()
+    {
+        await using var h = new TabTestHarness();
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        using var header = new UsageViewModel(h.Services, tracker);
+        header.ShowAgent(Core.Agents.CopilotAgent.Instance);
+        var panel = new UsagePanelViewModel(h.Services, tracker, header, _ => null);
+        await panel.RefreshAsync();
+        var window = new Views.UsageWindow { DataContext = panel, Width = 900, Height = 900 };
+        window.Show();
+        UiText.Settle(window);
+
+        var texts = Texts(window);
+        Assert.Contains(Core.Agents.CopilotAgent.Instance.Name, texts);
+        Assert.Contains(texts, t => t?.Contains("Find and sign in", StringComparison.Ordinal) == true);
+        Assert.DoesNotContain(panel.SessionTitle, texts);
+        window.Close();
+    }
+
     private static List<string?> Texts(Window window) =>
         [.. window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text)];
 }

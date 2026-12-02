@@ -22,6 +22,14 @@ public sealed partial class TabViewModel
     /// <summary>The Processes window shows this tab's processes, so the composer bar leaves the summary to it.</summary>
     public bool IsProcessesWindowShowing => ShowsToolWindow(ToolWindowKinds.Processes);
 
+    // The windows name the tab's agent: a Codex or Copilot tab's don't say Claude.
+
+    /// <summary>Changed files' <b>Reviewed</b> box's tip.</summary>
+    public string ReviewedFileTip => $"Reviewed. Unticks when {AgentShortName} changes the file again.";
+
+    /// <summary>A task's files on the Tasks page.</summary>
+    public string TaskFilesTip => $"The files {AgentShortName} changed while this task was in progress";
+
     /// <summary>
     /// The shell's word of which tool windows show this tab's data, as they come and go: those coming on screen catch up.
     /// </summary>

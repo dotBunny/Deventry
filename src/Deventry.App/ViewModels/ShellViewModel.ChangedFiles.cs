@@ -16,9 +16,9 @@ public sealed partial class ShellViewModel
     }
 
     /// <summary>
-    /// The tab whose Claude changed <paramref name="path"/> last, after <paramref name="since"/>, other than
-    /// <paramref name="asking"/>: its name, with how many others did too, or null when none did, so it was you, a
-    /// command or something outside Deventry.
+    /// The tab whose agent changed <paramref name="path"/> last, after <paramref name="since"/>, other than
+    /// <paramref name="asking"/>: its agent and its name ("Claude in Fix login"), with how many others did too, or null
+    /// when none did, so it was you, a command or something outside Deventry.
     /// </summary>
     internal string? ChangedSinceBy(TabViewModel asking, string path, DateTimeOffset since)
     {
@@ -31,8 +31,8 @@ public sealed partial class ShellViewModel
         return later switch
         {
             [] => null,
-            [var only] => only.Tab.DisplayName,
-            [var latest, ..] => $"{latest.Tab.DisplayName} and {(later.Length == 2 ? "1 other tab" : $"{later.Length - 1} other tabs")}",
+            [var only] => $"{only.Tab.AgentShortName} in {only.Tab.DisplayName}",
+            [var latest, ..] => $"{latest.Tab.AgentShortName} in {latest.Tab.DisplayName} and {(later.Length == 2 ? "1 other tab" : $"{later.Length - 1} other tabs")}",
         };
     }
 }

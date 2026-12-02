@@ -20,7 +20,7 @@
         <StackPanel Spacing="24" Margin="24,8,24,16">
           <c:SettingsSection Key="model" ResetText="Use defaults" ResetTip="Puts this section back to what Settings → Agents says">
             <c:SettingRow Key="tab.model">
-              <ComboBox ItemsSource="{Binding ModelChoices}" SelectedItem="{Binding SelectedModel}" />
+              <ComboBox ItemsSource="{Binding ModelChoices}" SelectedItem="{Binding SelectedModel}" ItemContainerTheme="{StaticResource ModelChoiceItem}" />
             </c:SettingRow>
             <c:SettingRow Key="tab.effort">
               <ComboBox ItemsSource="{Binding EffortChoices}" SelectedItem="{Binding SelectedEffort}" />
@@ -84,7 +84,7 @@
           <!-- The tab's own: not overrides, so this section has no Use defaults -->
           <c:SettingsSection Key="thisTab">
             <!-- The session library (DESIGN.md §9) -->
-            <c:SettingRow Key="tab.syncToLibrary">
+            <c:SettingRow Key="tab.syncToLibrary" IsVisible="{Binding ShowsSessionLibrary}">
               <ToggleSwitch IsChecked="{Binding SyncToLibrary}" />
               <c:SettingRow.Details>
                 <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding SyncSizeText}"
@@ -92,7 +92,7 @@
               </c:SettingRow.Details>
             </c:SettingRow>
             <!-- Remote Control (DESIGN.md §18) -->
-            <c:SettingRow Key="tab.remoteControl">
+            <c:SettingRow Key="tab.remoteControl" IsVisible="{Binding ShowsRemoteControl}">
               <ToggleSwitch IsChecked="{Binding RemoteControl}" IsEnabled="{Binding CanChangeRemoteControl}" />
               <c:SettingRow.Details>
                 <TextBlock Classes="small warning" TextWrapping="Wrap" Text="{Binding RemoteControlUnavailableText}"
@@ -100,7 +100,7 @@
               </c:SettingRow.Details>
             </c:SettingRow>
             <!-- Extra folders (DESIGN.md §4): applied as the dialog closes, since Claude Code starts again to use them -->
-            <c:SettingRow Key="tab.extraFolders">
+            <c:SettingRow Key="tab.extraFolders" IsVisible="{Binding ShowsExtraFolders}">
               <Button Content="Add folder…" Command="{Binding AddExtraFolderCommand}" />
               <c:SettingRow.Details>
                 <ItemsControl ItemsSource="{Binding ExtraFolders}" IsVisible="{Binding HasExtraFolders}">

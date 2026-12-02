@@ -109,8 +109,8 @@ public interface IRemoteDesk
     Task<RemoteResult> OpenTabAsync(string folder, string client, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Cancels shutting the computer down or putting it to sleep once Claude is done (DESIGN.md §9, "When Claude is
-    /// done"). At every level of <see cref="Access"/>: it only keeps the computer on.
+    /// Cancels shutting the computer down or putting it to sleep once the agents are done (DESIGN.md §9, "When the agents
+    /// are done"). At every level of <see cref="Access"/>: it only keeps the computer on.
     /// </summary>
     Task<RemoteResult> CancelWhenDoneAsync(string client, CancellationToken cancellationToken = default);
 }

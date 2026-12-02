@@ -33,11 +33,13 @@
   <Border Classes="dialog" Width="760" MaxHeight="620" Padding="0">
     <Grid RowDefinitions="Auto,*,Auto">
       <StackPanel Margin="16,14,16,8" Spacing="8">
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="History" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="flat" Content="Refresh" Command="{Binding RefreshCommand}" />
+          <ComboBox Grid.Column="1" AutomationProperties.Name="Filter history by agent"
+                    ItemsSource="{Binding Shell.AgentChoices}" SelectedItem="{Binding Shell.AgentFilter}" />
+          <Button Grid.Column="2" Classes="flat" Content="Refresh" Command="{Binding RefreshCommand}" />
         </Grid>
-        <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="Search by title or prompt; Enter searches Claude's replies too" />
+        <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="Search by title, folder or prompt; Enter searches replies too" />
         <!-- The projects: All, the most recently used, and the rest under "+N more", each with the sessions the search matches -->
         <WrapPanel ItemSpacing="4" LineSpacing="4">
           <Button Classes="flat projectchip" Classes.selected="{Binding IsAllSelected}" Command="{Binding SelectProjectCommand}" CommandParameter="{x:Null}"
@@ -106,7 +108,7 @@
           <TextBlock Classes="muted" Margin="8" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
           <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0">
             <!-- Disabled rather than hidden while it searches, so the row, and the list under it, don't move. -->
-            <Button Classes="flat" Content="Search Claude's replies too" Command="{Binding SearchRepliesCommand}"
+            <Button Classes="flat" Content="Search replies too" Command="{Binding SearchRepliesCommand}"
                     ToolTip.Tip="Reads each session's transcript, so it takes a moment" />
             <TextBlock Classes="muted small" Text="{Binding ReplySearchText}" VerticalAlignment="Center" TextWrapping="Wrap"
                        IsVisible="{Binding HasReplySearchText}" />
@@ -142,11 +144,21 @@
                     </DockPanel>
                     <TextBlock Classes="muted small" Text="{Binding FirstPrompt}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasFirstPrompt}" />
                     <TextBlock Classes="small" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasMatchedReply}">
-                      <Run Classes="muted" Text="Claude: " />
+                      <Run Classes="muted" Text="{Binding ReplyLabel}" />
                       <Run Text="{Binding MatchedReply}" />
                     </TextBlock>
                     <TextBlock Classes="muted small" Text="{Binding Details}" />
                   </StackPanel>
+                  <Button.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Open" Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).OpenCommand, FallbackValue={x:Null}}"
+                                CommandParameter="{Binding}" />
+                      <Separator />
+                      <!-- Gone from its agent's own storage, not only from Deventry (DESIGN.md §9, "Deleting a session") -->
+                      <MenuItem Header="Delete session…" Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).DeleteCommand, FallbackValue={x:Null}}"
+                                CommandParameter="{Binding}" ToolTip.Tip="{x:Static vm:ShellViewModel.DeleteSessionTip}" />
+                    </ContextMenu>
+                  </Button.ContextMenu>
                 </Button>
               </DataTemplate>
             </ItemsControl.DataTemplates>
@@ -157,7 +169,7 @@
       <Border Grid.Row="2" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="16,8">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Classes="muted small" VerticalAlignment="Center" TextWrapping="Wrap"
-                     Text="Sessions from Claude Code on this machine (including the terminal) and from the session library." />
+                     Text="{Binding SourceDescription}" />
           <Button Grid.Column="1" Content="Close" Command="{Binding CloseCommand}" />
         </Grid>
       </Border>

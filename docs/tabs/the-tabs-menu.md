@@ -83,6 +83,8 @@ The copy has the original's folder, settings of its own, kept suffixes, sync cho
 
 To copy a conversation only up to an earlier message, use **Branch from here**. See [Rewind and branch](../conversation/rewind-and-branch.md).
 
+A GitHub Copilot tab doesn't have **Duplicate tab**: Copilot can't copy a session. See [Rewind and branch](../conversation/rewind-and-branch.md#in-a-github-copilot-tab).
+
 ## Copy session ID
 
 The session's ID is what `claude --resume` takes in a terminal. **Copy session ID** puts it on the clipboard. The same ID is on the [info card](the-tab-info-card.md), under **Session**, with a **Copy** button.

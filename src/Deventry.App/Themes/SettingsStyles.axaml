@@ -11,6 +11,12 @@
     <x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
   </Styles.Resources>
 
+  <!-- A secondary action beside a normal button keeps its padding and hit area, even before hover. -->
+  <Style Selector="Button.quietaction">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
   <!-- ==== A section =================================================================================================== -->
   <Style Selector="controls|SettingsSection">
     <Setter Property="ClipToBounds" Value="False" />
@@ -89,6 +95,7 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Margin" Value="-8,0" />
     <Setter Property="Padding" Value="8,12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
       <ControlTemplate>
         <Panel>
@@ -97,8 +104,8 @@
         <Border Name="PART_Row" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="6" ClipToBounds="False">
           <Panel ClipToBounds="False">
             <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ClipToBounds="False">
-              <!-- Its words: the title (with its marks) and one line, centred against a taller control -->
-              <Panel VerticalAlignment="Center" ClipToBounds="False">
+              <!-- Its words: the title (with its marks) and one line -->
+              <Panel VerticalAlignment="{TemplateBinding VerticalContentAlignment}" ClipToBounds="False">
                 <!-- Changed from its default, as VS Code marks a modified setting: just left of its title and line -->
                 <Border Name="PART_ChangedBar" Classes="changedbar" IsVisible="{TemplateBinding IsChanged}" />
                 <StackPanel Spacing="2">
@@ -124,12 +131,12 @@
                                    IsVisible="{TemplateBinding IsMoreOpen}" />
               <!-- Reset, while it's changed and pointed at or focused; its room is kept while it's hidden -->
               <Button Grid.Column="1" Name="PART_Reset" Classes="flat settingreset" Command="{TemplateBinding ResetCommand}"
-                      ToolTip.Tip="Reset to default" AutomationProperties.Name="{TemplateBinding ResetName}" VerticalAlignment="Center">
+                      ToolTip.Tip="Reset to default" AutomationProperties.Name="{TemplateBinding ResetName}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                 <Path Data="{DynamicResource IconRestart}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.2" StrokeLineCap="Round" StrokeJoin="Round"
                       Width="12" Height="12" Stretch="None" />
               </Button>
               <ContentPresenter Grid.Column="2" Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="16,0,0,0"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="Right" Margin="16,0,0,0"
                                 IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <ContentPresenter Grid.Row="3" Grid.ColumnSpan="3" Name="PART_Details" Content="{TemplateBinding Details}" Margin="0,8,0,0"
                                 IsVisible="{TemplateBinding ShowsDetails}" />

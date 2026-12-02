@@ -32,6 +32,9 @@ public sealed class LiveSessionsService(AppServices services, ISystemProcesses? 
     public LiveSession? Find(string? sessionId, int? pid) =>
         (pid is { } id ? Current.FirstOrDefault(s => s.Pid == id) : null) ?? (sessionId is null ? null : Current.FirstOrDefault(s => s.SessionId == sessionId));
 
+    /// <summary>The sessions running now, read afresh rather than from the last read; reads files, so not on the UI thread.</summary>
+    public IReadOnlyList<LiveSession> ReadNow() => LiveSessions.Read(services.ClaudeConfigDirectory, pid => processes?.IsRunning(pid) ?? true);
+
     /// <summary>Reads the folder again in the background. A read asked for during one runs after it.</summary>
     public void Refresh()
     {

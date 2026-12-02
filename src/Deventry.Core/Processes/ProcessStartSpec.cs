@@ -19,6 +19,9 @@ public sealed record ProcessStartSpec(string FileName, IReadOnlyList<string> Arg
     /// </summary>
     public bool Detached { get; init; }
 
+    /// <summary>Exchange Content-Length-framed UTF-8 messages instead of lines on stdin and stdout (Copilot SDK).</summary>
+    public bool ContentLengthFraming { get; init; }
+
     /// <summary>
     /// The arguments as one command line, passed as they are instead of <see cref="Arguments"/>. Only for
     /// <c>cmd.exe</c> on Windows, which doesn't read its command line by the usual quoting rules, so the arguments of a

@@ -101,7 +101,7 @@ public sealed partial class ChangedFileRow : ChangedTreeRow
     public bool AfterKnown { get; init; }
 
     /// <summary>
-    /// What changed in the file since the session's latest change, by whom when it was another tab's Claude, for the
+    /// What changed in the file since the session's latest change, by whom when it was another tab's agent, for the
     /// line under the row's folder: <i>"Changed since: +3 −1, by Claude in Fix login"</i>. Null when nothing has.
     /// </summary>
     public string? Since { get; set; }
@@ -155,8 +155,8 @@ internal interface IChangedFilesHost : ITabAreaHost
     Task<OpenedPath> OpenPathAsync(string path);
 
     /// <summary>
-    /// The other tab whose Claude changed <paramref name="path"/> after <paramref name="since"/>, by name, or null
-    /// when none did (DESIGN.md §8, "This session's changes").
+    /// The other tab whose agent changed <paramref name="path"/> after <paramref name="since"/>, as its agent's name and
+    /// the tab's ("Codex in Fix login"), or null when none did (DESIGN.md §8, "This session's changes").
     /// </summary>
     string? ChangedSinceBy(string path, DateTimeOffset since);
 
@@ -405,9 +405,9 @@ public sealed partial class ChangedFilesViewModel : ViewModelBase
 
     /// <summary>
     /// Puts the files the turns of <paramref name="footers"/> changed back as they were before the earliest of them, or
-    /// with <paramref name="dryRun"/> says which they are (DESIGN.md §18, "Rewind and branch"): how a Codex tab puts files
-    /// back, as Codex keeps no copies of them. A file a turn created is deleted. Only the turns this tab saw count, as
-    /// only they have footers with what the files held.
+    /// with <paramref name="dryRun"/> says which they are (DESIGN.md §18, "Rewind and branch"): how a Codex or GitHub
+    /// Copilot tab puts files back, as neither keeps copies of them. A file a turn created is deleted. Only the turns this
+    /// tab saw count, as only they have footers with what the files held.
     /// </summary>
     internal async Task<RewindResult> RewindFilesAsync(IEnumerable<TurnSummaryItem> footers, bool dryRun)
     {
@@ -713,10 +713,10 @@ public sealed partial class ChangedFilesViewModel : ViewModelBase
             var claudeChanges = Changes.Find(row.Path);
             row.LatestChange = ReviewedFiles.LatestChange(claudeChanges);
             row.IsReviewed = Reviewed.IsReviewed(row.Path, claudeChanges);
-            // Changed since by another tab's Claude: which one.
+            // Changed since by another tab's agent: which one.
             if (row is { Since: { } since, IsGone: false } && claudeChanges is not null && _host.ChangedSinceBy(row.Path, claudeChanges.LastChanged) is { } by)
             {
-                row.Since = $"{since}, by Claude in {by}";
+                row.Since = $"{since}, by {by}";
             }
         }
         UpdateWatches();
@@ -743,7 +743,7 @@ public sealed partial class ChangedFilesViewModel : ViewModelBase
             StatusText = (state.Status switch
             {
                 ChangedFileStatus.Unchanged => "Back to how it was",
-                _ when !file.BeforeKnown => $"{state.Status} (Claude Code didn't report the earlier content)",
+                _ when !file.BeforeKnown => $"{state.Status} ({_host.Agent.Name} didn't report the earlier content)",
                 _ => state.Status.ToString(),
             }) + (file.ChangedBetween ? ", with changes made outside this session between its edits" : "")
                 + (treeGone ? ", in a worktree that's gone" : ""),
@@ -1145,10 +1145,10 @@ public sealed partial class ChangedFilesViewModel : ViewModelBase
             row.DisplayPath,
             before,
             row.FromGit ? "compared with HEAD"
-                : !beforeKnown ? "what it held before Claude's first change isn't known, so there's nothing to compare it with"
+                : !beforeKnown ? $"what it held before {_host.Agent.ShortName}'s first change isn't known, so there's nothing to compare it with"
                 : before is null ? row.Since is null ? "new in this session" : "new in this session, against the file now, with the changes since"
-                : row.Since is null ? "compared with before Claude's first change in this session"
-                : "from before Claude's first change in this session to the file now, with the changes since",
+                : row.Since is null ? $"compared with before {_host.Agent.ShortName}'s first change in this session"
+                : $"from before {_host.Agent.ShortName}'s first change in this session to the file now, with the changes since",
             inDiffTool,
             () => OpenFromDiffAsync(row, inDiffTool),
             () => RevealFileAsync(row),

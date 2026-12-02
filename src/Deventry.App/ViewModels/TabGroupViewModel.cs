@@ -27,6 +27,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
         Color = color;
         IsCollapsed = isCollapsed;
         FolderLabel = FolderName;
+        SidebarTabs = Tabs;
         Tabs.CollectionChanged += OnTabsChanged;
     }
 
@@ -34,8 +35,8 @@ public sealed partial class TabGroupViewModel : ObservableObject
 
     public string FolderName => Formats.FolderName(Folder);
 
-    /// <summary>The folder is in a git repository, so a tab can work in a worktree of it (DESIGN.md §4, "Worktree tabs").</summary>
-    public bool CanMakeWorktrees => _canMakeWorktrees ??= Core.Git.GitInfo.TryGetBranch(Folder) is not null;
+    /// <summary>A Claude Code worktree tab can be opened in this folder and agent view (DESIGN.md §4, "Worktree tabs").</summary>
+    public bool CanMakeWorktrees => _filter.Includes(Core.Agents.AgentKinds.ClaudeCode, _settings) && (_canMakeWorktrees ??= Core.Git.GitInfo.TryGetBranch(Folder) is not null);
 
     private bool? _canMakeWorktrees;
 
@@ -62,14 +63,14 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// <summary>The tag beside the label, for an account other than Default.</summary>
     public AccountTag? LabelAccountTag => AccountTag.For(Account, showDefault: false);
 
-    public bool HasLabelAccountTag => LabelAccountTag is not null;
+    public bool HasLabelAccountTag => _filter.Includes(Core.Agents.AgentKinds.ClaudeCode, _settings) && LabelAccountTag is not null;
 
     /// <summary><b>Account ▸</b> in the group's menu, which the shell keeps current; empty while there's only Default.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAccountMenu))]
     public partial IReadOnlyList<AccountMenuItem> AccountMenu { get; set; } = [];
 
-    public bool HasAccountMenu => AccountMenu.Count > 0;
+    public bool HasAccountMenu => _filter.Includes(Core.Agents.AgentKinds.ClaudeCode, _settings) && AccountMenu.Count > 0;
 
     /// <summary>The shell's handler for <see cref="ChooseAccountCommand"/>.</summary>
     internal Action<TabGroupViewModel, string?>? AccountChosen { get; set; }
@@ -80,6 +81,35 @@ public sealed partial class TabGroupViewModel : ObservableObject
 
     public ObservableCollection<TabViewModel> Tabs { get; } = [];
 
+    private SessionAgentFilter _filter = SessionAgentFilter.Choices[0];
+    private AppSettings? _settings;
+
+    public IReadOnlyList<TabViewModel> SidebarTabs { get; private set; }
+
+    public bool IsInSidebar => _filter.Agent is null || SidebarTabs.Count > 0 || HasPastSessions || HasFiles || HasTickets;
+
+    internal void FilterTabs(SessionAgentFilter filter, AppSettings? settings = null)
+    {
+        _filter = filter;
+        _settings = settings;
+        UpdateSidebarTabs();
+        OnPropertyChanged(nameof(CanMakeWorktrees));
+        OnPropertyChanged(nameof(HasLabelAccountTag));
+        OnPropertyChanged(nameof(HasAccountMenu));
+        Tickets?.WorktreeAvailabilityChanged();
+    }
+
+    private void UpdateSidebarTabs()
+    {
+        SidebarTabs = [.. Tabs.Where(t => _filter.Includes(t.Agent.Kind, _settings))];
+        OnPropertyChanged(nameof(SidebarTabs));
+        OnPropertyChanged(nameof(UrgentGlyph));
+        OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(ProjectTab));
+        OnPropertyChanged(nameof(ProjectTools));
+        OnProjectOnlyChanged();
+    }
+
     /// <summary>The tab of the group used last, which the shell says as tabs are selected.</summary>
     private TabViewModel? _usedTab;
 
@@ -88,7 +118,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// the one used last, so a job's busy dot and runs are the tab's that was being worked in; else the first. Null with
     /// only the group's Project Files tab open.
     /// </summary>
-    public TabViewModel? ProjectTab => _usedTab is { } used && Tabs.Contains(used) ? used : Tabs.FirstOrDefault();
+    public TabViewModel? ProjectTab => _usedTab is { } used && SidebarTabs.Contains(used) ? used : SidebarTabs.FirstOrDefault();
 
     /// <summary>
     /// The project tools the project's icon on the group's row shows (DESIGN.md §18, "Project tools"): its
@@ -164,7 +194,9 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// <summary>One of Claude Code's projects with nothing open in it: its menu has no <b>Close group</b>.</summary>
     public bool IsProjectOnly => IsClaudeProject && Tabs.Count == 0 && Files is null && Tickets is null;
 
-    public bool CanClose => !IsProjectOnly;
+    private bool OnlyPastSessionsShown => IsClaudeProject && SidebarTabs.Count == 0 && !HasFiles && !HasTickets;
+
+    public bool CanClose => !OnlyPastSessionsShown;
 
     /// <summary>How many past sessions are listed at the end of the group, before <b>Show all in History…</b>.</summary>
     public const int PastSessionsShown = 5;
@@ -174,7 +206,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// empty while the setting is off.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPastSessions), nameof(PastSessionsText), nameof(ShownPastSessions), nameof(HasMorePastSessions), nameof(ShowsPastSessionsFold),
+    [NotifyPropertyChangedFor(nameof(IsInSidebar), nameof(HasPastSessions), nameof(PastSessionsText), nameof(ShownPastSessions), nameof(HasMorePastSessions), nameof(ShowsPastSessionsFold),
         nameof(ShowsPastSessionList), nameof(ShowsMorePastSessions), nameof(HasMenuEnd))]
     public partial IReadOnlyList<PastSessionRow> PastSessions { get; set; } = [];
 
@@ -197,10 +229,10 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// The fold's row, <i>12 past sessions</i>, under a group's tabs. A group with nothing open has no tabs to fold
     /// its sessions under, so lists them straight away instead.
     /// </summary>
-    public bool ShowsPastSessionsFold => HasPastSessions && !IsProjectOnly;
+    public bool ShowsPastSessionsFold => HasPastSessions && !OnlyPastSessionsShown;
 
     /// <summary>The latest sessions are listed: unfolded, or in a group with nothing open.</summary>
-    public bool ShowsPastSessionList => HasPastSessions && (IsPastSessionsExpanded || IsProjectOnly);
+    public bool ShowsPastSessionList => HasPastSessions && (IsPastSessionsExpanded || OnlyPastSessionsShown);
 
     /// <summary><b>Show all in History…</b> shows under the listed sessions, when there are more.</summary>
     public bool ShowsMorePastSessions => ShowsPastSessionList && HasMorePastSessions;
@@ -211,13 +243,13 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// The group menu's last section, in <b>Close group</b>'s place for a group showing only past sessions: <b>Remove from
     /// the sidebar</b>, as the group goes with them; <b>Remove past sessions</b> for one with tabs, which stay.
     /// </summary>
-    public string RemovePastSessionsText => IsProjectOnly ? "Remove from the sidebar" : "Remove past sessions";
+    public string RemovePastSessionsText => OnlyPastSessionsShown ? "Remove from the sidebar" : "Remove past sessions";
 
     /// <summary>The line before the menu's last section, which has <b>Remove past sessions</b>, <b>Close group</b>, or both.</summary>
     public bool HasMenuEnd => CanClose || HasPastSessions;
 
     /// <summary><see cref="RemovePastSessionsText"/>'s tip: what it does to a group with nothing open, and to one with tabs.</summary>
-    public string RemovePastSessionsTip => IsProjectOnly
+    public string RemovePastSessionsTip => OnlyPastSessionsShown
         ? "Takes the folder's past sessions, and with them the group, off the sidebar. History still lists them."
         : "Takes the folder's past sessions off the sidebar; its tabs stay. History still lists them.";
 
@@ -271,9 +303,9 @@ public sealed partial class TabGroupViewModel : ObservableObject
     public partial bool HasDividerAbove { get; set; }
 
     /// <summary>The most urgent status among the group's tabs, shown when it's collapsed.</summary>
-    public string UrgentGlyph => RowUrgencies.Glyph(Tabs.Select(t => RowUrgencies.Of(t.Status)).DefaultIfEmpty().Max());
+    public string UrgentGlyph => RowUrgencies.Glyph(SidebarTabs.Select(t => RowUrgencies.Of(t.Status)).DefaultIfEmpty().Max());
 
-    public string Summary => $"{Tabs.Count} tab{(Tabs.Count == 1 ? "" : "s")} in {Folder}";
+    public string Summary => $"{SidebarTabs.Count} tab{(SidebarTabs.Count == 1 ? "" : "s")} in {Folder}";
 
     private void OnTabsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -287,11 +319,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
         {
             tab.PropertyChanged -= OnTabPropertyChanged;
         }
-        OnPropertyChanged(nameof(UrgentGlyph));
-        OnPropertyChanged(nameof(Summary));
-        OnPropertyChanged(nameof(ProjectTab));
-        OnPropertyChanged(nameof(ProjectTools));
-        OnProjectOnlyChanged();
+        UpdateSidebarTabs();
     }
 
     partial void OnFilesChanged(ProjectFilesViewModel? value) => OnProjectOnlyChanged();
@@ -299,6 +327,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// <summary>Something open came or went: <b>Close group</b>, and how the past sessions show, may change.</summary>
     private void OnProjectOnlyChanged()
     {
+        OnPropertyChanged(nameof(IsInSidebar));
         OnPropertyChanged(nameof(IsProjectOnly));
         OnPropertyChanged(nameof(CanClose));
         OnPropertyChanged(nameof(ShowsPastSessionsFold));

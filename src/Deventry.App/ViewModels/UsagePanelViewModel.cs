@@ -147,6 +147,37 @@ public sealed record AccountBurnRow(string Name, string Tokens, string Cost, str
     }
 }
 
+/// <summary>
+/// An agent's tokens over the period the Usage panel's <b>Projects</b> list shows, once more than one agent has turns in it
+/// (DESIGN.md §6, "Each agent's usage").
+/// </summary>
+/// <param name="IconKey">The agent's icon, by its key in App.axaml.</param>
+/// <param name="Share">The agent's part of all the agents' tokens in the period, from 0 to 1.</param>
+public sealed record AgentBurnRow(string Name, string IconKey, string Tokens, string Cost, string Turns, double Share)
+{
+    /// <summary>What the cost means: an agent that reports none says so, rather than $0.00, which would read as free.</summary>
+    public string? Tooltip { get; init; }
+
+    /// <summary>One row per agent, the heaviest first.</summary>
+    public static IReadOnlyList<AgentBurnRow> From(IReadOnlyList<AgentTokenSum> sums)
+    {
+        var total = Math.Max(1, sums.Sum(s => s.Total));
+        return sums
+            .OrderByDescending(s => s.Total)
+            .Select(s =>
+            {
+                var name = AgentsService.NameOf(s.Agent);
+                var priced = s.CostUsd > 0 || UsageAgents.IsClaudeCode(s.Agent);
+                return new AgentBurnRow(name, AgentsService.IconKeyOf(s.Agent), TokenTotals.Short(s.Total),
+                    priced ? Formats.Dollars(s.CostUsd) : "not reported", TabBurnRow.TurnsText(s.Turns), (double)s.Total / total)
+                {
+                    Tooltip = priced ? null : $"{name} doesn't report what its turns cost.",
+                };
+            })
+            .ToArray();
+    }
+}
+
 /// <summary>How the Usage panel names the machines that shared turns (DESIGN.md §6, "Sharing across machines").</summary>
 internal static class MachineNames
 {
@@ -200,6 +231,17 @@ public sealed record UsagePeriodChoice(UsagePanelPeriod Period)
 public sealed record PastWindowRow(string When, string Peak, double Percent);
 
 /// <summary>
+/// Another agent's usage in the Usage panel (DESIGN.md §6, "Each agent's usage"): its limits in a line, what they don't
+/// say, and a way to ask for its reading again when it's asked for rather than reported.
+/// </summary>
+public sealed record AgentUsageSection(string Name, string IconKey, string Text, string? Note, IAsyncRelayCommand? Refresh)
+{
+    public bool HasNote => Note is not null;
+
+    public bool CanRefresh => Refresh is not null;
+}
+
+/// <summary>
 /// The Usage panel (DESIGN.md §6, "Burn trendline"): larger charts of the current session and the past week; over the
 /// period <b>Tokens over</b> chooses, where the tokens went, and the tokens per tab, project, account, model and tool
 /// (DESIGN.md §18, "The Usage panel"); and past sessions and weeks from the usage history.
@@ -227,16 +269,16 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
         // Choosing it reads the history.
         SelectedPeriod = Periods.FirstOrDefault(p => p.Period == services.State.UsagePanelPeriod) ?? Periods[0];
         _header.PropertyChanged += OnHeaderChanged;
-        _tracker.Updated += OnPlanUpdated;
-        _tracker.CodexUpdated += OnPlanUpdated;
+        _header.AgentUsageChanged += RefreshAgents;
+        _services.SettingsChanged += OnSettingsChanged;
         RefreshAgents();
     }
 
     public void Dispose()
     {
         _header.PropertyChanged -= OnHeaderChanged;
-        _tracker.Updated -= OnPlanUpdated;
-        _tracker.CodexUpdated -= OnPlanUpdated;
+        _header.AgentUsageChanged -= RefreshAgents;
+        _services.SettingsChanged -= OnSettingsChanged;
     }
 
     // ---- Each agent's plan (DESIGN.md §18, "Codex, a second agent") -------------------------------------------------
@@ -245,38 +287,61 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string SessionTitle { get; private set; } = "This session (5-hour window)";
 
-    /// <summary>The other agent's plan, a line of its own while tabs of both are open and it has a reading.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasOtherAgent))]
-    public partial string? OtherAgentText { get; private set; }
+    public partial IReadOnlyList<AgentUsageSection> AgentUsage { get; private set; } = [];
 
-    public bool HasOtherAgent => OtherAgentText is not null;
+    private void OnSettingsChanged(object? sender, EventArgs e) => RefreshAgents();
 
-    [ObservableProperty]
-    public partial string OtherAgentName { get; private set; } = "";
-
-    [ObservableProperty]
-    public partial string OtherAgentIconKey { get; private set; } = "IconAgentCodex";
+    /// <summary>
+    /// Another agent's reading was saved in the usage history: the charts take it in while that agent is the one shown
+    /// (Claude Code's follow its turns and imports).
+    /// </summary>
+    public void OnAgentReadingRecorded(string agent)
+    {
+        if (agent == _header.ShownAgent.Kind)
+        {
+            _ = RefreshAsync();
+        }
+    }
 
     private void OnHeaderChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(UsageViewModel.ShownAgent) or nameof(UsageViewModel.HasSeveralAgents))
+        if (e.PropertyName is nameof(UsageViewModel.ShownAgent))
+        {
+            Refresh();
+            RefreshAgents();
+        }
+        else if (e.PropertyName is nameof(UsageViewModel.HasSeveralAgents))
         {
             RefreshAgents();
         }
     }
 
-    private void OnPlanUpdated(UsageSnapshot snapshot) => RefreshAgents();
-
+    /// <summary>The other enabled agents' sections, each from its own usage source.</summary>
     private void RefreshAgents()
     {
         var both = _header.HasSeveralAgents;
         SessionTitle = both ? $"{_header.AgentName}: this session (5-hour window)" : "This session (5-hour window)";
-        var codexShown = _header.ShownAgent.Kind == Core.Agents.AgentKinds.Codex;
-        Core.Agents.IAgentType other = codexShown ? Core.Agents.ClaudeCodeAgent.Instance : Core.Agents.CodexAgent.Instance;
-        OtherAgentName = other.Name;
-        OtherAgentIconKey = codexShown ? "IconAgentClaudeCode" : "IconAgentCodex";
-        OtherAgentText = both && (codexShown ? _tracker.Current : _tracker.CodexCurrent) is { } plan ? PlanText(plan, _services.Time.GetUtcNow()) : null;
+        var now = _services.Time.GetUtcNow();
+        AgentUsage = [.. AgentsService.Enabled(_services.Settings)
+            .Where(a => a.Kind != _header.ShownAgent.Kind)
+            .Select(a => Section(a, _header.SourceOf(a), now))];
+    }
+
+    private AgentUsageSection Section(Core.Agents.IAgentType agent, IAgentUsageSource source, DateTimeOffset now)
+    {
+        var current = source.Current;
+        var text = current switch
+        {
+            { Session: not null } or { WeeklyAll: not null } => PlanText(current, now),
+            { Quotas: { Count: > 0 } quotas } => string.Join(" · ", quotas.Select(q =>
+                string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{q.Label} {q.Percent:0}%"))),
+            _ => source.Status ?? "No account usage reading yet.",
+        };
+        var refresh = source.Capabilities.HasFlag(AgentUsageCapabilities.RefreshOnDemand)
+            ? new AsyncRelayCommand(() => source.RefreshAsync(force: true))
+            : null;
+        return new AgentUsageSection(agent.Name, AgentsService.IconKeyOf(agent.Kind), text, source.Note, refresh);
     }
 
     /// <summary>*Session 42%, resets in 2 h 10 min · Weekly 12%*.</summary>
@@ -309,6 +374,26 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial DateTimeOffset WeekEnd { get; set; }
+
+    /// <summary>
+    /// The shown agent's first quota over its month, for an agent without a session window whose readings the usage
+    /// history keeps (DESIGN.md §6, "Each agent's usage").
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasQuotaHistory))]
+    public partial IReadOnlyList<ChartPoint> QuotaPoints { get; set; } = [];
+
+    [ObservableProperty]
+    public partial DateTimeOffset QuotaStart { get; set; }
+
+    [ObservableProperty]
+    public partial DateTimeOffset QuotaEnd { get; set; }
+
+    /// <summary>The charted quota's name: *Premium requests since May 1*.</summary>
+    [ObservableProperty]
+    public partial string? QuotaTitle { get; set; }
+
+    public bool HasQuotaHistory => QuotaPoints.Count > 0;
 
     // ---- Tokens over the period (DESIGN.md §18, "The Usage panel") --------------------------------------------------
 
@@ -406,6 +491,16 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
 
     public bool HasAccounts => Accounts.Count > 0;
 
+    /// <summary>
+    /// Tokens per agent over <see cref="SelectedPeriod"/>, once more than one agent has turns in it (DESIGN.md §6, "Each
+    /// agent's usage").
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAgentRows))]
+    public partial IReadOnlyList<AgentBurnRow> AgentRows { get; set; } = [];
+
+    public bool HasAgentRows => AgentRows.Count > 0;
+
     [ObservableProperty]
     public partial IReadOnlyList<PastWindowRow> PastSessions { get; set; } = [];
 
@@ -461,7 +556,11 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
         : $"Usage history is kept for {_services.Settings.Usage.KeepHistory.Label().ToLowerInvariant()} (Settings → Usage).";
 
     /// <summary>Reloads the panel from the usage history, in the background (after each turn and each import).</summary>
-    public void Refresh() => _ = RefreshAsync();
+    public void Refresh()
+    {
+        RefreshAgents();
+        _ = RefreshAsync();
+    }
 
     /// <summary>
     /// Queries the usage history off the UI thread (a group-by over all of it, for the past windows), then shows the
@@ -474,7 +573,7 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
         var store = _tracker.Store;
         var snapshot = _tracker.Current;
 
-        // The week: the weekly limit's own window when known, else the last 7 days.
+        // The token sections' week: the weekly limit's own window when known, else the last 7 days.
         var weekEnd = snapshot?.WeeklyAll?.ResetsAt is { } weekReset && weekReset > now ? weekReset : now;
         var weekStart = weekEnd - TimeSpan.FromDays(7);
         var windowStart = snapshot?.Session?.ResetsAt is { } sessionReset ? sessionReset - SessionWindow : now - SessionWindow;
@@ -485,20 +584,72 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
             UsagePanelPeriod.Month => now - TimeSpan.FromDays(30),
             _ => weekStart,
         };
-        (IReadOnlyList<UsageSample> Samples, TokenBreakdown Breakdown, IReadOnlyDictionary<string, string> Names, IReadOnlyList<ProjectTokenSum> Projects,
-            IReadOnlyList<AccountTokenSum> Accounts, IReadOnlyList<WindowPeak> Sessions, IReadOnlyList<WindowPeak> Weeks, IReadOnlyDictionary<string, string> Machines) data;
+
+        // The charts and the past windows are the shown agent's: Claude Code's from the history's samples, another
+        // agent's from the readings it keeps for it (DESIGN.md §6, "Each agent's usage").
+        var agent = _header.ShownAgent.Kind;
+        var capabilities = _header.ShownSource.Capabilities;
+        var shown = _header.ShownSource.Current;
+        var samples = capabilities.HasFlag(AgentUsageCapabilities.StoredHistory);
+        var readings = capabilities.HasFlag(AgentUsageCapabilities.ReadingHistory);
+        var sessions = capabilities.HasFlag(AgentUsageCapabilities.SessionWindow);
+        var shownWeekEnd = shown?.WeeklyAll?.ResetsAt is { } shownReset && shownReset > now ? shownReset : now;
+        var shownWeekStart = shownWeekEnd - TimeSpan.FromDays(7);
+        // Without a session window, the first quota that resets is charted over the month before its reset.
+        var quota = sessions ? null : shown?.Quotas.FirstOrDefault(q => q.ResetsAt is not null);
+        var quotaEnd = quota?.ResetsAt ?? now;
+        var quotaStart = quotaEnd.AddMonths(-1);
+
+        (IReadOnlyList<ChartPoint> Week, IReadOnlyList<ChartPoint> Quota, TokenBreakdown Breakdown, IReadOnlyDictionary<string, string> Names,
+            IReadOnlyList<ProjectTokenSum> Projects, IReadOnlyList<AccountTokenSum> Accounts, IReadOnlyList<AgentTokenSum> Agents,
+            IReadOnlyList<WindowPeak> Sessions, IReadOnlyList<WindowPeak> Weeks, IReadOnlyDictionary<string, string> Machines) data;
         try
         {
-            data = await Task.Run(() => (
-                store.GetSamples(weekStart, now),
-                // With no end, as the sections beside it: another machine's clock may run ahead of this one's.
-                TokenBreakdown.ReadPeriod(store, from, DateTimeOffset.MaxValue),
-                store.GetTabNames(),
-                store.GetTokensByProject(from),
-                store.GetTokensByAccount(from),
-                store.GetPastWindows(UsageWindow.Session, now),
-                store.GetPastWindows(UsageWindow.Weekly, now),
-                store.GetMachineNames()));
+            data = await Task.Run(() =>
+            {
+                IReadOnlyList<ChartPoint> week = [];
+                IReadOnlyList<ChartPoint> quotaPoints = [];
+                IReadOnlyList<WindowPeak> pastSessions = [];
+                IReadOnlyList<WindowPeak> pastWeeks = [];
+                if (samples)
+                {
+                    week = [.. store.GetSamples(shownWeekStart, now)
+                        .Where(s => s.WeeklyPercent is not null)
+                        .Select(s => new ChartPoint(s.Timestamp, s.WeeklyPercent!.Value))];
+                    pastSessions = store.GetPastWindows(UsageWindow.Session, now);
+                    pastWeeks = store.GetPastWindows(UsageWindow.Weekly, now);
+                }
+                else if (readings)
+                {
+                    var read = store.GetAgentSamples(agent, quota is null || shownWeekStart < quotaStart ? shownWeekStart : quotaStart, now);
+                    week = [.. read
+                        .Where(r => r.AsOf >= shownWeekStart && r.WeeklyAll is not null)
+                        .Select(r => new ChartPoint(r.AsOf, r.WeeklyAll!.Percent))];
+                    if (quota is not null)
+                    {
+                        quotaPoints = [.. read
+                            .Where(r => r.AsOf >= quotaStart)
+                            .SelectMany(r => r.Quotas.Where(q => q.Label == quota.Label).Take(1).Select(q => new ChartPoint(r.AsOf, q.Percent)))];
+                    }
+                    if (sessions)
+                    {
+                        pastSessions = store.GetAgentPastWindows(agent, LimitKind.Session, now);
+                        pastWeeks = store.GetAgentPastWindows(agent, LimitKind.WeeklyAll, now);
+                    }
+                }
+                return (
+                    week,
+                    quotaPoints,
+                    // With no end, as the sections beside it: another machine's clock may run ahead of this one's.
+                    TokenBreakdown.ReadPeriod(store, from, DateTimeOffset.MaxValue),
+                    store.GetTabNames(),
+                    store.GetTokensByProject(from),
+                    store.GetTokensByAccount(from),
+                    store.GetTokensByAgent(from),
+                    pastSessions,
+                    pastWeeks,
+                    store.GetMachineNames());
+            });
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -509,14 +660,20 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
         {
             return;
         }
-        WeekEnd = weekEnd;
-        WeekStart = weekStart;
-        WeekPoints = data.Samples.Where(s => s.WeeklyPercent is not null).Select(s => new ChartPoint(s.Timestamp, s.WeeklyPercent!.Value)).ToArray();
+        WeekEnd = shownWeekEnd;
+        WeekStart = shownWeekStart;
+        WeekPoints = data.Week;
+        QuotaEnd = quotaEnd;
+        QuotaStart = quotaStart;
+        QuotaTitle = quota is null ? null : $"{quota.Label} since {quotaStart.ToLocalTime():MMM d}";
+        QuotaPoints = data.Quota;
         ShowTokens(data.Breakdown, data.Names, data.Machines);
         Projects = ProjectBurnRow.From(data.Projects, data.Machines);
         Accounts = _services.Accounts.HasAccounts || data.Accounts.Any(a => a.Account is not null)
             ? AccountBurnRow.From(data.Accounts, _services.Accounts, data.Machines)
             : [];
+        // A single agent's list would only repeat the totals.
+        AgentRows = data.Agents.Count > 1 ? AgentBurnRow.From(data.Agents) : [];
         OnPropertyChanged(nameof(ProjectsNote));
 
         // Past windows, as far back as the history goes; the lists show a page at a time.
@@ -583,6 +740,11 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
         {
             detail.Add(account);
         }
+        // Another agent's tab says whose it is: the list is every agent's (DESIGN.md §6, "Each agent's usage").
+        if (!UsageAgents.IsClaudeCode(tab.Agent))
+        {
+            detail.Add(AgentsService.NameOf(tab.Agent));
+        }
         return new TabTokensRow(name, string.Join(" · ", detail), KindValues.Of(tab.Costs), costliest > 0 ? tab.CostUsd / costliest : 0,
             Formats.Tokens(tab.Tokens.Total), TokenBreakdownViewModel.Dollars(tab.CostUsd), TabBurnRow.TurnsText(tab.Turns),
             tab.CacheExpired switch
@@ -591,6 +753,6 @@ public sealed partial class UsagePanelViewModel : ViewModelBase, IDisposable
                 1 => "1 expired cache",
                 var n => string.Create(CultureInfo.CurrentCulture, $"{n} expired caches"),
             },
-            new HistoryTabBreakdown(tab.TabId, name, machine, project, tab.SessionId, tab.Account is null));
+            new HistoryTabBreakdown(tab.TabId, name, machine, project, tab.SessionId, tab.UsesPlan));
     }
 }

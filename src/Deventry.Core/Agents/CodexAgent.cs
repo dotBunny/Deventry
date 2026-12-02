@@ -18,5 +18,5 @@ public sealed class CodexAgent : IAgentType
 
     public string ShortName => "Codex";
 
-    public AgentFeatures Features => AgentFeatures.None;
+    public AgentFeatures Features => AgentFeatures.SessionCopies;
 }

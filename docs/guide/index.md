@@ -7,7 +7,7 @@ permalink: /guide/
 
 # The Deventry guide
 
-Deventry is an agentic development environment, an ADE, for your desktop. It puts [Claude Code](https://code.claude.com/docs), its first agent, in a real desktop window: every session in its own tab, every change ready to review, and your plan's usage on screen the whole time. Each tab runs the real `claude`, with your settings, `CLAUDE.md`, MCP servers, hooks and permissions. This guide shows how to use every part of it.
+Deventry is an agentic development environment, an ADE, for your desktop. It puts [Claude Code](https://code.claude.com/docs), [Codex](https://deventry.app/codex/) and [GitHub Copilot CLI](https://deventry.app/copilot/) in a real desktop window: every session in its own tab, every change ready to review, and usage on screen where the agent reports it. Each tab runs its own agent CLI and sign-in. This guide shows how to use every part of it.
 
 {% include shot.html name="standard" alt="Deventry's window: eight tabs over three game projects in the sidebar, one of them Codex's, a conversation with tool calls and a code block, the Changed files tool window, the plan's usage in the header, and Joulene standing on the message box" %}
 
@@ -26,7 +26,7 @@ Deventry is an agentic development environment, an ADE, for your desktop. It put
 |---|---|
 | [Getting started](../getting-started/) | What you need, installing, signing in, your first tab, and a tour of the window. |
 | [Sessions](sessions.md) | [Tabs and sessions](../tabs/), [The conversation](../conversation/), [The composer](../composer/), [Permissions and prompts](../permissions/), [History and syncing](../history/). |
-| [Agents and threads](agents-and-threads.md) | [Plans, tasks and agents](../plans/), [Threads](../threads/). |
+| [Agents and threads](agents-and-threads.md) | [Plans, tasks and agents](../plans/), [Threads](../threads/), [Codex](../codex/), [GitHub Copilot](../copilot/). |
 | [Code and changes](code-and-changes.md) | [Reviewing changes](../changes/), [Project files](../project-files/), [Project tools](../project-tools/). |
 | [Usage and accounts](usage-and-accounts.md) | [Usage and limits](../usage/), [Accounts](../accounts/). |
 | [Make it yours](make-it-yours.md) | [Settings](../settings/), [Away from your desk](../away/), [Deventry](../joulene/). |

@@ -97,7 +97,7 @@ public partial class App : Application
                 userPresence: UserPresences.CreateForCurrentOS(launcher, TimeProvider.System),
                 // A demo never wakes the computer: its timed messages are pictures (DESIGN.md §11, "Demo mode").
                 wakeTimer: Demo.DemoMode.FromEnvironment() is null ? WakeTimers.CreateForCurrentOS(launcher, TimeProvider.System) : null,
-                // Nor shuts it down or puts it to sleep (DESIGN.md §9, "When Claude is done").
+                // Nor shuts it down or puts it to sleep (DESIGN.md §9, "When the agents are done").
                 computerPower: Demo.DemoMode.FromEnvironment() is null ? ComputerPowers.CreateForCurrentOS(launcher, TimeProvider.System) : null,
                 // The guide's pictures of the Tickets tab: the demo's GitHub issues, answered without the network (DESIGN.md §18, "Tickets").
                 httpHandler: Environment.GetEnvironmentVariable(Core.Demo.DemoTickets.Variable) is { Length: > 0 }
@@ -106,6 +106,7 @@ public partial class App : Application
                 loggerFactory: loggers,
                 demo: Demo.DemoMode.FromEnvironment());
             _services.CodexHome = CodexLocator.HomeFor(Environment.GetEnvironmentVariable("CODEX_HOME"), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            _services.CopilotHome = CopilotLocator.HomeFor(Environment.GetEnvironmentVariable("COPILOT_HOME"), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             if (_services.Demo is not null)
             {
                 // Told apart from the user's own Deventry in the taskbar and the OS's window lists (DESIGN.md §11, "Demo mode").
@@ -370,7 +371,7 @@ public partial class App : Application
         }
         _shuttingDown = true;
         window.IsEnabled = false;
-        // Closing to shut the computer down, Claude being done: it does once everything is written (DESIGN.md §9).
+        // Closing to shut the computer down, the agents being done: it does once everything is written (DESIGN.md §9).
         var shutDown = _services?.WhenDone is { ShutsDownOnClose: true } whenDone ? whenDone.Power : null;
         var shutDownLog = _services?.Loggers.CreateLogger("WhenDone");
         // A card over the window says what closing is doing, once it takes a moment (DESIGN.md §13).

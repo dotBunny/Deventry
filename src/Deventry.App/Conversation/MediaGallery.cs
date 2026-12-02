@@ -158,7 +158,8 @@ public sealed partial class MediaSection : ObservableObject
     public string AllText => IsCleared ? "Restore all" : "Clear all";
 
     /// <summary>What it says while it has nothing.</summary>
-    public string EmptyText { get; }
+    [ObservableProperty]
+    public partial string EmptyText { get; internal set; }
 
     /// <summary>Newest first.</summary>
     public ObservableCollection<MediaEntry> Entries { get; } = [];
@@ -250,7 +251,7 @@ public sealed partial class MediaGallery : ObservableObject
     public MediaGallery()
     {
         User = new MediaSection(MediaSource.User, "User", "Images you attach, and the media files your messages name.");
-        Agent = new MediaSection(MediaSource.Agent, "Agent", "Images Claude's tools see, and the media files Claude makes, reads or names.");
+        Agent = new MediaSection(MediaSource.Agent, "Agent", AgentEmptyText("Claude"));
         UserCleared = new MediaSection(MediaSource.User, "User (Cleared)", "", cleared: true);
         AgentCleared = new MediaSection(MediaSource.Agent, "Agent (Cleared)", "", cleared: true);
         Sections = [User, Agent];
@@ -265,6 +266,11 @@ public sealed partial class MediaGallery : ObservableObject
             };
         }
     }
+
+    /// <summary>The Agent section names the tab's agent: "Claude", "Codex", "Copilot".</summary>
+    internal void NameAgent(string name) => Agent.EmptyText = AgentEmptyText(name);
+
+    private static string AgentEmptyText(string name) => $"Images {name}'s tools see, and the media files {name} makes, reads or names.";
 
     public MediaSection User { get; }
 

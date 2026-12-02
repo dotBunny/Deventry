@@ -7,7 +7,7 @@ using Deventry.Core.TimedMessages;
 namespace Deventry.App.Tests;
 
 /// <summary>
-/// <b>When Claude is done</b>, in the header cup's menu (DESIGN.md §9): shutting down or sleeping once nothing is left,
+/// <b>When the agents are done</b>, in the header cup's menu (DESIGN.md §9): shutting down or sleeping once nothing is left,
 /// after a minute's countdown. The computer is a stand-in: nothing here shuts anything down or puts it to sleep.
 /// </summary>
 public class WhenDoneTests
@@ -59,18 +59,18 @@ public class WhenDoneTests
         ShutDown(h);
 
         Assert.True(whenDone.IsWaiting);
-        Assert.Equal("Shuts down once Claude is done:", whenDone.BannerTitle);
+        Assert.Equal("Shuts down once the agents are done:", whenDone.BannerTitle);
         Assert.Equal("waiting for 1 tab working.", whenDone.BannerText);
         // Keep this computer awake is off: this holds sleep off by itself until it's done, and the cup says why.
         Assert.False(h.Services.Settings.General.KeepAwake);
         Assert.True(h.SleepBlocker.IsBlocking);
-        Assert.Contains("Shuts down once Claude is done: waiting for 1 tab working.", h.Services.KeepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.Contains("Shuts down once the agents are done: waiting for 1 tab working.", h.Services.KeepAwake.Tooltip, StringComparison.Ordinal);
 
         h.Transport.EmitTurn();
 
         await TabTestHarness.Eventually(() => whenDone.IsCountingDown, "the countdown");
         Assert.Equal("Shutting down in 60 seconds.", whenDone.BannerTitle);
-        Assert.Equal("Claude is done.", whenDone.BannerText);
+        Assert.Equal("The agents are done.", whenDone.BannerText);
         Assert.Equal("Shut down now", whenDone.NowLabel);
         Assert.Contains(h.Notifier.Shown, n => n.Title == "Shutting down in a minute");
         h.Time.Advance(TimeSpan.FromSeconds(18));
@@ -241,7 +241,7 @@ public class WhenDoneTests
 
         Assert.Equal(WhenDone.Nothing, whenDone.Choice);
         Assert.True(whenDone.ShowsProblem);
-        Assert.Equal("Can't shut down when Claude is done:", whenDone.BannerTitle);
+        Assert.Equal("Can't shut down when the agents are done:", whenDone.BannerTitle);
         Assert.Equal("macOS doesn't let Deventry tell System Events to shut down.", whenDone.BannerText);
         h.OnUiThread(() => whenDone.DismissProblemCommand.Execute(null));
         Assert.False(whenDone.ShowsBanner);

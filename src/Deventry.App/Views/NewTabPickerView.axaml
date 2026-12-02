@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Deventry.App.ViewModels"
+             xmlns:agents="using:Deventry.Core.Agents"
              x:Class="Deventry.App.Views.NewTabPickerView"
              x:DataType="vm:NewTabPickerViewModel">
   <UserControl.Styles>
@@ -36,7 +37,20 @@
 
   <Border Classes="dialog" Width="620" Padding="12">
     <DockPanel>
-      <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="Search folders, or press Browse…" Margin="0,0,0,8" />
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+        <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="Search folders, or press Browse…" />
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Classes="small muted" Text="Agent type" />
+          <ComboBox x:Name="AgentChoice" AutomationProperties.Name="New tab agent" PlaceholderText="Choose an agent"
+                    ItemsSource="{Binding Agents}" SelectedItem="{Binding Agent}" ToolTip.Tip="{Binding AgentHint}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="agents:IAgentType">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
       <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
         <TextBlock Classes="muted small" VerticalAlignment="Center"
                    Text="Enter opens · 1–9 picks · right-click for more" TextTrimming="CharacterEllipsis" />

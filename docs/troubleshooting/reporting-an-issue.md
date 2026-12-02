@@ -49,4 +49,4 @@ Leave out anything private: your prompts, project paths and account details.
 ## See also
 
 - [Diagnostics and logs](diagnostics-and-logs.md)
-- [Claude is having problems](claude-is-having-problems.md), when Claude itself is down.
+- [An agent's service is having problems](claude-is-having-problems.md), when Claude, Codex or GitHub Copilot itself is down.

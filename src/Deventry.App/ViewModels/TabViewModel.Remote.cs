@@ -84,9 +84,17 @@ public sealed partial class TabViewModel
         {
             prompts.Add(AtDesk("trust", "Trust this folder?", "Its own Claude Code configuration would run here."));
         }
+        if (IsReviewingCopilotConfiguration)
+        {
+            prompts.Add(AtDesk("copilot-configuration", "Review Copilot project configuration", "Answer this at the desk before Copilot starts."));
+        }
         if (IsAskingOtherAccount)
         {
             prompts.Add(AtDesk("other-account", "Continue under another account?", OtherAccountText));
+        }
+        if (IsAskingCopilotAccount)
+        {
+            prompts.Add(AtDesk("copilot-account", "Continue under another GitHub account?", CopilotAccountWarningText));
         }
         if (IsWaitingForSignIn)
         {
@@ -421,7 +429,9 @@ public sealed partial class TabViewModel
         // A text file goes after them as a large paste does, shown on the card as one.
         await SendTypedAsync(PastedText.Join(sent, prepared.Pastes), sent, null, prepared.Images, prepared.Pastes, via: client);
         return IsAskingTrust ? RemoteResult.No("Sent, but this folder asks whether to trust it first: answer that at the desk.")
+            : IsReviewingCopilotConfiguration ? RemoteResult.No("Sent, but Copilot's project configuration needs review at the desk before it starts.")
             : IsAskingOtherAccount ? RemoteResult.No("Sent, but it waits to be told at the desk whether to continue under another account.")
+            : IsAskingCopilotAccount ? RemoteResult.No("Sent, but it waits for the account-change decision at the desk.")
             : prepared.Refused.Count > 0 ? new RemoteResult(true, $"Not sent: {string.Join(" ", prepared.Refused)}")
             : RemoteResult.Ok;
     }

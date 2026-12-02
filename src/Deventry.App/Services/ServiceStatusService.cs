@@ -1,13 +1,16 @@
+using Deventry.Core.Agents;
 using Deventry.Core.Status;
 using Microsoft.Extensions.Logging;
 
 namespace Deventry.App.Services;
 
 /// <summary>
-/// Claude's service status (DESIGN.md §18, "Service status"): reads status.claude.com at launch and every 5 minutes,
-/// and straight away (at most once a minute) when a tab's request to the Claude API fails on Anthropic's side. A
-/// failed read backs off, 5 minutes, then 10, up to 30, and the status is unknown meanwhile. Runs only while Settings →
-/// General → Show Claude's service status is on. The header's dot and the banner are <c>ServiceStatusViewModel</c>.
+/// One agent's service status (DESIGN.md §18, "Service status"): reads its status page (<see cref="StatusPage"/>:
+/// status.claude.com for Claude Code, status.openai.com for Codex, githubstatus.com for GitHub Copilot) at launch and
+/// every 5 minutes, and straight away (at most once a minute) when a tab's request fails on the provider's side. A
+/// failed read backs off, 5 minutes, then 10, up to 30, and the status is unknown meanwhile. Runs only while the agent
+/// is turned on and Settings → General → Show service status is on. The header's Status button and the banner are
+/// <c>ServiceStatusesViewModel</c>.
 /// </summary>
 public sealed class ServiceStatusService : IDisposable
 {
@@ -35,14 +38,18 @@ public sealed class ServiceStatusService : IDisposable
     private bool _started;
     private bool _disposed;
 
-    public ServiceStatusService(AppServices services, StatusFeed? feed = null)
+    public ServiceStatusService(AppServices services, StatusPage page, StatusFeed? feed = null)
     {
         _services = services;
-        _feed = feed ?? new StatusFeed(services.Http, services.UserAgent);
+        Page = page;
+        _feed = feed ?? new StatusFeed(services.Http, services.UserAgent, page);
         _logger = services.Loggers.CreateLogger<ServiceStatusService>();
     }
 
-    /// <summary>Started, and the setting is on: the dot shows.</summary>
+    /// <summary>The page this reads, and the agent it's for.</summary>
+    public StatusPage Page { get; }
+
+    /// <summary>Started, and the setting and the agent are on: the agent's status shows.</summary>
     public bool IsActive { get; private set; }
 
     /// <summary>The last check's answer, null before the first. Its level is <see cref="ServiceLevel.Unknown"/> when it failed.</summary>
@@ -55,7 +62,30 @@ public sealed class ServiceStatusService : IDisposable
     public event Action? Changed;
 
     /// <summary>The banner shows: something watched isn't well, and the user hasn't dismissed it.</summary>
-    public bool ShowsBanner => IsActive && Report is { ShowsBanner: true } report && _services.State.DismissedServiceStatus?.Covers(report) != true;
+    public bool ShowsBanner => IsActive && Report is { ShowsBanner: true } report && Dismissal?.Covers(report) != true;
+
+    /// <summary>The banner the user dismissed for this page, kept with this machine's state.</summary>
+    private ServiceStatusDismissal? Dismissal
+    {
+        get => Page.AgentKind == AgentKinds.ClaudeCode
+            ? _services.State.DismissedServiceStatus
+            : _services.State.DismissedServiceStatuses.GetValueOrDefault(Page.AgentKind);
+        set
+        {
+            if (Page.AgentKind == AgentKinds.ClaudeCode)
+            {
+                _services.State.DismissedServiceStatus = value;
+            }
+            else if (value is null)
+            {
+                _services.State.DismissedServiceStatuses.Remove(Page.AgentKind);
+            }
+            else
+            {
+                _services.State.DismissedServiceStatuses[Page.AgentKind] = value;
+            }
+        }
+    }
 
     /// <summary>At launch: checks now and every 5 minutes after, if Settings allows.</summary>
     public void Start()
@@ -64,10 +94,10 @@ public sealed class ServiceStatusService : IDisposable
         OnSettingsChanged();
     }
 
-    /// <summary>Turning the setting off stops the checks and hides the dot and banner; on checks straight away.</summary>
+    /// <summary>Turning the setting or the agent off stops the checks and hides its status; on checks straight away.</summary>
     public void OnSettingsChanged()
     {
-        var on = _started && !_disposed && _services.Settings.General.ShowServiceStatus;
+        var on = _started && !_disposed && AgentsService.IsEnabled(_services.Settings, Page.AgentKind) && _services.Settings.General.ShowServiceStatus;
         if (on == IsActive)
         {
             return;
@@ -96,8 +126,8 @@ public sealed class ServiceStatusService : IDisposable
     }
 
     /// <summary>
-    /// A tab's request failed on Anthropic's side (<see cref="ApiTrouble"/>): check now, unless a check is under way or
-    /// the last one started less than a minute ago, when the next is brought forward to a minute after it.
+    /// A tab's request failed on the provider's side (<see cref="ApiTrouble"/>): check now, unless a check is under way
+    /// or the last one started less than a minute ago, when the next is brought forward to a minute after it.
     /// </summary>
     public void OnApiTrouble()
     {
@@ -173,7 +203,7 @@ public sealed class ServiceStatusService : IDisposable
     {
         if (Report is { ShowsBanner: true } report)
         {
-            _services.State.DismissedServiceStatus = ServiceStatusDismissal.Of(report);
+            Dismissal = ServiceStatusDismissal.Of(report);
             _services.SaveState();
             Changed?.Invoke();
         }
@@ -189,7 +219,7 @@ public sealed class ServiceStatusService : IDisposable
         {
             // Off the caller's thread: a timer tick, a tab's event on the UI thread, or the setting.
             var summary = await Task.Run(() => _feed.GetSummaryAsync()).ConfigureAwait(false);
-            report = ServiceStatusReport.From(summary, _services.Time.GetUtcNow());
+            report = ServiceStatusReport.From(Page, summary, _services.Time.GetUtcNow());
         }
         catch (StatusFeedException ex)
         {
@@ -198,11 +228,11 @@ public sealed class ServiceStatusService : IDisposable
         catch (Exception ex)
         {
             // Whatever went wrong, the status is only unknown.
-            error = $"Couldn't read status.claude.com: {ex.Message}";
+            error = $"Couldn't read {Page.Host}: {ex.Message}";
         }
         if (error is not null)
         {
-            _logger.LogInformation("Service status check: {Error}", error);
+            _logger.LogInformation("Service status check ({Host}): {Error}", Page.Host, error);
         }
         lock (_lock)
         {
@@ -226,12 +256,12 @@ public sealed class ServiceStatusService : IDisposable
             {
                 return;
             }
-            Report = report ?? ServiceStatusReport.Unknown(asOf);
+            Report = report ?? ServiceStatusReport.Unknown(Page, asOf);
             Error = error;
-            if (report is { IsAllClear: true } && _services.State.DismissedServiceStatus is not null)
+            if (report is { IsAllClear: true } && Dismissal is not null)
             {
                 // Back to normal: the next incident shows, whatever it is.
-                _services.State.DismissedServiceStatus = null;
+                Dismissal = null;
                 _services.SaveState();
             }
             Changed?.Invoke();

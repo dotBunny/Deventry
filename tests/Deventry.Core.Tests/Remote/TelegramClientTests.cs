@@ -866,7 +866,7 @@ public sealed class TelegramClientTests : IAsyncLifetime
         _desk.Raise(new RemoteWhenDoneCounting(WhenDone.ShutDown, Now + TimeSpan.FromMinutes(1)) { Notice = RemoteNotice.Sound });
 
         var sent = await NextSentAsync(1);
-        Assert.Equal("Claude is done, so DESK shuts down at 14:01.", Text(sent));
+        Assert.Equal("The agents are done, so DESK shuts down at 14:01.", Text(sent));
         Assert.Null(sent["disable_notification"]);
         _telegram.Tap(Me, FakeTelegram.Data(sent, "Cancel"), FakeTelegram.IdOf(sent));
         await Waiting.UntilAsync(() => _desk.CallsCopy().Contains("cancel when done (Telegram)"), "the cancel");
@@ -875,7 +875,7 @@ public sealed class TelegramClientTests : IAsyncLifetime
 
         await Waiting.UntilAsync(() => _telegram.Of("editMessageText").Count == 1, "the edit");
         var edit = _telegram.Of("editMessageText").Single();
-        Assert.Equal("Claude is done, so DESK shuts down at 14:01.\n\n<i>Cancelled from Telegram at 14:00</i>", (string)edit["text"]!);
+        Assert.Equal("The agents are done, so DESK shuts down at 14:01.\n\n<i>Cancelled from Telegram at 14:00</i>", (string)edit["text"]!);
         Assert.Null(edit["reply_markup"]);
     }
 
@@ -887,13 +887,13 @@ public sealed class TelegramClientTests : IAsyncLifetime
         _desk.Raise(new RemoteWhenDoneCounting(WhenDone.Sleep, Now + TimeSpan.FromMinutes(1)) { Notice = RemoteNotice.Silent });
 
         var sent = await NextSentAsync(1);
-        Assert.Equal("Claude is done, so DESK goes to sleep at 14:01.", Text(sent));
+        Assert.Equal("The agents are done, so DESK goes to sleep at 14:01.", Text(sent));
         Assert.True((bool)sent["disable_notification"]!);
 
         _desk.Raise(new RemoteWhenDoneEnded(WhenDone.Sleep, RemoteWhenDoneEnd.WorkStarted, null, Now));
 
         await Waiting.UntilAsync(() => _telegram.Of("editMessageText").Count == 1, "the edit");
-        Assert.EndsWith("<i>Not yet: Claude has work again, so it sleeps once that's done.</i>", (string)_telegram.Of("editMessageText")[0]["text"]!);
+        Assert.EndsWith("<i>Not yet: an agent has work again, so it sleeps once that's done.</i>", (string)_telegram.Of("editMessageText")[0]["text"]!);
     }
 
     [Fact]

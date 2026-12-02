@@ -323,6 +323,180 @@ public sealed class UsageStoreTests : IDisposable
     }
 
     [Fact]
+    public void Each_agents_turns_are_its_own_and_only_claude_codes_use_the_plan_or_an_account()
+    {
+        var store = Open();
+        store.AddTurns(
+        [
+            // One turn of Claude Code's on two models, one of Codex's and two of Copilot's.
+            new TurnRecord(Start, "tab-1", "s1", "opus", 100, 10, 0, 0, 0.25),
+            new TurnRecord(Start, "tab-1", "s1", "haiku", 20, 2, 0, 0, 0.01),
+            new TurnRecord(Start, "tab-2", "s2", "gpt-5.5", 300, 30, 0, 50, 0) { Agent = "codex" },
+            new TurnRecord(Start, "tab-3", "s3", "gpt-5.5", 10, 1, 0, 0, 0) { Agent = "github-copilot" },
+            new TurnRecord(Start.AddMinutes(1), "tab-3", "s3", "gpt-5.5", 10, 1, 0, 0, 0) { Agent = "github-copilot" },
+        ]);
+        // Read back after reopening: the agent is stored, not only kept in memory.
+        store.Dispose();
+        store = Open();
+
+        Assert.Equal([null, null], store.GetTurns(Start, Start, "tab-1").Select(t => t.Agent));
+        Assert.Equal("codex", Assert.Single(store.GetTurns(Start, Start, "tab-2")).Agent);
+        Assert.Equal(
+            [("codex", 380L, 0.0, 1), ("claude-code", 132L, 0.26, 1), ("github-copilot", 22L, 0.0, 2)],
+            store.GetTokensByAgent(Start).Select(a => (a.Agent, a.Total, Math.Round(a.CostUsd, 6), a.Turns)));
+        Assert.Equal(["tab-2", "tab-1", "tab-3"], store.GetTokensByTab(Start).Select(s => s.TabId));
+        Assert.Equal(["tab-1"], store.GetTokensByTab(Start, planOnly: true).Select(s => s.TabId));
+        // Accounts are Claude Code's.
+        Assert.Equal([(null, 132L, 1)], store.GetTokensByAccount(Start).Select(s => (s.Account, s.Total, s.Turns)));
+        Assert.Equal([null, null], store.GetSessionUsage("s1", "desk", "Desktop").Turns.Select(t => t.Agent));
+        Assert.Equal(["github-copilot", "github-copilot"], store.GetSessionUsage("s3", "desk", "Desktop").Turns.Select(t => t.Agent));
+    }
+
+    [Fact]
+    public void A_history_from_before_agents_is_upgraded_and_its_turns_are_claude_codes()
+    {
+        var store = Open();
+        store.AddTurns([new TurnRecord(Start, "tab-1", "s1", "opus", 1, 1, 1, 1, 0.5)]);
+        store.Dispose();
+        // Version 8 had no agent column.
+        using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = DatabasePath, Pooling = false }.ToString()))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "ALTER TABLE turns DROP COLUMN agent; PRAGMA user_version = 8;";
+            command.ExecuteNonQuery();
+        }
+
+        var upgraded = Open();
+        upgraded.AddTurns([new TurnRecord(Start.AddMinutes(1), "tab-2", "s2", "gpt-5.5", 1, 0, 0, 0, 0) { Agent = "codex" }]);
+
+        Assert.Null(Assert.Single(upgraded.GetTurns(Start, Start, "tab-1")).Agent);
+        Assert.Equal(["claude-code", "codex"], upgraded.GetTokensByAgent(DateTimeOffset.MinValue).Select(a => a.Agent).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_history_from_before_other_agents_readings_is_upgraded()
+    {
+        var store = Open();
+        store.AddSample(Snapshot(10));
+        store.Dispose();
+        // Version 9 kept Claude Code's readings alone.
+        using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = DatabasePath, Pooling = false }.ToString()))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "DROP TABLE agent_samples; PRAGMA user_version = 9;";
+            command.ExecuteNonQuery();
+        }
+
+        var upgraded = Open();
+
+        Assert.Equal(10, upgraded.GetLatestSample()!.SessionPercent);
+        Assert.True(upgraded.AddAgentSample("codex", AgentReading(20)));
+        Assert.Equal(20, upgraded.GetLatestAgentSample("codex")!.Session!.Percent);
+    }
+
+    [Fact]
+    public void An_agents_reading_is_kept_with_its_limits_apart_from_the_other_agents()
+    {
+        var store = Open();
+        var codex = AgentReading(20, weekly: 30);
+
+        Assert.True(store.AddAgentSample("codex", codex));
+        Assert.True(store.AddAgentSample("github-copilot", Quota(12)));
+
+        var saved = Assert.Single(store.GetAgentSamples("codex", Start, Start));
+        Assert.Equal((Start, UsageSource.Stored), (saved.AsOf, saved.Source));
+        Assert.Equal(
+            codex.Limits.Select(l => (l.Kind, l.Label, l.Percent, l.ResetsAt)),
+            saved.Limits.Select(l => (l.Kind, l.Label, l.Percent, l.ResetsAt)));
+        var quota = Assert.Single(Assert.Single(store.GetAgentSamples("github-copilot", Start, Start)).Quotas);
+        Assert.Equal(("Premium requests", 12.0), (quota.Label, quota.Percent));
+        // Claude Code's plan isn't theirs.
+        Assert.Null(store.GetLatestSample());
+    }
+
+    [Fact]
+    public void An_agents_reading_is_saved_only_when_it_changed_and_a_minute_has_passed()
+    {
+        var store = Open();
+
+        Assert.True(store.AddAgentSample("codex", AgentReading(20)));
+        _time.Advance(TimeSpan.FromMinutes(3));
+        Assert.False(store.AddAgentSample("codex", AgentReading(20)));
+        Assert.True(store.AddAgentSample("codex", AgentReading(21)));
+        _time.Advance(TimeSpan.FromSeconds(30));
+        Assert.False(store.AddAgentSample("codex", AgentReading(22)));
+        // Each agent's minute is its own.
+        Assert.True(store.AddAgentSample("github-copilot", Quota(5)));
+
+        Assert.Equal([20.0, 21.0], store.GetAgentSamples("codex", DateTimeOffset.MinValue, DateTimeOffset.MaxValue).Select(s => s.Session!.Percent));
+    }
+
+    [Fact]
+    public void An_agents_latest_reading_is_read_back_after_a_restart()
+    {
+        var store = Open();
+        store.AddAgentSample("codex", AgentReading(20));
+        _time.Advance(TimeSpan.FromMinutes(5));
+        store.AddAgentSample("codex", AgentReading(25, weekly: 40));
+        store.Dispose();
+        _stores.Remove(store);
+
+        var reopened = Open();
+
+        var latest = reopened.GetLatestAgentSample("codex");
+        Assert.NotNull(latest);
+        Assert.Equal((Start.AddMinutes(5), 25.0, 40.0), (latest.AsOf, latest.Session!.Percent, latest.WeeklyAll!.Percent));
+        Assert.Null(reopened.GetLatestAgentSample("github-copilot"));
+        // The same reading again isn't saved twice.
+        _time.Advance(TimeSpan.FromMinutes(5));
+        Assert.False(reopened.AddAgentSample("codex", AgentReading(25, weekly: 40)));
+    }
+
+    [Fact]
+    public void An_agents_past_windows_are_the_peaks_of_those_that_reset()
+    {
+        var store = Open();
+        var first = Start.AddHours(1);
+        var second = Start.AddHours(6);
+        store.AddAgentSample("codex", AgentReading(30, first, weekly: 10));
+        _time.Advance(TimeSpan.FromMinutes(30));
+        store.AddAgentSample("codex", AgentReading(70, first, weekly: 12));
+        _time.Advance(TimeSpan.FromMinutes(40));
+        store.AddAgentSample("codex", AgentReading(5, second, weekly: 13));
+
+        Assert.Equal([new WindowPeak(first, 70)], store.GetAgentPastWindows("codex", LimitKind.Session, _time.GetUtcNow()));
+        Assert.Empty(store.GetAgentPastWindows("codex", LimitKind.WeeklyAll, _time.GetUtcNow()));
+        Assert.Empty(store.GetAgentPastWindows("github-copilot", LimitKind.Session, _time.GetUtcNow()));
+        _time.Advance(TimeSpan.FromHours(6));
+        Assert.Equal(
+            [new WindowPeak(second, 5), new WindowPeak(first, 70)],
+            store.GetAgentPastWindows("codex", LimitKind.Session, _time.GetUtcNow()));
+    }
+
+    [Fact]
+    public void Pruning_and_clearing_take_the_agents_readings_too()
+    {
+        var store = Open();
+        store.AddAgentSample("codex", AgentReading(10));
+        _time.Advance(TimeSpan.FromDays(2));
+        store.AddAgentSample("codex", AgentReading(11));
+
+        store.Prune(TimeSpan.FromDays(1));
+        Assert.Equal(11, Assert.Single(store.GetAgentSamples("codex", DateTimeOffset.MinValue, DateTimeOffset.MaxValue)).Session!.Percent);
+
+        _time.Advance(TimeSpan.FromMinutes(5));
+        store.AddAgentSample("codex", AgentReading(12));
+        store.ClearThrough(Start.AddDays(2));
+        Assert.Equal(12, Assert.Single(store.GetAgentSamples("codex", DateTimeOffset.MinValue, DateTimeOffset.MaxValue)).Session!.Percent);
+
+        store.Clear();
+        Assert.Null(store.GetLatestAgentSample("codex"));
+        Assert.True(store.AddAgentSample("codex", AgentReading(12)));
+    }
+
+    [Fact]
     public void A_history_from_before_accounts_is_upgraded_and_its_turns_are_the_Default_accounts()
     {
         var store = Open();
@@ -602,6 +776,21 @@ public sealed class UsageStoreTests : IDisposable
 
     private UsageSnapshot Snapshot(double session, DateTimeOffset? resetsAt = null, double? weekly = null, double? fable = null) =>
         UsageFixtures.Snapshot(_time.GetUtcNow(), session, resetsAt, weekly, fable);
+
+    /// <summary>A reading as Codex reports it: its session and, if given, its week.</summary>
+    private UsageSnapshot AgentReading(double session, DateTimeOffset? resetsAt = null, double? weekly = null)
+    {
+        List<LimitReading> limits = [new(LimitKind.Session, "Session", session, resetsAt ?? Start.AddHours(5), null, true)];
+        if (weekly is { } week)
+        {
+            limits.Add(new(LimitKind.WeeklyAll, "Weekly", week, Start.AddDays(5), null, true));
+        }
+        return new UsageSnapshot(limits, _time.GetUtcNow(), UsageSource.RateLimitEvent);
+    }
+
+    /// <summary>A reading as Copilot reports it: its premium requests for the month.</summary>
+    private UsageSnapshot Quota(double percent) =>
+        new([new LimitReading(LimitKind.Quota, "Premium requests", percent, Start.AddDays(3), null, true)], _time.GetUtcNow(), UsageSource.GetUsage);
 
     private static UsageSample Shared(DateTimeOffset at, double session) => new(at, session, UsageFixtures.SessionResetsAt, 40, UsageFixtures.WeekResetsAt, []);
 }

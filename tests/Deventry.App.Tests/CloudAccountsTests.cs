@@ -89,7 +89,7 @@ public class CloudAccountsTests
         keys.Secrets.Clear();
         h.Services.Accounts.NewFolderAccount = studio.Id;
 
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.Status == TabStatus.Error, "the tab to fail to start");
 

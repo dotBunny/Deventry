@@ -200,7 +200,7 @@ public class WorktreeCleanupServiceTests
         var dirty = await KeptWorktreeAsync(h, "amber-fern");
         await File.WriteAllTextAsync(Path.Combine(dirty, "notes.txt"), "not committed", TestContext.Current.CancellationToken);
         var open = await KeptWorktreeAsync(h, "jolly-wren");
-        await h.Shell.OpenFolderAsync(open);
+        await h.Shell.OpenFolderAsync(open, agent: Core.Agents.ClaudeCodeAgent.Instance);
         LastUsed(h, dirty, TimeSpan.FromDays(100));
         LastUsed(h, open, TimeSpan.FromDays(100));
 

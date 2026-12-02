@@ -34,7 +34,7 @@
               </Grid>
               <TextBlock Classes="small" Text="{Binding StatusText}" TextWrapping="Wrap" Classes.warning="{Binding IsWaiting}" Classes.error="{Binding IsFailed}" />
               <TextBlock Classes="muted small" Text="{Binding Meta}" TextWrapping="Wrap"
-                         ToolTip.Tip="Tokens as Claude Code reports them: the subagent's latest request, not a running total"
+                         ToolTip.Tip="{Binding $parent[UserControl].((vm:TabViewModel)DataContext).AgentTokensTip}"
                          ToolTip.ServiceEnabled="{Binding !IsRoot}" />
               <TextBlock Classes="muted small" Text="{Binding ActivityLine}" TextWrapping="Wrap" IsVisible="{Binding IsActive}" />
 

@@ -1,4 +1,5 @@
 using Deventry.App.Conversation;
+using Deventry.Core.Agents;
 using Deventry.Core.Sessions;
 using Deventry.Core.Settings;
 
@@ -23,6 +24,9 @@ internal interface ITabAreaHost
 
     /// <summary>The tab's session while it runs.</summary>
     IAgentSession? Session { get; }
+
+    /// <summary>The tab's agent, for what the areas say: its short name for the agent, its name for the program.</summary>
+    IAgentType Agent { get; }
 
     /// <summary>A note in the conversation, optionally with a link.</summary>
     void AddNote(string text, NoteKind kind = NoteKind.Info, string? link = null);

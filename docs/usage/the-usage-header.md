@@ -9,6 +9,10 @@ summary: "The strip across the top of the window shows how much of your plan's l
 
 The strip across the top of the window shows how much of your plan's limits you've used, how fast you're using them, and when you'll hit the limit at that rate. It's there whichever tab is selected, and it keeps up even when no tab is working.
 
+It shows the selected tab's agent's usage. With no tab selected, it's the agent chosen in the sidebar's **Agent type** filter, or under **All agents** the first enabled agent a new tab can start. The other agents' readings are in [the Usage window](the-usage-window.md).
+
+The descriptions below cover Claude Code's plan. [Codex](../codex/codex-and-usage.md) reports its own limits. [GitHub Copilot](../copilot/index.md)'s account quotas are its meters, premium requests in the session's place, with what's unlimited and the requests used in the line under them. An agent without readings says why in that line instead, such as *Find and sign in to Copilot CLI in Settings to see account usage.*, never showing zero, and has no chevron for the detailed header.
+
 {% include shot.html name="standard" alt="Deventry's window with the usage header across the top: the session meter and its countdown, a small chart, the weekly meters and the line that says where the session is heading" %}
 
 ## What's in it
@@ -30,7 +34,7 @@ The countdown, the trendline and the line under the session meter are left out. 
 When the window is too narrow for everything, the header makes room for the session's meter rather than cut it off, in this order:
 
 1. The trendline goes, then the session's countdown.
-2. At the header's right, your plan and the processes' totals go, and your email becomes an icon, which opens the same account menu. The menu still has your plan's usage, and the Processes window the totals.
+2. At the header's right, your plan and the processes' totals go. The account button keeps the selected agent's name and person icon, and still opens the same account menu. The menu still has your plan's usage, and the Processes window the totals.
 3. The weekly meters go.
 4. The session's bar gets shorter, and in the narrowest window the word *Session* goes too, its bar and percent staying.
 

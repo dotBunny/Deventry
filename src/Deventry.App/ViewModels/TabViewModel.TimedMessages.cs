@@ -31,6 +31,16 @@ public sealed partial class TabViewModel
             return $"Another machine's turns just reached {DisplayName}.";
         }
         await SendTypedAsync(message, message, null, [], [], via: null, label: TimedMessageLabel(name));
-        return null;
+        if (IsAskingTrust)
+        {
+            return "This folder asks whether to trust its configuration first; answer at the desk.";
+        }
+        if (IsReviewingCopilotConfiguration)
+        {
+            return "Copilot's project configuration needs review at the desk before it starts.";
+        }
+        return IsAskingOtherAccount || IsAskingCopilotAccount
+            ? "This session is waiting for an account-change decision at the desk."
+            : null;
     }
 }

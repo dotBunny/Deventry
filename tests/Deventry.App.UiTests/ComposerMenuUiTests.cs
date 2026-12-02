@@ -38,7 +38,7 @@ public class ComposerMenuUiTests
         var tab = await h.OpenTabAsync();
         var window = UiText.Show(new ShellView { DataContext = h.Shell });
 
-        var (flyout, item) = await OpenAndFindAsync(window, "Model", b => b.DataContext is Core.Sessions.ModelInfo { Value: "haiku" });
+        var (flyout, item) = await OpenAndFindAsync(window, "Model", b => b.DataContext is ViewModels.ModelMenuItem { Model.Value: "haiku" });
         Pick(item);
         UiText.Settle(window);
 

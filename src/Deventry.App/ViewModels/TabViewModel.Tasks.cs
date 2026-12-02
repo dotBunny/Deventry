@@ -112,10 +112,10 @@ public sealed partial class TabViewModel
             $"Stop \"{task.Title}\"?",
             task.Kind switch
             {
-                TaskKind.Shell => "Claude Code stops this background command and tells Claude it ended.",
-                TaskKind.Monitor => "Claude Code ends this watch and tells Claude it was stopped.",
-                TaskKind.Agent => "Claude Code stops this subagent, and any subagents it started, and tells Claude it was stopped.",
-                _ => "Claude Code stops this task and tells Claude it ended.",
+                TaskKind.Shell => $"{Agent.Name} stops this background command and tells {AgentShortName} it ended.",
+                TaskKind.Monitor => $"{Agent.Name} ends this watch and tells {AgentShortName} it was stopped.",
+                TaskKind.Agent => $"{Agent.Name} stops this subagent, and any subagents it started, and tells {AgentShortName} it was stopped.",
+                _ => $"{Agent.Name} stops this task and tells {AgentShortName} it ended.",
             },
             "Stop",
             async () =>

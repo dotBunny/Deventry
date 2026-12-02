@@ -97,6 +97,7 @@ foreach ($style in 'standard', 'claude', 'codex') {
         $environment = @{
             DEVENTRY_HOME = Join-Path $Work 'home'
             CLAUDE_CONFIG_DIR = Join-Path $Work 'claude-config'
+            COPILOT_HOME = Join-Path $Work 'copilot-home'
             FAKE_CLAUDE_USAGE = Join-Path $Work 'usage.json'
             CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1'
             # A source build otherwise copies itself to its data folder and runs from there.

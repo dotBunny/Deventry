@@ -29,6 +29,8 @@ public static class AgentKinds
     public const string ClaudeCode = "claude-code";
 
     public const string Codex = "codex";
+
+    public const string Copilot = "github-copilot";
 }
 
 /// <summary>
@@ -50,7 +52,7 @@ public enum AgentFeatures
     /// <summary>Ultracode, Claude's own workflows of subagents (DESIGN.md §5, "Model and effort").</summary>
     Ultracode = 1 << 2,
 
-    /// <summary>Claude Code's output styles (DESIGN.md §5).</summary>
+    /// <summary>Output styles: Claude Code's own, or Deventry's for Copilot (DESIGN.md §5).</summary>
     OutputStyles = 1 << 3,
 
     /// <summary>The next prompt the agent predicts (DESIGN.md §5, "Prompt suggestions").</summary>
@@ -67,4 +69,10 @@ public enum AgentFeatures
 
     /// <summary>A session title the agent writes after the first prompt (DESIGN.md §13, "Session naming").</summary>
     GeneratedTitles = 1 << 8,
+
+    /// <summary>
+    /// A session carried on as a copy, from any point in it: <b>Edit and resend</b> and <b>Branch from here</b> on any
+    /// message, and <b>Duplicate tab</b> (DESIGN.md §5, "Rewind and branch").
+    /// </summary>
+    SessionCopies = 1 << 9,
 }

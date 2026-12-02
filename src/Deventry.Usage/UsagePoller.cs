@@ -148,6 +148,21 @@ public sealed class UsagePoller : IDisposable, IAsyncDisposable
         Evaluate();
     }
 
+    /// <summary>Stops scheduled checks without discarding the last reading. An in-flight check may finish.</summary>
+    public void Pause()
+    {
+        lock (_lock)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+            _started = false;
+            _due = null;
+            _timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        }
+    }
+
     /// <summary>
     /// A turn finished in some tab. Polls at once if the last poll was at least a minute ago; otherwise once, when
     /// the minute is up. Ignored before <see cref="Start"/>.

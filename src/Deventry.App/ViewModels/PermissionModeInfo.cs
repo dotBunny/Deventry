@@ -1,4 +1,5 @@
 using Deventry.Core.Claude;
+using Deventry.Core.Copilot;
 
 namespace Deventry.App.ViewModels;
 
@@ -8,7 +9,7 @@ public sealed record PermissionModeChoice(string Value, string Label, string Des
     /// <summary>Asks first and gives the tab a warning style: Claude Code's Bypass, Codex's Full access.</summary>
     public bool IsBypass => Value is PermissionModeInfo.Bypass or Core.Codex.CodexModes.FullAccess;
 
-    public bool IsAuto => Value == PermissionModeInfo.Auto;
+    public bool IsAuto => Value == PermissionModeInfo.Auto || Value == CopilotModes.Agent;
 }
 
 /// <summary>Claude Code's permission modes, with the names Deventry shows for them.</summary>
@@ -39,11 +40,20 @@ public static class PermissionModeInfo
         new(Core.Codex.CodexModes.FullAccess, "Full access", "Do anything without asking, outside the sandbox"),
     ];
 
+    public static IReadOnlyList<PermissionModeChoice> CopilotChoices { get; } =
+    [
+        new(CopilotModes.Agent, "Agent", "Work with Copilot CLI's normal agent mode"),
+        new(CopilotModes.Plan, "Plan", "Plan and ask questions before making changes"),
+        new(CopilotModes.Autopilot, "Autopilot", "Work autonomously in Copilot CLI's autopilot mode"),
+    ];
+
     /// <summary>"Accept edits" for <c>acceptEdits</c>; modes Deventry doesn't offer (such as <c>dontAsk</c>) keep their name.</summary>
     public static string Label(string? mode) => mode switch
     {
         null or "manual" => "Manual",
         "dontAsk" => "Don't ask",
+        Core.Copilot.CopilotModes.Agent => "Agent",
+        Core.Copilot.CopilotModes.Autopilot => "Autopilot",
         Core.Codex.CodexModes.ReadOnly or Core.Codex.CodexModes.FullAccess => Core.Codex.CodexModes.Label(mode),
         _ => Choices.FirstOrDefault(c => c.Value == mode)?.Label ?? mode,
     };

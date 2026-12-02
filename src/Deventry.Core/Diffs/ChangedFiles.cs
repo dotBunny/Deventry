@@ -320,6 +320,13 @@ public sealed class ChangedFiles
         {
             (hooked, hookedFound) = ((path, taken, true), true);
         }
+        // Another agent's find-and-replace says nothing of it either: its replacement, where the file has it once, taken back.
+        else if (!hookedFound && result is null && inTurn && !IsFileTool(pending.ToolName)
+            && pending.Call is { Kind: ToolKind.Edit, Hunks: null, OldText: { Length: > 0 } oldText, NewText: { Length: > 0 } newText }
+            && BeforeFromReplacement(path, oldText, newText) is { } replacedBack)
+        {
+            (hooked, hookedFound) = ((path, replacedBack, true), true);
+        }
         // This change's own "before": from its result, or what the hook read before it ran; a new file has none.
         var (before, isNew, beforeKnown) = result is null && pending.Call is { Kind: ToolKind.Write, Hunks: null } && !IsFileTool(pending.ToolName)
             ? (null, true, true)
@@ -626,6 +633,10 @@ public sealed class ChangedFiles
     /// <summary>The file before a change reported as <paramref name="hunks"/>: what it holds now, with the change taken back.</summary>
     private string? BeforeFromHunks(string path, string hunks) =>
         ReadFromDisk(path, MaxInspectBytes) is { Known: true, Before: { } now } ? UnifiedHunks.Before(now, hunks) : null;
+
+    /// <summary>The file before a find-and-replace: what it holds now, with the new text, there once, put back to the old.</summary>
+    private string? BeforeFromReplacement(string path, string oldText, string newText) =>
+        ReadFromDisk(path, MaxInspectBytes) is { Known: true, Before: { } now } ? FileAfter.ReplaceOnce(now, newText, oldText) : null;
 
     internal static string Normalize(string path)
     {

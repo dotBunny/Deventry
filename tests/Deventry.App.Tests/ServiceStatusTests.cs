@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Deventry.App.Services;
 using Deventry.App.Tests.Support;
 using Deventry.App.ViewModels;
+using Deventry.Core.Agents;
 using Deventry.Core.Settings;
 using Deventry.Core.Status;
 using Deventry.Core.Tests.Support;
@@ -45,7 +46,8 @@ public class ServiceStatusTests
 
         public ServiceStatusService Service => harness.Services.ServiceStatus;
 
-        public ServiceStatusViewModel Status => main.ServiceStatus;
+        /// <summary>Claude's, as the button shows it while a Claude Code tab is selected.</summary>
+        public ServiceStatusViewModel Status => main.ServiceStatus.Agents[0];
 
         public int Requests
         {
@@ -59,9 +61,9 @@ public class ServiceStatusTests
         }
 
         /// <summary>The status page answers with <paramref name="json"/> from now on.</summary>
-        public void Answer(string json) => page.OnJson(StatusFeed.SummaryUrl, json);
+        public void Answer(string json) => page.OnJson(StatusPage.Claude.SummaryUrl, json);
 
-        public void Fail() => page.On(StatusFeed.SummaryUrl, _ => new HttpResponseMessage(HttpStatusCode.BadGateway) { ReasonPhrase = "Bad Gateway" });
+        public void Fail() => page.On(StatusPage.Claude.SummaryUrl, _ => new HttpResponseMessage(HttpStatusCode.BadGateway) { ReasonPhrase = "Bad Gateway" });
 
         /// <summary>Waits for the <paramref name="count"/>th request, and for its check to finish.</summary>
         public async Task CheckedAsync(int count)
@@ -80,7 +82,7 @@ public class ServiceStatusTests
 
     private static Setup Create(string? summary = null, Action<AppSettings>? configure = null)
     {
-        var page = new FakeHttpHandler().OnJson(StatusFeed.SummaryUrl, summary ?? Summary());
+        var page = new FakeHttpHandler().OnJson(StatusPage.Claude.SummaryUrl, summary ?? Summary());
         var h = new TabTestHarness(configure, http: page);
         return new Setup(h, page, new MainWindowViewModel(h.Services));
     }
@@ -361,6 +363,65 @@ public class ServiceStatusTests
 
         Assert.Equal(0, s.Requests);
         Assert.False(s.Status.IsVisible);
+    }
+
+    [Fact]
+    public async Task The_button_shows_the_selected_tabs_agent_and_its_menu_the_other_agents_that_are_on()
+    {
+        const string gitHub = """
+            {
+              "status": { "indicator": "major" },
+              "components": [
+                { "id": "actions", "name": "Actions", "status": "major_outage" },
+                { "id": "copilot", "name": "Copilot", "status": "degraded_performance" },
+                { "id": "models", "name": "Copilot AI Model Providers", "status": "operational" }
+              ],
+              "incidents": [], "scheduled_maintenances": []
+            }
+            """;
+        await using var s = Create(configure: settings => settings.Agents.Codex = false);
+        s.Page.OnJson(StatusPage.GitHub.SummaryUrl, gitHub);
+        foreach (var status in s.H.Services.ServiceStatuses)
+        {
+            status.Start();
+        }
+        await TabTestHarness.Eventually(() => s.H.Services.ServiceStatuses.Count(st => st.Report is not null) == 2, "Claude's and Copilot's checks");
+        var statuses = s.Main.ServiceStatus;
+
+        statuses.ShowAgent(AgentKinds.Copilot);
+
+        // GitHub's Actions outage isn't Copilot's.
+        Assert.Equal("Copilot", statuses.Current.Subject);
+        Assert.Equal("""
+            Copilot is having problems
+            Copilot: Degraded performance
+            Copilot AI Model Providers: Operational
+            as of 12:00
+            Click to open githubstatus.com
+            """.ReplaceLineEndings("\n"), statuses.Current.Tooltip);
+        Assert.True(statuses.ShowBanner);
+        Assert.Equal("Copilot is having problems:", statuses.Current.BannerTitle);
+        // Codex is off: neither in the menu nor asked for.
+        Assert.Equal(["Claude"], statuses.Others.Select(o => o.Subject));
+        lock (s.Page.Requests)
+        {
+            Assert.DoesNotContain(s.Page.Requests, r => r.RequestUri!.Host == "status.openai.com");
+        }
+
+        statuses.Current.OpenStatusPageCommand.Execute(null);
+        statuses.Others[0].OpenStatusPageCommand.Execute(null);
+        Assert.Equal(["https://www.githubstatus.com", "https://status.claude.com"], s.H.Platform.OpenedUrls);
+
+        // A Claude Code tab: Claude's on the button, with no banner while it's well, and Copilot's in the menu.
+        statuses.ShowAgent(AgentKinds.ClaudeCode);
+        Assert.Equal("Claude", statuses.Current.Subject);
+        Assert.False(statuses.ShowBanner);
+        Assert.Equal(["Copilot"], statuses.Others.Select(o => o.Subject));
+
+        statuses.ShowAgent(AgentKinds.ClaudeCode, allAgents: true);
+        Assert.True(statuses.IsAllAgents);
+        Assert.False(statuses.HasOthers);
+        Assert.Equal(["Claude", "Copilot"], statuses.VisibleAgents.Select(a => a.Subject));
     }
 
     [Fact]

@@ -166,7 +166,7 @@ public sealed partial class TabViewModel
     /// tab already running too.
     /// </summary>
     /// <summary>The tool that starts a subagent, as the tab's agent knows it.</summary>
-    private string SubagentTool => IsCodex ? SubagentMessages.CodexTool : SubagentMessages.ClaudeTool;
+    private string SubagentTool => IsCodex ? SubagentMessages.CodexTool : IsCopilot ? SubagentMessages.CopilotTool : SubagentMessages.ClaudeTool;
 
     /// <summary>
     /// Codex started a subagent while they're turned off (DESIGN.md §18, "Subagents"): no hook can refuse its call, so its
@@ -269,8 +269,8 @@ public sealed partial class TabViewModel
 
     /// <summary>What the bar under a subagent's work says, in place of the composer.</summary>
     public string ViewedAgentNote => ViewedAgent is { } node && node.CanBeMessaged
-        ? "A subagent's work, read-only. Claude Code doesn't let you write to a subagent, but Claude can pass it a message."
-        : "A subagent's work, read-only. Claude Code doesn't let you write to a subagent.";
+        ? $"A subagent's work, read-only. {Agent.Name} doesn't let you write to a subagent, but {AgentShortName} can pass it a message."
+        : $"A subagent's work, read-only. {Agent.Name} doesn't let you write to a subagent.";
 
     partial void OnViewedAgentChanged(AgentNode? oldValue, AgentNode? newValue)
     {

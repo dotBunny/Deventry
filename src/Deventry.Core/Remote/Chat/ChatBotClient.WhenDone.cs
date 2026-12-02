@@ -1,7 +1,7 @@
 namespace Deventry.Core.Remote.Chat;
 
 /// <summary>
-/// The minute before the computer shuts down or goes to sleep once Claude is done (DESIGN.md §9, "When Claude is done"):
+/// The minute before the computer shuts down or goes to sleep once the agents are done (DESIGN.md §9, "When the agents are done"):
 /// a message with <b>Cancel</b>, edited once it ends.
 /// </summary>
 public abstract partial class ChatBotClient

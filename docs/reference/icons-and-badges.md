@@ -99,7 +99,7 @@ It shows, under a line, only while one of these does.
 | The session and weekly meters | How much of your plan's limits you've used, with a warning color near the limit | [The usage header](../usage/the-usage-header.md) |
 | CPU and memory totals | Every tab's processes added up, while the process monitor is on | [Processes](../tabs/processes.md) |
 | A cup | **Keep this computer awake**: accent-colored while it's on, and steaming while sleep is held off | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
-| A green dot | Claude's services are operational | [Claude is having problems](../troubleshooting/claude-is-having-problems.md) |
+| **Status** and a green dot | The selected tab's agent's services are operational; the chevron beside it lists the other agents' | [An agent's service is having problems](../troubleshooting/claude-is-having-problems.md) |
 | An amber dot | A service is degraded, or under maintenance | |
 | A red dot | A service is in an outage | |
 | A grey dot | The status is unknown, or hasn't been checked yet | |

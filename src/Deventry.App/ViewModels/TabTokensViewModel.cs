@@ -85,9 +85,12 @@ public sealed partial class TabTokensViewModel : ObservableObject
     [ObservableProperty]
     public partial string RunningSummary { get; private set; } = "";
 
-    /// <summary>The last thing the turn did was a tool's result: Claude is choosing its next step.</summary>
+    /// <summary>The last thing the turn did was a tool's result: the agent is choosing its next step.</summary>
     [ObservableProperty]
     public partial bool IsChoosing { get; private set; }
+
+    /// <summary>"Claude is choosing its next step…", in the tab's agent's name.</summary>
+    public string ChoosingText => $"{_tab.AgentShortName} is choosing its next step…";
 
     /// <summary>How full the main agent's context is: *41.4k of 200k*; with the bar's fill and the auto-compact mark.</summary>
     [ObservableProperty]
@@ -231,7 +234,7 @@ public sealed partial class TabTokensViewModel : ObservableObject
             {
                 segments.Add(new("Free", Math.Max(0, limit - used), ContextBreakdown.FreeBrush, "Free"));
                 segments.Add(new("Auto-compact buffer", Math.Min(w - limit, w - used), ContextBreakdown.BufferBrush,
-                    $"Claude Code compacts the conversation by itself at {Formats.Tokens(limit)}"));
+                    $"{_tab.Agent.Name} compacts the conversation by itself at {Formats.Tokens(limit)}"));
             }
             else
             {
@@ -313,7 +316,7 @@ public sealed partial class TabTokensViewModel : ObservableObject
         HasNext = true;
         NextNote = expired
             ? $"The cache expired at {until}: your next message's first call writes this conversation's {Formats.Tokens(tokens)} tokens to it again."
-            : $"Its first call reads this conversation's {Formats.Tokens(tokens)} tokens from the cache until {until}. After that, Claude writes all of it to the cache again.";
+            : $"Its first call reads this conversation's {Formats.Tokens(tokens)} tokens from the cache until {until}. After that, {_tab.AgentShortName} writes all of it to the cache again.";
     }
 
     // ---- The tab ---------------------------------------------------------------------------------------------------
@@ -359,7 +362,7 @@ public sealed partial class TabTokensViewModel : ObservableObject
         {
             var totals = _tab.State.Tokens;
             var text = $"{_tab.Context.TokensShort} · about {Formats.Dollars(totals.EstimatedCostUsd)} · {TabBurnRow.TurnsText(totals.Turns)}";
-            return _limit is { Points: > 0 } limit && _tab.Account is null
+            return _limit is { Points: > 0 } limit && _tab.UsesPlan
                 ? text + string.Create(CultureInfo.CurrentCulture, $" · ≈ {limit.Points:0}% of the session limit")
                 : text;
         }
@@ -417,7 +420,7 @@ public sealed partial class TabTokensViewModel : ObservableObject
         var read = ++_reads;
         var now = _services.Time.GetUtcNow();
         var tabId = _tab.Id;
-        var plan = _tab.Account is null;
+        var plan = _tab.UsesPlan;
         try
         {
             var (breakdown, limit) = await Task.Run(() =>
@@ -461,7 +464,7 @@ public sealed partial class TabTokensViewModel : ObservableObject
             _tab.Account is { } account ? new("Session limit", "–", account.IsCloudProvider ? $"{account.KindName}'s" : "an API key's")
                 : _limit is { } limit ? new("Session limit", string.Create(CultureInfo.CurrentCulture, $"≈ {limit.Points:0}%"), "this window", IsEstimate: true)
                 : new("Session limit", "–", "not read yet", IsEstimate: true),
-            new("From the cache", kinds.CacheShare is { } share ? string.Create(CultureInfo.CurrentCulture, $"{share * 100:0}%") : "–", "of what Claude read"),
+            new("From the cache", kinds.CacheShare is { } share ? string.Create(CultureInfo.CurrentCulture, $"{share * 100:0}%") : "–", $"of what {_tab.AgentShortName} read"),
         ];
     }
 

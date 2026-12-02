@@ -83,7 +83,7 @@
                     <TextBlock Classes="small warning" TextWrapping="Wrap" IsVisible="{Binding IsBypass}" Margin="8,0"
                                Text="Bypass permissions: Claude won't ask before running commands or changing files, and nobody may be there to stop it." />
                     <c:SettingRow Title="Model" Padding="8,4">
-                      <ComboBox ItemsSource="{Binding ModelChoices}" SelectedItem="{Binding SelectedModel}" MinWidth="200" AutomationProperties.Name="Model" />
+                      <ComboBox ItemsSource="{Binding ModelChoices}" SelectedItem="{Binding SelectedModel}" ItemContainerTheme="{StaticResource ModelChoiceItem}" MinWidth="200" AutomationProperties.Name="Model" />
                     </c:SettingRow>
                     <c:SettingRow Title="Effort" Padding="8,4">
                       <ComboBox ItemsSource="{Binding EffortChoices}" SelectedItem="{Binding SelectedEffort}" MinWidth="200" AutomationProperties.Name="Effort" />

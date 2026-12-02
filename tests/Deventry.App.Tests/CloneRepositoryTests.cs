@@ -13,6 +13,7 @@ public class CloneRepositoryTests
 
     private static CloneRepositoryViewModel Open(TabTestHarness h)
     {
+        h.Platform.ChoiceToPick = 0;
         h.Shell.OpenCloneCommand.Execute(null);
         return Assert.IsType<CloneRepositoryViewModel>(h.Shell.Clone);
     }

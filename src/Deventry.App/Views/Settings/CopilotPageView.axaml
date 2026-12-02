@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Deventry.App.ViewModels.Settings"
+             xmlns:c="using:Deventry.App.Controls"
+             x:Class="Deventry.App.Views.Settings.CopilotPageView" ClipToBounds="False"
+             x:DataType="settings:CopilotPage">
+  <StackPanel Spacing="32">
+    <c:SettingsSection Key="installed">
+      <c:SettingRow Key="copilot.checkForUpdates">
+        <ToggleSwitch IsChecked="{Binding CheckForUpdates}" />
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.found" Title="{Binding Setup.FoundText}">
+        <c:SettingRow.Details>
+          <StackPanel Spacing="8">
+            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding Setup.VersionStatus}"
+                       IsVisible="{Binding Setup.VersionStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <Button Content="Look again" Command="{Binding Setup.LookAgainCommand}" IsVisible="{Binding !Setup.IsFound}" />
+              <Button Content="Check now" Command="{Binding Setup.CheckVersionCommand}" IsVisible="{Binding Setup.IsFound}" />
+              <Button Classes="quietaction" Content="What's new" Command="{Binding Setup.OpenReleasesCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </c:SettingRow.Details>
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.copilotPath" IsStacked="True">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox Classes="mono" Text="{Binding CopilotPath, UpdateSourceTrigger=LostFocus}" PlaceholderText="Found automatically" AutomationProperties.Name="Path to Copilot" />
+            <Button Grid.Column="1" Content="Browse to…" Command="{Binding BrowseCommand}" />
+          </Grid>
+          <Button Classes="quietaction" HorizontalAlignment="Left" Content="{Binding ShowPathText}" Command="{Binding ToggleShowPathCommand}" />
+          <SelectableTextBlock Classes="mono small muted" TextWrapping="Wrap" Text="{Binding PathInUse}" IsVisible="{Binding ShowPath}"
+                               AutomationProperties.Name="Path in use" />
+        </StackPanel>
+      </c:SettingRow>
+    </c:SettingsSection>
+
+    <c:SettingsSection Key="account">
+      <c:SettingRow Key="copilot.accountType">
+        <c:SettingRow.Details>
+          <StackPanel Classes="options">
+            <RadioButton GroupName="CopilotAccountType" Content="GitHub" IsChecked="{Binding IsGitHub}" />
+            <RadioButton GroupName="CopilotAccountType" Content="GitHub Enterprise" IsChecked="{Binding IsEnterprise}" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsEnabled="{Binding IsEnterprise}">
+              <Label Target="{Binding #EnterpriseAddress}" Content="Enterprise address" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Name="EnterpriseAddress" Classes="mono" Text="{Binding EnterpriseHost, UpdateSourceTrigger=LostFocus}"
+                       PlaceholderText="example.ghe.com" Width="260" HorizontalAlignment="Left" AutomationProperties.Name="Enterprise address" />
+            </Grid>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Setup.HostProblem}"
+                       IsVisible="{Binding Setup.HostProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </c:SettingRow.Details>
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.account">
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+          <Button Content="Sign in" Command="{Binding Setup.SignInCommand}" IsVisible="{Binding !Setup.IsSignedIn}" />
+          <Button Content="Sign out" Command="{Binding Setup.SignOutCommand}" IsVisible="{Binding Setup.IsSignedIn}" />
+          <Button Classes="quietaction" Content="Check again" Command="{Binding Setup.CheckAgainCommand}" />
+        </WrapPanel>
+        <c:SettingRow.Details>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="small" Classes.ok="{Binding Setup.IsSignedIn}" TextWrapping="Wrap" Text="{Binding Setup.SignInText}" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Setup.SignOutNote}"
+                       IsVisible="{Binding Setup.SignOutNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </c:SettingRow.Details>
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.remoteSettings">
+        <Button Content="Open Copilot settings" Command="{Binding OpenRemoteSettingsCommand}" />
+        <c:SettingRow.Details>
+          <TextBlock Classes="small muted" TextWrapping="Wrap"
+                     Text="Remote access depends on your Copilot account and organization policy. Opening settings doesn't connect a session." />
+        </c:SettingRow.Details>
+      </c:SettingRow>
+    </c:SettingsSection>
+
+    <c:SettingsSection Key="newTabs">
+      <c:SettingRow Key="copilot.defaultModel" VerticalContentAlignment="Top">
+        <StackPanel Width="220" Spacing="4">
+          <ComboBox ItemsSource="{Binding ModelChoices}" SelectedItem="{Binding DefaultModel}" PlaceholderText="Choose a model"
+                    IsEnabled="{Binding CanChooseModel}" ItemContainerTheme="{StaticResource ModelChoiceItem}" HorizontalAlignment="Stretch" AutomationProperties.Name="Model" />
+          <TextBlock Classes="small muted" Text="{Binding ModelCaption}" TextWrapping="Wrap" IsVisible="{Binding ModelCaption, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <c:SettingRow.Details>
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Setup.ModelNote}"
+                     IsVisible="{Binding Setup.ModelNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </c:SettingRow.Details>
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.defaultEffort">
+        <ComboBox ItemsSource="{Binding EffortChoices}" SelectedItem="{Binding DefaultEffort}" IsEnabled="{Binding CanChooseEffort}"
+                  ItemContainerTheme="{StaticResource ModelChoiceItem}" AutomationProperties.Name="Reasoning effort">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <c:SettingRow.Details>
+          <TextBlock Classes="small muted" Text="Choose a model above to see the reasoning effort levels it supports."
+                     IsVisible="{Binding !CanChooseEffort}" />
+        </c:SettingRow.Details>
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.defaultAutoTier" VerticalContentAlignment="Top">
+        <StackPanel Width="220" Spacing="4">
+          <ComboBox ItemsSource="{Binding AutoTierChoices}" SelectedItem="{Binding DefaultAutoTier}" PlaceholderText="Copilot's default"
+                    IsEnabled="{Binding CanChooseAutoTier}" ItemContainerTheme="{StaticResource ModelChoiceItem}" HorizontalAlignment="Stretch" AutomationProperties.Name="Auto Routing (Fusion)" />
+          <TextBlock Classes="small muted" Text="{Binding AutoTierCaption}" TextWrapping="Wrap" IsVisible="{Binding AutoTierCaption, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.defaultMode">
+        <ComboBox ItemsSource="{Binding ModeChoices}" SelectedItem="{Binding DefaultMode}" AutomationProperties.Name="Mode">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </c:SettingRow>
+      <c:SettingRow Key="copilot.renameSessions">
+        <ToggleSwitch IsChecked="{Binding RenameSessions}" />
+      </c:SettingRow>
+    </c:SettingsSection>
+  </StackPanel>
+</UserControl>

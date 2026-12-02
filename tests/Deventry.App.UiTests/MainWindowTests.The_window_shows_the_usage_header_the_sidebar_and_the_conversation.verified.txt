@@ -10,12 +10,14 @@
   "38%"
 [button] Expand the usage header
 [toggle] Keep this computer awake
-[button] Account: me@example.com
+[button] Account: Claude
 [button] Plan usage: Max plan
 [button] New tab
 [button] Find a tab
 [button] History
 [button] Collapse the sidebar
+"Agent type"
+[choice] "All agents"
 [button] work
 [button] Project tools
 [button] Project files

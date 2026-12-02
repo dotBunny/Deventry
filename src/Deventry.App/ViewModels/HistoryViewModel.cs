@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Deventry.App.Services;
+using Deventry.Core.Agents;
 using Deventry.Core.Git;
 using Deventry.Core.History;
 using Deventry.Core.Library;
@@ -47,7 +48,7 @@ public sealed class HistoryEntry
 
     public string? Branch { get; init; }
 
-    /// <summary>Claude Code's transcript on this machine, if there is one.</summary>
+    /// <summary>The agent's transcript on this machine, if there is one.</summary>
     public string? LocalTranscript { get; init; }
 
     /// <summary>The session's library record, if it's in the library.</summary>
@@ -76,10 +77,12 @@ public sealed class HistoryEntry
 
     public string? MarkTip => Mark is { } mark ? TabMarkText.Tip(mark) : null;
 
-    /// <summary>Where Claude's replies matched the search, when only they did (DESIGN.md §9, "History").</summary>
+    /// <summary>Where the agent's replies matched the search, when only they did (DESIGN.md §9, "History").</summary>
     public string? MatchedReply { get; set; }
 
     public bool HasMatchedReply => MatchedReply is not null;
+
+    public string ReplyLabel => $"{AgentsService.Find(Agent).ShortName}: ";
 
     public bool IsLocal => LocalTranscript is not null;
 
@@ -124,7 +127,7 @@ public sealed partial class HistoryProject(string key, string? folder) : ViewMod
 }
 
 /// <summary>
-/// History (DESIGN.md §9): past sessions grouped by folder, from Claude Code's own storage on this machine (so it
+/// History (DESIGN.md §9): past sessions grouped by folder, from the agents' own storage on this machine (so it
 /// includes terminal sessions) and from the session library (which can include other machines). Opening one resumes it
 /// in a new tab.
 /// </summary>
@@ -132,6 +135,25 @@ public sealed partial class HistoryViewModel : ViewModelBase
 {
     private readonly AppServices _services;
     private readonly ShellViewModel _shell;
+    public ShellViewModel Shell => _shell;
+
+    public string SourceDescription => Shell.AgentFilter.Agent?.Kind switch
+    {
+        AgentKinds.Copilot => "Local conversations from GitHub Copilot CLI and the Copilot desktop app.",
+        AgentKinds.Codex => "Codex sessions on this computer and in the session library.",
+        AgentKinds.ClaudeCode => "Claude Code sessions on this computer and in the session library.",
+        _ => "Sessions on this computer and in the session library.",
+    };
+
+    internal void AgentFilterChanged()
+    {
+        StopSearchingReplies();
+        SelectedProject?.IsSelected = false;
+        SelectedProject = null;
+        OnPropertyChanged(nameof(SourceDescription));
+        SearchWait.Cancel();
+        Filtering = FilterAsync();
+    }
     private IReadOnlyList<HistoryEntry> _all = [];
 
     /// <param name="project">A folder to list only the project of, as <b>History for this folder</b> does; null for every project.</param>
@@ -189,7 +211,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
         });
     }
 
-    // ---- Search Claude's replies too ----------------------------------------------------------------------------
+    // ---- Search replies too -------------------------------------------------------------------------------------
 
     private readonly Dictionary<HistoryEntry, string> _replyMatches = [];
     private CancellationTokenSource? _replySearch;
@@ -199,7 +221,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(SearchRepliesCommand))]
     public partial bool IsSearchingReplies { get; set; }
 
-    /// <summary>"Searching Claude's replies…", then what it found; null before a search.</summary>
+    /// <summary>Reply search progress, then what it found; null before a search.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasReplySearchText))]
     public partial string? ReplySearchText { get; set; }
@@ -209,7 +231,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
     private bool CanSearchReplies() => !IsSearchingReplies && !IsLoading && Words().Length > 0;
 
     /// <summary>
-    /// Looks through Claude's replies in the sessions the search didn't match, reading each transcript (History keeps
+    /// Looks through the agent's replies in the sessions the search didn't match, reading each transcript (History keeps
     /// only prompts), and adds those whose replies have the words the rest lacks. Results appear as they're found.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSearchReplies))]
@@ -218,11 +240,11 @@ public sealed partial class HistoryViewModel : ViewModelBase
         StopSearchingReplies();
         var words = Words();
         var candidates = _all
-            .Where(e => !MatchesWithoutReplies(e, words) && (e.LocalTranscript ?? e.LibraryTranscript) is not null)
+            .Where(e => Shell.AgentFilter.Includes(e.Agent, _services.Settings) && !MatchesWithoutReplies(e, words) && (e.LocalTranscript ?? e.LibraryTranscript) is not null)
             .ToArray();
         var search = _replySearch = new CancellationTokenSource();
         IsSearchingReplies = true;
-        ReplySearchText = $"Searching Claude's replies in {Sessions(candidates.Length)}…";
+        ReplySearchText = $"Searching replies in {Sessions(candidates.Length)}…";
         try
         {
             var found = await Task.Run(() =>
@@ -232,7 +254,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
                 {
                     search.Token.ThrowIfCancellationRequested();
                     var known = string.Join('\n', entry.Title, entry.FirstPrompt, entry.Prompts, entry.Folder);
-                    if (ReplySearch.Find((entry.LocalTranscript ?? entry.LibraryTranscript)!, words, known, search.Token) is { } snippet)
+                    if (ReplySearch.Find((entry.LocalTranscript ?? entry.LibraryTranscript)!, words, known, search.Token, entry.Agent) is { } snippet)
                     {
                         count++;
                         _services.Dispatcher.Post(() =>
@@ -250,7 +272,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
             // A search that finished just as the words changed says nothing about the new ones.
             if (ReferenceEquals(_replySearch, search) && !search.IsCancellationRequested)
             {
-                ReplySearchText = found == 0 ? "Claude's replies in the other sessions don't mention that either." : $"Found {found} more session{(found == 1 ? "" : "s")} in Claude's replies.";
+                ReplySearchText = found == 0 ? "No more sessions found in replies." : $"Found {found} more session{(found == 1 ? "" : "s")} in replies.";
             }
         }
         catch (OperationCanceledException)
@@ -432,13 +454,17 @@ public sealed partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     private async Task OpenAsync(HistoryEntry? entry)
     {
-        if (entry is null)
+        if (entry is null || !Shell.AgentFilter.Includes(entry.Agent, _services.Settings))
         {
             return;
         }
         _shell.CloseHistory();
         await _shell.OpenFromHistoryAsync(entry);
     }
+
+    /// <summary><b>Delete session…</b> on a row's menu (DESIGN.md §9, "Deleting a session"). History stays open, and lists it no more.</summary>
+    [RelayCommand]
+    private Task DeleteAsync(HistoryEntry? entry) => entry is null ? Task.CompletedTask : _shell.DeleteSessionAsync(entry);
 
     [RelayCommand]
     private void Close() => _shell.CloseHistory();
@@ -536,9 +562,11 @@ public sealed partial class HistoryViewModel : ViewModelBase
         var version = ++_filterVersion;
         var words = Words();
         var all = _all;
+        var scope = Shell.AgentFilter;
+        var enabled = Shell.EnabledAgents.Select(a => a.Kind).ToHashSet(StringComparer.Ordinal);
         var replies = new Dictionary<HistoryEntry, string>(_replyMatches);
         var project = SelectedProject;
-        var filtered = await Task.Run(() => Match(all, words, replies, project?.Key));
+        var filtered = await Task.Run(() => Match([.. all.Where(e => enabled.Contains(AgentsService.Find(e.Agent).Kind) && scope.Includes(e.Agent))], words, replies, project?.Key));
         if (version != _filterVersion)
         {
             return;

@@ -20,7 +20,7 @@ The process monitor shows what each tab has started, such as test runs, dev serv
 
 - **The composer bar's summary**, for example `3 procs · 42% CPU · 1.1 GB`, which leaves out `claude` itself. Click it to open the Processes page. It's hidden while the Processes tool window shows the tab, since the window shows the same.
 - **The activity icon** (`⚙`) on the tab's row while a process it started is using noticeable CPU, 5% or more. See [The sidebar](the-sidebar.md#badges).
-- **The header's total**, before the service status dot: the CPU and memory of every tab's processes together, `claude` included (*63% CPU · 2.4 GB*). Hover it for each tab's summary and how many tabs aren't counted. It's hidden while no tab has the monitor on. Deventry's own process isn't in it.
+- **The header's total**, before the **Status** button: the CPU and memory of every tab's processes together, `claude` included (*63% CPU · 2.4 GB*). Hover it for each tab's summary and how many tabs aren't counted. It's hidden while no tab has the monitor on. Deventry's own process isn't in it.
 - **The Processes tool window**, a tree of the tab's processes starting from its `claude`.
 
 ## The Processes page

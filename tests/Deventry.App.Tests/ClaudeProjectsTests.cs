@@ -315,7 +315,7 @@ public class ClaudeProjectsTests
         Restore(h);
         await TabTestHarness.Eventually(() => InlineDispatcher.Read(() => h.Shell.HasClaudeProjectsOffer), "the offer");
 
-        Assert.Equal("Claude Code has sessions in 2 folders on this machine.", h.Shell.ClaudeProjectsOffer!.Text);
+        Assert.Equal("History has sessions in 2 folders on this machine.", h.Shell.ClaudeProjectsOffer!.Text);
         Assert.DoesNotContain(h.Shell.Groups, g => g.IsClaudeProject);
 
         InlineDispatcher.Run(() => h.Shell.AcceptClaudeProjectsCommand.Execute(null));

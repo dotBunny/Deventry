@@ -113,6 +113,10 @@ public sealed partial class CodexSetupViewModel : ViewModelBase, IDisposable
 
     private async Task RefreshSignInAsync()
     {
+        if (!_services.Settings.Agents.Codex)
+        {
+            return;
+        }
         if (_services.CodexAuth is not { } auth)
         {
             IsSignedIn = false;

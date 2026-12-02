@@ -8,10 +8,11 @@ using CommunityToolkit.Mvvm.Input;
 namespace Deventry.App.Services;
 
 /// <summary>
-/// What Claude has on across the tabs, for <b>Keep this computer awake</b> (DESIGN.md §9, "Keeping the computer awake").
+/// What the agents have on across the tabs, every agent's, for <b>Keep this computer awake</b> (DESIGN.md §9, "Keeping
+/// the computer awake").
 /// </summary>
 /// <param name="Working">Tabs running a turn, not waiting on the user.</param>
-/// <param name="Background">Tasks and agents Claude Code keeps running after a turn, in every tab.</param>
+/// <param name="Background">Tasks and agents a tab's agent keeps running after a turn, in every tab.</param>
 /// <param name="WaitingForLimit">Tabs waiting for a usage limit to reset, to carry on by themselves.</param>
 public readonly record struct ClaudeWork(int Working, int Background, int WaitingForLimit)
 {
@@ -20,14 +21,14 @@ public readonly record struct ClaudeWork(int Working, int Background, int Waitin
 
 /// <summary>
 /// Keeps the computer from sleeping (DESIGN.md §9, "Keeping the computer awake"): while Settings → General's <b>Keep
-/// this computer awake</b> is on, only while Claude has work to finish or whenever Deventry runs, and while tabs are
+/// this computer awake</b> is on, only while an agent has work to finish or whenever Deventry runs, and while tabs are
 /// connected to the Claude app (DESIGN.md §18). Only system sleep: the screen can still turn off. The header's cup
 /// shows it and turns the setting on and off. Owns the <see cref="ISleepBlocker"/>. Use on the UI thread.
 /// </summary>
 public sealed partial class KeepAwakeService : ObservableObject, IDisposable
 {
     /// <summary>
-    /// How long sleep stays held off after Claude's work ends, while only that held it: the next turn often starts
+    /// How long sleep stays held off after the agents' work ends, while only that held it: the next turn often starts
     /// straight after (a queued message, a check-in), and holding on is cheaper than letting go and taking it back.
     /// </summary>
     public static readonly TimeSpan Grace = TimeSpan.FromMinutes(2);
@@ -120,11 +121,11 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
         }
         else
         {
-            yield return IsOn ? "This computer can sleep: Claude has no work to finish." : "This computer can sleep.";
+            yield return IsOn ? "This computer can sleep: no agent has work to finish." : "This computer can sleep.";
         }
         yield return IsOn
             ? "Click to let it sleep."
-            : WhileClaudeHasWork ? "Click to keep it awake while Claude has work to finish." : "Click to keep it awake while Deventry runs.";
+            : WhileClaudeHasWork ? "Click to keep it awake while an agent has work to finish." : "Click to keep it awake while Deventry runs.";
         yield return "Right-click to choose when.";
         if (_nextTimedMessage is { } next)
         {
@@ -151,11 +152,11 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
         }
         else if (IsOn && _work.Any)
         {
-            yield return $"While Claude has work to finish: {DescribeWork(_work)}.";
+            yield return $"While an agent has work to finish: {DescribeWork(_work)}.";
         }
         else if (IsOn && _grace.IsPending)
         {
-            yield return "Claude's work just finished: it can sleep again in a couple of minutes.";
+            yield return "The agents' work just finished: it can sleep again in a couple of minutes.";
         }
         if (_connectedTabs > 0 && _services.Settings.ClaudeCode.KeepAwakeWhileConnected)
         {
@@ -199,7 +200,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// What Claude has on, from the tabs. When the last of it ends, sleep is held off for <see cref="Grace"/> more, in
+    /// What the agents have on, from the tabs. When the last of it ends, sleep is held off for <see cref="Grace"/> more, in
     /// case more starts.
     /// </summary>
     public void SetWork(ClaudeWork work)
@@ -273,7 +274,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     private bool ForTimedMessages => _timedDue || _timedWorking > 0 || _timedGrace.IsPending;
 
     /// <summary>
-    /// <b>When Claude is done</b> is on, or off (DESIGN.md §9, "When Claude is done"): until it happens, sleep is held off,
+    /// <b>When the agents are done</b> is on, or off (DESIGN.md §9, "When the agents are done"): until it happens, sleep is held off,
     /// so the computer gets there, whatever <b>Keep this computer awake</b> says; <paramref name="line"/> is the tip's line
     /// for it, what it waits for.
     /// </summary>
@@ -291,7 +292,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     public void OnSettingsChanged() => Update();
 
     /// <summary>
-    /// <b>Sleep</b> when Claude is done is putting the computer to sleep (DESIGN.md §9, "When Claude is done"): for
+    /// <b>Sleep</b> when the agents are done is putting the computer to sleep (DESIGN.md §9, "When the agents are done"): for
     /// <paramref name="span"/>, nothing of Deventry's holds sleep off, whatever else would (a remote client on, say), so a
     /// computer that sleeps once its display is off does. Then, on waking or when it didn't sleep, they hold it again.
     /// </summary>
@@ -320,9 +321,9 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     {
         var setting = !IsOn ? "Keep this computer awake is off."
             : WhileDeventryRuns ? "Keep this computer awake is on, while Deventry runs."
-            : _work.Any ? $"Keep this computer awake is on, while Claude has work to finish: {DescribeWork(_work)}."
-            : _grace.IsPending ? "Keep this computer awake is on, while Claude has work to finish: it just finished."
-            : "Keep this computer awake is on, while Claude has work to finish: it has none.";
+            : _work.Any ? $"Keep this computer awake is on, while an agent has work to finish: {DescribeWork(_work)}."
+            : _grace.IsPending ? "Keep this computer awake is on, while an agent has work to finish: the last just finished."
+            : "Keep this computer awake is on, while an agent has work to finish: none has.";
         var tabs = _connectedTabs switch
         {
             0 => "No tab is connected to the Claude app.",

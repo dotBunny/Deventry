@@ -232,12 +232,21 @@ public sealed class ConversationBuilder
         set => _prompts.AgentName = value;
     }
 
+    /// <summary>What the note at the session's end calls the agent: "Claude Code", "GitHub Copilot".</summary>
+    public string AgentFullName { get; set; } = "Claude Code";
+
     /// <summary>A plan card offers <b>Approve, accept edits</b>, a mode only Claude Code has.</summary>
     public bool OffersAcceptingEdits
     {
         get => _prompts.OffersAcceptingEdits;
         set => _prompts.OffersAcceptingEdits = value;
     }
+
+    /// <summary>
+    /// The agent carries a session on as a copy from any point in it, so every message can be gone back to; otherwise
+    /// only the first, before which a new session starts (DESIGN.md §5, "Rewind and branch").
+    /// </summary>
+    public bool CopiesSessions { get; set; } = true;
 
     public Func<string?>? WithdrawnOutcome
     {
@@ -363,6 +372,7 @@ public sealed class ConversationBuilder
         _blocks.Close();
         _blocks.ForgetLastText();
         Stamp(item, sentAt);
+        item.CanGoBack = CopiesSessions || !Items.OfType<UserMessageItem>().Any();
         Items.Add(item);
         // A message that starts work: the subagents before it are from an earlier exchange (DESIGN.md §5, "Subagents").
         // A check-in or a continue carries the same work on.
@@ -662,7 +672,7 @@ public sealed class ConversationBuilder
 
             case SessionExited exited:
                 _blocks.Close();
-                // Claude Code took what was waiting with it.
+                // The agent took what was waiting with it.
                 foreach (var queued in Items.OfType<UserMessageItem>().Where(m => m.IsQueued))
                 {
                     queued.IsQueued = false;
@@ -674,7 +684,7 @@ public sealed class ConversationBuilder
                 _turnDocs.Clear();
                 var code = exited.Exit.ExitCode is { } exitCode ? $" (exit code {exitCode})" : "";
                 var detail = string.IsNullOrWhiteSpace(exited.Exit.StandardErrorTail) ? "" : $"\n{LastLines(exited.Exit.StandardErrorTail, 5)}";
-                AddNote($"Claude Code exited{code}.{detail}", exited.Exit.ExitCode == 0 ? NoteKind.Info : NoteKind.Error);
+                AddNote($"{AgentFullName} exited{code}.{detail}", exited.Exit.ExitCode == 0 ? NoteKind.Info : NoteKind.Error);
                 _agents?.OnSessionExited();
                 _tasks?.Clear();
                 break;

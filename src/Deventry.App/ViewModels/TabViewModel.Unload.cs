@@ -28,7 +28,7 @@ public sealed partial class TabViewModel
         && Status is TabStatus.Idle or TabStatus.Unread
         && _services.Time.GetUtcNow() - _statusSince >= idleFor
         && RunningTaskCount == 0 && !HasActiveAgents && !ProcessMonitor.HasBusyProcesses
-        && !RemoteControl.IsConnected && !_restartForAccount
+        && !RemoteControl.IsConnected && !_restartForAccount && !_restartCopilot
         && !Items.OfType<UserMessageItem>().Any(m => m.IsQueued);
 
     /// <summary>Stops its claude, if it still can, and waits for the next message.</summary>

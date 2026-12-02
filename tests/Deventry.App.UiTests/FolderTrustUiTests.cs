@@ -18,7 +18,7 @@ public class FolderTrustUiTests
         Directory.CreateDirectory(Path.Combine(h.WorkFolder, ".claude"));
         await File.WriteAllTextAsync(Path.Combine(h.WorkFolder, ".mcp.json"), """{"mcpServers":{"github":{"command":"npx","args":["@acme/github"]}}}""",
             TestContext.Current.CancellationToken);
-        var opening = h.Shell.OpenFolderAsync(h.WorkFolder);
+        var opening = h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var window = UiText.Show(new ShellView { DataContext = h.Shell }, 1100, 800);
         await UiText.SettleUntilAsync(window, () => h.Shell.SelectedTab?.IsAskingTrust == true, "the question");
         await opening;
@@ -41,7 +41,7 @@ public class FolderTrustUiTests
         var rules = string.Join(",", Enumerable.Range(1, 60).Select(i => $"\"Bash(tool-{i} *)\""));
         await File.WriteAllTextAsync(Path.Combine(h.WorkFolder, ".claude", "settings.local.json"), $$$"""{"permissions":{"allow":[{{{rules}}}]}}""",
             TestContext.Current.CancellationToken);
-        var opening = h.Shell.OpenFolderAsync(h.WorkFolder);
+        var opening = h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var window = UiText.Show(new ShellView { DataContext = h.Shell }, 1100, 800);
         await UiText.SettleUntilAsync(window, () => h.Shell.SelectedTab?.IsAskingTrust == true, "the question");
         await opening;

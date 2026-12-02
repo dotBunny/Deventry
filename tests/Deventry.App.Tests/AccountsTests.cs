@@ -504,7 +504,7 @@ public class AccountsTests
     /// <summary>A second tab in the same folder, on a pretend process of its own.</summary>
     private static async Task<TabViewModel> OpenAnotherTabAsync(TabTestHarness h)
     {
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.Status == TabStatus.Idle && tab.IsSettled, "the second tab to start");
         return tab;

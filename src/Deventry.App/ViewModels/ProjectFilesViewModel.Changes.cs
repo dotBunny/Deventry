@@ -135,7 +135,7 @@ public sealed partial class ProjectFilesViewModel
         {
             return;
         }
-        _changes = ProjectChanges.Merge(Group.Tabs.Select(t => new TabChanges(t.Id, t.DisplayName, t.ChangedFiles.ClaudeChanges)));
+        _changes = ProjectChanges.Merge(Group.Tabs.Select(t => new TabChanges(t.Id, t.DisplayName, t.ChangedFiles.ClaudeChanges, t.AgentShortName)));
         if (AgainstGitHead && _inRepository)
         {
             var changes = await _services.Git.GetChangesAsync(Folder);
@@ -172,7 +172,7 @@ public sealed partial class ProjectFilesViewModel
             return;
         }
         file.SetBaseline(change.BeforeKnown, change.Before,
-            change.IsNew ? "new since Claude created it" : "compared with before Claude's first change", change);
+            change.IsNew ? $"new since {change.AgentNames} created it" : $"compared with before {change.AgentNames}'s first change", change);
     }
 
     /// <summary>The letter a file has in the explorer, and whether its change is reviewed.</summary>

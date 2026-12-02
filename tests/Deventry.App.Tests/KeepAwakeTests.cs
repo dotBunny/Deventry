@@ -9,7 +9,7 @@ namespace Deventry.App.Tests;
 
 /// <summary>
 /// Keeping the computer awake (DESIGN.md §9, "Keeping the computer awake"): Settings → General's switch, which the
-/// header's cup turns on and off, only while Claude has work to finish or whenever Deventry runs.
+/// header's cup turns on and off, only while an agent has work to finish or whenever Deventry runs.
 /// </summary>
 public class KeepAwakeTests
 {
@@ -33,7 +33,7 @@ public class KeepAwakeTests
         var keepAwake = h.Services.KeepAwake;
         Assert.False(h.SleepBlocker.IsBlocking);
         Assert.False(keepAwake.IsKeepingAwake);
-        Assert.Equal("This computer can sleep.\nClick to keep it awake while Claude has work to finish.\nRight-click to choose when.", keepAwake.Tooltip);
+        Assert.Equal("This computer can sleep.\nClick to keep it awake while an agent has work to finish.\nRight-click to choose when.", keepAwake.Tooltip);
         Assert.Equal("Keep this computer awake", keepAwake.AccessibleName);
         Assert.StartsWith("Keep this computer awake is off.", keepAwake.Describe(), StringComparison.Ordinal);
     }
@@ -77,18 +77,18 @@ public class KeepAwakeTests
         var tab = await h.OpenTabAsync();
         var keepAwake = h.Services.KeepAwake;
         Assert.False(h.SleepBlocker.IsBlocking);
-        Assert.StartsWith("This computer can sleep: Claude has no work to finish.", keepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.StartsWith("This computer can sleep: no agent has work to finish.", keepAwake.Tooltip, StringComparison.Ordinal);
 
         tab.ComposerText = "go";
         await tab.SendCommand.ExecuteAsync(null);
         await TabTestHarness.Eventually(() => h.SleepBlocker.IsBlocking, "the turn to keep it awake");
-        Assert.Contains("While Claude has work to finish: 1 tab working.", keepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.Contains("While an agent has work to finish: 1 tab working.", keepAwake.Tooltip, StringComparison.Ordinal);
 
         h.Transport.EmitTurn();
         await TabTestHarness.Eventually(() => !tab.IsWorking, "the turn to end");
         // The next turn often starts straight after: it holds on a little longer.
         Assert.True(h.SleepBlocker.IsBlocking);
-        Assert.Contains("Claude's work just finished", keepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.Contains("The agents' work just finished", keepAwake.Tooltip, StringComparison.Ordinal);
 
         h.Time.Advance(KeepAwakeService.Grace - TimeSpan.FromSeconds(1));
         Assert.True(h.SleepBlocker.IsBlocking);
@@ -158,7 +158,7 @@ public class KeepAwakeTests
         keepAwake.ChooseCommand.Execute(KeepAwakeWhen.ClaudeHasWork);
         Assert.True(keepAwake.WhileClaudeHasWork);
         Assert.False(h.SleepBlocker.IsBlocking);
-        Assert.Equal("This computer can sleep: Claude has no work to finish.\nClick to let it sleep.\nRight-click to choose when.", keepAwake.Tooltip);
+        Assert.Equal("This computer can sleep: no agent has work to finish.\nClick to let it sleep.\nRight-click to choose when.", keepAwake.Tooltip);
     }
 
     [Fact]

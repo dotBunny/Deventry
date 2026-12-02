@@ -11,6 +11,12 @@ public enum LimitKind
 
     /// <summary>A model-specific weekly limit, such as Fable.</summary>
     WeeklyModel,
+
+    /// <summary>
+    /// An account quota that isn't a session or weekly window, such as GitHub Copilot's premium requests for the month
+    /// (DESIGN.md §6, "Each agent's usage").
+    /// </summary>
+    Quota,
 }
 
 /// <summary>One plan limit at one moment.</summary>
@@ -44,6 +50,8 @@ public sealed record UsageSnapshot(IReadOnlyList<LimitReading> Limits, DateTimeO
     public LimitReading? WeeklyAll => Limits.FirstOrDefault(l => l.Kind == LimitKind.WeeklyAll);
 
     public IReadOnlyList<LimitReading> WeeklyModels => [.. Limits.Where(l => l.Kind == LimitKind.WeeklyModel)];
+
+    public IReadOnlyList<LimitReading> Quotas => [.. Limits.Where(l => l.Kind == LimitKind.Quota)];
 
     /// <summary>
     /// The plan's usage credits, from <c>get_usage</c>; null when it reported none. Other sources' readings keep the

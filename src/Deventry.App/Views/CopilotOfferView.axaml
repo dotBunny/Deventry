@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             x:Class="Deventry.App.Views.CopilotOfferView"
+             x:DataType="vm:CopilotSetupViewModel">
+  <StackPanel Spacing="8">
+    <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,4" />
+    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="GitHub Copilot CLI can also run in tabs of its own. Deventry uses its own sign-in and never copies its credentials." />
+    <TextBlock TextWrapping="Wrap" Text="{Binding Summary}" />
+    <Button Content="Sign in with Copilot CLI" Command="{Binding SignInCommand}" IsVisible="{Binding CanSignIn}" />
+    <TextBlock Classes="small" Classes.ok="{Binding IsSignedIn}" TextWrapping="Wrap" Text="{Binding SignInText}" />
+  </StackPanel>
+</UserControl>

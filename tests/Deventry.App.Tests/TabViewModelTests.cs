@@ -15,7 +15,7 @@ public class TabViewModelTests
         await using var h = new TabTestHarness();
         var gate = h.Factory.StartGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         // Opening waits for the start, which waits at the gate.
-        var opening = h.Shell.OpenFolderAsync(h.WorkFolder);
+        var opening = h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         await TabTestHarness.Eventually(() => h.Factory.Sessions.Count == 1, "claude to start");
         var tab = h.Shell.SelectedTab!;
 

@@ -3,7 +3,7 @@ using Deventry.Core.Power;
 namespace Deventry.App.Tests.Support;
 
 /// <summary>
-/// Stands in for shutting the computer down or putting it to sleep (DESIGN.md §9, "When Claude is done"): it only keeps
+/// Stands in for shutting the computer down or putting it to sleep (DESIGN.md §9, "When the agents are done"): it only keeps
 /// what it was asked. Never the real one, which would shut the computer running the tests down.
 /// </summary>
 internal sealed class FakeComputerPower : IComputerPower

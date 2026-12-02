@@ -17,7 +17,7 @@ Every tab has a working folder, which you pick when you open it. Several tabs ca
 2. Type to narrow the list. The search box matches folder names and paths.
 3. Pick a folder with the arrow keys and `Enter`, by double-clicking it, or with `1` to `9` for one of the first nine.
 
-A tab opens in the folder you picked, in that folder's group in the sidebar.
+A tab opens in the folder you picked, in that folder's group in the sidebar. Choose **Claude Code**, **Codex** or **GitHub Copilot** under **Agent type** in the picker. It lists the agents that are enabled and that Deventry has found on your computer. A specific sidebar filter preselects that agent; **All agents** asks you to choose rather than starting Claude Code silently. With only one agent available, it is selected for you. Cancelling the choice creates no tab. Your choice also follows through to **Clone a repository…** and **New project…**.
 
 Each entry shows the folder's name and its path (shortened with `~`), its current git branch when it's a repository, when you last used it, and how many tabs are open in it now (for example *2 h ago · 1 tab open*). A folder that no longer exists is dimmed and marked *not found*.
 

@@ -184,6 +184,12 @@ public sealed record TabBreakdown(string TabId, string? Machine, string? Session
     int Turns, TokenKinds Tokens, KindCosts Costs, int CacheExpired)
 {
     public double CostUsd => Costs.Total;
+
+    /// <summary>The agent that ran it (<see cref="TurnRecord.Agent"/>): null for Claude Code.</summary>
+    public string? Agent { get; init; }
+
+    /// <summary>Its turns used the plan: Claude Code's on the Default account (<see cref="TurnRecord.UsesPlan"/>).</summary>
+    public bool UsesPlan => Account is null && UsageAgents.IsClaudeCode(Agent);
 }
 
 /// <summary>
@@ -348,7 +354,10 @@ public sealed class TokenBreakdown
         {
             var latest = tab.SelectMany(t => t.Records).MaxBy(r => r.Timestamp)!;
             return new TabBreakdown(tab.Key, latest.Machine, latest.SessionId, latest.Project, latest.ProjectName, latest.Account, latest.AccountName, tab.Count(),
-                tab.Aggregate(TokenKinds.Zero, (sum, t) => sum.Plus(t.Tokens)), tab.Aggregate(KindCosts.Zero, (sum, t) => sum.Plus(t.Costs)), tab.Count(t => t.CacheExpired));
+                tab.Aggregate(TokenKinds.Zero, (sum, t) => sum.Plus(t.Tokens)), tab.Aggregate(KindCosts.Zero, (sum, t) => sum.Plus(t.Costs)), tab.Count(t => t.CacheExpired))
+            {
+                Agent = latest.Agent,
+            };
         }).OrderByDescending(t => t.CostUsd).ThenByDescending(t => t.Tokens.Total).ThenBy(t => t.TabId, StringComparer.Ordinal),
     ];
 

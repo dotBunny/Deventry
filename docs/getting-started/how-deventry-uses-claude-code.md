@@ -71,4 +71,4 @@ Both are small model calls that count toward your usage, and the tab's token cou
 ## See also
 
 - [A tour of the window](a-tour-of-the-window.md)
-- [Claude is having problems](../troubleshooting/claude-is-having-problems.md), for when Claude itself is at fault.
+- [An agent's service is having problems](../troubleshooting/claude-is-having-problems.md), for when Claude itself is at fault.

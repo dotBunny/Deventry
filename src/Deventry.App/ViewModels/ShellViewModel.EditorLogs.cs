@@ -288,7 +288,7 @@ public sealed partial class ShellViewModel : IEditorLogHost
         {
             _panes.RemoveAt(pane);
         }
-        Selected = back ?? (_panes.Count > 0 ? _panes[Math.Min(Math.Max(pane, 0), _panes.Count - 1)] : null) ?? AllTabs.FirstOrDefault();
+        Selected = back ?? (_panes.Count > 0 ? _panes[Math.Min(Math.Max(pane, 0), _panes.Count - 1)] : null) ?? VisibleTabs.FirstOrDefault();
     }
 
     // ---- What a log needs from the shell ------------------------------------------------------------------------------

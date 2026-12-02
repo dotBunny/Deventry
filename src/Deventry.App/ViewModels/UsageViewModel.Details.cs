@@ -1,5 +1,6 @@
 using System.Globalization;
 using Deventry.App.Controls;
+using Deventry.App.Services;
 using Deventry.Usage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,6 +26,14 @@ internal sealed record StoredWeek(IReadOnlyList<ChartPoint> Weekly, IReadOnlyDic
         UsageViewModel.Downsample(samples.Where(s => s.WeeklyPercent is not null).Select(s => new ChartPoint(s.Timestamp, s.WeeklyPercent!.Value)), bucket),
         samples
             .SelectMany(s => s.Models.Select(m => (m.Label, Point: new ChartPoint(s.Timestamp, m.Percent))))
+            .GroupBy(m => m.Label)
+            .ToDictionary(g => g.Key, g => UsageViewModel.Downsample(g.Select(m => m.Point), bucket)));
+
+    /// <summary>The week from another agent's stored readings (DESIGN.md §6, "Each agent's usage").</summary>
+    public static StoredWeek From(IReadOnlyList<UsageSnapshot> readings, TimeSpan bucket) => new(
+        UsageViewModel.Downsample(readings.Where(r => r.WeeklyAll is not null).Select(r => new ChartPoint(r.AsOf, r.WeeklyAll!.Percent)), bucket),
+        readings
+            .SelectMany(r => r.WeeklyModels.Select(m => (m.Label, Point: new ChartPoint(r.AsOf, m.Percent))))
             .GroupBy(m => m.Label)
             .ToDictionary(g => g.Key, g => UsageViewModel.Downsample(g.Select(m => m.Point), bucket)));
 }
@@ -59,6 +68,8 @@ public sealed partial class UsageViewModel
     private static readonly TimeSpan WeekLength = TimeSpan.FromDays(7);
 
     private StoredWeek _storedWeek = StoredWeek.Empty;
+    /// <summary>Whose readings <see cref="_storedWeek"/> holds: the agent shown when it was read.</summary>
+    private string? _storedWeekAgent;
     private IReadOnlyList<TabTokenSum> _tabSums = [];
     private IReadOnlyDictionary<string, string> _machineNames = new Dictionary<string, string>();
     private DateTimeOffset? _lastDetailsQuery;
@@ -71,8 +82,8 @@ public sealed partial class UsageViewModel
     [NotifyPropertyChangedFor(nameof(ShowDetails), nameof(DetailsToggleText))]
     public partial bool IsDetailed { get; set; }
 
-    /// <summary>Accounts without plan limits get no charts, as they get no meters.</summary>
-    public bool ShowDetails => IsDetailed && HasData;
+    /// <summary>Accounts without a session or a week to chart get no charts, as accounts without plan limits get no meters.</summary>
+    public bool ShowDetails => IsDetailed && HasData && CanShowDetails;
 
     /// <summary>The chevron's name and tooltip.</summary>
     public string DetailsToggleText => IsDetailed ? "Collapse the usage header" : "Expand the usage header";
@@ -224,12 +235,15 @@ public sealed partial class UsageViewModel
         var (weekStart, weekEnd) = WeekRange(snapshot, now);
         WeekStart = weekStart;
         WeekEnd = weekEnd;
+        // The usage history keeps the week for agents whose readings it saves, and the tabs' turns for Claude Code's
+        // plan; the week read for another agent isn't drawn for this one.
+        var stored = ShownSource.Capabilities.HasFlag(AgentUsageCapabilities.ReadingHistory) && _storedWeekAgent == ShownAgent.Kind;
         // The stored week, bucketed off the UI thread, and the latest reading.
-        IReadOnlyList<ChartPoint> ThisWeek(IReadOnlyList<ChartPoint> stored, double current) =>
-            Downsample(stored.Where(p => p.Time >= weekStart && p.Time <= now).Append(new ChartPoint(now, current)), WeekBucket);
+        IReadOnlyList<ChartPoint> ThisWeek(IReadOnlyList<ChartPoint> points, double current) =>
+            Downsample(points.Where(p => p.Time >= weekStart && p.Time <= now).Append(new ChartPoint(now, current)), WeekBucket);
         if (snapshot.WeeklyAll is { } weekly)
         {
-            WeekPoints = ThisWeek(_storedWeek.Weekly, weekly.Percent);
+            WeekPoints = ThisWeek(stored ? _storedWeek.Weekly : [], weekly.Percent);
             var reset = weekly.ResetsAt is { } r && r > now ? r : (DateTimeOffset?)null;
             WeekProjection = ProjectionLine(BurnRate.ProjectAverage(weekly.Percent, weekStart, reset, now), reset, now);
         }
@@ -240,13 +254,17 @@ public sealed partial class UsageViewModel
         }
 
         // The same model limits as the header's meters.
-        var models = usage.ShowModelMeters && _tracker.ModelLimitsAvailable ? snapshot.WeeklyModels.Take(ModelLineCount).ToArray() : [];
-        WeekModelSeries = [.. models.Select(model => new ChartSeries(model.Label, ThisWeek(_storedWeek.Models.GetValueOrDefault(model.Label) ?? [], model.Percent)))];
+        var models = ShownSource.Capabilities.HasFlag(AgentUsageCapabilities.ModelLimits) && usage.ShowModelMeters && _tracker.ModelLimitsAvailable
+            ? snapshot.WeeklyModels.Take(ModelLineCount).ToArray()
+            : [];
+        WeekModelSeries = [.. models.Select(model => new ChartSeries(model.Label, ThisWeek(stored ? _storedWeek.Models.GetValueOrDefault(model.Label) ?? [] : [], model.Percent)))];
         WeekLegend = models.Length == 0 || snapshot.WeeklyAll is not { } all
             ? []
             : [new ChartLegendItem("All models", Percent(all.Percent), 0), .. models.Select((m, i) => new ChartLegendItem(m.Label, Percent(m.Percent), i + 1))];
 
-        BusiestTabs = [.. TabBurnRow.From(_tabSums, TabName ?? (_ => null), _machineNames).Take(BusiestTabCount)];
+        BusiestTabs = ShownSource.Capabilities.HasFlag(AgentUsageCapabilities.StoredHistory)
+            ? [.. TabBurnRow.From(_tabSums, TabName ?? (_ => null), _machineNames).Take(BusiestTabCount)]
+            : [];
     }
 
     private static string Percent(double value) => string.Create(CultureInfo.CurrentCulture, $"{value:0}%");
@@ -323,7 +341,7 @@ public sealed partial class UsageViewModel
 
     private void OnTurnRecorded(string tabId)
     {
-        if (IsDetailed)
+        if (IsDetailed && ShowsStoredHistory)
         {
             QueryDetails();
         }
@@ -332,7 +350,7 @@ public sealed partial class UsageViewModel
     /// <summary>Other machines' turns in synced sessions count toward the busiest tabs too (DESIGN.md §6, "Sharing across machines").</summary>
     private void OnTurnsImported(IReadOnlyCollection<string> accountNames)
     {
-        if (IsDetailed)
+        if (IsDetailed && ShowsStoredHistory)
         {
             QueryDetails();
         }
@@ -341,6 +359,7 @@ public sealed partial class UsageViewModel
     private void OnUsageHistoryCleared(object? sender, bool alsoResetTabTotals)
     {
         _storedWeek = StoredWeek.Empty;
+        _storedWeekAgent = null;
         _tabSums = [];
         if (IsDetailed)
         {
@@ -350,12 +369,14 @@ public sealed partial class UsageViewModel
     }
 
     /// <summary>
-    /// Reads the week's samples and the tabs' tokens off the UI thread, and buckets the samples there too, then shows
-    /// them. A newer read replaces an older one still running.
+    /// Reads the shown agent's week and, for Claude Code's plan, the tabs' tokens off the UI thread, and buckets the
+    /// samples there too, then shows them. A newer read replaces an older one still running.
     /// </summary>
     private void QueryDetails()
     {
-        var snapshot = _tracker.Current;
+        var agent = ShownAgent.Kind;
+        var capabilities = ShownSource.Capabilities;
+        var snapshot = ShownSource.Current;
         var now = _services.Time.GetUtcNow();
         var sessionStart = SessionStart(snapshot, now);
         var weekStart = WeekRange(snapshot, now).Start;
@@ -363,6 +384,9 @@ public sealed partial class UsageViewModel
         _lastDetailsQuery = now;
         _queriedResets = Resets(snapshot);
         var store = _tracker.Store;
+        // Claude Code's readings and turns are the history's samples; another agent's are its readings alone.
+        var samples = capabilities.HasFlag(AgentUsageCapabilities.StoredHistory);
+        var readings = capabilities.HasFlag(AgentUsageCapabilities.ReadingHistory);
         _ = Task.Run(() =>
         {
             StoredWeek week;
@@ -370,9 +394,11 @@ public sealed partial class UsageViewModel
             IReadOnlyDictionary<string, string> machines;
             try
             {
-                week = StoredWeek.From(store.GetSamples(weekStart, now), WeekBucket);
-                tabs = store.GetTokensByTab(sessionStart, planOnly: true);
-                machines = store.GetMachineNames();
+                week = !readings ? StoredWeek.Empty
+                    : samples ? StoredWeek.From(store.GetSamples(weekStart, now), WeekBucket)
+                    : StoredWeek.From(store.GetAgentSamples(agent, weekStart, now), WeekBucket);
+                tabs = samples ? store.GetTokensByTab(sessionStart, planOnly: true) : [];
+                machines = samples ? store.GetMachineNames() : new Dictionary<string, string>();
             }
             catch (Exception)
             {
@@ -384,6 +410,7 @@ public sealed partial class UsageViewModel
                 if (query == _detailsQueries)
                 {
                     _storedWeek = week;
+                    _storedWeekAgent = agent;
                     _tabSums = tabs;
                     _machineNames = machines;
                     Refresh();

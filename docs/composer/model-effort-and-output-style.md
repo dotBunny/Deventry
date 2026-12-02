@@ -13,7 +13,7 @@ The list of models and each model's effort levels come from Claude Code, not fro
 
 ## Switch the model
 
-1. Click the model, shown by its name and ▾. A menu lists the models, each with a description.
+1. Click the model, shown by its name and ▾. Hover over an option to see what the agent reports about it: for example, Claude Code's or Codex's reasoning levels, or Copilot's usage multiplier. You can compare the same information in **Tab settings…** without switching models.
 2. Pick a different one. A question appears, **Switch model?**
 3. Choose **Switch model**, or **Cancel**.
 
@@ -42,6 +42,8 @@ It applies from the next turn, is kept with the tab and is switched on again whe
 Under **Ultracode**, **Output style, for this folder** lists the styles the session offers, with the current one in bold: **Default**, **Explanatory**, **Learning** and any you've made. Pick one and it applies from Claude's next reply. [Claude Code's output styles](https://code.claude.com/docs/en/output-styles) says what each does.
 
 The choice is kept in the folder's own Claude Code settings, where `/output-style` keeps it, so a terminal session in the same folder uses it too. A tab started without the folder's own settings, through **Start without it** on the folder trust question, doesn't offer styles, because that's where the choice is kept ([Folder trust](../permissions/folder-trust.md)).
+
+A GitHub Copilot tab's menu has **Output style** with Deventry's own styles, since Copilot has none of its own: **Default**, **Concise**, **Explain as you go** and **Teach me**. Hover one for what it does. Deventry remembers the choice for the folder's new Copilot tabs, and starts the tab's Copilot again with it, continuing the conversation, once any turn in progress ends ([GitHub Copilot](../copilot/index.md#output-style)). A Codex tab offers no output styles.
 
 ## A fallback model
 

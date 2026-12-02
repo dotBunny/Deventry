@@ -5,8 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Deventry.App.ViewModels;
 
-/// <summary>An output style the tab can switch to, in the effort dropdown.</summary>
-public sealed record OutputStyleChoice(string Name, bool IsCurrent)
+/// <summary>An output style the tab can switch to, in the effort dropdown, with what it does when the agent says.</summary>
+public sealed record OutputStyleChoice(string Name, bool IsCurrent, string? Description = null)
 {
     /// <summary>"Default" for Claude Code's own name, <c>default</c>.</summary>
     public string Label => string.Equals(Name, "default", StringComparison.OrdinalIgnoreCase) ? "Default" : Name;
@@ -57,8 +57,16 @@ public sealed partial class TabViewModel
     /// <summary>A choice to make: more than one style, and a tab that reads the folder's settings (where the choice is kept).</summary>
     public bool HasOutputStyles => OutputStyleChoices.Count > 1;
 
+    /// <summary>Claude Code keeps the style in the folder's settings; a Copilot tab keeps its own, and its folder's next one starts with it.</summary>
+    public string OutputStyleHeader => IsCopilot ? "Output style" : "Output style, for this folder";
+
     private void UpdateOutputStyles(InitializeResult? initialization, string? current = null)
     {
+        if (IsCopilot)
+        {
+            UpdateCopilotOutputStyles();
+            return;
+        }
         current ??= initialization?.OutputStyle;
         OutputStyleChoices = State.WithoutProjectSettings || initialization is null
             ? []
@@ -72,6 +80,11 @@ public sealed partial class TabViewModel
     [RelayCommand]
     private async Task ChooseOutputStyleAsync(OutputStyleChoice? choice)
     {
+        if (IsCopilot && choice is { IsCurrent: false })
+        {
+            await ChooseCopilotOutputStyleAsync(choice);
+            return;
+        }
         if (choice is null || choice.IsCurrent || _session is not { } session || session is not IHasSessionStyles styles)
         {
             return;

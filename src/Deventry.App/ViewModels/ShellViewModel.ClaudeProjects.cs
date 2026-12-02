@@ -6,17 +6,16 @@ using CommunityToolkit.Mvvm.Input;
 namespace Deventry.App.ViewModels;
 
 /// <summary>
-/// The offer at the top of the sidebar to show Claude Code's projects (DESIGN.md §4, "Claude Code's projects"): how many
-/// folders Claude Code has sessions in on this machine.
+/// The offer at the top of the sidebar to show projects with past sessions (DESIGN.md §4).
 /// </summary>
 public sealed record ClaudeProjectsOffer(int FolderCount)
 {
-    public string Text => $"Claude Code has sessions in {FolderCount} folder{(FolderCount == 1 ? "" : "s")} on this machine.";
+    public string Text => $"History has sessions in {FolderCount} folder{(FolderCount == 1 ? "" : "s")} on this machine.";
 }
 
 /// <summary>
-/// Claude Code's projects in the sidebar (DESIGN.md §4, "Claude Code's projects"): with Settings → Tabs → <b>Show Claude
-/// Code's projects in the sidebar</b> on, every folder Claude Code has sessions in has a group, tab or no tab, and every
+/// Projects with past sessions in the sidebar (DESIGN.md §4): with Settings → Tabs → <b>Show projects with past
+/// sessions in the sidebar</b> on, every project folder with sessions in History has a group, tab or no tab, and every
 /// group ends with its past sessions, read as History reads them, less the ones the user removed from the sidebar. Until
 /// the user has chosen, the sidebar offers once.
 /// </summary>
@@ -249,7 +248,7 @@ public sealed partial class ShellViewModel
         group.IsClaudeProject = true;
         group.LastSessionActivity = sessions[0].LastActivity;
         group.IsPastSessionsExpanded = _services.State.ExpandedPastSessions.Any(f => FolderHistory.SamePath(f, group.Folder));
-        var rows = sessions.Where(e => !open.Contains(e.SessionId)).Select(e => new PastSessionRow(e, PastSessionDetail(e, now))).ToArray();
+        var rows = sessions.Where(e => AgentFilter.Includes(e.Agent, _services.Settings) && !open.Contains(e.SessionId)).Select(e => new PastSessionRow(e, PastSessionDetail(e, now))).ToArray();
         // Replaced only when they change, so the rows aren't built again on every tab opened elsewhere.
         if (!rows.SequenceEqual(group.PastSessions))
         {

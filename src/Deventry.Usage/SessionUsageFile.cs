@@ -39,6 +39,9 @@ public sealed record SharedTurn(
 
     /// <summary>The turn's number in its tab (<see cref="TurnRecord.Index"/>).</summary>
     public int? Index { get; init; }
+
+    /// <summary>The agent that ran the turn (<see cref="TurnRecord.Agent"/>); null for Claude Code, and in files written before agents were kept.</summary>
+    public string? Agent { get; init; }
 }
 
 /// <summary>A synced session's usage: every turn any machine ran in it, with the names of those machines and tabs.</summary>
@@ -104,6 +107,8 @@ public static class SessionUsageFile
             {
                 entry["index"] = index;
             }
+            // Added in the same format: a Deventry from before it reads the turn as Claude Code's.
+            AddIfSet(entry, "agent", UsageAgents.Stored(turn.Agent));
             turns.Add(entry);
         }
         var file = new JsonObject
@@ -240,6 +245,7 @@ public static class SessionUsageFile
             {
                 Turn = entry.GetString("turn"),
                 Index = entry["index"].AsWholeNumber() is { } index and > 0 and < int.MaxValue ? (int)index : null,
+                Agent = UsageAgents.Stored(entry.GetString("agent")),
             });
         }
         return new SessionUsage(version, machines, tabs, turns)

@@ -3,8 +3,8 @@ namespace Deventry.Usage;
 /// <summary>
 /// A tab's estimated share of the session limit in its current window (DESIGN.md §18, "The breakdown"): between two of the
 /// plan's samples, the session meter's rise is split between the tabs whose calls fell between them, by their cost. A rise
-/// with no call of this machine's under it (another machine's tab that doesn't sync, claude.ai) is no tab's. Only the
-/// Default account's calls count: an API key's don't use the plan.
+/// with no call of this machine's under it (another machine's tab that doesn't sync, claude.ai) is no tab's. Only Claude
+/// Code's calls on the Default account count: an API key's don't use the plan, and nor do other agents'.
 /// </summary>
 /// <param name="Points">The meter's points this tab is given.</param>
 /// <param name="Rise">How far the meter rose in the window.</param>
@@ -67,7 +67,7 @@ public sealed record LimitShare(double Points, double Rise, double Elsewhere)
     public static LimitShare? Read(UsageStore store, string tabId, DateTimeOffset now)
     {
         var samples = store.GetSamples(now - Window - TimeSpan.FromMinutes(1), now);
-        var plan = store.GetTurns(now - Window - TimeSpan.FromHours(1), now).Where(t => t.Account is null).Select(t => t.Turn).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var plan = store.GetTurns(now - Window - TimeSpan.FromHours(1), now).Where(t => t.UsesPlan).Select(t => t.Turn).OfType<string>().ToHashSet(StringComparer.Ordinal);
         return Of(tabId, samples, store.GetCalls(now - Window, now), plan);
     }
 }

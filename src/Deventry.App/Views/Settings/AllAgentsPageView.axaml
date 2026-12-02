@@ -6,6 +6,17 @@
              x:DataType="settings:AllAgentsPage">
   <!-- All agents (DESIGN.md §18, "Codex, a second agent"): what Claude Code's and Codex's tabs share -->
   <StackPanel Spacing="32">
+    <c:SettingsSection Key="enabled">
+      <c:SettingRow Key="agents.claudeCode">
+        <ToggleSwitch IsChecked="{Binding ClaudeCodeEnabled}" />
+      </c:SettingRow>
+      <c:SettingRow Key="agents.codex">
+        <ToggleSwitch IsChecked="{Binding CodexEnabled}" />
+      </c:SettingRow>
+      <c:SettingRow Key="agents.copilot">
+        <ToggleSwitch IsChecked="{Binding CopilotEnabled}" />
+      </c:SettingRow>
+    </c:SettingsSection>
     <!-- DESIGN.md §5, "Subagents": applies at once, in tabs already open too -->
     <c:SettingsSection Key="subagents">
       <c:SettingRow Key="claudeCode.subagents">

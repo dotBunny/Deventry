@@ -12,6 +12,10 @@ namespace Deventry.App.ViewModels;
 /// <summary>A choice in a dropdown. A null value means "use the default".</summary>
 public sealed record Choice(string? Value, string Label)
 {
+    public string? Tip { get; init; }
+
+    public static Choice ForModel(ModelInfo model) => new(model.Value, model.DisplayName) { Tip = model.PickerTip };
+
     public override string ToString() => Label;
 }
 
@@ -49,8 +53,9 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
         IReadOnlyList<ModelInfo> models = tab.Models.Count > 0 ? tab.Models : services.KnownModels(tab.Agent);
         var defaultModel = tab.DefaultModelSetting is { } modelId ? models.FirstOrDefault(m => m.Value == modelId)?.DisplayName ?? modelId
             : tab.IsCodex ? models.FirstOrDefault(m => m.IsDefault)?.DisplayName ?? "Codex's default"
+            : tab.IsCopilot ? models.FirstOrDefault(m => m.IsDefault)?.DisplayName ?? "Copilot CLI's default"
             : "Claude Code's default";
-        ModelChoices = [new Choice(null, $"Default ({defaultModel})"), .. models.Select(m => new Choice(m.Value, m.DisplayName))];
+        ModelChoices = [new Choice(null, $"Default ({defaultModel})"), .. models.Select(Choice.ForModel)];
         if (overrides.Model is { } model && ModelChoices.All(c => c.Value != model))
         {
             ModelChoices = [.. ModelChoices, new Choice(model, model)];
@@ -69,12 +74,14 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
         // Claude Code's default is known once the tab has started and read its settings files (DESIGN.md §7). A Codex tab
         // has Codex's modes, and Settings → Agents → Codex's default (DESIGN.md §18, "Modes").
         var defaultMode = tab.IsCodex ? CodexModes.Label(defaults.Codex.DefaultMode ?? CodexModes.Auto)
+            : tab.IsCopilot ? Core.Copilot.CopilotModes.Label(defaults.Copilot.DefaultMode)
             : (defaults.NewTabs.DefaultPermissionMode ?? tab.ClaudeCodeStartingMode) is { } claudeMode ? PermissionModeInfo.Label(claudeMode)
             : "Claude Code's default";
         ModeChoices =
         [
             new Choice(null, $"Default ({defaultMode})"),
-            .. (tab.IsCodex ? PermissionModeInfo.CodexChoices : PermissionModeInfo.Choices).Select(m => new Choice(m.Value, m.Label)),
+            .. (tab.IsCodex ? PermissionModeInfo.CodexChoices : tab.IsCopilot ? PermissionModeInfo.CopilotChoices : PermissionModeInfo.Choices)
+                .Select(m => new Choice(m.Value, m.Label)),
         ];
         MonitorChoices = [new Choice(null, $"Default ({(defaults.Processes.ShowMonitor ? "on" : "off")})"), new Choice(On, "On"), new Choice(Off, "Off")];
         AutoContinueChoices = [new Choice(null, $"Default ({(defaults.Usage.ContinueAfterLimitReset ? "on" : "off")})"), new Choice(On, "On"), new Choice(Off, "Off")];
@@ -103,7 +110,7 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
         QuietTimeMinutes = checkIns.QuietTimeMinutes;
         CheckInMessage = checkIns.Message;
         NotifyOnCheckIn = checkIns.Notify;
-        SyncToLibrary = tab.State.SyncToLibrary;
+        SyncToLibrary = tab.SyncToLibrary;
         RemoteControl = tab.State.RemoteControl;
         ExtraFolders = [.. tab.State.ExtraFolders];
         ExtraFolders.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasExtraFolders));
@@ -151,6 +158,12 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
     }
 
     public string Title => $"Settings for \"{_tab.DisplayName}\"";
+
+    public bool ShowsSessionLibrary => _tab.OffersSessionLibrary;
+
+    public bool ShowsRemoteControl => _tab.OffersRemoteControl;
+
+    public bool ShowsExtraFolders => !_tab.IsCopilot;
 
     /// <summary>A choice's label inside a sentence, "Default (discourage them)": lowercase, but Claude keeps its capital.</summary>
     private static string InSentence(string label) =>
@@ -308,6 +321,8 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
     {
         Model = SelectedModel.Value,
         Effort = SelectedEffort.Value,
+        // Tab settings doesn't show the routing tier: the composer's Routing menu chooses it.
+        AutoTier = _tab.State.Overrides.AutoTier,
         PermissionMode = SelectedMode.Value,
         ShowProcessMonitor = OnOff(SelectedMonitor.Value),
         ContinueAfterLimitReset = OnOff(SelectedAutoContinue.Value),

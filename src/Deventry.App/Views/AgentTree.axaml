@@ -52,7 +52,7 @@
 
   <Panel>
     <TextBlock Classes="muted small" Margin="12,4" TextWrapping="Wrap" IsVisible="{Binding !HasAgents}"
-               Text="When Claude hands work to subagents, they show here as a tree under the agent that started them." />
+               Text="{Binding AgentTreeEmptyText}" />
     <TreeView x:Name="Tree" Classes="agents" Background="Transparent" Margin="4,0,0,0" IsVisible="{Binding HasAgents}"
               ScrollViewer.HorizontalScrollBarVisibility="Auto"
               ItemsSource="{Binding Agents.Roots}" SelectedItem="{Binding SelectedAgent, Mode=TwoWay}"

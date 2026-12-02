@@ -424,7 +424,7 @@ public class PerforceTabTests
     /// <summary>Opens the tab without waiting for it to be idle: a password prompt can come first.</summary>
     private static async Task<TabViewModel> OpenAsync(TabTestHarness h)
     {
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.Status is TabStatus.Idle or TabStatus.NeedsInput, "the tab to start");
         return tab;

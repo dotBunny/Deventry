@@ -227,7 +227,7 @@ public class AccountAndSignInTests
         var account = Track(h);
         h.Factory.StartFailure = new ClaudeSessionExitedException(new TransportExit(1, "Invalid API key · Please run /login"));
 
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.IsWaitingForSignIn, "the sign-in error");
 
@@ -260,7 +260,7 @@ public class AccountAndSignInTests
         await using var h = new TabTestHarness();
         h.Factory.StartFailure = new ClaudeSessionExitedException(new TransportExit(2, "Error: MCP server crashed"));
 
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.Status == TabStatus.Error, "the error");
 
@@ -276,7 +276,7 @@ public class AccountAndSignInTests
         h.Factory.StartFailure = new ClaudeSessionExitedException(new TransportExit(1, "--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons"),
             new StartupFailure("bypass_root", "--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons"));
 
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var tab = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => tab.Status == TabStatus.Error, "the error");
 
@@ -289,7 +289,7 @@ public class AccountAndSignInTests
         // A folder Claude Code can't use is the missing folder's case: choose where it is now.
         h.Factory.StartFailure = new ClaudeSessionExitedException(new TransportExit(1, ""), new StartupFailure("cwd_unavailable", "The working directory is unavailable"));
         await h.Shell.CloseTabCommand.ExecuteAsync(tab);
-        await h.Shell.OpenFolderAsync(h.WorkFolder);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Core.Agents.ClaudeCodeAgent.Instance);
         var second = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => second.IsFolderMissing, "the folder");
         Assert.Equal(TabStatus.Error, second.Status);

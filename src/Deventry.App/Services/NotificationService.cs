@@ -22,7 +22,7 @@ public enum NotificationKind
     /// <summary>A timed message was sent, or skipped (DESIGN.md §18, "Timed messages").</summary>
     TimedMessage,
     /// <summary>
-    /// The computer shuts down or sleeps in a minute, Claude being done (DESIGN.md §9, "When Claude is done"): always
+    /// The computer shuts down or sleeps in a minute, the agents being done (DESIGN.md §9, "When the agents are done"): always
     /// sent, as the user asked for it from the cup's menu.
     /// </summary>
     WhenDone,

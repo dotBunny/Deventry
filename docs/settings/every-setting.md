@@ -27,12 +27,12 @@ None of this page syncs, and a tab can't change it for itself.
 | **Also restore unpinned tabs when Deventry starts** | Starting and closing | On | [Closing and restoring](../tabs/closing-and-restoring.md) |
 | **Unload idle tabs to save memory** | Starting and closing | Off | [Closing and restoring](../tabs/closing-and-restoring.md) |
 | **After being idle for (minutes)** | Starting and closing | 60 | [Closing and restoring](../tabs/closing-and-restoring.md) |
-| **Confirm before closing a tab where Claude is working** | Starting and closing | On | [Closing and restoring](../tabs/closing-and-restoring.md) |
+| **Confirm before closing a tab where an agent is working** | Starting and closing | On | [Closing and restoring](../tabs/closing-and-restoring.md) |
 | **Keep this computer awake** | Keeping the computer awake | Off | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
-| **When**: **Only while Claude has work to finish** or **Whenever Deventry is running** | Keeping the computer awake | Only while Claude has work to finish | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
+| **When**: **Only while an agent has work to finish** or **Whenever Deventry is running** | Keeping the computer awake | Only while an agent has work to finish | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
 | **Also while tabs are connected to the Claude app** | Keeping the computer awake | On | [The Claude app](../away/the-claude-app.md) |
 | **Also while a remote client is on** | Keeping the computer awake | On | [Remote clients](../away/remote-clients.md#keeping-the-computer-awake) |
-| **Show Claude's service status** | Updates and status | On | [Claude is having problems](../troubleshooting/claude-is-having-problems.md) |
+| **Show service status** | Updates and status | On | [An agent's service is having problems](../troubleshooting/claude-is-having-problems.md) |
 | **Check for Deventry updates automatically** | Updates and status | On | [Deventry's updates](../updates/deventrys-updates.md) |
 | **Include pre-releases** | Updates and status | Off | [Deventry's updates](../updates/deventrys-updates.md) |
 
@@ -131,8 +131,8 @@ What every tab does at a usage limit, on a long turn and with its processes, and
 | **Recent folders to keep** | New tab picker | 20 (from 1 to 100) | Yes | No | [Opening tabs](../tabs/opening-tabs.md) |
 | **Clear recent folders** | New tab picker | | No | No | [Opening tabs](../tabs/opening-tabs.md) |
 | **Favorite folders**, with **Add folder…** | New tab picker | None | No | No | [Opening tabs](../tabs/opening-tabs.md) |
-| **Show Claude Code's projects in the sidebar** | Claude Code's projects | Off | No | No | [Folder groups](../tabs/folder-groups.md#claude-codes-projects) |
-| **Past sessions removed from the sidebar**, with **Show 12 again** | Claude Code's projects | None | No | No | [Folder groups](../tabs/folder-groups.md#removing-past-sessions) |
+| **Show projects with past sessions in the sidebar** | Projects with past sessions | Off | No | No | [Folder groups](../tabs/folder-groups.md#claude-codes-projects) |
+| **Past sessions removed from the sidebar**, with **Show 12 again** | Projects with past sessions | None | No | No | [Folder groups](../tabs/folder-groups.md#removing-past-sessions) |
 
 Your favorite and recent folders, and the past sessions you removed from the sidebar, belong to this machine. They stay put when settings sync is on, and **Reset to defaults** leaves them.
 
@@ -165,10 +165,11 @@ None of this page syncs.
 
 ## All agents
 
-What Claude Code's and Codex's tabs share. None of this page syncs.
+Which agents are enabled, and what their tabs share. None of this page syncs.
 
 | Setting | Section | Default | Per tab | Explained in |
 |---|---|---|---|---|
+| **Claude Code**, **Codex**, **GitHub Copilot** | Enabled agents | All on | No | [Enabled agents](the-settings-window.md#enabled-agents) |
 | **Subagents** | Subagents | The agent decides | Yes (**Subagents**) | [Subagents](../conversation/subagents.md#discouraging-or-turning-off-subagents) |
 | **Offer to continue in the other agent** | At a usage limit | Off | No | [Codex's usage](../codex/codex-and-usage.md#continuing-in-the-other-agent) |
 

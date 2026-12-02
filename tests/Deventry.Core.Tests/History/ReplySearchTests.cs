@@ -65,6 +65,19 @@ public class ReplySearchTests
         Assert.Null(ReplySearch.Find(temp.Combine("missing.jsonl"), ["build"], "", TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData(Core.Agents.AgentKinds.Copilot, """{"type":"assistant.message","data":{"content":"visible reply"}}""",
+        """{"type":"assistant.message","agentId":"subagent","data":{"content":"hidden reply"}}""")]
+    [InlineData(Core.Agents.AgentKinds.Codex, """{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"visible reply"}]}}""",
+        """{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"hidden reply"}]}}""")]
+    public void Searches_only_the_agents_own_reply_text(string agent, string reply, string other)
+    {
+        using var temp = new TempFolder();
+        var path = Write(temp, other, reply);
+        Assert.Equal("visible reply", ReplySearch.Find(path, ["reply"], "", TestContext.Current.CancellationToken, agent));
+        Assert.Null(ReplySearch.Find(path, ["hidden"], "", TestContext.Current.CancellationToken, agent));
+    }
+
     [Fact]
     public void A_snippet_is_one_line_cut_around_the_match()
     {

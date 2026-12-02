@@ -96,6 +96,28 @@ public class SettingsDefaultsTests
     }
 
     [Fact]
+    public async Task Copilot_new_tab_settings_and_update_check_reset_to_their_defaults()
+    {
+        await using var h = new TabTestHarness();
+        using var settings = new SettingsViewModel(h.Services, null);
+        var copilot = settings.Copilot;
+
+        Assert.True(copilot.CheckForUpdates);
+        Assert.True(copilot.RenameSessions);
+        Assert.Null(copilot.DefaultEffort?.Value);
+
+        copilot.CheckForUpdates = false;
+        copilot.RenameSessions = false;
+        h.Services.Settings.Copilot.DefaultEffort = "high";
+        copilot.RefreshItems();
+        copilot.ResetAllSections();
+
+        Assert.True(h.Services.Settings.Copilot.CheckForUpdates);
+        Assert.True(h.Services.Settings.Copilot.RenameSessions);
+        Assert.Null(h.Services.Settings.Copilot.DefaultEffort);
+    }
+
+    [Fact]
     public async Task Density_applies_at_once()
     {
         await using var h = new TabTestHarness();

@@ -9,6 +9,8 @@ summary: "The sidebar lists your tabs down the left of the window, grouped by wo
 
 The sidebar lists your tabs down the left of the window, grouped by working folder, so long session names, a status line and many tabs all fit. Each tab is one row with two lines.
 
+The **Agent type** dropdown starts on **All agents**. Choose **Claude Code**, **Codex** or **GitHub Copilot** to see just that agent's tabs and past sessions. Switching agents doesn't close other tabs or discard their drafts. Project Files and Tickets stay available across agents. [History](../history/history.md) shares the filter, remembered on this computer. [New tab](opening-tabs.md) preselects a specific agent, or asks you to choose under All agents. Agents disabled in [Settings](../settings/the-settings-window.md#enabled-agents) are left out.
+
 {% include shot.html name="guide/tabs/sidebar" alt="The sidebar with three folder groups and eight tabs, each with its agent's icon, one of them Codex's, showing branches, marks, context rings and a tab's finished subagents washed in green." %}
 
 ## A tab's row

@@ -35,6 +35,7 @@ public sealed class SharedTurnsTests : IDisposable
         [
             Turn("t1", Start, "desk", plan: "plan-a"),
             Turn("t2", Start.AddMinutes(1), "desk", account: "Studio", accountId: "acct-1") with { Project = "proj", ProjectName = "dethol" },
+            Turn("t3", Start.AddMinutes(2), "desk") with { Agent = "codex" },
         ]);
 
         var read = SessionUsageFile.Read(SessionUsageFile.Write(usage))!;
@@ -54,10 +55,13 @@ public sealed class SharedTurnsTests : IDisposable
             {"version":1,"turns":[
               {"id":"ok","at":1790000000000,"machine":"desk","tab":"tab-1","model":"opus","input":5,"later":"ignored"},
               {"id":"no time","machine":"desk","tab":"tab-1","model":"opus"},
-              {"at":1790000000000,"machine":"desk","tab":"tab-1","model":"opus"}]}
+              {"at":1790000000000,"machine":"desk","tab":"tab-1","model":"opus"},
+              {"id":"named","at":1790000000000,"machine":"desk","tab":"tab-1","model":"opus","agent":"claude-code"}]}
             """)!;
-        Assert.Equal("ok", Assert.Single(read.Turns).Id);
+        Assert.Equal(["ok", "named"], read.Turns.Select(t => t.Id));
         Assert.Equal(5, read.Turns[0].Input);
+        // A turn without an agent, from before they were kept, is Claude Code's, stored as one is.
+        Assert.Equal([null, null], read.Turns.Select(t => t.Agent));
 
         var newer = SessionUsageFile.Read("""{"version":2,"turns":[{"id":"t","at":1790000000000,"machine":"m","tab":"t","model":"opus"}]}""")!;
         Assert.True(newer.IsNewerFormat);
@@ -175,12 +179,15 @@ public sealed class SharedTurnsTests : IDisposable
             Turn("same name", Start, "lap", account: " studio ", accountId: "lap-studio") with { CostUsd = 1.0 },
             Turn("other name", Start, "lap", account: "Home", accountId: "lap-home") with { CostUsd = 5.0 },
             Turn("plan", Start, "lap", plan: "plan-a") with { CostUsd = 7.0 },
+            Turn("codex", Start, "lap", tab: "lap-codex") with { Agent = "codex" },
         ], Names(("lap", "Laptop")), Names(), keepFor: null);
 
         Assert.Equal(1.25, store.GetSpend("local-studio", Start, "Studio"), precision: 6);
         Assert.Equal(0.25, store.GetSpend("local-studio", Start), precision: 6);
         Assert.Equal(["tab-1"], store.GetTokensByTab(Start).Where(t => t.Machine is null).Select(t => t.TabId));
-        Assert.Equal(["lap"], store.GetTokensByTab(Start, planOnly: true).Select(t => t.Machine));
+        // Another agent's turns, shared without a plan, are neither the plan's nor an account's.
+        Assert.Equal(["tab-x"], store.GetTokensByTab(Start, planOnly: true).Select(t => t.TabId));
+        Assert.Equal("codex", Assert.Single(store.GetTurns(Start, Start, "lap-codex")).Agent);
         Assert.Equal(
             [(null, null, "lap"), ("lap-home", "Home", "lap"), ("lap-studio", "studio", "lap"), ("local-studio", null, null)],
             store.GetTokensByAccount(Start).Select(a => (a.Account, a.AccountName, a.Machine)).OrderBy(a => a.Account, StringComparer.Ordinal));

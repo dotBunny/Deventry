@@ -13,7 +13,8 @@ no tokens) four times:
 - as the demo is, after visiting every tab so each shows its model and any reviewed icon, for the shots that leave it
   alone: the new tab picker, the sidebar, a tab's info card, the command palette, a Tool calls card, the composer, the
   Changed files, Scratch pad, Media and Project tool windows, a Files tab, the Usage window, the Settings window on General,
-  Appearance, Remote clients' Telegram, a search, Unreal Engine's page in Project tools, About and Accounts, and a tab's Tab settings;
+  Appearance, Remote clients' Telegram, GitHub Copilot, a search, Unreal Engine's page in Project tools, About and Accounts,
+  and a tab's Tab settings;
 - with a stand-in for the Unreal editor open on starfall (deventry-demo --stand-in-editor, run as UnrealEditor.exe),
   for its log under the tab and in the main area;
 - and last, for the shots that change it by sending prompts: a usage limit (LIMIT), a turn that changed files (EDIT_FILE),
@@ -60,6 +61,8 @@ $Out = (Resolve-Path $Out).Path
 
 Import-Module (Join-Path $PSScriptRoot 'Screenshots.psm1') -Force -DisableNameChecking
 $build = Build-Deventry $repo
+$demoBin = Split-Path $build.Demo
+Copy-Item $build.Demo (Join-Path $demoBin 'copilot.exe') -Force
 $failed = @()
 
 # Whether any of the shots is one to take.
@@ -76,7 +79,9 @@ function Test-Wanted([string[]] $names) {
 function Use-Deventry([hashtable] $environment, [scriptblock] $steps, [scriptblock] $prepare = $null) {
     New-DemoContent $build.Demo $Work $Projects 'standard' $Themes[0]
     if ($prepare) { & $prepare }
-    $script:deventry = Start-Deventry $build.App $Work $environment
+    $launchEnvironment = @{ PATH = "$demoBin;$env:PATH"; COPILOT_HOME = (Join-Path $Work 'copilot-home') }
+    foreach ($key in $environment.Keys) { $launchEnvironment[$key] = $environment[$key] }
+    $script:deventry = Start-Deventry $build.App $Work $launchEnvironment
     Set-Themes $Themes $Themes[0]
     try {
         $script:window = $deventry.MainWindowHandle
@@ -182,7 +187,7 @@ if (Test-Wanted 'getting-started/sign-in') {
 # As the demo is.
 if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'tabs/command-palette', 'conversation/tool-calls',
     'conversation/scratch-pad', 'conversation/media', 'conversation/media-cleared', 'composer/composer', 'changes/changed-files', 'project-tools/project-page', 'tabs/tool-windows', 'usage/usage-window', 'usage/token-breakdown',
-    'usage/tokens-window', 'settings/settings-window', 'settings/appearance', 'settings/search', 'settings/project-tools', 'settings/about', 'accounts/settings-accounts', 'accounts/ollama-account', 'away/remote-clients', 'away/remote-clients-discord',
+    'usage/tokens-window', 'settings/settings-window', 'settings/enabled-agents', 'settings/appearance', 'settings/search', 'settings/project-tools', 'settings/about', 'accounts/settings-accounts', 'accounts/ollama-account', 'away/remote-clients', 'away/remote-clients-discord',
     'tabs/tab-settings', 'project-files/files-tab', 'project-files/markdown-preview') {
     Use-Deventry @{} {
         Show-Tabs
@@ -283,6 +288,15 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $settings = Open-Settings
             Select-ListItem $settings 'General'
             Save-Window $settings $path
+            Close-Other $settings
+        }
+
+        Shot 'settings/enabled-agents' {
+            param($path)
+            $settings = Open-Settings
+            Select-ListItem $settings 'All agents'
+            Save-Window $settings $path
+            Select-ListItem $settings 'General'
             Close-Other $settings
         }
 
@@ -703,6 +717,27 @@ if (Test-Wanted 'codex/codex-tab', 'codex/new-codex-tab', 'codex/settings-codex'
             Save-Window $settings $path
             Close-Other $settings
         }
+    }
+}
+
+# The demo answers Copilot's account and model queries; never ask an installed CLI about the screenshot taker's account.
+if (Test-Wanted @('copilot/settings-copilot', 'copilot/new-tab-defaults')) {
+    Use-Deventry @{} {
+        $settings = Open-Settings
+        Select-ListItem $settings 'GitHub Copilot'
+        Wait-Until { Find-ByPrefix $settings 'Default: Standard' } "Copilot's demo defaults" 30
+        Wait-Settled $settings
+        Shot 'copilot/settings-copilot' {
+            param($path)
+            Save-Window $settings $path
+        }
+        Shot 'copilot/new-tab-defaults' {
+            param($path)
+            Send-ElementCommand 'scroll' (Find-ById $settings 'PageScroller') @{ lines = 100 } | Out-Null
+            Wait-Settled $settings
+            Save-Window $settings $path
+        }
+        Close-Other $settings
     }
 }
 
