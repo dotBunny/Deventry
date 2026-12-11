@@ -499,11 +499,19 @@
         <!-- New tab, History and collapsing: the sidebar's head, over a line (DESIGN.md §4, "Sidebar") -->
         <Border Grid.Row="0" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="6,8,6,6">
           <Panel>
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto" IsVisible="{Binding Layout.IsSidebarExpanded}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" IsVisible="{Binding Layout.IsSidebarExpanded}">
               <Button Classes="flat side" Command="{Binding NewTabCommand}" ToolTip.Tip="{Binding Tips.NewTab}" AutomationProperties.Name="New tab">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <Path Classes="icon" Data="{StaticResource IconPlus}" />
                   <TextBlock Text="New tab" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <!-- A plain chat, without a project (DESIGN.md §4, "Chats") -->
+              <Button Grid.Row="1" Classes="flat side" Command="{Binding NewChatCommand}" ToolTip.Tip="A chat without a project, which costs a few hundred tokens a message"
+                      AutomationProperties.Name="New chat">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Classes="icon" Data="{StaticResource IconChat}" />
+                  <TextBlock Text="New chat" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
               <!-- Find a tab (DESIGN.md §4, "Find a tab") -->
@@ -527,6 +535,9 @@
               </Button>
               <Button Classes="flat side" Command="{Binding NewTabCommand}" ToolTip.Tip="{Binding Tips.NewTab}" AutomationProperties.Name="New tab">
                 <Path Classes="icon" Data="{StaticResource IconPlus}" />
+              </Button>
+              <Button Classes="flat side" Command="{Binding NewChatCommand}" ToolTip.Tip="New chat" ToolTip.Placement="Right" AutomationProperties.Name="New chat">
+                <Path Classes="icon" Data="{StaticResource IconChat}" />
               </Button>
               <Button Classes="flat side" Command="{Binding OpenHistoryCommand}" ToolTip.Tip="{Binding Tips.History}" ToolTip.Placement="Right" AutomationProperties.Name="History">
                 <Path Classes="icon" Data="{StaticResource IconHistory}" />
@@ -940,7 +951,21 @@
                                               ToolTip.Tip="A new tab that carries this session on as a copy">
                                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSettingsTabs}" /></MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Tab settings…" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).OpenTabSettingsCommand}" CommandParameter="{Binding}">
+                                    <MenuItem Header="{Binding ChatToolsMenuHeader}" IsVisible="{Binding IsChat}">
+                                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconChat}" /></MenuItem.Icon>
+                                      <MenuItem Header="Chat only" Command="{Binding ChooseChatToolsCommand}" CommandParameter="none" />
+                                      <MenuItem Header="Chat and web search" Command="{Binding ChooseChatToolsCommand}" CommandParameter="web" />
+                                      <MenuItem Header="Full Claude Code" Command="{Binding ChooseChatToolsCommand}" CommandParameter="full"
+                                                ToolTip.Tip="Tools, skills, MCP servers and your CLAUDE.md, as a tab has" />
+                                    </MenuItem>
+                                    <MenuItem Header="{Binding ChatToolsMenuHeader}" IsVisible="{Binding IsChat}">
+                                <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconChat}" /></MenuItem.Icon>
+                                <MenuItem Header="Chat only" Command="{Binding ChooseChatToolsCommand}" CommandParameter="none" />
+                                <MenuItem Header="Chat and web search" Command="{Binding ChooseChatToolsCommand}" CommandParameter="web" />
+                                <MenuItem Header="Full Claude Code" Command="{Binding ChooseChatToolsCommand}" CommandParameter="full"
+                                          ToolTip.Tip="Tools, skills, MCP servers and your CLAUDE.md, as a tab has" />
+                              </MenuItem>
+                              <MenuItem Header="Tab settings…" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).OpenTabSettingsCommand}" CommandParameter="{Binding}">
                                       <!-- A dot on the icon while the tab has settings of its own -->
                                       <MenuItem.Icon>
                                         <Panel>

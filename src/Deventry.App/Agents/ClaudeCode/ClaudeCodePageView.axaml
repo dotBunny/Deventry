@@ -294,6 +294,13 @@
       </c:SettingRow>
     </c:SettingsSection>
 
+    <!-- What a new plain chat can use (DESIGN.md §4, "Chats") -->
+    <c:SettingsSection Key="chats">
+      <c:SettingRow Key="agents.claude-code.newChatTools">
+        <ComboBox ItemsSource="{Binding ChatToolChoices}" SelectedItem="{Binding NewChatTools}" />
+      </c:SettingRow>
+    </c:SettingsSection>
+
     <!-- How tabs start (DESIGN.md §5, "Rewind and branch", "Tasks"; §7, "Folder trust"; §13, "Launch", "Login shell environment") -->
     <c:SettingsSection Key="sessions">
       <c:SettingRow Key="general.renameInClaudeCode">

@@ -68,6 +68,7 @@ public sealed partial class ShellViewModel
             entries.Add(new PaletteEntry(label, "Command", run, shortcutId is null ? null : Tips.Text(shortcutId)));
 
         Command("New tab", NewTab, KeyboardShortcuts.NewTab);
+        AsyncCommand("New chat", NewChatAsync);
         Command("New project…", OpenNewProject);
         Command("Clone a repository…", OpenClone);
         // DESIGN.md §18, "Timed messages".

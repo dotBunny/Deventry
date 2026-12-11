@@ -128,6 +128,22 @@ public sealed record ClaudeLaunchOptions
     /// tab, whose server can't search (DESIGN.md §18, "Ollama and llama.cpp accounts").
     /// </summary>
     public IReadOnlyList<string> DisallowedTools { get; init; } = [];
+
+    /// <summary>
+    /// A plain chat's start (DESIGN.md §4, "Chats"): no settings files (<c>--setting-sources=</c>), no MCP servers
+    /// (<c>--strict-mcp-config</c>) and no skills or commands (<c>--disable-slash-commands</c>), with
+    /// <see cref="SystemPrompt"/> in place of Claude Code's own.
+    /// </summary>
+    public bool Plain { get; init; }
+
+    /// <summary><c>--system-prompt</c>: in place of Claude Code's own. Null: Claude Code's.</summary>
+    public string? SystemPrompt { get; init; }
+
+    /// <summary><c>--tools</c>: the only built-in tools the session has, none when empty. Null: all of them.</summary>
+    public IReadOnlyList<string>? Tools { get; init; }
+
+    /// <summary><c>--allowedTools</c>: tools that run without asking.</summary>
+    public IReadOnlyList<string> AllowedTools { get; init; } = [];
 }
 
 public static class ClaudeArguments
@@ -157,7 +173,27 @@ public static class ClaudeArguments
         AddOption(args, "--effort", options.Effort);
         AddOption(args, "--permission-mode", options.PermissionMode);
         AddOption(args, "--fallback-model", options.FallbackModel);
-        AddOption(args, "--setting-sources", options.SettingSources);
+        if (options.Plain)
+        {
+            // Empty: none of them, as the Agent SDK passes settingSources: [].
+            args.Add("--setting-sources=");
+            args.Add("--strict-mcp-config");
+            args.Add("--disable-slash-commands");
+        }
+        else
+        {
+            AddOption(args, "--setting-sources", options.SettingSources);
+        }
+        AddOption(args, "--system-prompt", options.SystemPrompt);
+        if (options.Tools is { } tools)
+        {
+            args.Add("--tools");
+            args.Add(string.Join(',', tools));
+        }
+        if (options.AllowedTools.Count > 0)
+        {
+            AddOption(args, "--allowedTools", string.Join(',', options.AllowedTools));
+        }
         AddOption(args, "--settings", options.Settings);
         AddOption(args, "--worktree", options.Worktree);
         foreach (var directory in options.AddDirectories)

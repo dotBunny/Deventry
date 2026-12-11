@@ -7,6 +7,27 @@ namespace Deventry.Core.Tests.Claude;
 public class ClaudeEnvironmentTests
 {
     [Fact]
+    public void A_plain_chat_starts_without_settings_MCP_servers_or_skills_and_with_only_its_tools()
+    {
+        var args = ClaudeArguments.ForStreamingSession(new ClaudeLaunchOptions
+        {
+            WorkingDirectory = ".",
+            Plain = true,
+            SettingSources = "user",
+            SystemPrompt = "Chat.",
+            Tools = ["WebSearch", "WebFetch"],
+            AllowedTools = ["WebSearch", "WebFetch"],
+        });
+        var none = ClaudeArguments.ForStreamingSession(new ClaudeLaunchOptions { WorkingDirectory = ".", Plain = true, Tools = [] });
+
+        Assert.Equal(
+            ["--setting-sources=", "--strict-mcp-config", "--disable-slash-commands", "--system-prompt", "Chat.", "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"],
+            args.SkipWhile(a => a != "--setting-sources=").TakeWhile(a => a != "--resume"));
+        Assert.DoesNotContain("user", args);
+        Assert.Equal("", none[none.ToList().IndexOf("--tools") + 1]);
+    }
+
+    [Fact]
     public void Removes_variables_inherited_from_a_parent_claude_session()
     {
         var env = ClaudeEnvironment.Create(Source(

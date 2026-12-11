@@ -1,7 +1,7 @@
 ---
 title: Processes
 parent: Tabs and sessions
-nav_order: 12
+nav_order: 13
 summary: "The process monitor shows what each tab has started, such as test runs, dev servers, builds and MCP servers, with their CPU and memory use."
 ---
 

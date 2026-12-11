@@ -50,6 +50,9 @@ public sealed class ClaudeCodeSettings : AgentSettings
     /// suggestions"). Each is a model call that counts toward usage, so it's off by default.
     /// </summary>
     public bool PromptSuggestions { get; set; }
+
+    /// <summary>What a new plain chat may use (<see cref="Chats.ChatTools"/>; DESIGN.md §4, "Chats"). Each chat can change it.</summary>
+    public string NewChatTools { get; set; } = Chats.ChatTools.Web;
 }
 
 /// <summary>Claude Code's settings among the agents'.</summary>
