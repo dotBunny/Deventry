@@ -384,6 +384,13 @@ None of this group syncs, and a tab can't change it for itself. A server's token
 | **Find a project's repository from its git remote** | Projects | On | [Tickets](../project-tools/tickets.md#where-a-projects-tickets-come-from) |
 | **Let Deventry change tickets** | Changing tickets | Off | [Tickets](../project-tools/tickets.md#change-a-ticket) |
 
+### Jira
+
+| Setting | Section | Default | Explained in |
+|---|---|---|---|
+| Each server, with **Set token…** (and for Jira Cloud, the email it goes with), and **Add a Jira server…** | Servers | None | [Tickets](../project-tools/tickets.md#sign-in) |
+| **Let Deventry change tickets** | Changing tickets | Off | [Tickets](../project-tools/tickets.md#change-a-ticket) |
+
 ### YouTrack
 
 | Setting | Section | Default | Explained in |

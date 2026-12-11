@@ -5,8 +5,8 @@
              x:Class="Deventry.App.Views.Settings.TicketProviderPageView" ClipToBounds="False"
              x:DataType="settings:TicketProviderPage">
   <!-- A ticket provider's page in Tickets (DESIGN.md §18, "Tickets"), drawn from what the provider declares, so a provider
-       needs no view of its own: its servers and how Deventry signs in to each, finding a project's repository from git,
-       and letting Deventry change tickets -->
+       needs no view of its own: its servers and how Deventry signs in to each (a token, and the email it goes with for
+       Jira Cloud), finding a project's repository from git, and letting Deventry change tickets -->
   <StackPanel Spacing="32">
     <c:SettingsSection Key="{Binding Kind, StringFormat='{}{0}.servers'}">
       <c:SettingRow Key="{Binding ServersKey}" IsStacked="True">
@@ -43,11 +43,16 @@
                         <Button Content="Remove…" Command="{Binding TokenRemoval.AskCommand}" IsVisible="{Binding HasToken}"
                                 AutomationProperties.Name="{Binding Name, StringFormat='Remove the token for {0}'}" />
                       </StackPanel>
-                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding IsSettingToken}">
-                        <TextBox Text="{Binding NewToken}" PasswordChar="•" PlaceholderText="{Binding TokenPlaceholder}" AutomationProperties.Name="{Binding TokenName}" />
-                        <Button Grid.Column="1" Classes="accent" Content="Save token" Command="{Binding SaveTokenCommand}" IsEnabled="{Binding !IsChecking}" />
-                        <Button Grid.Column="2" Content="Cancel" Command="{Binding CancelTokenCommand}" />
-                      </Grid>
+                      <StackPanel Spacing="8" IsVisible="{Binding IsSettingToken}">
+                        <!-- What the token goes with: Jira Cloud's email -->
+                        <TextBox Text="{Binding NewAccount}" PlaceholderText="{Binding AccountPlaceholder}" AutomationProperties.Name="{Binding AccountName}"
+                                 IsVisible="{Binding HasAccount}" />
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                          <TextBox Text="{Binding NewToken}" PasswordChar="•" PlaceholderText="{Binding TokenPlaceholder}" AutomationProperties.Name="{Binding TokenName}" />
+                          <Button Grid.Column="1" Classes="accent" Content="Save token" Command="{Binding SaveTokenCommand}" IsEnabled="{Binding !IsChecking}" />
+                          <Button Grid.Column="2" Content="Cancel" Command="{Binding CancelTokenCommand}" />
+                        </Grid>
+                      </StackPanel>
                       <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding TokenSteps}" />
                       <Border Classes="settingsnote" IsVisible="{Binding TokenRemoval.IsOpen}">
                         <StackPanel Spacing="8">

@@ -24,8 +24,8 @@
       <TextBlock Classes="small error" Text="{Binding ProjectProblem}" TextWrapping="Wrap" IsVisible="{Binding HasProjectProblem}" />
       <StackPanel Spacing="8" IsVisible="{Binding HasQuery}">
         <TextBlock Text="Query" Margin="0,4,0,0" />
-        <TextBox Text="{Binding Query}" PlaceholderText="for example: #Unresolved Subsystem: Gameplay" AutomationProperties.Name="Query" />
-        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Narrows the project's tickets, in YouTrack's query words; empty for all of them." />
+        <TextBox Text="{Binding Query}" PlaceholderText="{Binding QueryPlaceholder}" AutomationProperties.Name="Query" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding QueryTip}" />
       </StackPanel>
       <TextBlock Text="Name" Margin="0,4,0,0" />
       <TextBox Text="{Binding Name}" PlaceholderText="for example: Engine (what it reads shows when it's empty)" AutomationProperties.Name="Name" />

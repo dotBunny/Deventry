@@ -2,6 +2,7 @@ using Deventry.Core.Credentials;
 using Deventry.Core.Settings;
 using Deventry.Core.Tickets;
 using Deventry.Core.Tickets.GitHub;
+using Deventry.Core.Tickets.Jira;
 using Deventry.Core.Tickets.YouTrack;
 
 namespace Deventry.App.Services;
@@ -20,7 +21,7 @@ public sealed record TicketServerState(TicketAccount? Account, string? Problem, 
 public sealed class TicketsService
 {
     /// <summary>The providers Deventry knows, in the order Settings lists them.</summary>
-    public static IReadOnlyList<ITicketProviderType> AllTypes { get; } = [new GitHubTicketsType(), new YouTrackTicketsType()];
+    public static IReadOnlyList<ITicketProviderType> AllTypes { get; } = [new GitHubTicketsType(), new JiraTicketsType(), new YouTrackTicketsType()];
 
     /// <summary>How many comments a ticket's read with.</summary>
     public const int MaxComments = 100;
@@ -28,7 +29,7 @@ public sealed class TicketsService
     private readonly AppServices _services;
     private readonly Lock _lock = new();
     private readonly Dictionary<string, string?> _tokens = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, (string? Token, ITicketTracker Tracker)> _trackers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (string? Token, string? Account, ITicketTracker Tracker)> _trackers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, TicketServerState> _states = new(StringComparer.OrdinalIgnoreCase);
 
     public TicketsService(AppServices services, ICredentialStore credentials)
@@ -98,7 +99,7 @@ public sealed class TicketsService
 
     /// <summary>
     /// A server a project's source names, which Settings lists from then on, so its sign-in and token can be set there,
-    /// as if it had been added: a YouTrack server's, or a GitHub Enterprise server's. One listed already is left as it is.
+    /// as if it had been added: a Jira or YouTrack server's, or a GitHub Enterprise server's. One listed already is left as it is.
     /// </summary>
     public void Remember(string kind, string server)
     {
@@ -173,11 +174,13 @@ public sealed class TicketsService
     }
 
     /// <summary>
-    /// <b>Set token…</b>: checked with the server first, then kept in the credential store. Throws why it wasn't kept.
+    /// <b>Set token…</b>: checked with the server first, then kept in the credential store, and the account it goes with,
+    /// for a provider that has one (Jira Cloud's email), in Settings. Throws why it wasn't kept.
     /// </summary>
+    /// <param name="user">What the token goes with (<see cref="ITicketProviderType.AccountWord"/>); empty for none.</param>
     /// <exception cref="TicketException">The server refused it, or couldn't be reached.</exception>
     /// <exception cref="CredentialStoreException">It couldn't be kept.</exception>
-    public async Task<TicketAccount?> SetTokenAsync(string kind, string server, string token)
+    public async Task<TicketAccount?> SetTokenAsync(string kind, string server, string token, string? user = null)
     {
         var type = Type(kind);
         var trimmed = token.Trim();
@@ -185,8 +188,17 @@ public sealed class TicketsService
         {
             throw new ArgumentException("A token is one word, with no spaces.", nameof(token));
         }
-        var account = await type.Connect(Context(server, trimmed)).WhoAmIAsync().ConfigureAwait(true);
+        var with = type.AccountWord is not null && user?.Trim() is { Length: > 0 } given ? given : null;
+        if (with is not null && with.Any(char.IsWhiteSpace))
+        {
+            throw new ArgumentException($"The {type.AccountWord!.ToLowerInvariant()} has a space in it.", nameof(user));
+        }
+        var account = await type.Connect(Context(server, trimmed, with)).WhoAmIAsync().ConfigureAwait(true);
         await Credentials.WriteAsync(TicketSecrets.Key(kind, server), TicketSecrets.Label(type.Name, server), trimmed).ConfigureAwait(true);
+        if (type.AccountWord is not null)
+        {
+            SetAccount(kind, server, with);
+        }
         lock (_lock)
         {
             _tokens["stored:" + Key(kind, server)] = trimmed;
@@ -197,11 +209,15 @@ public sealed class TicketsService
         return account;
     }
 
-    /// <summary><b>Remove…</b> on a token: it leaves the credential store.</summary>
+    /// <summary><b>Remove…</b> on a token: it leaves the credential store, and the account it went with leaves Settings.</summary>
     /// <exception cref="CredentialStoreException">It couldn't be removed.</exception>
     public async Task RemoveTokenAsync(string kind, string server)
     {
         await Credentials.DeleteAsync(TicketSecrets.Key(kind, server)).ConfigureAwait(true);
+        if (Type(kind).AccountWord is not null)
+        {
+            SetAccount(kind, server, null);
+        }
         lock (_lock)
         {
             _tokens["stored:" + Key(kind, server)] = null;
@@ -209,6 +225,24 @@ public sealed class TicketsService
         }
         Forget(kind, server, keepStored: true);
         Changed?.Invoke();
+    }
+
+    /// <summary>The account a server's token goes with (Jira Cloud's email); null for none.</summary>
+    public string? AccountOf(string kind, string server) =>
+        FindType(kind)?.AccountWord is null ? null : Settings.Find(kind)?.Server(server)?.Account is { Length: > 0 } account ? account : null;
+
+    private void SetAccount(string kind, string server, string? account)
+    {
+        var provider = Settings.For(kind);
+        if (provider.Server(server) is { } known)
+        {
+            known.Account = account;
+        }
+        else
+        {
+            provider.Servers.Add(new TicketServerSettings { Server = server, SignIn = SignInOf(kind, server), Account = account });
+        }
+        _services.SaveSettings();
     }
 
     /// <summary>The token a server's requests go with, as its sign-in gets it; null to ask without one.</summary>
@@ -316,19 +350,21 @@ public sealed class TicketsService
     public async Task<ITicketTracker> TrackerAsync(string kind, string server, CancellationToken cancellationToken = default)
     {
         var token = await TokenAsync(kind, server, cancellationToken).ConfigureAwait(false);
+        var account = AccountOf(kind, server);
         lock (_lock)
         {
-            if (_trackers.TryGetValue(Key(kind, server), out var kept) && kept.Token == token)
+            if (_trackers.TryGetValue(Key(kind, server), out var kept) && kept.Token == token && kept.Account == account)
             {
                 return kept.Tracker;
             }
-            var tracker = Type(kind).Connect(Context(server, token));
-            _trackers[Key(kind, server)] = (token, tracker);
+            var tracker = Type(kind).Connect(Context(server, token, account));
+            _trackers[Key(kind, server)] = (token, account, tracker);
             return tracker;
         }
     }
 
-    private TicketTrackerContext Context(string server, string? token) => new(_services.Http, _services.Time, server, token, _services.UserAgent);
+    private TicketTrackerContext Context(string server, string? token, string? account = null) =>
+        new(_services.Http, _services.Time, server, token, _services.UserAgent, account);
 
     // ---- Who it's signed in as ----------------------------------------------------------------------------------------
 

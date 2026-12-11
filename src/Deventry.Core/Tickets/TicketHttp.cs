@@ -12,11 +12,11 @@ namespace Deventry.Core.Tickets;
 public sealed record TicketResponse(HttpStatusCode Status, HttpResponseHeaders Headers, JsonNode? Json);
 
 /// <summary>
-/// The requests both trackers make (DESIGN.md §18, "Tickets", "Requests"): each with its deadline on the injected
+/// The requests every tracker makes (DESIGN.md §18, "Tickets", "Requests"): each with its deadline on the injected
 /// clock, its token in a header and never in an address, and what went wrong as a <see cref="TicketException"/> whose
-/// words never hold the token.
+/// words never hold the token. A token goes as <c>Bearer</c>, or with an account (Jira Cloud's email) as <c>Basic</c>.
 /// </summary>
-public sealed class TicketHttp(HttpClient http, TimeProvider time, string trackerName, string? token, string userAgent)
+public sealed class TicketHttp(HttpClient http, TimeProvider time, string trackerName, string? token, string userAgent, string? account = null)
 {
     /// <summary>A request's deadline.</summary>
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
@@ -24,6 +24,9 @@ public sealed class TicketHttp(HttpClient http, TimeProvider time, string tracke
     public string TrackerName => trackerName;
 
     public string? Token => token;
+
+    /// <summary>The account the token goes with; null for a token alone.</summary>
+    public string? Account => account is { Length: > 0 } ? account : null;
 
     /// <summary>
     /// Sends a request, and gives back its answer when it succeeded or was <c>304 Not Modified</c>; throws why not
@@ -40,7 +43,9 @@ public sealed class TicketHttp(HttpClient http, TimeProvider time, string tracke
         request.Headers.Accept.ParseAdd("application/json");
         if (token is { Length: > 0 })
         {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Authorization = Account is { } user
+                ? new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user}:{token}")))
+                : new AuthenticationHeaderValue("Bearer", token);
         }
         addHeaders?.Invoke(request.Headers);
         if (body is not null)

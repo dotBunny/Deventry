@@ -1,4 +1,5 @@
 using Deventry.Core.Tickets.GitHub;
+using Deventry.Core.Tickets.Jira;
 using Deventry.Core.Tickets.YouTrack;
 
 namespace Deventry.App.ViewModels;
@@ -12,6 +13,7 @@ public static class TicketProviderIcons
     public static string For(string kind) => kind switch
     {
         GitHubTicketsType.KindId => "IconTicketGitHub",
+        JiraTicketsType.KindId => "IconTicketJira",
         YouTrackTicketsType.KindId => "IconTicketYouTrack",
         _ => Any,
     };

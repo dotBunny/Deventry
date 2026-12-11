@@ -37,11 +37,19 @@ public sealed class YouTrackTicketsType : ITicketProviderType
 
     public string TokenPlaceholder => "perm:…";
 
+    public string? AccountWord => null;
+
+    public string AccountPlaceholder => "";
+
     public string ProjectWord => "Project";
 
     public string ProjectPlaceholder => "NO";
 
     public bool HasQuery => true;
+
+    public string QueryPlaceholder => "for example: #Unresolved Subsystem: Gameplay";
+
+    public string QueryTip => "Narrows the project's tickets, in YouTrack's query words; empty for all of them.";
 
     public string FilterTip => "Filter the issues, or search with YouTrack's query words: Type: Bug, #Critical, tag: regression, has: attachments";
 

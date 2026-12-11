@@ -75,7 +75,7 @@ public static class TicketSources
         }
         if (LenientJson.String(entry, "provider")?.Trim() is not { Length: > 0 } provider)
         {
-            problem = $"{where} has no provider, such as \"github\" or \"youtrack\", so it was skipped.";
+            problem = $"{where} has no provider, such as {Kinds(types)}, so it was skipped.";
             return null;
         }
         if (types.FirstOrDefault(t => string.Equals(t.Kind, provider, StringComparison.OrdinalIgnoreCase)) is not { } type)
@@ -84,6 +84,13 @@ public static class TicketSources
             return null;
         }
         return type.ReadSource(entry, origin, index, where, out problem);
+    }
+
+    /// <summary>The providers' kinds as a sentence names them: <c>"github", "jira" or "youtrack"</c>.</summary>
+    private static string Kinds(IReadOnlyList<ITicketProviderType> types)
+    {
+        var quoted = types.Select(t => $"\"{t.Kind}\"").ToList();
+        return quoted.Count <= 1 ? string.Concat(quoted) : $"{string.Join(", ", quoted[..^1])} or {quoted[^1]}";
     }
 
     /// <summary>The source found from <paramref name="folder"/>'s git remote, when a provider that finds one from git knows its server.</summary>

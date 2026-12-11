@@ -421,7 +421,7 @@ public sealed class AppServices : IAsyncDisposable
     public RemoteClientsService RemoteClients { get; }
 
     /// <summary>
-    /// The ticket providers (DESIGN.md §18, "Tickets"): GitHub's and YouTrack's servers, their tokens, and a folder's
+    /// The ticket providers (DESIGN.md §18, "Tickets"): GitHub's, Jira's and YouTrack's servers, their tokens, and a folder's
     /// ticket sources, for the groups' Tickets tabs.
     /// </summary>
     public TicketsService Tickets { get; }

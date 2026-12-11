@@ -42,11 +42,19 @@ public sealed class GitHubTicketsType : ITicketProviderType
 
     public string TokenPlaceholder => "github_pat_…";
 
+    public string? AccountWord => null;
+
+    public string AccountPlaceholder => "";
+
     public string ProjectWord => "Repository";
 
     public string ProjectPlaceholder => "owner/name";
 
     public bool HasQuery => false;
+
+    public string QueryPlaceholder => "";
+
+    public string QueryTip => "";
 
     public string FilterTip => "Filter the issues, or search with GitHub's words: label:bug, author:kim, no:assignee, milestone:\"0.4\"";
 

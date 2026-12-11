@@ -35,7 +35,7 @@ public sealed class ProjectTicketsPage : ProjectPage
 
     public override string IconKey => "IconTicket";
 
-    public override string Description => "Where the project's Tickets tab reads its tickets from: GitHub repositories and YouTrack projects.";
+    public override string Description => "Where the project's Tickets tab reads its tickets from: GitHub repositories, and Jira and YouTrack projects.";
 }
 
 /// <summary>The project's <b>Actions</b> (DESIGN.md §18, "Custom actions"), the editor that was in Tab settings….</summary>

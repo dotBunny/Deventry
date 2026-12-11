@@ -448,6 +448,110 @@ public class TicketsTests
         Assert.DoesNotContain(FakeGitHub.Token, System.Text.Json.JsonSerializer.Serialize(h.Services.State, JsonFileStore<AppState>.Options));
     }
 
+    private const string JiraSource = """{ "tickets": [ { "provider": "jira", "server": "https://studio.atlassian.net", "project": "SF" } ] }""";
+
+    private static FakeJira Jira()
+    {
+        var jira = new FakeJira();
+        jira.Add(42, "Rope drops the player", labels: ["regression"], daysAgo: 1);
+        jira.Comment(42, "Repro'd on 5.4.2.", cloud: true);
+        jira.Add(41, "Save slots overwrite each other", daysAgo: 3);
+        return jira;
+    }
+
+    [Fact]
+    public async Task Settings_keep_a_Jira_Cloud_token_with_its_email_and_the_Tickets_tab_reads_with_both()
+    {
+        var jira = Jira();
+        var store = new FakeCredentialStore();
+        await using var h = new TabTestHarness(http: jira);
+        h.Services.Tickets.Credentials = store;
+        using var settings = new SettingsViewModel(h.Services, null);
+        var page = settings.TicketProvider("jira");
+        InlineDispatcher.Run(() =>
+        {
+            page.NewServer = "studio.atlassian.net";
+            page.AddServerCommand.Execute(null);
+        });
+        await TabTestHarness.Eventually(() => page.Servers.Count == 1, "the server");
+        var row = page.Servers[0];
+        Assert.True(row.HasAccount);
+        Assert.False(row.HasSignInChoice);
+
+        // Cloud's API token alone is refused, with why.
+        InlineDispatcher.Run(() =>
+        {
+            row.StartSettingTokenCommand.Execute(null);
+            row.NewToken = FakeJira.ApiToken;
+        });
+        await InlineDispatcher.RunAsync(() => row.SaveTokenCommand.ExecuteAsync(null));
+        Assert.EndsWith("On Jira Cloud, an API token goes with your Atlassian account's email: set both in Settings → Tickets → Jira.", row.Error);
+        Assert.Empty(store.Secrets);
+
+        InlineDispatcher.Run(() => row.NewAccount = FakeJira.Email);
+        await InlineDispatcher.RunAsync(() => row.SaveTokenCommand.ExecuteAsync(null));
+
+        Assert.Null(row.Error);
+        Assert.Equal(FakeJira.ApiToken, store.Secrets["tickets/jira/studio.atlassian.net"]);
+        Assert.Equal(FakeJira.Email, h.Services.Tickets.AccountOf("jira", "https://studio.atlassian.net"));
+        Assert.Equal($"Signed in as {FakeJira.Email} (Kim Lee)", row.StateText);
+        Assert.DoesNotContain(FakeJira.ApiToken, System.Text.Json.JsonSerializer.Serialize(h.Services.Settings, JsonFileStore<AppSettings>.Options));
+        InlineDispatcher.Run(() => row.StartSettingTokenCommand.Execute(null));
+        Assert.Equal(FakeJira.Email, row.NewAccount);
+        InlineDispatcher.Run(() => row.CancelTokenCommand.Execute(null));
+
+        Sources(h, JiraSource);
+        var (_, tickets) = await OpenTicketsAsync(h);
+        Assert.Equal(["SF-42", "SF-41"], tickets.Rows.Select(r => r.Key));
+        await ChooseAsync(tickets, "SF-42");
+        Assert.Equal("The rope **drops** the player.", tickets.Detail!.Body.ToString());
+        Assert.Equal(["Repro'd on 5.4.2."], tickets.Detail.Comments.Select(c => c.Markdown.ToString()));
+        Assert.Equal("Open on Jira", tickets.Detail.OpenOnText);
+        Assert.Equal("Jira issue SF-42", tickets.Detail.KindName);
+        Assert.All(jira.RequestsCopy().Where(r => r.Url.Contains("/search/jql", StringComparison.Ordinal)),
+            r => Assert.StartsWith("Basic ", r.Authorization));
+    }
+
+    [Fact]
+    public async Task A_Jira_project_it_cant_read_says_to_set_a_token_for_its_server()
+    {
+        await using var h = new TabTestHarness(http: Jira());
+        Sources(h, JiraSource);
+        await h.OpenTabAsync();
+        var group = h.Shell.Groups.Single();
+        await TabTestHarness.Eventually(() => group.HasTicketSources, "the Tickets button");
+
+        InlineDispatcher.Run(() => h.Shell.OpenTicketsCommand.Execute(group));
+        var tickets = group.Tickets!;
+
+        await TabTestHarness.Eventually(() => !tickets.IsLoading && tickets.ListError is not null, "the error");
+        Assert.EndsWith("It may be private: set a token for studio.atlassian.net in Settings → Tickets → Jira.", tickets.ListError);
+        Assert.Contains("https://studio.atlassian.net", h.Services.Tickets.ServersOf("jira"));
+    }
+
+    [Fact]
+    public async Task The_source_editor_says_what_each_providers_query_takes()
+    {
+        await using var h = new TabTestHarness(http: GitHub());
+        await h.OpenTabAsync();
+        var project = h.Shell.ProjectSettingsFor(h.WorkFolder)!;
+        InlineDispatcher.Run(() => project.AddTicketSourceCommand.Execute(null));
+        var editor = Assert.IsType<TicketSourceEditorViewModel>(project.Editor);
+        Assert.False(editor.HasQuery);
+
+        InlineDispatcher.Run(() => editor.SelectedType = editor.Types.Single(t => t.Kind == "jira"));
+        Assert.True(editor.HasQuery);
+        Assert.Equal("for example: component = Gameplay", editor.QueryPlaceholder);
+        Assert.Equal("Narrows the project's tickets, in JQL without ORDER BY; empty for all of them.", editor.QueryTip);
+        Assert.Equal("Server", editor.ServerTitle);
+        InlineDispatcher.Run(() => editor.Project = "SF-1");
+        Assert.Equal("A project is its key, such as SF.", editor.ProjectProblem);
+
+        InlineDispatcher.Run(() => editor.SelectedType = editor.Types.Single(t => t.Kind == "youtrack"));
+        Assert.Equal("Narrows the project's tickets, in YouTrack's query words; empty for all of them.", editor.QueryTip);
+        InlineDispatcher.Run(() => project.Dispose());
+    }
+
     [Fact]
     public async Task Settings_add_a_YouTrack_server_and_refuse_an_address_that_isnt_one()
     {
@@ -528,6 +632,6 @@ public class TicketsTests
         Assert.Null(settings.Tickets.Find("github"));
         Assert.Equal(["Deventry", "Agents", "Your work", "Project tools", "Source control", "Tickets", "Remote clients"],
             SettingsSidebar.Groups([], [], Services.TicketsService.AllTypes).Select(g => g.Heading));
-        Assert.Equal([SettingsCategory.AllTicketProviders, "GitHub", "YouTrack"], SettingsSidebar.Groups([], [], Services.TicketsService.AllTypes)[5].Categories);
+        Assert.Equal([SettingsCategory.AllTicketProviders, "GitHub", "Jira", "YouTrack"], SettingsSidebar.Groups([], [], Services.TicketsService.AllTypes)[5].Categories);
     }
 }

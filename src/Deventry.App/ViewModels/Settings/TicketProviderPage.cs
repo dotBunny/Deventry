@@ -75,6 +75,13 @@ public sealed partial class TicketServerRow : ObservableObject
 
     public string TokenName => $"The token for {Name}";
 
+    /// <summary>The token goes with an account, in a box beside it: Jira Cloud's email.</summary>
+    public bool HasAccount => _type.AccountWord is not null;
+
+    public string AccountPlaceholder => _type.AccountPlaceholder;
+
+    public string AccountName => $"The {(_type.AccountWord ?? "account").ToLowerInvariant()} for {Name}";
+
     /// <summary>Who it's signed in as, or why not, or what it does without signing in.</summary>
     public string StateText
     {
@@ -107,6 +114,10 @@ public sealed partial class TicketServerRow : ObservableObject
     [ObservableProperty]
     public partial string NewToken { get; set; } = "";
 
+    /// <summary>What the token goes with, as it's typed; what it went with before, to start with.</summary>
+    [ObservableProperty]
+    public partial string NewAccount { get; set; } = "";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
     public partial string? Error { get; private set; }
@@ -120,6 +131,7 @@ public sealed partial class TicketServerRow : ObservableObject
     private void StartSettingToken()
     {
         Error = null;
+        NewAccount = _tickets.AccountOf(_type.Kind, Server) ?? "";
         IsSettingToken = true;
     }
 
@@ -127,6 +139,7 @@ public sealed partial class TicketServerRow : ObservableObject
     private void CancelToken()
     {
         NewToken = "";
+        NewAccount = "";
         Error = null;
         IsSettingToken = false;
     }
@@ -139,8 +152,9 @@ public sealed partial class TicketServerRow : ObservableObject
         Error = null;
         try
         {
-            await _tickets.SetTokenAsync(_type.Kind, Server, NewToken);
+            await _tickets.SetTokenAsync(_type.Kind, Server, NewToken, HasAccount ? NewAccount : null);
             NewToken = "";
+            NewAccount = "";
             IsSettingToken = false;
         }
         catch (ArgumentException ex)

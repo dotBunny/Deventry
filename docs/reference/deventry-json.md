@@ -112,12 +112,14 @@ Any other word in braces makes the link greyed out: "Unknown placeholder …: us
 "tickets": [
   { "provider": "github", "repository": "dotBunny/NightOwl" },
   { "provider": "github", "repository": "studio/engine", "server": "github.studio.example" },
+  { "provider": "jira", "server": "https://studio.atlassian.net", "project": "SF", "query": "component = Gameplay", "name": "Starfall" },
   { "provider": "youtrack", "server": "https://dotbunny.youtrack.cloud", "project": "NO", "query": "#Unresolved", "name": "NightOwl" }
 ]
 ```
 
-- `provider` is `github` or `youtrack`.
+- `provider` is `github`, `jira` or `youtrack`.
 - For GitHub, `repository` is `owner/name`, and `server` a GitHub Enterprise server's address (github.com without one).
+- For Jira, `server` (a Jira Cloud site, or a Data Center server's address with its path) and `project` (its key) are needed, and `query` narrows its tickets in JQL, without `ORDER BY`.
 - For YouTrack, `server` and `project` (its short name) are needed, and `query` narrows its tickets in YouTrack's query words.
 - `name` is what the Tickets tab's source menu calls it.
 

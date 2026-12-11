@@ -7,7 +7,7 @@ namespace Deventry.App.ViewModels;
 
 /// <summary>
 /// The small dialog for one ticket source on the project settings' Tickets page (DESIGN.md §14, "The project's settings"):
-/// its provider, what it reads (a GitHub repository and server; a YouTrack server, project and query), its name, and for a
+/// its provider, what it reads (a GitHub repository and server; a Jira or YouTrack server, project and query), its name, and for a
 /// new one which file it goes in. It hands back the source and changes nothing itself.
 /// </summary>
 public sealed partial class TicketSourceEditorViewModel : ViewModelBase
@@ -45,7 +45,8 @@ public sealed partial class TicketSourceEditorViewModel : ViewModelBase
     public string Title => AsksForFile ? "Add a ticket source" : "Edit ticket source";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ProjectWord), nameof(ProjectPlaceholder), nameof(HasQuery), nameof(ServerTitle), nameof(ServerPlaceholder),
+    [NotifyPropertyChangedFor(nameof(ProjectWord), nameof(ProjectPlaceholder), nameof(HasQuery), nameof(QueryPlaceholder), nameof(QueryTip),
+        nameof(ServerTitle), nameof(ServerPlaceholder),
         nameof(ProjectProblem), nameof(HasProjectProblem), nameof(ServerProblem), nameof(HasServerProblem))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial ITicketProviderType SelectedType { get; set; }
@@ -56,7 +57,12 @@ public sealed partial class TicketSourceEditorViewModel : ViewModelBase
 
     public bool HasQuery => SelectedType.HasQuery;
 
-    /// <summary>GitHub's server is optional (github.com without one); YouTrack's isn't.</summary>
+    public string QueryPlaceholder => SelectedType.QueryPlaceholder;
+
+    /// <summary>What the query takes, in its tracker's words: YouTrack's query, Jira's JQL.</summary>
+    public string QueryTip => SelectedType.QueryTip;
+
+    /// <summary>GitHub's server is optional (github.com without one); Jira's and YouTrack's aren't.</summary>
     public string ServerTitle => SelectedType.DefaultServer is { } first ? $"Server (empty for {first})" : "Server";
 
     public string ServerPlaceholder => SelectedType.DefaultServer is null ? SelectedType.ServerPlaceholder : SelectedType.ServerPlaceholder;

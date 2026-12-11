@@ -70,4 +70,10 @@ public sealed class TicketServerSettings
 
     /// <summary><b>Sign in with</b>.</summary>
     public TicketSignIn SignIn { get; set; } = TicketSignIn.None;
+
+    /// <summary>
+    /// The account its token goes with, for a provider that has one: Jira Cloud's email. Not a secret; the token is in
+    /// the credential store.
+    /// </summary>
+    public string? Account { get; set; }
 }

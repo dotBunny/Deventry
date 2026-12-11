@@ -25,13 +25,17 @@ public enum TicketSignIn
 /// <param name="Http">For its requests: <c>AppServices.Http</c>, which tests and the demo replace.</param>
 /// <param name="Server">The server, as <see cref="TicketServers.Normalize"/> writes it.</param>
 /// <param name="Token">Its token; null to ask without signing in.</param>
-public sealed record TicketTrackerContext(HttpClient Http, TimeProvider Time, string Server, string? Token, string UserAgent);
+/// <param name="Account">
+/// The account the token goes with, for a provider that has one (<see cref="ITicketProviderType.AccountWord"/>): Jira
+/// Cloud's email. Null for a token alone.
+/// </param>
+public sealed record TicketTrackerContext(HttpClient Http, TimeProvider Time, string Server, string? Token, string UserAgent, string? Account = null);
 
 /// <summary>
 /// A ticket provider (DESIGN.md §18, "Tickets"), as a project type is a kind of project: what Settings says about it,
 /// how a project's files name its sources and what's found from git, and how to make a tracker for one of its servers.
 /// Deventry lists the providers it knows, and Settings → Tickets has a page for each, drawn from what it declares.
-/// GitHub's is <c>GitHubTicketsType</c> and YouTrack's <c>YouTrackTicketsType</c>.
+/// GitHub's is <c>GitHubTicketsType</c>, Jira's <c>JiraTicketsType</c> and YouTrack's <c>YouTrackTicketsType</c>.
 /// </summary>
 public interface ITicketProviderType
 {
@@ -73,6 +77,15 @@ public interface ITicketProviderType
     /// <summary>The token box's placeholder: <c>github_pat_…</c>.</summary>
     string TokenPlaceholder { get; }
 
+    /// <summary>
+    /// What a token can go with, in a box beside it: Jira's "Email", for a Jira Cloud API token. Null when a token is
+    /// all there is.
+    /// </summary>
+    string? AccountWord { get; }
+
+    /// <summary>The account box's placeholder.</summary>
+    string AccountPlaceholder { get; }
+
     // ---- Its sources -----------------------------------------------------------------------------------------------
 
     /// <summary>What a source's project is called: "Repository", "Project".</summary>
@@ -81,8 +94,14 @@ public interface ITicketProviderType
     /// <summary>The project box's placeholder: <c>owner/name</c>.</summary>
     string ProjectPlaceholder { get; }
 
-    /// <summary>A source can have a query that narrows its project's tickets (YouTrack's).</summary>
+    /// <summary>A source can have a query that narrows its project's tickets (YouTrack's, Jira's).</summary>
     bool HasQuery { get; }
+
+    /// <summary>The query box's placeholder: <c>for example: #Unresolved Subsystem: Gameplay</c>.</summary>
+    string QueryPlaceholder { get; }
+
+    /// <summary>What the query box takes, under it.</summary>
+    string QueryTip { get; }
 
     /// <summary>The filter box's tip: the tracker's search words, with examples.</summary>
     string FilterTip { get; }

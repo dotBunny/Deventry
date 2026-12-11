@@ -971,7 +971,7 @@ public class ProjectSettingsTests
         Assert.Equal(["All tools", "Unreal Engine", "Unity", "Godot"], PagesUnder(settings, SettingsSidebar.ProjectTools));
         Assert.Equal(["Git", "Perforce"], PagesUnder(settings, SettingsSidebar.SourceControl));
         // What every ticket provider shares, then a page for each provider (DESIGN.md §18, "Tickets").
-        Assert.Equal(["All providers", "GitHub", "YouTrack"], PagesUnder(settings, SettingsSidebar.Tickets));
+        Assert.Equal(["All providers", "GitHub", "Jira", "YouTrack"], PagesUnder(settings, SettingsSidebar.Tickets));
         // What every remote client shares, then a page for each client (DESIGN.md §18, "Remote clients").
         Assert.Equal(["All clients", "Telegram", "Discord"], PagesUnder(settings, SettingsSidebar.RemoteClients));
         Assert.Equal(h.Services.ProjectTools.Detector.Types.Select(t => t.Name), settings.ProjectTypes.Select(p => p.Title));

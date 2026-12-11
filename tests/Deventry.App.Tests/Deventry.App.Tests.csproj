@@ -28,6 +28,8 @@
     <Compile Include="..\Deventry.Core.Tests\Support\FakeHttpHandler.cs" Link="Support\FakeHttpHandler.cs" />
     <!-- GitHub's issues, answered by a fake (DESIGN.md §18, "Tickets"). -->
     <Compile Include="..\Deventry.Core.Tests\Support\FakeGitHub.cs" Link="Support\FakeGitHub.cs" />
+    <!-- Jira Cloud's and Jira Data Center's issues, answered by a fake. -->
+    <Compile Include="..\Deventry.Core.Tests\Support\FakeJira.cs" Link="Support\FakeJira.cs" />
     <!-- The login entry, kept in memory (DESIGN.md §9, "Starting at login"). -->
     <Compile Include="..\Deventry.Core.Tests\Support\FakeLoginItems.cs" Link="Support\FakeLoginItems.cs" />
     <!-- Claude's status page during a real incident (DESIGN.md §18, "Service status"). -->
