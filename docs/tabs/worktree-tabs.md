@@ -1,7 +1,7 @@
 ---
 title: Worktree tabs
 parent: Tabs and sessions
-nav_order: 11
+nav_order: 12
 summary: "Several tabs in one folder edit the same files, so one tab's changes can trip another's."
 ---
 

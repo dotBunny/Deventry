@@ -512,7 +512,11 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
             return Task.CompletedTask;
         }
         var normalized = FolderHistory.Normalize(folder);
-        FolderHistory.Touch(_services.State, normalized, _services.Time.GetUtcNow(), _services.Settings.NewTabs.RecentFolderLimit);
+        // The chats' folder isn't a project the user opened.
+        if (!IsChatsFolder(normalized))
+        {
+            FolderHistory.Touch(_services.State, normalized, _services.Time.GetUtcNow(), _services.Settings.NewTabs.RecentFolderLimit);
+        }
         if (agent is not null && remember)
         {
             AgentsService.Remember(_services.State, normalized, agent);
@@ -701,9 +705,11 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         }
         var state = _services.State;
         var color = GroupColors.ForNewGroup(state, folder, Groups.Select(g => g.Color).ToArray());
+        var chats = IsChatsFolder(folder);
         var group = new TabGroupViewModel(folder, color, state.CollapsedGroups.Any(c => FolderHistory.SamePath(c, folder)))
         {
-            Name = GroupNames.Saved(state, folder),
+            Name = GroupNames.Saved(state, folder) ?? (chats ? "Chats" : null),
+            IsChats = chats,
         };
         group.IsPinned = state.PinnedGroups.Any(p => FolderHistory.SamePath(p, folder));
         group.MakeFolderTools = MakeFolderTools;
@@ -1071,8 +1077,10 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     /// </summary>
     private void OrderGroups()
     {
-        var ordered = Groups.Where(g => g.IsPinned)
-            .Concat(Groups.Where(g => !g.IsPinned && !g.IsProjectOnly))
+        // The chats come first, then the pinned groups (DESIGN.md §4, "Chats").
+        var ordered = Groups.Where(g => g.IsChats)
+            .Concat(Groups.Where(g => g.IsPinned && !g.IsChats))
+            .Concat(Groups.Where(g => !g.IsPinned && !g.IsChats && !g.IsProjectOnly))
             .Concat(Groups.Where(g => !g.IsPinned && g.IsProjectOnly).OrderByDescending(g => g.LastSessionActivity))
             .ToList();
         for (var i = 0; i < ordered.Count; i++)

@@ -11,6 +11,9 @@ public sealed record AppPaths(string DataDirectory, string SettingsDirectory, st
 
     public string LogDirectory => Path.Combine(DataDirectory, "logs");
 
+    /// <summary>The empty folder every plain chat works in (DESIGN.md §4, "Chats"): its tabs are the chats.</summary>
+    public string ChatsDirectory => Path.Combine(DataDirectory, "chats");
+
     /// <summary>Raw protocol logs, one per session, when Settings → Advanced turns them on (DESIGN.md §13).</summary>
     public string ProtocolLogDirectory => Path.Combine(LogDirectory, "protocol");
 

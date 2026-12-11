@@ -1,7 +1,7 @@
 ---
 title: Closing and restoring
 parent: Tabs and sessions
-nav_order: 14
+nav_order: 15
 summary: "Closing a tab stops its Claude Code, and Deventry asks first when something would be lost."
 ---
 

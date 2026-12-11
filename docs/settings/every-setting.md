@@ -216,6 +216,7 @@ Only what a new Claude Code tab starts with syncs. The rest of the page stays on
 | **Model** | New Claude Code tabs | Claude Code's default | Yes | Yes (**Model**) | [Model, effort and output style](../composer/model-effort-and-output-style.md) |
 | **Effort** | New Claude Code tabs | The model's default | Yes | Yes (**Effort**) | [Model, effort and output style](../composer/model-effort-and-output-style.md) |
 | **Permission mode** | New Claude Code tabs | Claude Code's default, named with the mode it gives | Yes | Yes (**Permission mode**) | [Permission modes](../permissions/permission-modes.md) |
+| **A new chat can use** | Chats | Chat and web search | Yes | No (each chat's **Can use: …**) | [Chats](../tabs/chats.md) |
 | **Name each tab's session in Claude Code after the tab** | Starting a session | On | No | No | [Names, marks and pins](../tabs/names-marks-and-pins.md) |
 | **Use my login shell's environment** (macOS and Linux only) | Starting a session | On | No | No | [Claude can't find a program](../troubleshooting/claude-cant-find-a-program.md) |
 | **Keep copies of files Claude changes, so prompts can be rewound** | Starting a session | On | No | No | [Rewind and branch](../conversation/rewind-and-branch.md) |

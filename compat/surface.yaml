@@ -922,6 +922,49 @@ items:
     usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSession.cs, src/Deventry.Core/Protocol/SystemNotices.cs
     docs: https://code.claude.com/docs/en/agent-sdk/typescript
     test: none yet (needs an MCP server that asks through a URL)
+  - id: "--strict-mcp-config"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs
+    docs: https://code.claude.com/docs/en/cli-reference
+    test: ClaudeEnvironmentTests, PlainChatTests
+    # A plain chat (DESIGN.md §4, "Chats"): with no --mcp-config, no MCP servers at all.
+  - id: "--disable-slash-commands"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs
+    docs: https://code.claude.com/docs/en/cli-reference
+    test: ClaudeEnvironmentTests, PlainChatTests
+    # A plain chat: no skills or commands, so their listing isn't in its context.
+  - id: "--system-prompt"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs, src/Deventry.Core/Chats/ChatTools.cs
+    docs: https://code.claude.com/docs/en/cli-reference
+    test: ClaudeEnvironmentTests, PlainChatTests
+    # A plain chat's one line in place of Claude Code's prompt about working on code.
+  - id: "--tools"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs, src/Deventry.Core/Chats/ChatTools.cs
+    docs: https://code.claude.com/docs/en/cli-reference
+    test: ClaudeEnvironmentTests, PlainChatTests
+    # A plain chat's built-in tools: "WebSearch,WebFetch", or "" for none.
+  - id: "--allowedTools"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs
+    docs: https://code.claude.com/docs/en/cli-reference
+    test: ClaudeEnvironmentTests, PlainChatTests
+    # A plain chat's web tools run without asking.
+  - id: "CLAUDE_CODE_DISABLE_CLAUDE_MDS"
+    kind: env
+    status: documented
+    usedIn: src/Deventry.Core/Chats/ChatTools.cs
+    docs: https://code.claude.com/docs/en/env-vars
+    test: PlainChatTests
+    # With CLAUDE_CODE_DISABLE_AUTO_MEMORY, CLAUDE_CODE_DISABLE_BUNDLED_SKILLS and ENABLE_CLAUDEAI_MCP_SERVERS=false: a plain
+    # chat without the user's memory files, auto-memory, bundled skills and claude.ai's connectors. Checked with 2.1.328.
   - id: "--setting-sources"
     kind: flag
     status: documented
@@ -929,7 +972,8 @@ items:
     docs: https://code.claude.com/docs/en/cli-reference
     test: ClaudeEnvironmentTests, FolderTrustTests
     # "user" leaves out the folder's settings, its .mcp.json servers and its CLAUDE.md (checked with 2.1.286): a tab
-    # started without the folder's own configuration (DESIGN.md §7, "Folder trust").
+    # started without the folder's own configuration (DESIGN.md §7, "Folder trust"). Empty ("--setting-sources=", as the
+    # Agent SDK passes settingSources: []) leaves them all out, for a plain chat (DESIGN.md §4, "Chats"); accepted by 2.1.328.
   - id: "--fallback-model"
     kind: flag
     status: documented

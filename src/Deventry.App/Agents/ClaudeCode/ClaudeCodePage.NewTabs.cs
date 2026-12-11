@@ -31,6 +31,14 @@ public sealed partial class ClaudeCodePage
         .. PermissionModeInfo.Choices.Select(m => new Choice(m.Value, m.Label)),
     ];
 
+    public IReadOnlyList<Choice> ChatToolChoices { get; } = [.. Core.Chats.ChatTools.All.Select(t => new Choice(t, Core.Chats.ChatTools.Name(t)))];
+
+    public Choice NewChatTools
+    {
+        get => ChatToolChoices.FirstOrDefault(c => c.Value == Core.Chats.ChatTools.Normalize(Settings.Agents.ClaudeCode().NewChatTools)) ?? ChatToolChoices[1];
+        set => Set(value?.Value, v => Settings.Agents.ClaudeCode().NewChatTools = Core.Chats.ChatTools.Normalize(v));
+    }
+
     public Choice DefaultModel
     {
         get => ModelChoices.FirstOrDefault(c => c.Value == Settings.Agents.ClaudeCode().NewTabs.Model) ?? ModelChoices[0];
