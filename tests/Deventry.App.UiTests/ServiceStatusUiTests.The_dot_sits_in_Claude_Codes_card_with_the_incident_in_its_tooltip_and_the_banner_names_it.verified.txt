@@ -9,6 +9,7 @@
 [button] Status page
 [button] Dismiss
 [button] New tab
+[button] New chat
 [button] Find a tab
 [button] History
 [button] Collapse the sidebar

@@ -32,6 +32,9 @@ public sealed partial class TabGroupViewModel : ObservableObject
 
     public string Folder { get; }
 
+    /// <summary>The plain chats' group, which stays at the top of the sidebar (DESIGN.md §4, "Chats").</summary>
+    public bool IsChats { get; init; }
+
     public string FolderName => Formats.FolderName(Folder);
 
     /// <summary>The folder is in a git repository, so a tab can work in a worktree of it (DESIGN.md §4, "Worktree tabs").</summary>

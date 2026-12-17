@@ -1,7 +1,7 @@
 ---
 title: MCP servers
 parent: Tabs and sessions
-nav_order: 13
+nav_order: 14
 summary: "MCP servers give Claude extra tools."
 ---
 

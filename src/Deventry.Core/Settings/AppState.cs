@@ -500,6 +500,12 @@ public sealed class TabState
     /// </summary>
     public bool WithoutProjectSettings { get; set; }
 
+    /// <summary>
+    /// What a plain chat may use (<see cref="Chats.ChatTools"/>), chosen in its menu. Null: Settings' choice for new chats.
+    /// Ignored outside the chats folder.
+    /// </summary>
+    public string? ChatTools { get; set; }
+
     /// <summary>Ultracode is on in this tab, applied each time its Claude Code starts (DESIGN.md §5, "Model and effort").</summary>
     public bool Ultracode { get; set; }
 

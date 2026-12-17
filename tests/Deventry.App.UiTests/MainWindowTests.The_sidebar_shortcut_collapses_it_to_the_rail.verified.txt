@@ -1,5 +1,6 @@
 ﻿[button] Expand the sidebar
 [button] New tab
+[button] New chat
 [button] History
 [button] Find a tab
 [button] work

@@ -61,6 +61,12 @@ public sealed partial class ClaudeCodePage : SettingsPage, IDisposable
                 "Claude Code's default is what your settings and your organization's make it, usually Auto. A project's own settings can still change it for its tabs.",
                 ["default permission mode", "auto", "plan", "accept edits", "bypass"], TabOverrideKeys.PermissionMode),
         ], description: "Each tab can change these for itself, from Tab settings… in its menu.");
+        Section("chats", "Chats",
+        [
+            Setting("agents.claude-code.newChatTools", "A new chat can use", s => s.Agents.ClaudeCode().NewChatTools, (s, v) => s.Agents.ClaudeCode().NewChatTools = v,
+                "Chat and web search costs a few hundred tokens a message; Full Claude Code adds your skills, MCP servers and CLAUDE.md.",
+                keywords: ["plain chat", "new chat", "skills", "web search", "tokens"]),
+        ], description: "Chats are the tabs under New chat, at the top of the sidebar. Each one can change this from its menu.");
         Section("sessions", "Starting a session",
         [
             Setting("general.renameInClaudeCode", "Name each tab's session in Claude Code after the tab", s => s.General.RenameInClaudeCode, (s, v) => s.General.RenameInClaudeCode = v,

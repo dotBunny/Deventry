@@ -72,6 +72,14 @@ public partial class TabViewModel
         {
             await NoteKeyTakenOverAsync(keyVariable, settingsFolder);
         }
+        var chat = IsChat ? ChatToolsInUse : null;
+        if (chat is not null)
+        {
+            foreach (var (name, value) in Core.Chats.ChatTools.Environment(chat))
+            {
+                environment[name] = value;
+            }
+        }
         var resumeAt = start.Resume is null ? null : State.ResumeAt;
         if (State.NewWorktree is not null)
         {
@@ -98,6 +106,11 @@ public partial class TabViewModel
             // A worktree tab's first start makes its worktree, or opens it again (DESIGN.md §4, "Worktree tabs").
             Worktree = State.NewWorktree,
             DisallowedTools = accountLaunch?.DisallowedTools ?? [],
+            // A plain chat starts with as little as it needs (DESIGN.md §4, "Chats").
+            Plain = chat is not null && chat != Core.Chats.ChatTools.Full,
+            SystemPrompt = chat is null ? null : Core.Chats.ChatTools.SystemPrompt(chat),
+            Tools = chat is null ? null : Core.Chats.ChatTools.BuiltIn(chat),
+            AllowedTools = chat is null ? [] : Core.Chats.ChatTools.BuiltIn(chat) ?? [],
             AdditionalArguments = settings.Advanced.ExtraArguments.Split(' ', StringSplitOptions.RemoveEmptyEntries),
         };
         return launch with
