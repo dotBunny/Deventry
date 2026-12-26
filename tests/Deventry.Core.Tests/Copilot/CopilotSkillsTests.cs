@@ -157,6 +157,23 @@ public sealed class CopilotSkillsTests : IDisposable
         Assert.Equal(_files.Combine("utility"), write.WorkingDirectory);
     }
 
+    /// <summary>The sentences are 1.0.129's. The version can't tell: new contents may have the old one, and a plugin may have none.</summary>
+    [Theory]
+    [InlineData("Plugin \"tools\" is already up to date (v1.2).", SkillOutcome.UpToDate)]
+    [InlineData("Plugin \"tools\" is already up to date.", SkillOutcome.UpToDate)]
+    [InlineData("Plugin \"tools\" updated successfully (v1.2 → v1.3).", SkillOutcome.Updated)]
+    [InlineData("Plugin \"tools\" updated successfully (v1.2; version unchanged).", SkillOutcome.Updated)]
+    [InlineData("Plugin \"tools\" updated successfully.", SkillOutcome.Updated)]
+    [InlineData("All set.", SkillOutcome.Done)]
+    [InlineData("", SkillOutcome.Done)]
+    public async Task An_update_says_what_Copilot_did(string said, SkillOutcome expected)
+    {
+        var lists = _launcher.Respond!;
+        _launcher.Respond = spec => spec.Arguments is ["plugin", "update", "tools"] ? new ProcessResult(0, said + "\n", "") : lists(spec);
+        Assert.Equal(expected, await _provider.ApplyAsync(_query, new(SkillOperation.UpdatePlugin, "tools@team"), Token));
+        Assert.Equal(SkillOutcome.Done, await _provider.ApplyAsync(_query, new(SkillOperation.DisablePlugin, "tools@team"), Token));
+    }
+
     [Fact]
     public async Task Two_plugins_claiming_the_same_root_do_not_give_a_skill_an_arbitrary_owner_or_action()
     {

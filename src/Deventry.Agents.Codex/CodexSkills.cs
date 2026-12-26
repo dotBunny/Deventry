@@ -134,7 +134,7 @@ internal sealed class CodexSkills(AgentContext context, Func<string?> home, stri
         }
     }
 
-    public async Task ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
+    public async Task<SkillOutcome> ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (context.IsDemo || action.Local || WritableProfile(query) is not { } profile)
@@ -151,10 +151,10 @@ internal sealed class CodexSkills(AgentContext context, Func<string?> home, stri
                     throw new InvalidOperationException("This isn't a personal skill in the selected profile.");
                 }
                 await WriteSkillAsync(query.Program, profile, variables, action, cancellationToken).ConfigureAwait(false);
-                return;
+                return SkillOutcome.Done;
             case SkillOperation.InstallPlugin or SkillOperation.RemovePlugin when ValidPlugin(action.Target):
                 await ChangePluginAsync(query.Program, variables, action, cancellationToken).ConfigureAwait(false);
-                return;
+                return SkillOutcome.Done;
             default:
                 throw new NotSupportedException("Codex can install or remove a plugin by plugin@marketplace.");
         }

@@ -229,12 +229,52 @@ public sealed class ClaudeSkillsTests : IDisposable
     public async Task An_unconfirmed_plugin_write_is_not_retried()
     {
         var (provider, query) = Profile();
-        _launcher.Respond = spec => spec.Arguments is ["plugin", "list", "--json"]
-            ? new(0, """[{"id":"pack@store","scope":"user","enabled":true}]""", "")
-            : new(0, """{"command":"update","outcome":"ok","scope":"project","pluginId":"pack@store"}""", "");
+        _launcher.Respond = spec => spec.Arguments switch
+        {
+            ["plugin", "list", "--json"] => new(0, """[{"id":"pack@store","scope":"user","enabled":true}]""", ""),
+            ["plugin", "marketplace", "update", ..] => new(0, """{"command":"marketplace-update","outcome":"ok","marketplace":"store"}""", ""),
+            _ => new(0, """{"command":"update","outcome":"ok","scope":"project","pluginId":"pack@store"}""", ""),
+        };
         await Assert.ThrowsAsync<InvalidOperationException>(() => provider.ApplyAsync(query, new(SkillOperation.UpdatePlugin, "pack@store"),
             TestContext.Current.CancellationToken));
-        Assert.Equal(2, _launcher.Started.Count);
+        Assert.Single(_launcher.Started, spec => spec.Arguments is ["plugin", "update", ..]);
+    }
+
+    [Theory]
+    [InlineData("up_to_date", SkillOutcome.UpToDate)]
+    [InlineData("updated", SkillOutcome.Updated)]
+    [InlineData("something new", SkillOutcome.Done)]
+    [InlineData(null, SkillOutcome.Done)]
+    public async Task An_update_refreshes_its_marketplace_first_and_says_what_Claude_Code_did(string? said, SkillOutcome expected)
+    {
+        var (provider, query) = Profile();
+        _launcher.Respond = spec => spec.Arguments switch
+        {
+            ["plugin", "list", "--json"] => new(0, """[{"id":"pack@store","scope":"user","enabled":true}]""", ""),
+            ["plugin", "marketplace", "update", ..] => new(0, "Refreshing\n" + """{"command":"marketplace-update","outcome":"ok","marketplace":"store"}""", ""),
+            _ => new(0, new JsonObject { ["command"] = "update", ["outcome"] = "ok", ["pluginId"] = "pack@store", ["updateOutcome"] = said }.ToJsonString(), ""),
+        };
+        Assert.Equal(expected, await provider.ApplyAsync(query, new(SkillOperation.UpdatePlugin, "pack@store"), TestContext.Current.CancellationToken));
+        Assert.Equal(["plugin list --json", "plugin marketplace update store --json", "plugin update pack@store --scope user --json"],
+            _launcher.Started.Select(spec => string.Join(' ', spec.Arguments)));
+    }
+
+    /// <summary>Against an old copy of the catalog, Claude Code calls a plugin current when a newer version is out.</summary>
+    [Theory]
+    [InlineData(1, """{"command":"marketplace-update","outcome":"failed","marketplace":"store"}""")]
+    [InlineData(0, """{"command":"marketplace-update","outcome":"ok","marketplace":"other"}""")]
+    public async Task An_update_stops_when_its_marketplace_cannot_be_refreshed(int exitCode, string answer)
+    {
+        var (provider, query) = Profile();
+        _launcher.Respond = spec => spec.Arguments switch
+        {
+            ["plugin", "list", "--json"] => new(0, """[{"id":"pack@store","scope":"user","enabled":true}]""", ""),
+            ["plugin", "marketplace", "update", ..] => new(exitCode, answer, ""),
+            _ => new(0, """{"command":"update","outcome":"ok","updateOutcome":"up_to_date"}""", ""),
+        };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => provider.ApplyAsync(query, new(SkillOperation.UpdatePlugin, "pack@store"),
+            TestContext.Current.CancellationToken));
+        Assert.DoesNotContain(_launcher.Started, spec => spec.Arguments is ["plugin", "update", ..]);
     }
 
     [Theory]
@@ -256,6 +296,7 @@ public sealed class ClaudeSkillsTests : IDisposable
         {
             ["plugin", "list", "--json"] => new(0, installed, ""),
             ["plugin", "marketplace", "list", "--json"] => new(0, """[{"name":"store"}]""", ""),
+            ["plugin", "marketplace", "update", "store", "--json"] => new(0, """{"command":"marketplace-update","outcome":"ok","marketplace":"store"}""", ""),
             _ => new(0, "progress\n" + $$"""{"command":"{{command}}","outcome":"ok","scope":"user","pluginId":"pack@store"}""", ""),
         };
         await provider.ApplyAsync(query, new(operation, "pack@store"), TestContext.Current.CancellationToken);
@@ -265,7 +306,7 @@ public sealed class ClaudeSkillsTests : IDisposable
         Assert.Equal(operation == SkillOperation.RemovePlugin, write.Arguments.Contains("--keep-data"));
         Assert.DoesNotContain("--yes", write.Arguments);
         Assert.All(_launcher.Started, spec => Assert.Equal(AppPaths.Under(_temp.Path).UtilityDirectory, spec.WorkingDirectory));
-        Assert.Equal(operation == SkillOperation.InstallPlugin ? 3 : 2, _launcher.Started.Count);
+        Assert.Equal(operation is SkillOperation.InstallPlugin or SkillOperation.UpdatePlugin ? 3 : 2, _launcher.Started.Count);
     }
 
     [Fact]

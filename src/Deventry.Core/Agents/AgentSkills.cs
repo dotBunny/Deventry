@@ -30,6 +30,17 @@ public enum SkillOperation
     InstallPlugin,
 }
 
+/// <summary>
+/// What the agent said a confirmed change did. Only an update says more than Done: whether it installed something, which can have
+/// the version the plugin had, or found nothing newer.
+/// </summary>
+public enum SkillOutcome
+{
+    Done,
+    Updated,
+    UpToDate,
+}
+
 /// <summary>Target is the native identifier, which need not be the display name. Local actions change only SkillPreferences.</summary>
 public sealed record SkillAction(SkillOperation Operation, string Target, bool Local = false);
 
@@ -59,15 +70,19 @@ public interface IAgentSkills
     string SourceHint { get; }
     string? ValidateSource(string path, bool plugin);
     Task<SkillCatalog> ListAsync(SkillQuery query, CancellationToken cancellationToken);
-    Task ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Makes one confirmed change. An update looks at what the plugin's marketplace offers now, never at an old copy of its catalog,
+    /// so UpToDate can be believed.
+    /// </summary>
+    Task<SkillOutcome> ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken);
 
     /// <summary>Without a check, whether an offered update would change anything can't be told in advance.</summary>
     bool ChecksUpdates => false;
 
     /// <summary>
     /// The version the marketplace of each plugin given that offers an update has now, by plugin ID, as the agent would install it,
-    /// or null where the agent can't tell. May refresh the agent's copy of a catalog, as its own update does, but never installs
-    /// or changes a plugin.
+    /// or null where the agent can't tell. May refresh the agent's copy of a catalog, but never installs or changes a plugin.
     /// </summary>
     Task<IReadOnlyDictionary<string, string?>> LatestVersionsAsync(SkillQuery query, IReadOnlyList<PluginEntry> plugins,
         CancellationToken cancellationToken) => throw new NotSupportedException();

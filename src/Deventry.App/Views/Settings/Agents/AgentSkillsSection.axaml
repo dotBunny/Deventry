@@ -49,6 +49,7 @@
             </StackPanel>
           </Border>
           <TextBlock Classes="small error" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock x:Name="ResultText" Classes="small" Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Classes="muted small" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <StackPanel IsVisible="{Binding HasResult}" Spacing="8">
             <views:SkillListView DataContext="{Binding List}" MaxHeight="310" />

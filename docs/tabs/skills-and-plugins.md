@@ -75,18 +75,20 @@ Codex shows cached plugins in Settings so that viewing the list doesn't contact 
 
 Deventry checks for plugin updates only when you choose **View skills and plugins**. **Refresh** reads the installed list again without checking for updates. To check again, choose **Hide skills and plugins**, then **View skills and plugins**.
 
-While **Checking for updates…** appears under **Plugins**, you can still browse the list. Only a confirmed newer version gets an **Update** button.
+While **Checking for updates…** appears under **Plugins**, you can still browse the list. **Update** appears once the check is done, unless the plugin is up to date or wasn't checked.
 
 | Status | What it means |
 |---|---|
 | **Update available:** and a version | The marketplace offers a newer version. Choose **Update** and confirm to install it. |
 | **Up to date** | The marketplace has no newer version, or the agent uses the files directly from a local marketplace folder. |
-| **Can't check for updates** | The marketplace couldn't be reached, or the agent didn't provide versions Deventry could compare. |
+| **Can't check for updates** | The marketplace couldn't be reached, or the agent didn't provide versions Deventry could compare. You can still choose **Update** to have the agent look. |
 | **Not checked** | The plugin or profile wasn't part of the last check. Hide and reopen the list to check it. |
 
-For Claude Code, Deventry asks it to refresh the marketplaces your plugins came from, as its own update would, then reads which version each would install. Nothing is installed until you choose **Update**. A plugin that Claude Code fetches from its own repository can't be checked.
+For Claude Code, Deventry asks it to refresh the marketplaces your plugins came from, then reads which version each would install. Nothing is installed until you choose **Update** and confirm. A plugin that Claude Code fetches from its own repository can't be checked.
 
 GitHub Copilot's CLI doesn't include versions in its marketplace listings, so installed copies say **Can't check for updates**. Copilot's `live` plugins use their marketplace folders directly and show **Up to date**.
+
+When Deventry can't check a plugin, you won't know before you confirm whether there's a newer version, or which one you'd get. Afterwards, Deventry says whether the plugin was updated or was already up to date. New tabs use the new version.
 
 ## Settings
 

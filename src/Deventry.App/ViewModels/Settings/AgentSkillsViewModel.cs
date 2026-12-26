@@ -9,7 +9,7 @@ namespace Deventry.App.ViewModels.Settings;
 
 public sealed record SkillSourceRow(string Path, string Kind, IRelayCommand Detach);
 
-/// <summary>Update is what the last check found: a status for every plugin it could tell, and the Update action only where it's needed.</summary>
+/// <summary>Update is what the last check found. The Update action is there for a newer version, and where the check couldn't tell.</summary>
 public sealed record InstalledPluginRow(string Name, string Detail, IReadOnlyList<SkillButton> Actions, string? Update = null,
     bool UpdateAvailable = false, string? UpdateTip = null);
 public sealed record SkillConfirmation(string Text, Func<Task> Apply);
@@ -29,6 +29,8 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
     private Task _checkRun = Task.CompletedTask;
     private IReadOnlyDictionary<string, string?>? _latest;
     private (string Program, string? Profile, Version? Version)? _latestFor;
+    // The version each plugin had once the agent said it was the latest, which is all that's known of one no check can tell.
+    private readonly Dictionary<((string Program, string? Profile, Version? Version) Installation, string Id), string?> _current = [];
     private bool IsDemo => context.Services.Demo is not null;
     private SkillQuery? Query => runtime.Installation.Current is { } install
         ? new(install.Path, context.Host?.SkillFolder, Settings.Skills, MatchingTab?.State.AccountId is not null, provider.Profile, install.Version)
@@ -70,6 +72,10 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
+
+    /// <summary>What the update just confirmed did, until the next change or read.</summary>
+    [ObservableProperty]
+    public partial string? Result { get; private set; }
 
     [ObservableProperty]
     public partial string MarketplaceId { get; set; } = "";
@@ -121,10 +127,12 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
         _check = null;
         _latest = null;
         _latestFor = null;
+        _current.Clear();
         _plugins = [];
         _button = null;
         IsCheckingUpdates = false;
         UpdateNotice = null;
+        Result = null;
         Plugins = [];
         HasResult = false;
         CanInstall = false;
@@ -208,6 +216,7 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
         CanInstall = false;
         Error = null;
         Notice = null;
+        Result = null;
         Watch(context.Host?.SkillTab);
         _catalogQuery = null;
         var preferences = Settings.Skills;
@@ -334,38 +343,47 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
         var status = UpdateStatus(plugin, query);
         var detail = string.Join(" · ", new[] { plugin.Source, plugin.Version, plugin.Enabled switch { true => "Enabled", false => "Disabled", null => null } }
             .OfType<string>());
-        return new(plugin.Id, detail, [.. actions.Where(a => status.Available || a.Operation != SkillOperation.UpdatePlugin).Select(button)],
+        return new(plugin.Id, detail, [.. actions.Where(a => status.Available || status.Unknown || a.Operation != SkillOperation.UpdatePlugin).Select(button)],
             status.Text, status.Available, status.Tip);
     }
 
-    private (string? Text, bool Available, string? Tip) UpdateStatus(PluginEntry plugin, SkillQuery query)
+    /// <summary>Unknown: the check couldn't tell, so only the agent's own update can.</summary>
+    private readonly record struct UpdateState(string? Text, bool Available = false, bool Unknown = false, string? Tip = null);
+
+    private UpdateState UpdateStatus(PluginEntry plugin, SkillQuery query)
     {
         if (plugin.InPlace)
         {
-            return ("Up to date", false, "Loads from its folder, so it's always current.");
+            return new("Up to date", Tip: "Loads from its folder, so it's always current.");
         }
         if (query.AlternateAccount || !plugin.Offers(SkillOperation.UpdatePlugin) || IsCheckingUpdates)
         {
             return default;
         }
+        if (_current.TryGetValue((Installation(query), plugin.Id), out var current) && current == plugin.Version)
+        {
+            return new("Up to date");
+        }
         if (!provider.ChecksUpdates)
         {
-            return ("Can't check for updates", false, $"{runtime.Type.Name} doesn't report available plugin versions.");
+            return Unknown($"{runtime.Type.Name} doesn't report available plugin versions.");
         }
         if (_latestFor != Installation(query) || _latest is not null && !_latest.ContainsKey(plugin.Id))
         {
-            return ("Not checked", false, "Hide and reopen the list to check for updates.");
+            return new("Not checked", Tip: "Hide and reopen the list to check for updates.");
         }
         var latest = _latest?.GetValueOrDefault(plugin.Id);
         if (!string.IsNullOrWhiteSpace(latest) && latest == plugin.Version)
         {
-            return ("Up to date", false, null);
+            return new("Up to date");
         }
         if (AppVersion.TryParse(latest) is not { } offered || AppVersion.TryParse(plugin.Version) is not { } installed)
         {
-            return ("Can't check for updates", false, "The installed and available versions couldn't be compared.");
+            return Unknown("The installed and available versions couldn't be compared.");
         }
-        return offered > installed ? ($"Update available: {latest}", true, null) : ("Up to date", false, null);
+        return offered > installed ? new($"Update available: {latest}", Available: true) : new("Up to date");
+
+        static UpdateState Unknown(string why) => new("Can't check for updates", Unknown: true, Tip: $"{why} Update gets the latest one, if it's newer.");
     }
 
     private async Task<SkillCatalog> ReadDemoAsync(CancellationToken cancellationToken)
@@ -485,6 +503,7 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
             return;
         }
         Error = null;
+        Result = null;
         if (action.Local)
         {
             var preferences = query.Preferences;
@@ -511,8 +530,11 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
             SkillOperation.DisableSkill or SkillOperation.EnableSkill => "This affects matching skills in other sessions too.",
             _ => "This affects the entire plugin, including any agents, hooks and MCP servers. Plugins may run code.",
         };
+        var unknown = action.Operation == SkillOperation.UpdatePlugin
+            && _plugins.Any(p => p.Id == action.Target && UpdateStatus(p, query).Unknown)
+            ? " Deventry can't tell whether there's a newer version, or which one you'd get." : "";
         var profile = query.Profile is { Length: > 0 } path ? $" ({path})" : "";
-        Confirmation.Ask(new($"{Label(action.Operation)} {action.Target} in {runtime.Type.Name}'s shared user profile{profile}? "
+        Confirmation.Ask(new($"{Label(action.Operation)} {action.Target} in {runtime.Type.Name}'s shared user profile{profile}?{unknown} "
             + $"This changes the CLI outside Deventry. {impact}", () => ApplyAsync(query, action)));
     }
 
@@ -526,14 +548,14 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
         IsWriting = true;
         try
         {
-            await context.Services.ChangeSkillsAsync(provider, query, action);
+            var outcome = await context.Services.ChangeSkillsAsync(provider, query, action);
             if (action.Operation == SkillOperation.InstallPlugin)
             {
                 MarketplaceId = "";
             }
-            if (IsOpen)
+            if (IsOpen && await ReadAsync() is { } read && action.Operation == SkillOperation.UpdatePlugin)
             {
-                await RefreshAsync();
+                ShowUpdated(read, action.Target, outcome);
             }
         }
         catch (Exception ex) when (SkillListViewModel.IsReadFailure(ex))
@@ -544,5 +566,22 @@ public sealed partial class AgentSkillsViewModel(SettingsContext context, IAgent
         {
             IsWriting = false;
         }
+    }
+
+    /// <summary>Says no more than the agent did: new contents can have the old version, and an agent may only say it's done.</summary>
+    private void ShowUpdated(SkillQuery query, string id, SkillOutcome outcome)
+    {
+        var version = _plugins.FirstOrDefault(p => p.Id == id)?.Version;
+        if (outcome != SkillOutcome.Done)
+        {
+            _current[(Installation(query), id)] = version;
+            ShowPlugins();
+        }
+        Result = outcome switch
+        {
+            SkillOutcome.UpToDate => $"{id} is already up to date.",
+            SkillOutcome.Updated => version is null ? $"Updated {id}." : $"Updated {id} to {version}.",
+            _ => $"{runtime.Type.Name} finished updating {id}.",
+        };
     }
 }

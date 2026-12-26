@@ -658,7 +658,7 @@ public sealed class AppServices : IAsyncDisposable
         SkillProfileChanged?.Invoke(provider);
     }
 
-    internal async Task ChangeSkillsAsync(IAgentSkills provider, SkillQuery query, SkillAction action)
+    internal async Task<SkillOutcome> ChangeSkillsAsync(IAgentSkills provider, SkillQuery query, SkillAction action)
     {
         if (!_changingSkills.Add(provider))
         {
@@ -666,8 +666,9 @@ public sealed class AppServices : IAsyncDisposable
         }
         try
         {
-            await Task.Run(() => provider.ApplyAsync(query, action, CancellationToken.None));
+            var outcome = await Task.Run(() => provider.ApplyAsync(query, action, CancellationToken.None));
             OnSkillProfileChanged(provider);
+            return outcome;
         }
         finally
         {

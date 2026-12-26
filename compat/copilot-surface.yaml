@@ -130,7 +130,14 @@ items:
     usedIn: src/Deventry.Agents.Copilot/CopilotSkills.cs
     docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference
     test: CopilotSkillsTests
-    fallback: "Expect the flat array, not a marketplace catalog. Only registered marketplace IDs for install. Other operations take the installed name, rechecked against the confirmed name@marketplace and rejected on duplicate names. Never force, register a marketplace or retry a mutation. Closed stdin and a failure report leave policy and interactive refusals with the CLI. A live plugin loads in place and shows Up to date. The CLI can update a copy, but marketplace browse --json omits versions (1.0.129), so Settings shows Can't check for updates without an Update button."
+    fallback: "Expect the flat array, not a marketplace catalog. Only registered marketplace IDs for install. Other operations take the installed name, rechecked against the confirmed name@marketplace and rejected on duplicate names. Never force, register a marketplace or retry a mutation. Closed stdin and a failure report leave policy and interactive refusals with the CLI. A live plugin loads in place and shows Up to date. The CLI can update a copy, but marketplace browse --json omits versions (1.0.129), so Settings shows Can't check for updates, with an Update button. plugin update fetches the marketplace itself and fails when it can't (1.0.129)."
+  - id: "copilot plugin update <name>: already up to date, updated successfully"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkills.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference
+    test: CopilotSkillsTests
+    fallback: "The sentence on standard output, in 1.0.129. The version can't stand in for it: new contents can keep the old one, and a plugin may have none. Any other text: Settings says only that Copilot finished updating the plugin, and goes on offering Update."
   - id: "copilot plugin list --json: rootPath; skill and plugin list --json: managed, source labels"
     kind: field
     status: undocumented

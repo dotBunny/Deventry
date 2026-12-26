@@ -1162,14 +1162,14 @@ items:
     usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
     docs: https://code.claude.com/docs/en/plugins/cli-reference
     test: ClaudeSkillsTests
-    fallback: "Only on View skills and plugins, for each marketplace of an eligible installed user plugin. Require exit 0 and a final JSON line with command marketplace-update, outcome ok and a matching marketplace if present; otherwise that marketplace's plugins say Can't check for updates without an Update button. plugin update compares against the CLI's copy of the catalog, so a stale copy can report up_to_date."
+    fallback: "On View skills and plugins, for each marketplace of an eligible installed user plugin, and before a confirmed plugin update, for its marketplace. Require exit 0 and a final JSON line with command marketplace-update, outcome ok and a matching marketplace if present; otherwise the check leaves that marketplace's plugins at Can't check for updates, and the update stops and says why. plugin update compares against the CLI's copy of the catalog, so a stale copy reports up_to_date with a newer version out (checked with 2.1.356)."
   - id: "marketplace catalog: <installLocation>/.claude-plugin/marketplace.json name, plugins[].{name,source,version}, metadata.pluginRoot; <plugin>/.claude-plugin/plugin.json name, version"
     kind: file
     status: documented
     usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
     docs: https://code.claude.com/docs/en/plugins/marketplace-reference
     test: ClaudeSkillsTests
-    fallback: "Require matching marketplace and plugin names. Use the plugin's manifest version first, then its entry's version. A relative source resolves from the catalog's folder, ./ from its root, a bare name under metadata.pluginRoot; .. or a path outside it, a source object (fetched from its own repository) or an unreadable manifest is unknown, never a guess. Bounded reads that never follow links. Only a confirmed newer version gets an Update button."
+    fallback: "Require matching marketplace and plugin names. Use the plugin's manifest version first, then its entry's version. A relative source resolves from the catalog's folder, ./ from its root, a bare name under metadata.pluginRoot; .. or a path outside it, a source object (fetched from its own repository) or an unreadable manifest is unknown, never a guess. Bounded reads that never follow links. An unknown version still gets an Update button, never Update available."
   - id: "plugin install"
     kind: command
     status: documented
@@ -1183,6 +1183,13 @@ items:
     usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
     docs: https://code.claude.com/docs/en/plugins/cli-reference
     test: ClaudeSkillsTests
+  - id: "plugin update --json: updateOutcome (updated, up_to_date)"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    fallback: "Seen in 2.1.356. Missing or anything else: Settings says only that Claude Code finished updating the plugin, and goes on offering Update."
   - id: "plugin enable"
     kind: command
     status: documented

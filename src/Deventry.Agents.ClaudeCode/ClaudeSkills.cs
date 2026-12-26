@@ -195,7 +195,7 @@ internal sealed class ClaudeSkills(AgentContext context, ClaudeCodeRuntime runti
         return result;
     }
 
-    public async Task ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
+    public async Task<SkillOutcome> ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (action.Local || query.AlternateAccount || !IsMarketplace(action.Target))
@@ -226,6 +226,11 @@ internal sealed class ClaudeSkills(AgentContext context, ClaudeCodeRuntime runti
         {
             throw new InvalidOperationException("Claude Code no longer lists this action for a unique user plugin. Refresh the list.");
         }
+        if (action.Operation == SkillOperation.UpdatePlugin)
+        {
+            // It compares with its own copy of the catalog, and calls a plugin current when that copy is old.
+            await RefreshMarketplaceAsync(query, action.Target.Split('@')[1], cancellationToken).ConfigureAwait(false);
+        }
 
         var arguments = new List<string> { "plugin", command, action.Target, "--scope", "user", "--json" };
         if (action.Operation == SkillOperation.RemovePlugin)
@@ -239,6 +244,23 @@ internal sealed class ClaudeSkills(AgentContext context, ClaudeCodeRuntime runti
             || result.GetString("scope") is not (null or "user") || result.GetString("pluginId") is { } id && id != action.Target)
         {
             throw new InvalidOperationException($"Claude Code didn't confirm plugin {command} for this user.");
+        }
+        return action.Operation != SkillOperation.UpdatePlugin ? SkillOutcome.Done : result.GetString("updateOutcome") switch
+        {
+            "up_to_date" => SkillOutcome.UpToDate,
+            "updated" => SkillOutcome.Updated,
+            _ => SkillOutcome.Done,
+        };
+    }
+
+    private async Task RefreshMarketplaceAsync(SkillQuery query, string market, CancellationToken cancellationToken)
+    {
+        var output = (await RunAsync(query, ["plugin", "marketplace", "update", market, "--json"], cancellationToken).ConfigureAwait(false)).TrimEnd();
+        if (JsonTree.ParseObject(output[(output.LastIndexOf('\n') + 1)..]) is not { } result
+            || result.GetString("command") != "marketplace-update" || result.GetString("outcome") != "ok"
+            || result["marketplace"] is not null && result.GetString("marketplace") != market)
+        {
+            throw new InvalidOperationException($"Claude Code didn't confirm refreshing the marketplace {market}.");
         }
     }
 
@@ -267,13 +289,8 @@ internal sealed class ClaudeSkills(AgentContext context, ClaudeCodeRuntime runti
         {
             try
             {
-                var output = (await RunAsync(query, ["plugin", "marketplace", "update", market, "--json"], cancellationToken).ConfigureAwait(false)).TrimEnd();
-                if (JsonTree.ParseObject(output[(output.LastIndexOf('\n') + 1)..]) is { } result
-                    && result.GetString("command") == "marketplace-update" && result.GetString("outcome") == "ok"
-                    && (result["marketplace"] is null || result.GetString("marketplace") == market))
-                {
-                    refreshed.Add(market);
-                }
+                await RefreshMarketplaceAsync(query, market, cancellationToken).ConfigureAwait(false);
+                refreshed.Add(market);
             }
             catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or Win32Exception
                 or TimeoutException or JsonException)

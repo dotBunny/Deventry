@@ -117,7 +117,7 @@ internal sealed class CopilotSkills(AgentContext context, Func<string?> home) : 
         return null;
     }
 
-    public async Task ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
+    public async Task<SkillOutcome> ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (action.Local || query.AlternateAccount || !SkillCli.IsSeparateProfile(context, query, Profile))
@@ -142,7 +142,7 @@ internal sealed class CopilotSkills(AgentContext context, Func<string?> home) : 
                 throw new InvalidOperationException($"Copilot already lists a plugin named {name}.");
             }
             await RunAsync(query, ["plugin", "install", action.Target], cancellationToken).ConfigureAwait(false);
-            return;
+            return SkillOutcome.Done;
         }
 
         // The CLI takes a name for these operations. Recheck the confirmed identity, scope, state and uniqueness.
@@ -163,7 +163,12 @@ internal sealed class CopilotSkills(AgentContext context, Func<string?> home) : 
             _ => throw new NotSupportedException(),
         };
         var target = skill ? action.Target : action.Target.Split('@')[0];
-        await RunAsync(query, [skill ? "skill" : "plugin", verb, target], cancellationToken).ConfigureAwait(false);
+        var output = await RunAsync(query, [skill ? "skill" : "plugin", verb, target], cancellationToken).ConfigureAwait(false);
+        // An update fetches the marketplace itself. What it did is only in its sentence: it can install new contents under the same
+        // version, so the version can't tell, and a plugin needn't have one.
+        return action.Operation != SkillOperation.UpdatePlugin ? SkillOutcome.Done
+            : output.Contains("already up to date", StringComparison.OrdinalIgnoreCase) ? SkillOutcome.UpToDate
+            : output.Contains("updated successfully", StringComparison.OrdinalIgnoreCase) ? SkillOutcome.Updated : SkillOutcome.Done;
     }
 
     private Task<string> RunAsync(SkillQuery query, IReadOnlyList<string> arguments, CancellationToken cancellationToken)

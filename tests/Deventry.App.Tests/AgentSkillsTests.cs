@@ -157,7 +157,7 @@ public sealed class AgentSkillsTests
     }
 
     [Fact]
-    public async Task Only_opening_the_list_checks_for_plugin_updates_and_only_a_newer_version_offers_update()
+    public async Task Only_opening_the_list_checks_for_plugin_updates_and_a_current_plugin_is_not_offered_one()
     {
         await using var h = new TabTestHarness(updater: new FakeClaudeUpdater(new Version(2, 1, 350)));
         using var context = new SettingsContext(h.Services);
@@ -194,7 +194,7 @@ public sealed class AgentSkillsTests
         Assert.Equal(("Up to date", false), (Row("lint@tools").Update, Row("lint@tools").UpdateAvailable));
         Assert.Equal(["Disable", "Uninstall"], Labels(Row("lint@tools")));
         Assert.Equal(("Can't check for updates", false), (Row("remote@tools").Update, Row("remote@tools").UpdateAvailable));
-        Assert.Equal(["Disable", "Uninstall"], Labels(Row("remote@tools")));
+        Assert.Equal(["Disable", "Update", "Uninstall"], Labels(Row("remote@tools")));
         Assert.Equal(["Disable", "Uninstall"], Labels(Row("studio@local")));
         Assert.Equal(1, provider.Checks);
 
@@ -205,8 +205,11 @@ public sealed class AgentSkillsTests
 
         provider.Plugins = [Plugin("format@tools", "1.1"), .. provider.Plugins.Skip(1)];
         Row("format@tools").Actions[1].Command.Execute(null);
+        Assert.DoesNotContain("can't tell", vm.Confirmation.Value!.Text, StringComparison.Ordinal);
+        provider.Outcome = SkillOutcome.Updated;
         await InlineDispatcher.RunAsync(() => vm.Confirmation.ConfirmCommand.ExecuteAsync(null));
         Assert.Equal(new SkillAction(SkillOperation.UpdatePlugin, "format@tools"), Assert.Single(provider.Writes));
+        Assert.Equal("Updated format@tools to 1.1.", vm.Result);
         Assert.Equal("Up to date", Row("format@tools").Update);
         Assert.Equal(["Disable", "Uninstall"], Labels(Row("format@tools")));
         Assert.Equal(1, provider.Checks);
@@ -257,14 +260,77 @@ public sealed class AgentSkillsTests
         var row = Assert.Single(vm.Plugins);
         Assert.Equal(expected, row.Update);
         Assert.Equal(expected.StartsWith("Update available", StringComparison.Ordinal), row.UpdateAvailable);
-        Assert.Equal(row.UpdateAvailable, row.Actions.Any(a => a.Label == "Update"));
+        Assert.Equal(expected != "Up to date", row.Actions.Any(a => a.Label == "Update"));
+        vm.Hide();
+    }
+
+    [Theory]
+    [InlineData(SkillOutcome.UpToDate, "1.0", "1.0", "pack@tools is already up to date.", "Up to date")]
+    [InlineData(SkillOutcome.Updated, "1.0", "1.1", "Updated pack@tools to 1.1.", "Up to date")]
+    [InlineData(SkillOutcome.Updated, "1.0", "1.0", "Updated pack@tools to 1.0.", "Up to date")]
+    [InlineData(SkillOutcome.Updated, null, null, "Updated pack@tools.", "Up to date")]
+    [InlineData(SkillOutcome.Done, "1.0", "1.0", "Claude Code finished updating pack@tools.", "Can't check for updates")]
+    public async Task An_update_nobody_could_check_says_what_the_agent_did(SkillOutcome outcome, string? before, string? after, string says, string status)
+    {
+        await using var h = new TabTestHarness(updater: new FakeClaudeUpdater(new Version(2, 1, 350)));
+        using var context = new SettingsContext(h.Services);
+        PluginEntry Plugin(string? version) => new("pack@tools", "Installed", true, version, [new(SkillOperation.UpdatePlugin, "pack@tools")]);
+        var provider = new Provider { Plugins = [Plugin(before)], Outcome = outcome };
+        var vm = new AgentSkillsViewModel(context, h.Services.Agents.ClaudeCode(), provider);
+        await InlineDispatcher.RunAsync(vm.OpenAsync);
+
+        Assert.Single(Assert.Single(vm.Plugins).Actions).Command.Execute(null);
+        Assert.Contains("can't tell whether there's a newer version", vm.Confirmation.Value!.Text, StringComparison.Ordinal);
+        Assert.Empty(provider.Writes);
+        provider.Plugins = [Plugin(after)];
+        await InlineDispatcher.RunAsync(() => vm.Confirmation.ConfirmCommand.ExecuteAsync(null));
+
+        Assert.Equal(new SkillAction(SkillOperation.UpdatePlugin, "pack@tools"), Assert.Single(provider.Writes));
+        Assert.Equal(says, vm.Result);
+        Assert.Null(vm.Error);
+        var row = Assert.Single(vm.Plugins);
+        Assert.Equal(status, row.Update);
+        Assert.Equal(outcome == SkillOutcome.Done, row.Actions.Any(a => a.Label == "Update"));
+
+        // Read again, the version it was current at still is. One changed since isn't known to be.
+        await InlineDispatcher.RunAsync(vm.RefreshAsync);
+        Assert.Null(vm.Result);
+        Assert.Equal(status, Assert.Single(vm.Plugins).Update);
+        provider.Plugins = [Plugin("0.9")];
+        await InlineDispatcher.RunAsync(vm.RefreshAsync);
+        Assert.Equal("Can't check for updates", Assert.Single(vm.Plugins).Update);
+        provider.Plugins = [Plugin(after)];
+        InlineDispatcher.Run(vm.Hide);
+        await InlineDispatcher.RunAsync(vm.OpenAsync);
+        Assert.Equal("Can't check for updates", Assert.Single(vm.Plugins).Update);
+        vm.Hide();
+    }
+
+    [Fact]
+    public async Task An_update_that_failed_says_why_and_can_be_tried_again()
+    {
+        await using var h = new TabTestHarness(updater: new FakeClaudeUpdater(new Version(2, 1, 350)));
+        using var context = new SettingsContext(h.Services);
+        var provider = new Provider
+        {
+            Plugins = [new("pack@tools", "Installed", true, "1.0", [new(SkillOperation.UpdatePlugin, "pack@tools")])],
+            Write = Task.FromException(new InvalidOperationException("The marketplace couldn't be reached.")),
+        };
+        var vm = new AgentSkillsViewModel(context, h.Services.Agents.ClaudeCode(), provider);
+        await InlineDispatcher.RunAsync(vm.OpenAsync);
+        Assert.Single(Assert.Single(vm.Plugins).Actions).Command.Execute(null);
+        await InlineDispatcher.RunAsync(() => vm.Confirmation.ConfirmCommand.ExecuteAsync(null));
+        Assert.Contains("The marketplace couldn't be reached.", vm.Error, StringComparison.Ordinal);
+        Assert.Null(vm.Result);
+        Assert.Equal("Can't check for updates", Assert.Single(vm.Plugins).Update);
+        Assert.Equal("Update", Assert.Single(Assert.Single(vm.Plugins).Actions).Label);
         vm.Hide();
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task An_unsupported_or_failed_check_never_offers_update(bool supportsCheck)
+    public async Task An_unsupported_or_failed_check_still_offers_update(bool supportsCheck)
     {
         await using var h = new TabTestHarness(updater: new FakeClaudeUpdater(new Version(2, 1, 350)));
         using var context = new SettingsContext(h.Services);
@@ -282,7 +348,7 @@ public sealed class AgentSkillsTests
         var row = Assert.Single(vm.Plugins);
         Assert.Equal("Can't check for updates", row.Update);
         Assert.False(row.UpdateAvailable);
-        Assert.Empty(row.Actions);
+        Assert.Equal("Update", Assert.Single(row.Actions).Label);
         Assert.Equal(supportsCheck ? 1 : 0, provider.Checks);
         vm.Hide();
     }
@@ -528,10 +594,13 @@ public sealed class AgentSkillsTests
             return Latest;
         }
 
-        public Task ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
+        public SkillOutcome Outcome { get; set; }
+
+        public async Task<SkillOutcome> ApplyAsync(SkillQuery query, SkillAction action, CancellationToken cancellationToken)
         {
             Writes.Add(action);
-            return Write;
+            await Write;
+            return Outcome;
         }
     }
 }
