@@ -33,7 +33,7 @@ public sealed class CodexThreadMissingException(string threadId, CodexRequestExc
 /// notifications and requests, turns them into the same <see cref="SessionEvent"/>s a Claude Code session reports, with
 /// each call's <see cref="ToolCall"/> from Codex's items, and answers Codex's approvals.
 /// </summary>
-public sealed class CodexSession : IAgentSession, IGatesToolCalls, IHostsClientTools, IReplaysConversation
+public sealed partial class CodexSession : IAgentSession, IGatesToolCalls, IHostsClientTools, IReplaysConversation, IHasSkills
 {
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
 
@@ -115,6 +115,19 @@ public sealed class CodexSession : IAgentSession, IGatesToolCalls, IHostsClientT
 
     public Task Completion => _readLoop;
 
+    private async Task<string?> InitializeAsync(string clientVersion, CancellationToken cancellationToken)
+    {
+        var initialize = await RequestAsync("initialize", new JsonObject
+        {
+            ["clientInfo"] = new JsonObject { ["name"] = "deventry", ["title"] = "Deventry", ["version"] = clientVersion },
+            // Plan mode, questions, Deventry's own tools and Codex's message queue are behind it.
+            ["capabilities"] = new JsonObject { ["experimentalApi"] = true },
+        }, StartTimeout, cancellationToken).ConfigureAwait(false);
+        Version = VersionFrom(initialize.GetString("userAgent"));
+        await _rpc.NotifyAsync("initialized", null, cancellationToken).ConfigureAwait(false);
+        return initialize.GetString("codexHome");
+    }
+
     /// <summary>
     /// Says who Deventry is, reads the models and the account, and starts or resumes the thread (DESIGN.md §18, "Codex, a
     /// second agent"). The session is idle once it has.
@@ -122,14 +135,7 @@ public sealed class CodexSession : IAgentSession, IGatesToolCalls, IHostsClientT
     public async Task StartAsync(CodexStartOptions options, CancellationToken cancellationToken = default)
     {
         _mode = CodexModes.Normalize(options.Mode);
-        var initialize = await RequestAsync("initialize", new JsonObject
-        {
-            ["clientInfo"] = new JsonObject { ["name"] = "deventry", ["title"] = "Deventry", ["version"] = options.ClientVersion },
-            // Plan mode, questions, Deventry's own tools and Codex's message queue are behind it.
-            ["capabilities"] = new JsonObject { ["experimentalApi"] = true },
-        }, StartTimeout, cancellationToken).ConfigureAwait(false);
-        Version = VersionFrom(initialize.GetString("userAgent"));
-        await _rpc.NotifyAsync("initialized", null, cancellationToken).ConfigureAwait(false);
+        await InitializeAsync(options.ClientVersion, cancellationToken).ConfigureAwait(false);
         if (options.RequireWindowsSandbox)
         {
             JsonObject? readiness;
@@ -153,6 +159,10 @@ public sealed class CodexSession : IAgentSession, IGatesToolCalls, IHostsClientT
             }
         }
 
+        if (!options.Ephemeral && options.SkillFolders.Count > 0)
+        {
+            await AttachSkillFoldersAsync(options.SkillFolders, cancellationToken).ConfigureAwait(false);
+        }
         var models = await TryRequestAsync("model/list", [], cancellationToken).ConfigureAwait(false);
         var account = await TryRequestAsync("account/read", new JsonObject { ["refreshToken"] = false }, cancellationToken).ConfigureAwait(false);
 
@@ -211,6 +221,7 @@ public sealed class CodexSession : IAgentSession, IGatesToolCalls, IHostsClientT
             started = await RequestAsync("thread/start", thread, StartTimeout, cancellationToken).ConfigureAwait(false);
         }
         SessionId = started.GetObject("thread")?.GetString("id") ?? options.Resume;
+        _skillFolder = started.GetString("cwd") ?? started.GetObject("thread")?.GetString("cwd") ?? options.WorkingDirectory;
         ThreadPath = started.GetObject("thread")?.GetString("path");
         Model = started.GetString("model") ?? options.Model;
         Effort = started.GetString("reasoningEffort");
@@ -605,6 +616,9 @@ public sealed class CodexSession : IAgentSession, IGatesToolCalls, IHostsClientT
         // Only this thread's events, and its subagents' (DESIGN.md §18, "Subagents").
         switch (method)
         {
+            case "skills/changed":
+                SkillsChanged?.Invoke();
+                break;
             case "turn/started":
                 if (IsOwnThread(parameters))
                 {

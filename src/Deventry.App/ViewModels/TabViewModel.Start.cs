@@ -102,6 +102,7 @@ public partial class TabViewModel
                 ProtocolLogPath = _services.ProtocolLogPath(FolderName),
                 // The user's own, from the agent's Settings page, for this tab's program alone (DESIGN.md §14).
                 ExtraArguments = CommandLineArguments.Split(settings.ExtraArguments),
+                Skills = _services.Demo is null ? settings.Skills : new(),
             }, start);
             // The notes every agent's session gets (the project's, the Perforce workspace's and the subagents'), and the
             // gates and client tools every tab's launch has.
@@ -120,6 +121,7 @@ public partial class TabViewModel
                 throw new InvalidOperationException($"{Agent.Name} couldn't resume the same conversation with the selected model and {Agent.Modes.Label(keepMode)} mode.");
             }
             _session = session;
+            Skills.Attach(session, launch.Skills);
             _appliedState = SessionState.Starting;
             _sentSinceStart = false;
             // A local server's list is its model under Claude's aliases, not the agent's models.

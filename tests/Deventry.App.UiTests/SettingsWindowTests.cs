@@ -26,6 +26,42 @@ namespace Deventry.App.UiTests;
 public class SettingsWindowTests
 {
     [AvaloniaFact]
+    public async Task Skills_navigation_shows_the_shared_section_and_only_supported_attachment_choices()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        using var settings = new SettingsViewModel(h.Services, null);
+        var window = new SettingsWindow { DataContext = settings, Width = 900, Height = 700 };
+        window.Show();
+        foreach (var page in settings.AgentPages)
+        {
+            settings.Open(new SettingsOpening(page.Agent.Name, Key: "skills"));
+            UiText.Settle(window);
+            var section = window.GetVisualDescendants().OfType<SettingsSection>().Single(s => s.IsEffectivelyVisible && s.Key == "skills");
+            bool Shows(string text) => section.GetVisualDescendants().OfType<Button>().Any(b => b.IsEffectivelyVisible && Equals(b.Content, text));
+            Assert.True(Shows("View skills and plugins"));
+            var vm = page.Skills!;
+            await vm.OpenCommand.ExecuteAsync(null);
+            UiText.Settle(window);
+            Assert.False(Shows("View skills and plugins"));
+            Assert.Equal(vm.CanAttachFolder, Shows("Attach skills folder…"));
+            Assert.Equal(vm.CanAttachPlugin, Shows("Attach plugin…"));
+            Assert.False(Shows("Install…"));
+            Assert.NotNull(vm.Error);
+            var hide = section.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && Equals(b.Content, "Hide skills and plugins"));
+            hide.Command!.Execute(null);
+            UiText.Settle(window);
+            Assert.True(Shows("View skills and plugins"));
+            Assert.False(Shows("Refresh"));
+            Assert.False(hide.IsEffectivelyVisible);
+            await vm.OpenCommand.ExecuteAsync(null);
+            UiText.Settle(window);
+            Assert.True(Shows("Refresh"));
+            Assert.True(hide.IsEffectivelyVisible);
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Check_now_only_shows_Update_now_for_a_confirmed_newer_version()
     {
         var updater = new FakeClaudeUpdater(new Version(2, 1, 350));

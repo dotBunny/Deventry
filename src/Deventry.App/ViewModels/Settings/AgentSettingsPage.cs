@@ -12,9 +12,10 @@ namespace Deventry.App.ViewModels.Settings;
 /// <item><see cref="InstalledSection"/> (<c>installed</c>): its version and updates, checking for them, and its path;</item>
 /// <item>its accounts (<c>accounts</c>), with <b>Default</b> first, and <c>addAccount</c> for an agent with others;</item>
 /// <item><see cref="NewTabsSection"/> (<c>newTabs</c>): the model, effort and mode a new tab starts with;</item>
-/// <item><see cref="SessionsSection"/> (<c>sessions</c>): how its sessions start, ending with its extra arguments.</item>
+/// <item><see cref="SessionsSection"/> (<c>sessions</c>): how its sessions start, ending with its extra arguments;</item>
+/// <item><see cref="SkillsSection"/> (<c>skills</c>): local sources and the agent's native inventory, where supported.</item>
 /// </list>
-/// The shared views draw the first, third and last parts (<c>Views/Settings/Agents/</c>), and the <b>Default</b> row of an
+/// The shared views draw the installed, new tabs, extra arguments and skills controls (<c>Views/Settings/Agents/</c>), and the <b>Default</b> row of an
 /// agent that signs in by itself (<see cref="IAgentSignIn"/>). Dispose it with the window.
 /// </summary>
 public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
@@ -52,7 +53,11 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
     /// <summary>An example of the program's own options, for the extra arguments' placeholder.</summary>
     public abstract string ExtraArgumentsExample { get; }
 
-    public virtual void Dispose() => Runtime.Changed -= OnRuntimeChanged;
+    public virtual void Dispose()
+    {
+        Runtime.Changed -= OnRuntimeChanged;
+        Skills?.Hide();
+    }
 
     /// <summary>The agent was found, found again or lost, or listed its models: what the page says of it follows.</summary>
     protected virtual void OnRuntimeChanged()
@@ -60,6 +65,7 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
         OnPropertyChanged(nameof(InstalledText));
         OnPropertyChanged(nameof(IsFound));
         OnPropertyChanged(nameof(FoundAtText));
+        Skills?.ContextChanged();
         ReadModelsAgain();
     }
 
@@ -322,5 +328,27 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
     {
         get => AgentSettings.ExtraArguments;
         set => Set(value, v => AgentSettings.ExtraArguments = v ?? "");
+    }
+
+    public AgentSkillsViewModel? Skills { get; private set; }
+    public string SkillsKey => $"agents.{Kind}.skills";
+
+    protected void SkillsSection()
+    {
+        if (Runtime.Skills is not { } provider)
+        {
+            return;
+        }
+        Skills = new AgentSkillsViewModel(Context, Runtime, provider);
+        Section("skills", "Skills & plugins",
+        [
+            Setting(SkillsKey, "Local sources", () => AgentSettings.Skills.IsEmpty, () =>
+            {
+                AgentSettings.Skills = new();
+                Skills.ContextChanged();
+            },
+                "Attach local folders for future tabs on this computer. Project skills are read-only.",
+                keywords: ["attach", "marketplace", "install", "reload", "project skills", "disable"]),
+        ], confirm: "Detach local sources and clear Deventry's skill choices? Files and shared settings won't change.");
     }
 }

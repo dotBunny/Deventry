@@ -12,14 +12,18 @@ Deventry doesn't replace Claude Code and doesn't call Claude's API itself. Each 
 
 ## Your configuration loads as in a terminal
 
-A tab runs Claude Code in its streaming mode, which takes its messages as data. Deventry doesn't turn off any of your setup, so these load as they do in a terminal:
+A tab runs Claude Code in its streaming mode, which takes its messages as data. By default these load as they do in a terminal:
 
 - your [`CLAUDE.md` files](https://code.claude.com/docs/en/memory) and [settings](https://code.claude.com/docs/en/settings);
 - your [hooks](https://code.claude.com/docs/en/hooks) and [MCP servers](https://code.claude.com/docs/en/mcp);
 - your [skills](https://code.claude.com/docs/en/skills) and [plugins](https://code.claude.com/docs/en/plugins);
 - Claude Code's environment variables, which pass through to `claude`, `CLAUDE_CONFIG_DIR` among them.
 
-Deventry keeps its own settings in its own folder, separate from Claude Code's, and doesn't try to manage Claude Code's. See [Where Deventry keeps things](../privacy/where-deventry-keeps-things.md).
+Deventry keeps its own settings in its own folder, separate from Claude Code's. See [Where Deventry keeps things](../privacy/where-deventry-keeps-things.md).
+
+{% include unreleased.html %}
+
+In [Skills and plugins](../tabs/skills-and-plugins.md), you can attach a local plugin or hide a skill just for Deventry. Changes to Claude Code's installed plugins affect other clients too and ask first.
 
 ## Where a tab differs from a terminal
 

@@ -26,7 +26,7 @@ public class ToolWindowsTests
         await h.OpenTabAsync();
         var dock = h.Shell.ToolWindows;
 
-        Assert.Equal(["Changed files", "Agents"], Icons(dock.Top));
+        Assert.Equal(["Changed files", "Agents", "Skills"], Icons(dock.Top));
         // Games is there while games are on, game or no game (issue #96).
         Assert.Equal(["Scratch pad", "Games"], Icons(dock.Split));
         Assert.Empty(Icons(dock.Bottom));
@@ -148,15 +148,15 @@ public class ToolWindowsTests
 
         // Over the divider, to the top of the strip.
         InlineDispatcher.Run(() => dock.MoveTo(pad, ToolGroup.Top, 0));
-        Assert.Equal(["Scratch pad", "Changed files", "Agents"], Icons(dock.Top));
+        Assert.Equal(["Scratch pad", "Changed files", "Agents", "Skills"], Icons(dock.Top));
         Assert.Empty(Icons(dock.Split));
         Assert.False(dock.HasDivider);
 
         // Along its group, past the last; and dropped at its own place, it stays.
+        InlineDispatcher.Run(() => dock.MoveTo(files, ToolGroup.Top, 4));
+        Assert.Equal(["Scratch pad", "Agents", "Skills", "Changed files"], Icons(dock.Top));
         InlineDispatcher.Run(() => dock.MoveTo(files, ToolGroup.Top, 3));
-        Assert.Equal(["Scratch pad", "Agents", "Changed files"], Icons(dock.Top));
-        InlineDispatcher.Run(() => dock.MoveTo(files, ToolGroup.Top, 2));
-        Assert.Equal(["Scratch pad", "Agents", "Changed files"], Icons(dock.Top));
+        Assert.Equal(["Scratch pad", "Agents", "Skills", "Changed files"], Icons(dock.Top));
     }
 
     [Fact]

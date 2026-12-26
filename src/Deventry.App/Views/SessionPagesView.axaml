@@ -458,10 +458,27 @@
         </StackPanel>
       </ScrollViewer>
 
-      <!-- The project's scratch pad (DESIGN.md §18, "Scratch pad"), once the tab has used it -->
+      <DockPanel x:Name="SkillsPage" IsVisible="False" Margin="12,0,12,8">
+        <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+          <WrapPanel ItemSpacing="6" LineSpacing="4">
+            <Button Classes="flat" Content="Refresh" Command="{Binding Skills.RefreshCommand}" />
+            <Button Content="Reload" Command="{Binding Skills.ReloadCommand}" IsVisible="{Binding Skills.OffersReload}"
+                    ToolTip.Tip="Reload skills while this session is idle" />
+            <Button Classes="flat" Content="Manage in Settings" Command="{Binding Skills.ManageCommand}" />
+          </WrapPanel>
+          <TextBlock Classes="small muted" Text="Changes pending for the next launch." IsVisible="{Binding Skills.HasPendingChanges}" TextWrapping="Wrap" />
+          <TextBlock Classes="small muted" Text="{Binding Skills.Notice}" TextWrapping="Wrap" IsVisible="{Binding Skills.Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="small error" Text="{Binding Skills.Error}" TextWrapping="Wrap" IsVisible="{Binding Skills.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <Panel IsVisible="{Binding Skills.HasResult}">
+          <views:SkillListView DataContext="{Binding Skills.List}" />
+        </Panel>
+      </DockPanel>
+
       <!-- The tab's tokens, now and next (DESIGN.md §18, "The Tokens tool window") -->
       <views:TokensView x:Name="TokensPage" IsVisible="False" DataContext="{Binding Tokens}" />
 
+      <!-- The project's scratch pad (DESIGN.md §18, "Scratch pad"), once the tab has used it -->
       <Panel x:Name="ScratchPadPage" IsVisible="False">
         <views:ScratchPadView DataContext="{Binding ShownScratchPad}" />
       </Panel>

@@ -102,6 +102,9 @@ public sealed record ClaudeLaunchOptions
     /// </summary>
     public string? Settings { get; init; }
 
+    /// <summary>Trusted local plugins for this process, not folders granted workspace access.</summary>
+    public IReadOnlyList<string> PluginDirectories { get; init; } = [];
+
     /// <summary>
     /// The host shows MCP servers' requests for input, from the start (<see cref="ClaudeSession.ShowsElicitations"/>).
     /// Not a command-line argument.
@@ -169,6 +172,10 @@ public static class ClaudeArguments
         AddOption(args, "--fallback-model", options.FallbackModel);
         AddOption(args, "--setting-sources", options.SettingSources);
         AddOption(args, "--settings", options.Settings);
+        foreach (var directory in options.PluginDirectories)
+        {
+            AddOption(args, "--plugin-dir", directory);
+        }
         AddOption(args, "--worktree", options.Worktree);
         foreach (var directory in options.AddDirectories)
         {

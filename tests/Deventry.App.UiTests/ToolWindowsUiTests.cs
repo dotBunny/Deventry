@@ -28,6 +28,120 @@ public class ToolWindowsUiTests
     private static Control ShownWindow(Window window) => window.GetVisualDescendants().OfType<ToolWindowView>().First(v => v.IsEffectivelyVisible);
 
     [AvaloniaFact]
+    public async Task Skills_shows_the_session_report_without_management_actions()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        await h.OpenTabAsync();
+        var window = UiText.Show(new ShellView { DataContext = h.Shell });
+        h.ShowToolWindow(ToolWindowKinds.Skills);
+        UiText.Settle(window);
+        var panel = ShownWindow(window);
+        bool Text(string text) => panel.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == text);
+        Assert.True(Text("Not reported yet. Claude Code reports skills when a turn starts."));
+        Assert.False(Text("No skills reported."));
+        h.Transport.Emit("""{"type":"system","subtype":"init","session_id":"test","skills":[]}""");
+        await UiText.SettleUntilAsync(window, () => Text("No skills reported."), "the empty report");
+        h.Transport.Emit("""{"type":"system","subtype":"init","session_id":"test","skills":["playtest"]}""");
+        await UiText.SettleUntilAsync(window, () => Text("playtest"), "the reported skill");
+        Assert.True(Text("Enabled"));
+        var buttons = panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content).ToArray();
+        Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Expand playtest");
+        Assert.Contains("Manage in Settings", buttons);
+        Assert.DoesNotContain("Reload", buttons);
+        Assert.DoesNotContain("Disable", buttons);
+        var filter = panel.GetVisualDescendants().OfType<TextBox>().Single(b => b.IsEffectivelyVisible && b.PlaceholderText == "Filter skills");
+        filter.Text = "other";
+        UiText.Settle(window);
+        Assert.True(Text("No matching skills."));
+        // The next turn reports again: the filter being typed keeps the keyboard.
+        filter.Focus();
+        h.Transport.Emit("""{"type":"system","subtype":"init","session_id":"test","skills":["playtest","another"]}""");
+        await UiText.SettleUntilAsync(window, () => Text("another"), "the new report");
+        Assert.True(filter.IsFocused);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Skills_expand_the_description_and_path_together_for_just_the_clicked_row()
+    {
+        var list = new SkillListViewModel();
+        var path = Path.Combine("skills", "build", "SKILL.md");
+        list.Show(new([new("build", "Build the project", "plugin", path, Plugin: "build@tools", Enabled: true), new("lint", "", "Personal", "lint.md")]));
+        var view = new SkillListView { DataContext = list };
+        var window = UiText.Show(view, 320, 350);
+        TextBlock? Shown(string text) => view.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(t => t.IsEffectivelyVisible && t.Text == text);
+        var toggle = view.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Expand build");
+        var arrow = toggle.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.IsEffectivelyVisible);
+        Assert.NotNull(arrow.Stroke);
+        const string source = "plugin · build@tools";
+        Assert.NotNull(Shown(source));
+        Assert.NotNull(Shown("Enabled"));
+        Assert.Null(Shown("Build the project"));
+        Assert.Null(Shown(path));
+
+        Click(window, Shown("build")!);
+        Assert.Equal("Collapse build", AutomationProperties.GetName(toggle));
+        Assert.False(arrow.IsEffectivelyVisible);
+        Assert.NotNull(Shown("Build the project"));
+        Assert.IsType<SelectableTextBlock>(Shown(path));
+        Assert.Null(Shown("lint.md"));
+        Click(window, toggle);
+        Assert.Null(Shown("Build the project"));
+        Assert.Null(Shown(path));
+        // The source line under the name is part of the header too.
+        Click(window, Shown(source)!);
+        Assert.NotNull(Shown("Build the project"));
+        Click(window, Shown(source)!);
+        Assert.Null(Shown("Build the project"));
+
+        list.Filter = "lint.md";
+        UiText.Settle(window);
+        Assert.Null(Shown("build"));
+        Assert.Null(Shown("lint.md"));
+        Click(window, Shown("lint")!);
+        Assert.IsType<SelectableTextBlock>(Shown("lint.md"));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void A_skills_header_has_room_around_its_text_and_lines_up_with_a_row_that_doesnt_fold()
+    {
+        var list = new SkillListViewModel();
+        list.Show(new([new("build", "Build the project", "plugin", "SKILL.md", Plugin: "build@tools", Enabled: true), new("lint", "", "Personal")]));
+        var view = new SkillListView { DataContext = list };
+        var window = UiText.Show(view, 320, 350);
+        Rect Box(Visual visual) => new(visual.TranslatePoint(default, view)!.Value, visual.Bounds.Size);
+        Rect Text(string text) => Box(view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible && t.Text == text));
+        var header = view.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Expand build");
+        var room = header.Padding;
+        Assert.True(room.Left >= 4 && room.Top >= 2 && room.Right >= 4 && room.Bottom >= 2, $"The header's padding is only {room}.");
+
+        var lit = Box(header);
+        var name = Text("build");
+        var status = Text("Enabled");
+        var source = Text("plugin · build@tools");
+        Assert.True(name.Top - lit.Top >= room.Top - 0.5, "The name touches the top of the header.");
+        Assert.True(name.Left - lit.Left >= room.Left, "The name touches the left of the header.");
+        Assert.True(lit.Right - status.Right >= room.Right - 0.5, "The state touches the right of the header.");
+        Assert.True(lit.Bottom - source.Bottom >= room.Bottom - 0.5, "The source line touches the bottom of the header.");
+        // The room is part of the header: lit under the pointer, and a click there unfolds the row.
+        var corner = header.TranslatePoint(new Point(room.Left / 2, room.Top / 2), window)!.Value;
+        window.MouseMove(corner);
+        UiText.Settle(window);
+        var presenter = header.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
+        Assert.NotEqual(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Background).Color);
+        window.MouseDown(corner, MouseButton.Left);
+        window.MouseUp(corner, MouseButton.Left);
+        UiText.Settle(window);
+        Assert.True(list.Rows.Single(r => r.Name == "build").IsExpanded);
+        // A row with nothing to fold has no header to click, but its text sits where a folding row's does.
+        Assert.DoesNotContain(view.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Expand lint");
+        Assert.Equal(name.Left, Text("lint").Left, 1);
+        Assert.Equal(source.Left, Text("Personal").Left, 1);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task The_strip_has_an_icon_for_each_window_and_a_click_shows_it_beside_the_conversation()
     {
         await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
@@ -36,14 +150,14 @@ public class ToolWindowsUiTests
         UiText.Settle(window);
         var strip = window.GetVisualDescendants().OfType<ToolStripView>().Single(s => s.IsEffectivelyVisible);
         var icons = strip.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("stripicon")).ToList();
-        Assert.Equal(["Changed files", "Agents", "Scratch pad", "Games"], icons.Select(AutomationProperties.GetName));
+        Assert.Equal(["Changed files", "Agents", "Skills", "Scratch pad", "Games"], icons.Select(AutomationProperties.GetName));
         // Their tips say what each holds now.
         Assert.Equal("Agents · Claude hasn't started any subagents in this tab.", ToolTip.GetTip(icons[1]));
         // Down the strip, the split group's under a line.
         var divider = strip.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Divider");
         Assert.True(divider.IsEffectivelyVisible);
         double Top(Visual v) => v.TranslatePoint(default, strip)!.Value.Y;
-        Assert.True(Top(icons[0]) < Top(icons[1]) && Top(icons[1]) < Top(divider) && Top(divider) < Top(icons[2]));
+        Assert.True(Top(icons[0]) < Top(icons[1]) && Top(icons[1]) < Top(icons[2]) && Top(icons[2]) < Top(divider) && Top(divider) < Top(icons[3]));
         Assert.Equal(ToolDockViewModel.StripWidth, strip.Bounds.Width);
         var right = window.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "RightSide");
         Assert.False(right.IsVisible);
@@ -132,7 +246,7 @@ public class ToolWindowsUiTests
 
         // Changed files and Scratch pad are taller than wide, Agents as wide as tall.
         var icons = window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("stripicon") && b.IsEffectivelyVisible).ToList();
-        Assert.Equal(["Changed files", "Agents", "Scratch pad", "Games"], icons.Select(AutomationProperties.GetName));
+        Assert.Equal(["Changed files", "Agents", "Skills", "Scratch pad", "Games"], icons.Select(AutomationProperties.GetName));
         foreach (var icon in icons)
         {
             var glyph = icon.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.Classes.Contains("stripglyph"));

@@ -20,6 +20,8 @@ public sealed record AgentContext
 
     public required AppPaths Paths { get; init; }
 
+    public SkillCatalogReads SkillCatalogs { get; } = new();
+
     /// <summary>The environment the agent's processes start from (DESIGN.md §13, "Login shell environment"); null: Deventry's own.</summary>
     public UserEnvironment? Environment { get; init; }
 
@@ -83,6 +85,9 @@ public interface IAgentRuntime
     /// folder of its own; null for one that resumes a transcript wherever it is.
     /// </summary>
     IAgentSessionStore? Store { get; }
+
+    /// <summary>Optional: the agent's own skill sources and plugin manager on this computer.</summary>
+    IAgentSkills? Skills => null;
 
     /// <summary>
     /// Optional: checking for and installing the updates of its program at <paramref name="program"/> (DESIGN.md §12), the

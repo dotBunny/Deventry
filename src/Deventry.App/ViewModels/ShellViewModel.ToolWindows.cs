@@ -69,6 +69,7 @@ public sealed partial class ShellViewModel
         var named = session is not null && (!ReferenceEquals(session, Selected) || IsSplit);
         ToolWindows.ShowSession(session, named, group?.Color);
         TellTabsWhatShows();
+        SkillFocusChanged?.Invoke();
     }
 
     /// <summary>The windows on screen changed, or the session they show did: each tab hears which show its data.</summary>

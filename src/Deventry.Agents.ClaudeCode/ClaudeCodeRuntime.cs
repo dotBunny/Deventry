@@ -24,6 +24,8 @@ public sealed class ClaudeCodeRuntime(AgentContext context) : IAgentRuntime, IAg
 
     public IAgentSignIn SignIn => this;
 
+    public IAgentSkills Skills => field ??= new ClaudeSkills(context, this);
+
     /// <summary>Its transcripts, through History's index once the App has one (<see cref="UseHistory"/>).</summary>
     public IAgentHistory History => _history;
 

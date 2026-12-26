@@ -26,6 +26,7 @@ public sealed partial class CopilotPage : AgentSettingsPage
         NewTabsSection("Mode", "What Copilot may do without asking. Each tab can change it.", ["agent", "plan", "autopilot", "approval"],
             modelKeywords: ["auto", "fusion"]);
         SessionsSection([]);
+        SkillsSection();
         Setup = new CopilotSetupViewModel(Services);
         _auth = Services.Agents.Copilot().Auth;
     }

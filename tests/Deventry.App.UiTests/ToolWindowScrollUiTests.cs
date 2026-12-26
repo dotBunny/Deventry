@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using Deventry.App.Controls;
 using Deventry.App.Services;
 using Deventry.App.Tests.Support;
+using Deventry.App.ViewModels;
 using Deventry.App.ViewModels.ToolWindows;
 using Deventry.App.Views;
 
@@ -23,6 +24,27 @@ namespace Deventry.App.UiTests;
 public class ToolWindowScrollUiTests
 {
     private static readonly string LongName = "very_long_" + string.Concat(Enumerable.Repeat("unbreakable_", 30));
+
+    [AvaloniaFact]
+    public void Skills_keep_the_status_and_expanded_details_clear_of_the_scroll_bar()
+    {
+        var list = new SkillListViewModel();
+        list.Show(new([new("playtest", LongName, "Project", Path.Combine(LongName, "SKILL.md"))]));
+        var view = new SkillListView { DataContext = list };
+        var window = UiText.Show(view, 300, 190);
+        list.Rows.Single().ToggleCommand.Execute(null);
+        UiText.Settle(window);
+
+        var viewer = view.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.TemplatedParent is null);
+        var bar = viewer.GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == Orientation.Vertical && b.IsEffectivelyVisible);
+        Assert.Equal(viewer.Viewport.Width, viewer.Extent.Width, 1);
+        var text = viewer.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();
+        Assert.Contains(text, t => t.Text == "Not confirmed");
+        Assert.Contains(text, t => t.Text == LongName && t.TextLayout.TextLines.Count > 1);
+        Assert.Contains(text, t => t is SelectableTextBlock && t.TextLayout.TextLines.Count > 1);
+        Assert.All(text, t => Assert.True(RightEdge(t, viewer) <= LeftEdge(bar, viewer), $"{t.Text} overlaps the scroll bar."));
+        window.Close();
+    }
 
     [AvaloniaFact]
     public void A_tree_rows_text_wraps_clear_of_the_scroll_bar()

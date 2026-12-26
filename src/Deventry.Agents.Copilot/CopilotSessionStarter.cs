@@ -49,6 +49,7 @@ public sealed class CopilotSessionStarter(
                 Mode = CopilotModes.Normalize(launch.Mode),
                 Effort = launch.Effort,
                 CopilotHome = home(),
+                Skills = launch.Skills,
                 ClientVersion = launch.ClientVersion,
             },
             EnvironmentOverrides = environment,

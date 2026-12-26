@@ -46,6 +46,10 @@ public interface ISettingsHost
 
     /// <summary>The page Settings showed when it last closed, which it opens at next.</summary>
     string? LastSettingsPage { get; set; }
+
+    TabViewModel? SkillTab { get; }
+    string? SkillFolder { get; }
+    event Action? SkillFocusChanged;
 }
 
 /// <summary>
@@ -73,7 +77,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     {
         _services = services;
         _host = host;
-        _context = new SettingsContext(services, host is null ? null : host.TabsWithOwn);
+        _context = new SettingsContext(services, host is null ? null : host.TabsWithOwn) { Host = host };
         General = new GeneralPage(_context);
         Appearance = new AppearancePage(_context);
         Conversation = new ConversationPage(_context);
@@ -294,6 +298,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     public SettingsPage? CurrentPage => Pages.FirstOrDefault(p => p.Title == SelectedCategory);
 
     partial void OnSelectedCategoryChanged(string value) => CurrentPage?.OnShown();
+
+    partial void OnSelectedCategoryChanging(string value) => (CurrentPage as AgentSettingsPage)?.Skills?.Hide();
 
     /// <summary>The sidebar's selection: the current page's entry. A heading isn't a choice, and leaves the page as it is.</summary>
     public SettingsNavEntry? SelectedNavEntry

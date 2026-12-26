@@ -16,6 +16,10 @@ public sealed partial class ShellViewModel : ISettingsHost
     /// <summary>The page Settings showed when it last closed, this run; it opens there next.</summary>
     public string? LastSettingsPage { get; set; }
 
+    TabViewModel? ISettingsHost.SkillTab => ToolWindows.Session;
+    string? ISettingsHost.SkillFolder => ToolWindows.Session?.Folder ?? Selected?.GroupFolder;
+    public event Action? SkillFocusChanged;
+
     // ---- A project's settings, in their own window (DESIGN.md §14, "The project's settings") ---------------------------
 
     /// <summary>Set by the view: opens a folder's project settings where the opening says, or brings its window forward.</summary>

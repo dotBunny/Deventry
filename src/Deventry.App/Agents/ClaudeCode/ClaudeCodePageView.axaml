@@ -258,6 +258,7 @@
       </c:SettingRow>
       <pages:AgentExtraArgumentsRow />
     </c:SettingsSection>
+    <pages:AgentSkillsSection />
 
     <!-- The Claude app, Remote Control (DESIGN.md §18): each tab has its own switch; this is what new tabs start with -->
     <c:SettingsSection x:Name="RemoteControlSettings" Key="claudeApp">

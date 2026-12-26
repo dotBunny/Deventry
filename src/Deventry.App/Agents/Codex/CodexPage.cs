@@ -27,6 +27,7 @@ public sealed partial class CodexPage : AgentSettingsPage
         NewTabsSection("Mode", "What Codex may do without asking. Each tab can change it.", ["sandbox", "approval", "read only", "full access", "plan"],
             modelKeywords: ["gpt"]);
         SessionsSection([]);
+        SkillsSection();
         Setup = new CodexSetupViewModel(Services);
         LoadAccounts();
     }

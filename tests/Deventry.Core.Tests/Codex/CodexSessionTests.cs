@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Deventry.Agents.Codex;
+using Deventry.Core.Agents;
 using Deventry.Core.Protocol;
 using Deventry.Core.Sessions;
 using Deventry.Core.Tests.Support;
@@ -95,7 +96,136 @@ public sealed class CodexSessionTests
         Assert.Equal("high", model.DefaultEffort);
         Assert.Equal("dev@example.com", session.Initialization.Account.Email);
         Assert.Equal("Codex", session.Agent.Name);
+        Assert.DoesNotContain(_transport.Sent, s => s.GetString("method")?.StartsWith("skills/", StringComparison.Ordinal) == true);
     }
+
+    [Theory]
+    [InlineData("thread/start")]
+    [InlineData("thread/resume")]
+    [InlineData("thread/fork")]
+    public async Task A_tabs_extra_skills_are_process_roots_before_opening_the_thread(string method)
+    {
+        using var files = new TempFolder();
+        var folder = files.CreateFolder("skills with spaces");
+        var project = Path.GetFullPath("project");
+        _transport.AutoRespondRpc["skills/extraRoots/set"] = _ => [];
+        _transport.AutoRespondRpc[method] = _ => new JsonObject { ["thread"] = new JsonObject { ["id"] = Thread } };
+        var starter = new CodexSessionStarter(new SessionFactory(_transport, _time), new Dictionary<string, string?>());
+
+        await using var session = await starter.StartAsync(new AgentLaunch
+        {
+            WorkingDirectory = project,
+            Resume = method == "thread/start" ? null : Thread,
+            Fork = method == "thread/fork",
+            Skills = new() { Folders = [folder, Path.Combine(folder, "."), files.Combine("missing")] },
+        }, Token);
+
+        var sent = _transport.Sent;
+        var requests = sent.Select(s => s.GetString("method")).ToList();
+        Assert.True(requests.IndexOf("initialized") < requests.IndexOf("skills/extraRoots/set"));
+        Assert.True(requests.IndexOf("skills/extraRoots/set") < requests.IndexOf(method));
+        var roots = Assert.Single(sent, s => s.GetString("method") == "skills/extraRoots/set");
+        Assert.Equal([folder], roots.GetObject("params")!.GetStringList("extraRoots"));
+        Assert.DoesNotContain(sent, s => s.GetString("method") is "skills/config/write" or "skills/list" or "turn/start");
+    }
+
+    private sealed class SessionFactory(FakeTransport transport, TimeProvider time) : ICodexSessionFactory
+    {
+        public async Task<CodexSession> StartAsync(CodexLaunchOptions options, CancellationToken cancellationToken = default)
+        {
+            var session = new CodexSession(transport, time);
+            await session.StartAsync(options.Start, cancellationToken);
+            return session;
+        }
+    }
+
+    [Fact]
+    public async Task Skills_follow_the_reported_thread_folder_preserve_collisions_and_report_root_errors()
+    {
+        _transport.AutoRespondRpc["thread/start"] = _ => new JsonObject { ["cwd"] = "actual", ["thread"] = new JsonObject { ["id"] = Thread } };
+        _transport.AutoRespondRpc["skills/list"] = _ => JsonNode.Parse("""
+            {"data":[{"cwd":"actual","skills":[
+              {"name":"review","description":"Review this project","scope":"repo","path":"a","enabled":false},
+              {"name":"review","interface":{"shortDescription":"Review files"},"scope":"user","path":"b","pluginId":"tools@work","enabled":true},
+              {"name":"other","scope":"future"},42],"errors":[{"path":"bad","message":"Invalid header"}]}]}
+            """)!.AsObject();
+        await using var session = await StartedAsync();
+        var changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        session.SkillsChanged += () => changed.TrySetResult();
+        Notify("skills/changed", []);
+        await changed.Task.WaitAsync(Waiting.Timeout, Token);
+        Assert.DoesNotContain(_transport.Sent, s => s.GetString("method") == "skills/list");
+
+        var result = await session.ReadSkillsAsync(Token);
+        var list = Assert.Single(_transport.Sent, s => s.GetString("method") == "skills/list").GetObject("params")!;
+        Assert.Equal(["actual"], list.GetStringList("cwds"));
+        Assert.False(list.GetBool("forceReload"));
+        Assert.Equal(["review", "review", "other"], result.Skills.Select(s => s.Name));
+        Assert.True(result.Skills[0].Project);
+        Assert.False(result.Skills[0].Enabled);
+        Assert.Equal(("Review files", "tools@work", "b"), (result.Skills[1].Description, result.Skills[1].Plugin, result.Skills[1].Path));
+        Assert.Null(result.Skills[2].Enabled);
+        Assert.Contains("bad: Invalid header", result.Notice);
+    }
+
+    [Fact]
+    public async Task Only_an_idle_reload_replaces_or_clears_the_roots_and_forces_a_rescan()
+    {
+        _transport.AutoRespondRpc["skills/extraRoots/set"] = _ => [];
+        _transport.AutoRespondRpc["skills/list"] = SkillList;
+        await using var session = await StartedAsync();
+        using var files = new TempFolder();
+        var root = files.CreateFolder("attached");
+        await session.ReloadSkillsAsync(new() { Folders = [root] }, Token);
+        await session.ReloadSkillsAsync(new(), Token);
+        TurnStarted();
+        await session.ReadUntilAsync<TurnStarted>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => session.ReloadSkillsAsync(new(), Token));
+
+        var sent = _transport.Sent;
+        var sets = sent.Where(s => s.GetString("method") == "skills/extraRoots/set").ToArray();
+        Assert.Equal(2, sets.Length);
+        Assert.Equal([root], sets[0].GetObject("params")!.GetStringList("extraRoots"));
+        Assert.Empty(sets[1].GetObject("params")!.GetArray("extraRoots")!);
+        Assert.Equal([true, true], sent.Where(s => s.GetString("method") == "skills/list").Select(s => s.GetObject("params")!.GetBool("forceReload")));
+        Assert.DoesNotContain(sent, s => s.GetString("method") is "turn/start" or "skills/config/write");
+    }
+
+    [Fact]
+    public async Task A_missing_or_replaced_root_is_not_passed_to_codex()
+    {
+        using var files = new TempFolder();
+        using var link = FolderLinks.Create(files.Combine("linked"), files.CreateFolder("other"));
+        var folders = new[] { files.Combine("linked"), files.Combine("missing") };
+        _transport.AutoRespondRpc["skills/list"] = SkillList;
+        _transport.AutoRespondRpc["skills/extraRoots/set"] = _ => [];
+        await using var session = new CodexSession(_transport, _time);
+        await session.StartAsync(new CodexStartOptions { WorkingDirectory = files.Path, SkillFolders = folders }, Token);
+        Assert.Contains("Skipped", (await session.ReadSkillsAsync(Token)).Notice);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => session.ReloadSkillsAsync(new() { Folders = folders }, Token));
+        Assert.DoesNotContain(_transport.Sent, s => s.GetString("method") == "skills/extraRoots/set");
+    }
+
+    [Fact]
+    public async Task A_server_without_extra_roots_can_still_start_and_show_its_native_skills_with_a_warning()
+    {
+        using var files = new TempFolder();
+        _transport.AutoRespondRpc["skills/list"] = SkillList;
+        await using var session = new CodexSession(_transport, _time);
+        var starting = session.StartAsync(new CodexStartOptions { WorkingDirectory = "project", SkillFolders = [files.CreateFolder("skills")] }, Token);
+        var set = await _transport.WaitForSentAsync(s => s.GetString("method") == "skills/extraRoots/set");
+        _transport.EmitJson(new JsonObject { ["id"] = set["id"]!.DeepClone(), ["error"] = new JsonObject { ["code"] = -32601, ["message"] = "Unknown method" } });
+        await starting;
+
+        Assert.False(session.CanReloadSkills);
+        Assert.Equal(SessionState.Idle, session.State);
+        Assert.Contains("extra skill folders", (await session.ReadSkillsAsync(Token)).Notice);
+    }
+
+    private static JsonObject SkillList(JsonObject request) => new()
+    {
+        ["data"] = new JsonArray(new JsonObject { ["cwd"] = request.GetStringList("cwds").Single(), ["skills"] = new JsonArray() }),
+    };
 
     [Fact]
     public async Task Resuming_resumes_the_thread_by_its_id()

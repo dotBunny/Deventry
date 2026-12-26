@@ -23,13 +23,20 @@ public sealed class ClaudeAuth(
     /// <summary>How long <c>claude auth login</c> waits for the user to finish in the browser.</summary>
     public static readonly TimeSpan LoginTimeout = TimeSpan.FromMinutes(10);
 
+    /// <summary>The personal folder the last status check reported, without a second sign-in check for Settings.</summary>
+    internal string? ConfigDirectory { get; private set; }
+
     public async Task<AuthStatus> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         var result = await RunAsync(["auth", "status"], cancellationToken).ConfigureAwait(false);
         // Exits 1 when signed out, but still prints the JSON.
-        return TryParseStatus(result.StandardOutput, out var status)
-            ? status
-            : throw new InvalidOperationException($"Couldn't read 'claude auth status' (exit code {result.ExitCode}): {result.StandardError.Trim()}");
+        if (!TryParseStatus(result.StandardOutput, out var status))
+        {
+            throw new InvalidOperationException($"Couldn't read 'claude auth status' (exit code {result.ExitCode}): {result.StandardError.Trim()}");
+        }
+        ConfigDirectory = status.ConfigDirectory
+            ?? (status.ProjectsDirectory is { } projects ? Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(projects)) : null);
+        return status;
     }
 
     /// <summary>

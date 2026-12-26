@@ -1,3 +1,4 @@
+using Deventry.Core.Agents;
 using Deventry.Core.Claude;
 using Deventry.Core.Processes;
 using Deventry.Core.Protocol;
@@ -54,7 +55,8 @@ public sealed class CopilotSessionFactory(
     IProcessLauncher launcher,
     TimeProvider timeProvider,
     ILoggerFactory? loggerFactory = null,
-    UserEnvironment? environment = null) : ICopilotSessionFactory
+    UserEnvironment? environment = null,
+    Func<SkillQuery, CancellationToken, Task<SkillCatalog>>? readSkills = null) : ICopilotSessionFactory
 {
     private readonly ILoggerFactory _loggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
 
@@ -72,6 +74,7 @@ public sealed class CopilotSessionFactory(
             overrides[CopilotInstructions.Variable] = CopilotInstructions.Folders(folder, users);
         }
         var args = new List<string>(CopilotArguments.Acp);
+        CopilotSkillFiles.Attach(options.Start.Skills, options.ExtraArguments, args, overrides, userEnvironment);
         if (options.Start.Effort is { Length: > 0 } effort)
         {
             // Auto (Fusion) takes a tier, and refuses a reasoning effort: starting it with one fails.
@@ -114,7 +117,23 @@ public sealed class CopilotSessionFactory(
         var session = new CopilotSession(transport, timeProvider, _loggerFactory.CreateLogger<CopilotSession>());
         try
         {
-            await session.StartAsync(options.Start, cancellationToken).ConfigureAwait(false);
+            var start = options.Start;
+            // A tab can point at a profile other than Settings'. Never use the default profile as evidence for it.
+            if (options.EnvironmentOverrides.ContainsKey("COPILOT_HOME")
+                || options.ExtraArguments.Any(arg => arg == "--config-dir" || arg.StartsWith("--config-dir=", StringComparison.Ordinal)))
+            {
+                var original = start;
+                start = start with
+                {
+                    ReadSkillCatalog = token => Task.FromResult(CopilotSkillFiles.Read(original.WorkingDirectory, original.Skills, null, token)),
+                };
+            }
+            else if (readSkills is not null)
+            {
+                var query = new SkillQuery(copilotPath, start.WorkingDirectory, start.Skills, Profile: start.CopilotHome);
+                start = start with { ReadSkillCatalog = token => readSkills(query, token) };
+            }
+            await session.StartAsync(start, cancellationToken).ConfigureAwait(false);
             return session;
         }
         catch

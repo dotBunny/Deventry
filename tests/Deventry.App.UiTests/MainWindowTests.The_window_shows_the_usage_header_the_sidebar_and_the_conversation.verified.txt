@@ -57,6 +57,7 @@
 "Idle"
 [button] Changed files
 [button] Agents
+[button] Skills
 [button] Tokens
 [button] Scratch pad
 [button] Games

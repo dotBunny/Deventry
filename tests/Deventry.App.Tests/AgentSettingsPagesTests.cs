@@ -29,6 +29,12 @@ public sealed class AgentSettingsPagesTests
             var sections = page.Groups.Select(g => g.Key).ToList();
             Assert.Equal("installed", sections[0]);
             Assert.True(sections.IndexOf("accounts") < sections.IndexOf("newTabs") && sections.IndexOf("newTabs") < sections.IndexOf("sessions"), kind);
+            if (h.Services.Agents.For(page.Agent).Skills is not null)
+            {
+                Assert.Equal("skills", sections[sections.IndexOf("sessions") + 1]);
+                Assert.True(page.FindGroup("skills")!.IsMachineOnly);
+                Assert.Contains(page.SearchEntries, entry => entry.Key == "skills");
+            }
             Assert.Equal([$"agents.{kind}.version", $"agents.{kind}.updates", $"agents.{kind}.path"], Keys(page, "installed"));
             Assert.Equal(AgentUpdateMode.Tell, page.UpdatesChoice.Mode);
             page.UpdatesChoice = AgentUpdateChoice.Of(AgentUpdateMode.Install);

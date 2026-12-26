@@ -15,7 +15,7 @@ namespace Deventry.Agents.ClaudeCode;
 /// One long-running Claude Code process in stream-json mode (DESIGN.md §13). Reads its output, turns it into
 /// <see cref="Events"/>, answers its control requests, and sends messages and control requests to it.
 /// </summary>
-public sealed class ClaudeSession : IAgentSession, IWritesSessionTitles, IRewindsFiles, IRemoteControllable, IHasUltracode, IHasOutputStyles, IHasMcpServers, IGatesToolCalls
+public sealed partial class ClaudeSession : IAgentSession, IWritesSessionTitles, IRewindsFiles, IRemoteControllable, IHasUltracode, IHasOutputStyles, IHasMcpServers, IGatesToolCalls, IHasSkills
 {
     public static readonly TimeSpan DefaultControlTimeout = TimeSpan.FromSeconds(30);
 
@@ -285,9 +285,14 @@ public sealed class ClaudeSession : IAgentSession, IWritesSessionTitles, IRewind
         SendControlRequestAsync(RemoteControlProtocol.DisableRequest(), RemoteControlProtocol.Timeout, cancellationToken);
 
     /// <summary>How full the context window is. Claude Code counts tokens with the API's free counting endpoint.</summary>
-    public async Task<ContextUsage> GetContextUsageAsync(CancellationToken cancellationToken = default) =>
-        ContextUsage.Parse(await SendControlRequestAsync(new JsonObject { ["subtype"] = "get_context_usage" }, cancellationToken: cancellationToken)
+    public async Task<ContextUsage> GetContextUsageAsync(CancellationToken cancellationToken = default)
+    {
+        var revision = Interlocked.Increment(ref _skillRevision);
+        var usage = ContextUsage.Parse(await SendControlRequestAsync(new JsonObject { ["subtype"] = "get_context_usage" }, cancellationToken: cancellationToken)
             .ConfigureAwait(false));
+        RecordContextSkills(usage.Skills, revision);
+        return usage;
+    }
 
     /// <summary>
     /// Puts the files Claude changed back as they were when <paramref name="userMessageId"/> was sent (a prompt's
@@ -484,6 +489,7 @@ public sealed class ClaudeSession : IAgentSession, IWritesSessionTitles, IRewind
                 PermissionMode = init.PermissionMode ?? PermissionMode;
                 ClaudeCodeVersion = init.ClaudeCodeVersion ?? ClaudeCodeVersion;
                 Capabilities = init.Capabilities;
+                RecordSkills(init);
                 StartTurn(new TurnStarted(init));
                 break;
 
@@ -495,6 +501,10 @@ public sealed class ClaudeSession : IAgentSession, IWritesSessionTitles, IRewind
                 if (system.CompactBoundary is { } compacted)
                 {
                     _calls.Compacted(compacted, _time.GetUtcNow());
+                }
+                if (system.Subtype == "commands_changed" && system.Raw.GetArray("commands") is { } commands)
+                {
+                    RecordCommands(SlashCommandInfo.ParseList(commands));
                 }
                 Publish(new SystemNotice(system));
                 break;

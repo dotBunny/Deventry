@@ -28,7 +28,7 @@ Settings opens on the page you left it on. It's a window of its own that stays o
 The sidebar lists the pages in groups:
 
 - **Deventry**: General, Appearance, Conversation, Notifications, Keyboard, Tabs, Usage and [Advanced](advanced.md). [About Deventry](about.md) is a window of its own.
-- **Agents**: All agents, which has what every agent's tabs share (**Subagents**, and offering the other agent at a usage limit), then a page for each agent, with its icon: Claude Code, with the [accounts](../accounts/index.md) its tabs run under, [Codex](../codex/adding-codex.md) and [GitHub Copilot](../copilot/index.md#adding-copilot).
+- **Agents**: All agents, which has what every agent's tabs share (**Subagents**, and offering the other agent at a usage limit), then a page for each agent, with its icon: Claude Code, with the [accounts](../accounts/index.md) its tabs run under, [Codex](../codex/adding-codex.md) and [GitHub Copilot](../copilot/index.md#adding-copilot). Each has its own [Skills & plugins](../tabs/skills-and-plugins.md).
 - **Your work**: Sessions, Files and diffs, [Attachments](../composer/videos.md#settings) and [Timed messages](../away/timed-messages.md).
 - **Project tools**: All tools, which has what every kind of project shares, then a page for each kind of project Deventry knows, Unreal Engine, Unity and Godot, each with its own icon (Unreal Engine's and Godot's are their logos). A kind of project you've switched off says *Off* beside its name, and its page is still there to switch it back on.
 - **Source control**: [Git](git.md), with a branch for its icon, then [Perforce](../project-tools/perforce.md), with Perforce's logo.

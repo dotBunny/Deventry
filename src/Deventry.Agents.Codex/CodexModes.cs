@@ -70,6 +70,9 @@ public sealed record CodexStartOptions
 {
     public required string WorkingDirectory { get; init; }
 
+    /// <summary>Standalone skills directories for this process, independent of the thread's working folders.</summary>
+    public IReadOnlyList<string> SkillFolders { get; init; } = [];
+
     /// <summary>The thread to resume; null for a new one.</summary>
     public string? Resume { get; init; }
 

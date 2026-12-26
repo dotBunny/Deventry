@@ -160,6 +160,57 @@ items:
     test: AgentUpdatesTests
     fallback: "What's new, from the update badge and Settings. If the repository moves, point it at the new releases page."
 
+  # --- Skills and plugins (checked against the 0.179.0 protocol and CLI source) -------------------------
+  - id: "skills/list (cwds, forceReload; data[].cwd, skills and errors)"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Agents.Codex/CodexSession.Skills.cs
+    docs: https://developers.openai.com/codex/app-server/
+    test: CodexSessionTests, CodexSkillsTests
+    fallback: "Use the cwd from thread/start, thread/resume or thread/fork (then thread.cwd, then the launch folder). A missing or mismatched list isn't an empty one. Read name, description, interface.shortDescription or shortDescription, path, scope (user, repo, system, admin), enabled, pluginId and errors' path and message. Missing metadata remains unknown. Only explicit Reload bypasses the cache; it reads skills and plugins changed by another codex too (checked with 0.180.0). This isn't proof of a change to an existing conversation's instructions."
+  - id: "skills/extraRoots/set (extraRoots)"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Agents.Codex/CodexSession.Skills.cs
+    docs: https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/app-server/tests/suite/v2/skills_list.rs
+    test: CodexSessionTests
+    fallback: "Replace this process's entire list of additional absolute skill directories before opening its thread, and on an idle Reload, including [] to detach. Never pass workspace flags. A server refusing them can still start the tab; its Skills view explains that the folders aren't confirmed."
+  - id: "skills/changed"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Agents.Codex/CodexSession.cs
+    docs: https://developers.openai.com/codex/app-server/
+    test: CodexSessionTests
+    fallback: "Process-wide invalidation, not a list or a request to force a rescan. Without it, Refresh reads the current list."
+  - id: "initialize.codexHome, skills/config/write (path, enabled; effectiveEnabled)"
+    kind: control
+    status: documented
+    usedIn: src/Deventry.Agents.Codex/CodexSkills.cs
+    docs: https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/app-server/src/request_processors/catalog_processor.rs
+    test: CodexSkillsTests
+    fallback: "A confirmed personal skill change only. Initialize a separate app-server in the utility folder, without starting a thread. Check its reported home and a single user-scoped non-plugin skill at the exact path before writing to the default profile's config.toml. Never a generated account home, never a name selector. A mismatch, unsupported method or unconfirmed response is reported, not retried."
+  - id: "Personal .agents/skills and CODEX_HOME/skills, project .agents/skills, SKILL.md headers"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.Codex/CodexSkills.cs
+    docs: https://developers.openai.com/codex/skills/
+    test: CodexSkillsTests
+    fallback: "A bounded local preview only: direct child skill folders, up to the nearest .git for the project. The session's skills/list knows Codex's actual roots, trust, policy and enabled state."
+  - id: "CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/skills"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Agents.Codex/CodexSkills.cs
+    docs: https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/plugin-materialization/src/store.rs
+    test: CodexSkillsTests
+    fallback: "Local preview only: a cache entry doesn't prove installation or enablement. Missing or changed layouts leave plugins out of Settings, not out of the session's own list."
+  - id: "codex plugin list --json --marketplace <market>, plugin add/remove <plugin@marketplace> --json"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Codex/CodexSkills.cs
+    docs: https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/cli/src/plugin_cmd.rs
+    test: CodexSkillsTests
+    fallback: "Only on a confirmed change: even listing installed plugins can contact a remote catalog. Before removal require a unique installed[] match by pluginId, installed true and installPolicy AVAILABLE. Add and remove confirm pluginId. An error or unexpected result isn't retried. No plugin update or enable/disable command is assumed."
+
   # --- Requests Deventry sends ---------------------------------------------------------------------------
   - id: initialize
     kind: control

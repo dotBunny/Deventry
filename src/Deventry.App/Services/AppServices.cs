@@ -195,6 +195,7 @@ public sealed class AppServices : IAsyncDisposable
             Releases = new AgentReleaseFeed(Http, UserAgent, timeProvider),
         };
         Agents = new AgentRuntimes(AgentsService.AllTypes, agentContext);
+        SkillCatalogs = agentContext.SkillCatalogs;
         Agents.ClaudeCode().Locate = path => Locator.LocateAsync(path);
         Agents.ClaudeCode().Variables = () => ClaudeVariables;
         // Settings → Git → Path to git, read as each run starts (DESIGN.md §14).
@@ -643,6 +644,55 @@ public sealed class AppServices : IAsyncDisposable
 
     /// <summary>Every agent on this machine, in the order the App lists them (DESIGN.md §13, "Agents as plugins").</summary>
     public AgentRuntimes Agents { get; }
+
+    internal SkillCatalogReads SkillCatalogs { get; }
+
+    // A native write can outlive the Settings window that confirmed it.
+    private readonly HashSet<IAgentSkills> _changingSkills = [];
+    internal event Action<IAgentSkills>? SkillProfileChanged;
+
+    /// <summary>An agent's own skills or plugins changed: the next read is a new one, and its tabs have a change waiting.</summary>
+    internal void OnSkillProfileChanged(IAgentSkills provider)
+    {
+        SkillCatalogs.Forget(provider);
+        SkillProfileChanged?.Invoke(provider);
+    }
+
+    internal async Task<SkillOutcome> ChangeSkillsAsync(IAgentSkills provider, SkillQuery query, SkillAction action)
+    {
+        if (!_changingSkills.Add(provider))
+        {
+            throw new InvalidOperationException("Another change to this profile is still in progress.");
+        }
+        try
+        {
+            var outcome = await Task.Run(() => provider.ApplyAsync(query, action, CancellationToken.None));
+            OnSkillProfileChanged(provider);
+            return outcome;
+        }
+        finally
+        {
+            _changingSkills.Remove(provider);
+        }
+    }
+
+    /// <summary>A check may refresh the CLI's copy of a marketplace, so it shares the guard and never overlaps a change.</summary>
+    internal async Task<IReadOnlyDictionary<string, string?>> CheckSkillUpdatesAsync(IAgentSkills provider, SkillQuery query,
+        IReadOnlyList<PluginEntry> plugins)
+    {
+        if (!_changingSkills.Add(provider))
+        {
+            throw new InvalidOperationException("Another change to this profile is still in progress.");
+        }
+        try
+        {
+            return await Task.Run(() => provider.LatestVersionsAsync(query, plugins, CancellationToken.None));
+        }
+        finally
+        {
+            _changingSkills.Remove(provider);
+        }
+    }
 
     /// <summary>
     /// The agent a new tab starts with where its folder remembers none (DESIGN.md §11, "The start screen"): the one

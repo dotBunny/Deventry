@@ -23,6 +23,8 @@ public sealed class SettingsContext : IDisposable
 
     public AppServices Services { get; }
 
+    internal ISettingsHost? Host { get; init; }
+
     public AppSettings Settings => Services.Settings;
 
     public ShortcutRecorder Shortcuts { get; }

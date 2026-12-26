@@ -30,6 +30,10 @@ public sealed record CopilotStartOptions
     /// <summary>Copilot's home, whose <c>mcp-config.json</c> names the user's MCP servers; null to read only the project's.</summary>
     public string? CopilotHome { get; init; }
 
+    public SkillPreferences Skills { get; init; } = new();
+
+    internal Func<CancellationToken, Task<SkillCatalog>>? ReadSkillCatalog { get; init; }
+
     public string ClientVersion { get; init; } = "0.0.0";
 }
 
@@ -43,7 +47,7 @@ public sealed class CopilotSignInRequiredException(Exception inner)
 /// loaded session's conversation before it answers <c>session/load</c>, which <see cref="ReadTurnsAsync"/> hands back.
 /// Adapted from GitHub Copilot CLI support by Nick Helish (pull request #152).
 /// </summary>
-public sealed class CopilotSession : IAgentSession, IReplaysConversation
+public sealed class CopilotSession : IAgentSession, IReplaysConversation, IHasSkills
 {
     /// <summary>ACP's error for a request that needs the user to sign in first.</summary>
     private const int AuthRequired = -32000;
@@ -78,6 +82,10 @@ public sealed class CopilotSession : IAgentSession, IReplaysConversation
     // The config options, the reasoning levels and the defaults are read and replaced together, from the read loop and
     // from requests' answers: under this lock.
     private readonly Lock _configLock = new();
+    // ACP can publish a whole replacement before session/new hands back the id, or during session/load's replay.
+    private readonly Dictionary<string, IReadOnlyList<SlashCommandInfo>> _startingCommands = new(StringComparer.Ordinal);
+    private bool _commandsReported;
+    private Func<CancellationToken, Task<SkillCatalog>>? _readSkillCatalog;
     private volatile FrozenSet<string> _configOptionIds = FrozenSet<string>.Empty;
     private readonly Dictionary<string, string[]> _effortLevels = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _defaultEfforts = new(StringComparer.Ordinal);
@@ -141,6 +149,34 @@ public sealed class CopilotSession : IAgentSession, IReplaysConversation
     public int ProtocolErrorCount => _protocolErrorCount;
 
     public Task Completion => _readLoop;
+
+    public event Action? SkillsChanged;
+
+    public async Task<SkillCatalog> ReadSkillsAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Func<CancellationToken, Task<SkillCatalog>> read;
+        lock (_configLock)
+        {
+            if (!_commandsReported || _readSkillCatalog is null)
+            {
+                return new([], Notice: "Not reported yet. Copilot hasn't sent this session's commands.", Reported: false);
+            }
+            if (Initialization!.Commands.Count == 0)
+            {
+                return new([], Notice: "Copilot lists only skills you can invoke as commands.");
+            }
+            read = _readSkillCatalog;
+        }
+        var catalog = await Task.Run(() => read(cancellationToken), cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        IReadOnlyList<SlashCommandInfo> commands;
+        lock (_configLock)
+        {
+            commands = Initialization!.Commands;
+        }
+        return CopilotSkills.Reported(commands, catalog);
+    }
 
     /// <summary>Disposes <paramref name="resource"/> with the session: its instructions' folder.</summary>
     public void Own(IAsyncDisposable resource) => _owned.Add(resource);
@@ -238,9 +274,14 @@ public sealed class CopilotSession : IAgentSession, IReplaysConversation
             .ToArray() ?? (_mode is { } currentMode ? [currentMode] : []);
         lock (_configLock)
         {
+            _readSkillCatalog = options.ReadSkillCatalog ?? (token => Task.FromResult(
+                CopilotSkillFiles.Read(options.WorkingDirectory, options.Skills, options.CopilotHome, token)));
+            var commands = _startingCommands.GetValueOrDefault(SessionId);
+            _startingCommands.Clear();
+            _commandsReported = commands is not null || started.GetArray("commands") is not null;
             Initialization = new InitializeResult(
                 CopilotModels.FromSession(started.GetObject("models"), _defaultModel),
-                CommandsFrom(started.GetArray("commands")),
+                commands ?? CommandsFrom(started.GetArray("commands")),
                 new AccountInfo(null, null, null, null, null),
                 _mode,
                 started);
@@ -568,6 +609,15 @@ public sealed class CopilotSession : IAgentSession, IReplaysConversation
             Interlocked.Increment(ref _unknownMessageCount);
             return;
         }
+        var type = update.GetString("sessionUpdate");
+        if (type == "available_commands_update")
+        {
+            if (update.GetArray("availableCommands") is { } commands)
+            {
+                ReplaceCommands(updated, CommandsFrom(commands));
+            }
+            return;
+        }
         // ACP sends a loaded session's conversation before session/load answers: never to the live turn.
         if (updated == _loadingSession)
         {
@@ -578,7 +628,6 @@ public sealed class CopilotSession : IAgentSession, IReplaysConversation
         {
             return;
         }
-        var type = update.GetString("sessionUpdate");
         // A subagent's work goes in its group. Where Deventry can't tell which, its words are left out rather than shown
         // as the reply, and its calls are shown in the turn.
         var agentId = CopilotSubagents.AgentOf(update);
@@ -648,15 +697,6 @@ public sealed class CopilotSession : IAgentSession, IReplaysConversation
                 // Copilot sends every option with its current value, not just the one that changed.
                 ApplyConfigOptions(update.GetArray("configOptions"), learnDefault: false);
                 break;
-            case "available_commands_update":
-                lock (_configLock)
-                {
-                    if (Initialization is { } initialization)
-                    {
-                        Initialization = initialization with { Commands = CommandsFrom(update.GetArray("availableCommands")) };
-                    }
-                }
-                break;
             case "plan":
                 PublishPlan(update);
                 break;
@@ -666,6 +706,25 @@ public sealed class CopilotSession : IAgentSession, IReplaysConversation
                 Interlocked.Increment(ref _unknownMessageCount);
                 break;
         }
+    }
+
+    private void ReplaceCommands(string updated, IReadOnlyList<SlashCommandInfo> commands)
+    {
+        lock (_configLock)
+        {
+            if (Initialization is not { } initialization)
+            {
+                _startingCommands[updated] = commands;
+                return;
+            }
+            if (updated != SessionId)
+            {
+                return;
+            }
+            _commandsReported = true;
+            Initialization = initialization with { Commands = commands };
+        }
+        SkillsChanged?.Invoke();
     }
 
     private void HandleRequest(JsonNode id, string method, JsonObject parameters)

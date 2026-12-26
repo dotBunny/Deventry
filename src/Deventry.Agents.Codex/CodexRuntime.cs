@@ -17,6 +17,7 @@ public sealed class CodexRuntime : IAgentRuntime, IAgentInstallation, IAgentSign
         _context = context;
         Locator = new CodexLocator(context.Launcher, context.Time, context.Environment);
         Models = new AgentModelCatalog(CodexAgent.KindName, context);
+        Skills = new CodexSkills(context, () => Home, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         // Its accounts are kept in Codex's own state from the start, which the model catalog reads too.
         _ = State;
         History = new CodexAgentHistory(() => [.. (Home is { } home ? [home] : Array.Empty<string>()), .. AccountHomes]);
@@ -40,6 +41,8 @@ public sealed class CodexRuntime : IAgentRuntime, IAgentInstallation, IAgentSign
     public IAgentInstallation Installation => this;
 
     public IAgentModelCatalog Models { get; }
+
+    public IAgentSkills Skills { get; }
 
     public IAgentSignIn SignIn => this;
 

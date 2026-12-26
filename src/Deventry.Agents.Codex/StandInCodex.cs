@@ -169,6 +169,24 @@ public sealed class StandInCodex
             case "hooks/list":
                 await RespondAsync(id, new JsonObject { ["data"] = new JsonArray() });
                 return;
+            case "skills/list":
+                await RespondAsync(id, new JsonObject
+                {
+                    ["data"] = new JsonArray(new JsonObject
+                    {
+                        ["cwd"] = parameters.GetStringList("cwds").FirstOrDefault() ?? _folder,
+                        ["skills"] = new JsonArray(new JsonObject
+                        {
+                            ["name"] = "check-imports",
+                            ["description"] = "Check new assets against the project's import settings.",
+                            ["scope"] = "repo",
+                            ["path"] = Path.Combine(_folder, ".agents", "skills", "check-imports", "SKILL.md"),
+                            ["enabled"] = true,
+                        }),
+                        ["errors"] = new JsonArray(),
+                    }),
+                });
+                return;
             case "thread/settings/update" or "thread/name/set" or "config/batchWrite":
                 await RespondAsync(id, []);
                 return;

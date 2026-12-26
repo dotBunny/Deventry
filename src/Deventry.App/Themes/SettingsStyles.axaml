@@ -456,4 +456,11 @@
   <Style Selector="StackPanel.agentfeature.has TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource OkTextBrush}" />
   </Style>
+  <!-- A plugin's update status at the end of its name: muted while it's current or can't be told, the accent once an update is out -->
+  <Style Selector="TextBlock.pluginupdate">
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.pluginupdate.available">
+    <Setter Property="Foreground" Value="{DynamicResource AccentStatusBrush}" />
+  </Style>
 </Styles>

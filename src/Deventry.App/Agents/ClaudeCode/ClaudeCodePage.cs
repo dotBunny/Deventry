@@ -71,6 +71,7 @@ public sealed partial class ClaudeCodePage : AgentSettingsPage
             Setting("agents.claude-code.fallbackModel", "Fallback model", s => s.Agents.ClaudeCode().FallbackModel, (s, v) => s.Agents.ClaudeCode().FallbackModel = v,
                 "When a tab's model is overloaded, Claude Code switches to this one rather than wait.", keywords: ["overloaded", "529"]),
         ]);
+        SkillsSection();
         Section("claudeApp", "Claude app",
         [
             Setting("agents.claude-code.connectNewTabsToClaudeApp", "Connect new tabs to the Claude app", s => s.Agents.ClaudeCode().ConnectNewTabsToClaudeApp,

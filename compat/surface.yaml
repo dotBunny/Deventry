@@ -141,17 +141,17 @@ items:
   - id: "projectsDirectory"
     kind: field
     status: undocumented
-    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeAuth.cs
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeAuth.cs, src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
     docs: https://code.claude.com/docs/en/sessions
     test: InstallAndAuthTests
     fallback: Use the documented default location (CLAUDE_CONFIG_DIR or ~/.claude, then projects/).
   - id: "configDirectory"
     kind: field
     status: undocumented
-    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeAuth.cs, src/Deventry.App/ViewModels/MainWindowViewModel.cs
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeAuth.cs, src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs, src/Deventry.App/ViewModels/MainWindowViewModel.cs
     docs: https://code.claude.com/docs/en/settings
     test: InstallAndAuthTests
-    fallback: Use the parent of projectsDirectory, which is the config folder by default. Without either, the working line skips the user's settings file.
+    fallback: Use the parent of projectsDirectory, which is the config folder by default. Without either, the working line skips the user's settings file. Skills also checks CLAUDE_CONFIG_DIR and reports when no personal folder is known.
   - id: "claude auth logout"
     kind: command
     status: documented
@@ -181,15 +181,15 @@ items:
   - id: "CLAUDE_CONFIG_DIR"
     kind: env
     status: documented
-    usedIn: tests/Deventry.IntegrationTests/RealCliTests.cs
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs, tests/Deventry.IntegrationTests/RealCliTests.cs
     docs: https://code.claude.com/docs/en/env-vars
-    test: RealCliTests
+    test: ClaudeSkillsTests, RealCliTests
   - id: "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
     kind: env
     status: documented
-    usedIn: tests/Deventry.IntegrationTests/RealCliTests.cs, src/Deventry.Core/Accounts/AccountLaunch.cs
+    usedIn: tests/Deventry.IntegrationTests/RealCliTests.cs, src/Deventry.Core/Accounts/AccountLaunch.cs, src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
     docs: https://code.claude.com/docs/en/env-vars
-    test: RealCliTests, LocalAccountsTests
+    test: RealCliTests, LocalAccountsTests, ClaudeSkillsTests
     # Also a local account's Keep Claude Code off the internet (DESIGN.md §18). Any value turns traffic off, "0" too, so
     # an account without it leaves the user's own alone rather than writing one.
   - id: "Bash tool environment comes from Claude Code's own environment"
@@ -932,9 +932,9 @@ items:
   - id: "--setting-sources"
     kind: flag
     status: documented
-    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs, src/Deventry.App/ViewModels/TabViewModel.Trust.cs
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs, src/Deventry.Agents.ClaudeCode/ClaudeSkillSources.cs, src/Deventry.App/ViewModels/TabViewModel.Trust.cs
     docs: https://code.claude.com/docs/en/cli-reference
-    test: ClaudeEnvironmentTests, FolderTrustTests
+    test: ClaudeEnvironmentTests, FolderTrustTests, ClaudeSkillsTests
     # "user" leaves out the folder's settings, its .mcp.json servers and its CLAUDE.md (checked with 2.1.286): a tab
     # started without the folder's own configuration (DESIGN.md §7, "Folder trust").
   - id: "--fallback-model"
@@ -1043,9 +1043,9 @@ items:
   - id: "skillFrontmatter"
     kind: field
     status: documented
-    usedIn: src/Deventry.Core/Sessions/ContextUsage.cs
+    usedIn: src/Deventry.Core/Sessions/ContextUsage.cs, src/Deventry.Agents.ClaudeCode/ClaudeSession.Skills.cs
     docs: https://code.claude.com/docs/en/agent-sdk/typescript
-    test: MessageParserTests
+    test: MessageParserTests, ClaudeSkillsTests
   - id: "messageBreakdown"
     kind: field
     status: documented
@@ -1090,6 +1090,126 @@ items:
     test: RealCliTests, MessagingTests, SessionNameRealCliTests
     fallback: "Names a running tab's session after the tab when its name changes, while Settings → General → Name each tab's session in Claude Code after the tab is on (DESIGN.md §13). In 2.1.284 it changes the name other sessions message it by at once, gives a name another session has a variant (Art page-joyful-stearns), and writes custom-title and agent-name entries. If it failed, the tab keeps its name in Deventry, and its session takes it with --name at its next start."
 
+  # --- Skills and plugins ------------------------------------------------------------------------------
+  - id: "skills"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSession.Skills.cs
+    docs: https://code.claude.com/docs/en/agent-sdk/plugins
+    test: ClaudeSkillsTests
+    fallback: "system/init lists names. Missing isn't empty. Use skillFrontmatter from an existing context reading when available, never infer skills from slash commands."
+  - id: "plugins"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSession.Skills.cs
+    docs: https://code.claude.com/docs/en/agent-sdk/plugins
+    test: ClaudeSkillsTests
+    # system/init reports loaded plugins by name and path. A matching name prefixes a plugin skill, separated by a colon.
+    # No explicit stream-json reload is assumed. Plugin changes wait for the next launch.
+  - id: ".claude/skills/<name>/SKILL.md"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs, src/Deventry.Core/Agents/SkillFiles.cs
+    docs: https://code.claude.com/docs/en/skills
+    test: ClaudeSkillsTests
+    # Read name and description only, directly under the personal config, project .claude and plugin roots' skills folders.
+  - id: ".claude-plugin/plugin.json"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkillSources.cs
+    docs: https://code.claude.com/docs/en/plugins/manifest-reference
+    test: ClaudeSkillsTests
+    # Only attach a single plugin with a named manifest. Its name, not necessarily its marketplace id, namespaces skills.
+  - id: "--plugin-dir"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs, src/Deventry.Agents.ClaudeCode/ClaudeSkillSources.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    # One absolute path per trusted local plugin. Never substitute --add-dir, --plugin-url or a persistent installation.
+    # Conflicting extra arguments are refused, including --bare, --safe-mode and --disable-slash-commands. The user's own
+    # --plugin-dir isn't one: both load, and the same folder twice loads once (checked with 2.1.356).
+  - id: "skillOverrides"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkillSources.cs
+    docs: https://code.claude.com/docs/en/skills
+    test: ClaudeSkillsTests
+    # Merge name: "off" into --settings. Clearing a choice leaves the inherited state, never forces "on".
+    # Plugin skills are exempt, a --plugin-dir one's too, under any spelling (checked with 2.1.356). Only personal skills get
+    # a switch, by their folder's name: the header's name doesn't hide one.
+  - id: "plugin list --json"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    fallback: "Read-only installed array, without --available, in Deventry's utility folder. On failure keep local headers only, without plugin actions."
+    # id, scope, enabled, version, installPath, readFromFolder, folderVersion, projectPath, errors, errorDetails and requiredByOrganization.
+    # @builtin is a part of Claude Code and isn't listed. @inline, @skills-dir and @synced aren't marketplace installations. Re-list before acting on a unique user installation.
+    # readFromFolder marks a plugin loaded in place from a directory marketplace: it gets no Update and shows Up to date, at folderVersion.
+  - id: "plugin marketplace list --json"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    # Check the name against configured marketplaces only, after installation was confirmed. Never add a marketplace.
+    # The update check reads name and installLocation, Claude Code's own copy of a marketplace it has just refreshed.
+  - id: "plugin marketplace update <name> --json"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    fallback: "On View skills and plugins, for each marketplace of an eligible installed user plugin, and before a confirmed plugin update, for its marketplace. Require exit 0 and a final JSON line with command marketplace-update, outcome ok and a matching marketplace if present; otherwise the check leaves that marketplace's plugins at Can't check for updates, and the update stops and says why. plugin update compares against the CLI's copy of the catalog, so a stale copy reports up_to_date with a newer version out (checked with 2.1.356)."
+  - id: "marketplace catalog: <installLocation>/.claude-plugin/marketplace.json name, plugins[].{name,source,version}, metadata.pluginRoot; <plugin>/.claude-plugin/plugin.json name, version"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/marketplace-reference
+    test: ClaudeSkillsTests
+    fallback: "Require matching marketplace and plugin names. Use the plugin's manifest version first, then its entry's version. A relative source resolves from the catalog's folder, ./ from its root, a bare name under metadata.pluginRoot; .. or a path outside it, a source object (fetched from its own repository) or an unreadable manifest is unknown, never a guess. Bounded reads that never follow links. An unknown version still gets an Update button, never Update available."
+  - id: "plugin install"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    fallback: "All five writes use name@marketplace --scope user --json. Require exit 0 and a final JSON line with matching command, outcome ok and, where present, scope and pluginId. No automatic approvals, interactive input or retries."
+  - id: "plugin update"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+  - id: "plugin update --json: updateOutcome (updated, up_to_date)"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    fallback: "Seen in 2.1.356. Missing or anything else: Settings says only that Claude Code finished updating the plugin, and goes on offering Update."
+  - id: "plugin enable"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+  - id: "plugin disable"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+  - id: "plugin uninstall"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeSkills.cs
+    docs: https://code.claude.com/docs/en/plugins/cli-reference
+    test: ClaudeSkillsTests
+    # Always --keep-data, preserving the plugin's data directory. Claude Code may still remove options and secrets.
+
   # --- Composer: slash commands, @ mentions and attachments (DESIGN.md §5) --------------------------------
   - id: "slash_commands"
     kind: field
@@ -1124,9 +1244,9 @@ items:
   - id: "commands_changed"
     kind: message
     status: documented
-    usedIn: src/Deventry.App/ViewModels/TabViewModel.Composer.cs
+    usedIn: src/Deventry.App/ViewModels/TabViewModel.Composer.cs, src/Deventry.Agents.ClaudeCode/ClaudeSession.Skills.cs
     docs: https://code.claude.com/docs/en/agent-sdk/typescript
-    test: ComposerTests
+    test: ComposerTests, ClaudeSkillsTests
   - id: "image content blocks in user messages"
     kind: behavior
     status: documented
@@ -1512,9 +1632,9 @@ items:
   - id: "--settings"
     kind: flag
     status: documented
-    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs, src/Deventry.App/Services/AccountsService.cs
+    usedIn: src/Deventry.Agents.ClaudeCode/ClaudeLaunchOptions.cs, src/Deventry.Agents.ClaudeCode/ClaudeSkillSources.cs, src/Deventry.App/Services/AccountsService.cs
     docs: https://code.claude.com/docs/en/cli-reference
-    test: RealCliTests, AccountsTests
+    test: RealCliTests, AccountsTests, ClaudeSkillsTests
   - id: "apiKeyHelper"
     kind: field
     status: documented

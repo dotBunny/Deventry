@@ -48,6 +48,7 @@ public partial class SessionPagesView : UserControl
         ProjectPage.IsVisible = Page == "Project";
         TasksPage.IsVisible = Page == "Tasks";
         McpPage.IsVisible = Page == "Mcp";
+        SkillsPage.IsVisible = Page == "Skills";
         MediaPage.IsVisible = Page == "Media";
         TokensPage.IsVisible = Page == "Tokens";
         ScratchPadPage.IsVisible = Page == "ScratchPad";

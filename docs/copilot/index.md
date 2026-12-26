@@ -23,6 +23,8 @@ Set **Updates** to **Tell me when there's one** (the default), **Install them au
 
 Under **Sessions**, **Extra arguments when a tab starts copilot** adds arguments after Deventry's own to the `copilot` each Copilot tab starts ([Advanced](../settings/advanced.md#extra-arguments)).
 
+**Skills & plugins** lets you attach local skill folders and plugins to future Copilot tabs. The **Skills** window shows only the skills Deventry can match to commands the session offers. See [Skills and plugins](../tabs/skills-and-plugins.md).
+
 ## Auto (Fusion) tiers
 
 With **Auto (Fusion)**, Copilot chooses a model for each turn. The effort button next to the model sets the **tier** instead. Choose **Standard**, **High** or **Max** there or in **Tab settings…**. Copilot takes a tier only when it starts, so Deventry waits for the current turn and any queued messages to finish, then restarts Copilot in that tab with the same conversation and permission mode. Your other tabs and new-tab settings don't change.

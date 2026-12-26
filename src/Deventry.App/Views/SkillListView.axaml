@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Deventry.App.Controls"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             x:Class="Deventry.App.Views.SkillListView"
+             x:DataType="vm:SkillListViewModel">
+  <UserControl.Styles>
+    <!-- A skill's header, which folds its details: lit under the pointer with a row's room around its text, as a tab's
+         runs and the running tasks are. Its text is inset by this padding whether or not the row folds. -->
+    <Style Selector="Button.skillheader">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="c|AppearanceScope.compact Button.skillheader">
+      <Setter Property="Padding" Value="6,2" />
+    </Style>
+    <Style Selector="c|AppearanceScope.rounded Button.skillheader">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <TextBox DockPanel.Dock="Top" Text="{Binding Filter}" PlaceholderText="Filter skills" AutomationProperties.Name="Filter skills" Margin="0,0,0,6" />
+    <TextBlock DockPanel.Dock="Top" Classes="small muted" Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl Classes="skillrows" ItemsSource="{Binding Rows}">
+        <ItemsControl.Styles>
+          <Style Selector="ItemsControl.skillrows > ContentPresenter:nth-child(n+2)">
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+          </Style>
+        </ItemsControl.Styles>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SkillRow">
+            <StackPanel Spacing="3" Margin="0,3,16,3">
+              <!-- The whole header, the source line included, expands the row. The text lies over the button, inset by its
+                   padding, so a row without details lines up with one that has them. -->
+              <Panel>
+                <Button x:Name="SkillHeader" Classes="flat skillheader" Command="{Binding ToggleCommand}"
+                        AutomationProperties.Name="{Binding ToggleName}" IsVisible="{Binding HasDetails}">
+                  <Panel Width="12" c:FirstLine.CenterOn="{Binding #SkillName}">
+                    <Path Classes="rowicon" Data="{StaticResource IconChevronRight}" IsVisible="{Binding !IsExpanded}" />
+                    <Path Classes="rowicon" Data="{StaticResource IconChevronDown}" IsVisible="{Binding IsExpanded}" />
+                  </Panel>
+                </Button>
+                <Grid ColumnDefinitions="18,*,Auto" RowDefinitions="Auto,Auto" Margin="{Binding #SkillHeader.Padding}" IsHitTestVisible="False">
+                  <TextBlock Grid.Column="1" x:Name="SkillName" Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="2" Text="{Binding Status}" Classes="muted small"
+                             VerticalAlignment="Top" c:Baseline.AlignWith="{Binding #SkillName}" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Source}" TextWrapping="Wrap" Classes="muted small"
+                             Margin="0,3,0,0" />
+                </Grid>
+              </Panel>
+              <!-- Indented to the name: the header's padding and the arrow's column. -->
+              <StackPanel IsVisible="{Binding IsExpanded}" Spacing="3" Margin="24,0,6,0">
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding HasDescription}" Classes="small" />
+                <SelectableTextBlock Text="{Binding Path}" TextWrapping="Wrap" Classes="muted small" IsVisible="{Binding HasPath}" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Actions}" IsVisible="{Binding HasActions}" Margin="24,0,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SkillButton">
+                    <Button Content="{Binding Label}" Command="{Binding Command}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

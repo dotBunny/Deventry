@@ -42,5 +42,6 @@
       <c:SettingRow Key="{Binding SyncingKey}" IsVisible="{Binding ShowsSyncing}" />
       <pages:AgentExtraArgumentsRow />
     </c:SettingsSection>
+    <pages:AgentSkillsSection />
   </StackPanel>
 </UserControl>

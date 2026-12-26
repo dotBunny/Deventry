@@ -116,6 +116,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         ProcessMonitor = new ProcessMonitorViewModel(services, this);
         ChangedFiles = new ChangedFilesViewModel(services, this);
         McpServers = new McpServersViewModel(() => _session as IHasMcpServers, url => _services.Platform.OpenUrlAsync(url));
+        Skills = new SessionSkillsViewModel(services, this, shell);
         ReplyImages = new ReplyImages(new ReplyImageLoader(services.Http, services.Time), () => Folder);
         ProjectTools = new ProjectToolsViewModel(services, this);
         WatchRunsUnder();
@@ -247,6 +248,8 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
 
     /// <summary>The session's MCP servers, for the MCP tool window (DESIGN.md §4, "MCP servers").</summary>
     public McpServersViewModel McpServers { get; }
+
+    public SessionSkillsViewModel Skills { get; }
 
     /// <summary>The session has MCP servers, as its last <c>system/init</c> listed: the MCP tool window has a tab.</summary>
     [ObservableProperty]
@@ -1529,7 +1532,8 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             }
             _awaitingReply.Add(pending);
             _sentSinceStart = true;
-            await _session.SendUserMessageAsync(message, pending.Images, suffix, stamp);
+            var session = _session;
+            await Skills.SendAsync(() => session.SendUserMessageAsync(message, pending.Images, suffix, stamp), _closing.Token);
         }
         catch (Exception ex)
         {
@@ -2533,6 +2537,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 break;
             case SessionExited exited:
                 _session = null;
+                Skills.Attach(null);
                 RecordCutShortTurn();
                 Tokens.OnSessionEnded();
                 SetCompacting(false);
@@ -2759,7 +2764,14 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         SetRunningVersion(null);
         // Its events are no longer applied, so its exit won't clear them: its tasks end with it. On the UI thread, like
         // the events, since closing can finish elsewhere.
-        _services.Dispatcher.Post(Tasks.Clear);
+        _services.Dispatcher.Post(() =>
+        {
+            if (_session is null)
+            {
+                Skills.Attach(null);
+            }
+            Tasks.Clear();
+        });
         if (session is null)
         {
             await ProcessMonitor.EndTreeAsync(killProcesses);

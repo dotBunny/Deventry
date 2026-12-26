@@ -18,6 +18,7 @@ public sealed class CopilotRuntime : IAgentRuntime, IAgentInstallation, IAgentSi
         Locator = new CopilotLocator(context.Launcher, context.Time, context.Environment);
         Models = new AgentModelCatalog(CopilotAgent.KindName, context, CopilotModels.Merge);
         History = new CopilotAgentHistory(() => Home);
+        Skills = new CopilotSkills(context, () => Home);
         Find = path => Locator.LocateAsync(path);
         // No session of this Deventry's is running yet: the instructions' folders a Deventry that ended without closing
         // its tabs left go now.
@@ -37,6 +38,8 @@ public sealed class CopilotRuntime : IAgentRuntime, IAgentInstallation, IAgentSi
     public IAgentInstallation Installation => this;
 
     public IAgentModelCatalog Models { get; }
+
+    public IAgentSkills Skills { get; }
 
     public IAgentSignIn SignIn => this;
 
@@ -123,7 +126,8 @@ public sealed class CopilotRuntime : IAgentRuntime, IAgentInstallation, IAgentSi
             Account = null;
         }
         Install = install;
-        Sessions = new CopilotSessionFactory(install.Path, _context.Launcher, _context.Time, _context.Loggers, _context.Environment);
+        Sessions = new CopilotSessionFactory(install.Path, _context.Launcher, _context.Time, _context.Loggers, _context.Environment,
+            (query, token) => _context.SkillCatalogs.ReadAsync(Skills, query with { Version = install.Version }, token));
         Auth = new CopilotAuth(install.Path, _context.Launcher, _context.Time, () => _context.Settings().Copilot().Host, _context.Environment);
     }
 

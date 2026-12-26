@@ -61,6 +61,16 @@ public static class ToolWindowKinds
         ShowsWhen = new(t => t, nameof(TabViewModel.HasMcpServers), t => t.HasMcpServers),
     };
 
+    public static readonly ToolWindowKind Skills = new()
+    {
+        Id = "Skills",
+        Title = "Skills",
+        Icon = "IconToolSkill",
+        PaletteText = "Show skills",
+        FollowsSession = true,
+        ShowsWhen = new(t => t.Skills, nameof(SessionSkillsViewModel.CanInspect), t => t.Skills.CanInspect),
+    };
+
     /// <summary>
     /// The images, video and sound in the session's conversation, the user's and the agent's, once it has any (DESIGN.md
     /// §18, "Media").
@@ -137,5 +147,5 @@ public static class ToolWindowKinds
     };
 
     /// <summary>Every kind, in the order their icons take on the strip at first.</summary>
-    public static IReadOnlyList<ToolWindowKind> All { get; } = [Files, Agents, Project, Tasks, Mcp, Media, Tokens, ScratchPad, Processes, Games, Find];
+    public static IReadOnlyList<ToolWindowKind> All { get; } = [Files, Agents, Project, Tasks, Mcp, Skills, Media, Tokens, ScratchPad, Processes, Games, Find];
 }

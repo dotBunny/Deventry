@@ -31,7 +31,7 @@ public sealed class ClaudeCodeSessionStarter(IClaudeSessionFactory factory) : IA
         {
             environment[name] = value;
         }
-        return own with
+        var options = own with
         {
             WorkingDirectory = launch.WorkingDirectory,
             Resume = launch.Resume,
@@ -52,6 +52,7 @@ public sealed class ClaudeCodeSessionStarter(IClaudeSessionFactory factory) : IA
             // The user's own, from Settings, after everything Deventry adds (DESIGN.md §14).
             AdditionalArguments = [.. own.AdditionalArguments, .. launch.ExtraArguments],
         };
+        return ClaudeSkillSources.Apply(options, launch.Skills);
     }
 
     /// <summary>The gate as a PreToolUse hook on the tools that make its kind of call.</summary>

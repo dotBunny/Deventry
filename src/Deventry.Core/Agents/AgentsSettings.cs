@@ -126,6 +126,8 @@ public abstract class AgentSettings
     /// </summary>
     public string ExtraArguments { get; set; } = "";
 
+    public SkillPreferences Skills { get; set => field = value ?? new(); } = new();
+
     /// <summary>How its new tabs start. Synced through the session library with the new tabs' other settings.</summary>
     public AgentNewTabSettings NewTabs { get; set; } = new();
 }

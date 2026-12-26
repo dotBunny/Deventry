@@ -191,7 +191,7 @@ if (Test-Wanted 'getting-started/sign-in') {
 
 # As the demo is.
 if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'tabs/command-palette', 'conversation/tool-calls',
-    'conversation/scratch-pad', 'conversation/media', 'conversation/media-cleared', 'composer/composer', 'changes/changed-files', 'project-tools/project-page', 'tabs/tool-windows', 'usage/usage-window', 'usage/usage-window-agents', 'usage/token-breakdown', 'usage/header-agents', 'usage/agent-details',
+    'conversation/scratch-pad', 'conversation/media', 'conversation/media-cleared', 'composer/composer', 'changes/changed-files', 'project-tools/project-page', 'usage/usage-window', 'usage/usage-window-agents', 'usage/token-breakdown', 'usage/header-agents', 'usage/agent-details',
     'usage/tokens-window', 'settings/settings-window', 'settings/appearance', 'settings/search', 'settings/project-tools', 'settings/attachments', 'settings/about', 'accounts/settings-accounts', 'accounts/ollama-account', 'away/remote-clients', 'away/remote-clients-discord',
     'tabs/tab-settings', 'project-files/files-tab', 'project-files/markdown-preview') {
     Use-Deventry @{} {
@@ -244,14 +244,6 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             param($path)
             Show-SidePage 'Grappling hook' 'Project' 'Project'
             Save-Rect $window $path (Get-PanelRect (Find-Lowest (Find-ByText $window 'Tool window at the right'))) 0
-        }
-
-        # The right side: Changed files over Scratch pad, with the strip beside them, Changed files' icon filled in.
-        Shot 'tabs/tool-windows' {
-            param($path)
-            Show-SidePage 'Grappling hook' 'Files' 'Changed files'
-            Show-ToolWindow 'ScratchPad' 'Scratch pad'
-            Save-Elements $window $path @((Find-ByText $window 'Tool window at the right'), (Find-ByText $window 'Tool window at the right, below'), (Find-ByText $window 'Tool windows')) @(8, 8, 0, 8)
         }
 
         # The header's agents (DESIGN.md §6, "The header's agents"): Claude Code's line, marked as the selected tab's agent,
@@ -767,6 +759,54 @@ if (Test-Wanted 'codex/codex-tab', 'codex/new-codex-tab', 'codex/settings-codex'
             Save-Window $settings $path
             Close-Other $settings
         }
+    }
+}
+
+if (Test-Wanted 'tabs/skills', 'tabs/skills-settings', 'tabs/tool-windows') {
+    Use-Deventry @{} {
+        Shot 'tabs/skills' {
+            param($path)
+            Show-SidePage 'Load older inventory saves' 'Skills' 'Skills'
+            Wait-Until { Find-ByText $window 'Expand check-imports' -Optional } "the session's skills" 20
+            Invoke-ByText $window 'Expand check-imports'
+            Wait-Until { Find-ByText $window 'Collapse check-imports' -Optional } 'the expanded skill' 20
+            Wait-Settled $window
+            Save-Rect $window $path (Get-PanelRect (Find-Lowest (Find-ByText $window 'Tool window at the right'))) 0
+        }
+        Shot 'tabs/skills-settings' {
+            param($path)
+            Select-Tab 'Grappling hook'
+            $settings = Open-Settings
+            Select-ListItem $settings 'Claude Code'
+            Wait-Until { Find-ByText $settings 'View skills and plugins' -Optional } 'Skills and plugins' 20
+            Show-Element $settings (Find-ByText $settings 'View skills and plugins')
+            Invoke-ByText $settings 'View skills and plugins'
+            Wait-Until { Find-ByText $settings 'Expand playtest' -Optional } 'the project skill' 20
+            # Viewing the list checks the plugin's marketplace, where fake-claude offers a newer level-tools.
+            Wait-Until { Find-ByText $settings 'Update available: 1.3.0' -Optional } 'the plugin update check' 20
+            $last = Find-ByText $settings 'Uninstall'
+            Show-Element $settings $last
+            $scroller = Find-ById $settings 'PageScroller'
+            Send-ElementCommand 'scroll' $scroller @{ lines = 2 } | Out-Null
+            Wait-Settled $settings
+            $hint = Find-ByPrefix $settings 'Choose a Claude Code plugin folder'
+            Save-Elements $settings $path @((Find-ByText $settings 'Hide skills and plugins'), $hint, $last) @(16, 100, 16, 16)
+            Close-Other $settings
+        }
+        Shot 'tabs/tool-windows' {
+            param($path)
+            Select-Tab 'Grappling hook'
+            # A restored Claude Code tab doesn't have a session to inspect until its first message.
+            Send-Message $window 'Check the grappling hook.'
+            Wait-Until { Find-ById $window 'tool-Skills' } 'the session on the strip' 30
+            Show-ToolWindow 'Files' 'Changed files'
+            Show-ToolWindow 'ScratchPad' 'Scratch pad'
+            Save-Elements $window $path @((Find-ByText $window 'Tool window at the right'), (Find-ByText $window 'Tool window at the right, below'), (Find-ByText $window 'Tool windows')) @(8, 8, 0, 8)
+        }
+    } {
+        $skill = Join-Path $Projects 'starfall\.claude\skills\playtest'
+        New-Item -ItemType Directory -Force $skill | Out-Null
+        Set-Content (Join-Path $skill 'SKILL.md') "---`nname: playtest`ndescription: Plan a playtest for the current level.`n---" -Encoding utf8
     }
 }
 

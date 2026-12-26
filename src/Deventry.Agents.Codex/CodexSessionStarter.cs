@@ -38,6 +38,7 @@ public sealed class CodexSessionStarter(ICodexSessionFactory factory, IReadOnlyD
             Start = new CodexStartOptions
             {
                 WorkingDirectory = launch.WorkingDirectory,
+                SkillFolders = variables.ContainsKey(StandInCodex.Variable) ? [] : [.. launch.Skills.Folders],
                 Resume = launch.Resume,
                 Fork = launch.Fork,
                 // Up to the point a rewind or branch goes back to (DESIGN.md §18, "Rewind and branch").
@@ -75,6 +76,10 @@ public sealed class CodexSessionStarter(ICodexSessionFactory factory, IReadOnlyD
             throw;
         }
         var tools = launch.ClientTools;
+        if (variables.ContainsKey(StandInCodex.Variable))
+        {
+            session.CanReloadSkills = false;
+        }
         session.ToolHandler = (call, token) => RunAsync(tools, call, token);
         if (pipe is not null)
         {

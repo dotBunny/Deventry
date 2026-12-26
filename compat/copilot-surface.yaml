@@ -18,13 +18,13 @@ items:
   - id: "COPILOT_AUTO_UPDATE=false"
     kind: env
     status: documented
-    usedIn: src/Deventry.Agents.Copilot/CopilotSessionFactory.cs, src/Deventry.Agents.Copilot/CopilotAuth.cs
+    usedIn: src/Deventry.Agents.Copilot/CopilotSessionFactory.cs, src/Deventry.Agents.Copilot/CopilotAuth.cs, src/Deventry.Agents.Copilot/CopilotSkills.cs
     docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
     fallback: "Deventry also passes --no-auto-update to the ACP process; retain that explicit flag if this variable stops disabling updates."
   - id: "COPILOT_HOME"
     kind: env
     status: documented
-    usedIn: src/Deventry.App/Agents/Copilot/CopilotUi.cs, src/Deventry.Agents.Copilot/CopilotSessionFactory.cs, src/Deventry.Agents.Copilot/CopilotDemo.cs, src/Deventry.App/Demo/DemoLaunch.cs
+    usedIn: src/Deventry.App/Agents/Copilot/CopilotUi.cs, src/Deventry.Agents.Copilot/CopilotSessionFactory.cs, src/Deventry.Agents.Copilot/CopilotDemo.cs, src/Deventry.App/Demo/DemoLaunch.cs, src/Deventry.Agents.Copilot/CopilotSkills.cs
     docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
     fallback: "Use the CLI's default ~/.copilot only when COPILOT_HOME is unset. A demo sets it to a folder of its own, so its History never lists the user's sessions."
   - id: "COPILOT_CUSTOM_INSTRUCTIONS_DIRS"
@@ -51,7 +51,7 @@ items:
   - id: "COPILOT_GH_HOST"
     kind: env
     status: documented
-    usedIn: src/Deventry.Agents.Copilot/CopilotHost.cs, src/Deventry.Agents.Copilot/CopilotAuth.cs
+    usedIn: src/Deventry.Agents.Copilot/CopilotHost.cs, src/Deventry.Agents.Copilot/CopilotAuth.cs, src/Deventry.Agents.Copilot/CopilotSkills.cs
     docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
     test: CopilotAuthTests
     fallback: "Set only for a GitHub Enterprise account; GitHub accounts leave the user's own GH_HOST in effect."
@@ -83,12 +83,81 @@ items:
     docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
     test: CopilotTabTests
     fallback: "Passed only while Subagents is Don't allow them, which Copilot's task tool has no permission request to refuse. Checked with Copilot CLI 1.0.117: the flag takes a list of names, a later flag still parses, and the excluded tools aren't offered to the model. The tool names, task and run_dynamic_workflow, are Copilot's own and undocumented; if they change, Copilot keeps its subagent tools and the note still tells it not to use them."
+  - id: "COPILOT_SKILLS_DIRS"
+    kind: env
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkillFiles.cs, src/Deventry.Agents.Copilot/CopilotSessionFactory.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotSkillsTests
+    fallback: "Append existing absolute skills folders to the user's comma-separated list, for a new or resumed tab process only. Reject a path with a comma. If ACP ignores it, the folder is still a configured source, not session evidence. Never grant workspace access with --add-dir."
+  - id: "copilot --plugin-dir <directory> (repeatable)"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkillFiles.cs, src/Deventry.Agents.Copilot/CopilotSessionFactory.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotSkillsTests
+    fallback: "Tab launches only, including resume. Local mounts do not register or install a plugin. Skip missing or unreadable roots and report them in Settings. Surface a launch refusal, never retry by installing. The session reports only skills corroborated by ACP."
+  - id: "copilot --config-dir <directory> (recognition only)"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSessionFactory.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    fallback: "Never added by Deventry. A user-supplied --config-dir or a tab-specific COPILOT_HOME can select another profile. Match commands to project and attachment metadata only, not the default profile's list."
+  - id: "plugin.json, .plugin/plugin.json, .github/plugin/plugin.json, .claude-plugin/plugin.json: name; skills/*/SKILL.md"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkillFiles.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference
+    test: CopilotSkillsTests
+    fallback: "Look for a bounded local manifest and a usable name. Read conventional skill headers for the preview only. Do not traverse manifest-supplied paths or run plugin code; Copilot decides which contributions it loads."
+  - id: ".github/skills, .agents/skills, .claude/skills, parent .github/skills, COPILOT_HOME/skills: */SKILL.md name and description"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkillFiles.cs, src/Deventry.Core/Agents/SkillFiles.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotSkillsTests
+    fallback: "Project entries are bounded, read-only metadata, including .github/skills up to the repository root. Skip links. Personal metadata under Copilot's home is a fallback for an unavailable CLI list. Neither reports effective precedence or activation."
+  - id: "copilot skill list --json: [{name,description,source,path,enabled}]; copilot skill enable|disable <name>"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkills.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    test: CopilotSkillsTests
+    fallback: "Read the user profile from the utility folder, not a repository. A missing or malformed array leaves local metadata and a notice. Native toggles persist by name, not by project. Recheck the unique listed name and state before dispatch. Never add, remove or edit a skill."
+  - id: "copilot plugin list --json: [{name,marketplace,version,enabled,source}]; copilot plugin install <name@marketplace>; copilot plugin enable|disable|update|uninstall <name>"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkills.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference
+    test: CopilotSkillsTests
+    fallback: "Expect the flat array, not a marketplace catalog. Only registered marketplace IDs for install. Other operations take the installed name, rechecked against the confirmed name@marketplace and rejected on duplicate names. Never force, register a marketplace or retry a mutation. Closed stdin and a failure report leave policy and interactive refusals with the CLI. A live plugin loads in place and shows Up to date. The CLI can update a copy, but marketplace browse --json omits versions (1.0.129), so Settings shows Can't check for updates, with an Update button. plugin update fetches the marketplace itself and fails when it can't (1.0.129)."
+  - id: "copilot plugin update <name>: already up to date, updated successfully"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkills.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference
+    test: CopilotSkillsTests
+    fallback: "The sentence on standard output, in 1.0.129. The version can't stand in for it: new contents can keep the old one, and a plugin may have none. Any other text: Settings says only that Copilot finished updating the plugin, and goes on offering Update."
+  - id: "copilot plugin list --json: rootPath; skill and plugin list --json: managed, source labels"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSkills.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference
+    test: CopilotSkillsTests
+    fallback: "rootPath, observed in the 1.0.129 list, allows matching a skill path to a plugin without opening that path. Without it, omit uncertain ownership. Treat managed indicators as restrictions only; their absence does not bypass the CLI's own policy checks."
+  - id: "session/update available_commands_update: availableCommands[].{name,description,input.hint}"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Agents.Copilot/CopilotSession.cs, src/Deventry.Agents.Copilot/CopilotSkills.cs
+    docs: https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server
+    test: CopilotSkillsTests
+    fallback: "A replacement by session id, including notifications before the new/load response. Keep all commands for the composer. Skills shows partial matches with known metadata, including plugin/name where unambiguous, not built-in commands or an unfiltered profile. Without a snapshot say not reported yet. No command requests, prompts or live reload."
   - id: "session/new, session/load: commands[].name"
     kind: control
     status: undocumented
     usedIn: src/Deventry.Agents.Copilot/CopilotSession.cs
-    test: CopilotSessionTests
-    fallback: "The composer's slash commands; without them it offers none of Copilot's. A tab's name isn't sent with Copilot's /rename, which is a prompt and so a turn: the tab keeps its name in Deventry."
+    test: CopilotSessionTests, CopilotSkillsTests
+    fallback: "Use for the composer's slash commands when no available_commands_update arrived yet. A tab's name isn't sent with Copilot's /rename, which is a prompt and so a turn: the tab keeps its name in Deventry."
   - id: "models.list: models[].{id,name,description,policy.state,supportedReasoningEfforts,defaultReasoningEffort}"
     kind: control
     status: undocumented

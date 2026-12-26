@@ -66,6 +66,8 @@ public sealed record AgentLaunch
     /// </summary>
     public IReadOnlyList<string> ExtraArguments { get; init; } = [];
 
+    public SkillPreferences Skills { get; init; } = new();
+
     /// <summary>Deventry's version, for an agent that's told its client's.</summary>
     public string ClientVersion { get; init; } = "0.0.0";
 

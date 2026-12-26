@@ -71,5 +71,6 @@
     <c:SettingsSection Key="sessions">
       <pages:AgentExtraArgumentsRow />
     </c:SettingsSection>
+    <pages:AgentSkillsSection />
   </StackPanel>
 </UserControl>

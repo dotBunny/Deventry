@@ -114,6 +114,7 @@ One page, out of the sidebar and linked from both footers and the privacy chapte
 | Processes | The process monitor: turning it on, the composer bar's summary, the header's total, the **Processes** page and its menu, stopping a process. | [Process monitor](DESIGN.md#process-monitor) |
 | MCP servers | The **MCP** page: each server's status, **Reconnect**, **Turn off**, **Sign in** and **Sign out**. A server's form is in Permissions and prompts. | [MCP servers](DESIGN.md#mcp-servers) |
 | Closing and restoring | Closing a working tab and its confirmations (**Close and stop them**, **Close, leave running**), pinned tabs, restoring at launch and **Also restore unpinned tabs when Deventry starts**, tabs that start when selected, a folder that's gone, a session Claude Code deleted, **Restart** after `claude` stops. | [§4](DESIGN.md#4-tabs--sessions), [Restore on launch](DESIGN.md#restore-on-launch), [§13](DESIGN.md#13-architecture) |
+| Skills and plugins | **Skills** for the focused session, **Refresh** and **Reload**, **Manage in Settings**, each agent's **Skills & plugins**, local attachments, read-only project skills and confirmed changes to the agent's shared profile. | [Skills and plugins](DESIGN.md#skills-and-plugins), [Each agent's page](DESIGN.md#each-agents-page) |
 
 ### The conversation (`conversation/`)
 

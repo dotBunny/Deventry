@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Deventry.App.ViewModels.Settings"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             xmlns:c="using:Deventry.App.Controls"
+             xmlns:views="using:Deventry.App.Views"
+             x:Class="Deventry.App.Views.Settings.AgentSkillsSection" ClipToBounds="False"
+             x:DataType="settings:AgentSettingsPage" IsVisible="{Binding Skills, Converter={x:Static ObjectConverters.IsNotNull}}">
+  <c:SettingsSection Key="skills">
+    <c:SettingRow Key="{Binding SkillsKey}" IsStacked="True">
+      <StackPanel DataContext="{Binding Skills}" x:DataType="settings:AgentSkillsViewModel" Spacing="8">
+        <Button Content="View skills and plugins" Command="{Binding OpenCommand}" IsVisible="{Binding !IsOpen}" />
+        <StackPanel IsVisible="{Binding IsOpen}" IsEnabled="{Binding !IsWriting}" Spacing="8">
+          <Button Content="Hide skills and plugins" Command="{Binding HideCommand}" />
+          <TextBlock Classes="small" Text="{Binding Profile}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted small" Text="{Binding Project}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted small" Text="{Binding Hint}" TextWrapping="Wrap" />
+          <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <Button Content="Attach skills folder…" Command="{Binding AttachFolderCommand}" IsVisible="{Binding CanAttachFolder}" />
+            <Button Content="Attach plugin…" Command="{Binding AttachPluginCommand}" IsVisible="{Binding CanAttachPlugin}" />
+            <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+            <Button Content="{Binding Session.ReloadLabel, FallbackValue='Reload'}" Command="{Binding Session.ReloadCommand, FallbackValue={x:Null}}"
+                    IsVisible="{Binding Session.OffersReload, FallbackValue=False}" ToolTip.Tip="Only while this session is idle" />
+          </WrapPanel>
+          <TextBlock Classes="small error" Text="{Binding Session.Error, FallbackValue={x:Null}}" TextWrapping="Wrap"
+                     IsVisible="{Binding Session.Error, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+          <ItemsControl ItemsSource="{Binding Sources}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="settings:SkillSourceRow">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{Binding Kind}" Classes="small muted" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Path}" Classes="small" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Content="Detach" Command="{Binding Detach}" ToolTip.Tip="Keep the files and stop attaching this folder to future tabs" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding CanInstall}">
+            <TextBox Text="{Binding MarketplaceId}" PlaceholderText="plugin@marketplace" AutomationProperties.Name="Plugin and configured marketplace" />
+            <Button Grid.Column="1" Content="Install…" Command="{Binding InstallCommand}" />
+          </Grid>
+          <Border x:Name="ConfirmationBox" Classes="settingsnote" IsVisible="{Binding Confirmation.IsOpen}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding Confirmation.Value.Text, FallbackValue=''}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Confirm" Command="{Binding Confirmation.ConfirmCommand}" />
+                <Button Content="Cancel" Command="{Binding Confirmation.CancelCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="small error" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock x:Name="ResultText" Classes="small" Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="muted small" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <StackPanel IsVisible="{Binding HasResult}" Spacing="8">
+            <views:SkillListView DataContext="{Binding List}" MaxHeight="310" />
+            <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,4,0,0"
+                    IsVisible="{Binding Plugins.Count}">
+              <TextBlock FontWeight="SemiBold" Text="Plugins" />
+            </Border>
+            <TextBlock Classes="muted small" Text="{Binding UpdateNotice}" TextWrapping="Wrap"
+                       IsVisible="{Binding UpdateNotice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ItemsControl ItemsSource="{Binding Plugins}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="settings:InstalledPluginRow">
+                  <!-- Its state lines up with a skill's, which sits inside the skill header's padding. -->
+                  <StackPanel Spacing="3" Margin="0,4,22,4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock x:Name="PluginName" Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="1" Classes="small pluginupdate" Classes.available="{Binding UpdateAvailable}"
+                                 Text="{Binding Update}" ToolTip.Tip="{Binding UpdateTip}" VerticalAlignment="Top"
+                                 c:Baseline.AlignWith="{Binding #PluginName}" IsVisible="{Binding Update, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Grid>
+                    <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Actions}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="4" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SkillButton">
+                          <Button Content="{Binding Label}" Command="{Binding Command}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Classes="small muted" Text="Waiting for the agent…" IsVisible="{Binding IsWriting}" />
+      </StackPanel>
+    </c:SettingRow>
+  </c:SettingsSection>
+</UserControl>

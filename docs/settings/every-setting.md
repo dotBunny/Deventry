@@ -223,6 +223,7 @@ Only what a new Claude Code tab starts with syncs. The rest of the page stays on
 | **Summarize subagents' progress** | Sessions | Off | No | No | [The agent map](../plans/the-agent-map.md) |
 | **Fallback model** | Sessions | None | No | No | [Model, effort and output style](../composer/model-effort-and-output-style.md) |
 | **Extra arguments when a tab starts claude** | Sessions | Empty | No | No | [Advanced](advanced.md#extra-arguments) |
+| **Local sources** | Skills & plugins | Empty | No | No | [Skills and plugins](../tabs/skills-and-plugins.md#settings) |
 | **Connect new tabs to the Claude app** | Claude app | Off | No | Own switch (**Connect to the Claude app**) | [The Claude app](../away/the-claude-app.md) |
 
 The page also shows the installed Claude Code and how it was installed, with **Check now**, **Update now** or **Update on next launch** unless it's up to date, and **What's new in Claude Code** ([Your agents' updates](../updates/agents-updates.md)), and what an organization has turned off for an account, each with **Remove** ([The Claude app](../away/the-claude-app.md)).
@@ -241,6 +242,7 @@ Laid out as every agent's page is ([The Settings window](the-settings-window.md)
 | **Effort** | New Codex tabs | The model's own | Yes | Yes (Tab settings) | [Adding Codex](../codex/adding-codex.md#settings) |
 | **Mode** | New Codex tabs | Auto | Yes | No | [Codex tabs](../codex/codex-tabs.md#modes) |
 | **Extra arguments when a tab starts codex** | Sessions | Empty | No | No | [Advanced](advanced.md#extra-arguments) |
+| **Local sources** | Skills & plugins | Empty | No | No | [Skills and plugins](../tabs/skills-and-plugins.md#settings) |
 
 The page also shows the Codex Deventry found and how it was installed, with **Check now**, **Update now** unless it's up to date, and **What's new in Codex** ([Your agents' updates](../updates/agents-updates.md#codex)), or **Install Codex** while it isn't found ([Adding Codex](../codex/adding-codex.md)), and each account besides Default, with **Remove…** ([Codex accounts](../codex/codex-accounts.md)).
 
@@ -258,6 +260,7 @@ Laid out as every agent's page is. Only what a new GitHub Copilot tab starts wit
 | **Effort**, or the tier for **Auto (Fusion)** | New GitHub Copilot tabs | The model's default | Yes | Yes (Tab settings) | [GitHub Copilot](../copilot/index.md#auto-fusion-tiers) |
 | **Mode** | New GitHub Copilot tabs | Agent | Yes | No | [GitHub Copilot](../copilot/index.md#copilot-tabs) |
 | **Extra arguments when a tab starts copilot** | Sessions | Empty | No | No | [Advanced](advanced.md#extra-arguments) |
+| **Local sources** | Skills & plugins | Empty | No | No | [Skills and plugins](../tabs/skills-and-plugins.md#settings) |
 
 The page also shows the GitHub Copilot CLI Deventry found and how it was installed, with **Check now**, **Update now** unless it's up to date, and **What's new in GitHub Copilot** ([Your agents' updates](../updates/agents-updates.md#github-copilot)), or the command that installs it while it isn't found, and under **Sessions** that its sessions stay on this computer.
 ## Sessions

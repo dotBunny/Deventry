@@ -48,6 +48,7 @@ Settings → Agents → **Codex**:
 - **Effort**: how hard the chosen model thinks in a new Codex tab, one of the levels it offers; empty uses the model's own. It applies to new sessions only, not to one picked up where it was left, and each tab can change it ([Tab settings](../tabs/tab-settings.md)).
 - **Mode**: what Codex may do without asking in a new tab: **Read only**, **Auto** (the default) or **Full access**, or **Plan**. Each tab can change it; see [Codex tabs](codex-tabs.md#modes).
 - **Extra arguments when a tab starts codex**, under **Sessions**: arguments added after Deventry's own to the `codex` each Codex tab starts ([Advanced](../settings/advanced.md#extra-arguments)).
+- **Skills & plugins**: attach folders of skills for Codex tabs, or reload them in the selected idle session. Settings previews cached plugins. See [Skills and plugins](../tabs/skills-and-plugins.md).
 
 Settings → Agents → All agents:
 

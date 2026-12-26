@@ -4,6 +4,11 @@
 //   fake-claude auth status                    prints auth JSON; exits 1 when FAKE_CLAUDE_LOGGED_IN=0
 //   fake-claude doctor                         prints a claude doctor report
 //   fake-claude update                         "updates" to FAKE_CLAUDE_UPDATE_TO, stored in FAKE_CLAUDE_VERSION_FILE
+//   fake-claude plugin list --json             one user plugin, level-tools@studio 1.2.0
+//   fake-claude plugin marketplace update studio --json
+//                                              writes the studio catalog, offering level-tools 1.3.0, under
+//                                              CLAUDE_CONFIG_DIR and prints the result line; any other fails
+//   fake-claude plugin marketplace list --json the studio marketplace and where its catalog is
 //   fake-claude -p --input-format stream-json  a scripted stream-json session (below)
 //
 // Environment:
@@ -94,6 +99,39 @@ if (Environment.GetEnvironmentVariable("FAKE_CLAUDE_RECORD") is { Length: > 0 } 
 if (args is ["--version", ..])
 {
     Console.WriteLine($"{version} (Claude Code)");
+    return 0;
+}
+
+if (args is ["plugin", "list", "--json"])
+{
+    Console.WriteLine("""[{"id":"level-tools@studio","scope":"user","version":"1.2.0","enabled":true}]""");
+    return 0;
+}
+
+// The studio marketplace offers level-tools 1.3.0, a version past the one installed, in a catalog the update check reads.
+if (args is ["plugin", "marketplace", "update", var market, "--json"])
+{
+    if (market != "studio" || Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is not { Length: > 0 } config)
+    {
+        Console.WriteLine($$"""{"command":"marketplace-update","outcome":"failed","marketplace":"{{market}}"}""");
+        return 1;
+    }
+    var studio = Path.Combine(config, "plugins", "marketplaces", "studio");
+    Directory.CreateDirectory(Path.Combine(studio, "plugins", "level-tools", ".claude-plugin"));
+    File.WriteAllText(Path.Combine(studio, "plugins", "level-tools", ".claude-plugin", "plugin.json"), """{"name":"level-tools","version":"1.3.0"}""");
+    Directory.CreateDirectory(Path.Combine(studio, ".claude-plugin"));
+    File.WriteAllText(Path.Combine(studio, ".claude-plugin", "marketplace.json"),
+        """{"name":"studio","owner":{"name":"Studio"},"plugins":[{"name":"level-tools","source":"./plugins/level-tools"}]}""");
+    Console.WriteLine("Updating marketplace: studio...");
+    Console.WriteLine("""{"command":"marketplace-update","outcome":"ok","marketplace":"studio"}""");
+    return 0;
+}
+
+if (args is ["plugin", "marketplace", "list", "--json"])
+{
+    var location = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } config
+        ? Path.Combine(config, "plugins", "marketplaces", "studio") : null;
+    Console.WriteLine(new JsonArray(new JsonObject { ["name"] = "studio", ["source"] = "git", ["installLocation"] = location }).ToJsonString());
     return 0;
 }
 

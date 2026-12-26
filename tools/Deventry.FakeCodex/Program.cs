@@ -187,6 +187,24 @@ internal sealed class AppServer(string version, string home, string sandbox)
             case "account/rateLimits/read":
                 Respond(id, new JsonObject { ["rateLimits"] = RateLimits() });
                 break;
+            case "skills/list":
+                var folder = parameters["cwds"]![0]!.GetValue<string>();
+                Respond(id, new JsonObject
+                {
+                    ["data"] = new JsonArray(new JsonObject
+                    {
+                        ["cwd"] = folder,
+                        ["skills"] = new JsonArray(new JsonObject
+                        {
+                            ["name"] = "check-imports",
+                            ["description"] = "Check new assets against the project's import settings.",
+                            ["scope"] = "repo",
+                            ["path"] = Path.Combine(folder, ".agents", "skills", "check-imports", "SKILL.md"),
+                            ["enabled"] = true,
+                        }),
+                    }),
+                });
+                break;
             case "thread/start":
                 _thread = Guid.CreateVersion7().ToString();
                 _model = parameters["model"]?.GetValue<string>() ?? _model;
