@@ -15,6 +15,8 @@ internal sealed class FakeRemoteDesk : IRemoteDesk
 
     public RemoteDetail Detail { get; set; } = RemoteDetail.Everything;
 
+    public RemoteWhichTabs WhichTabs { get; set; } = RemoteWhichTabs.Every;
+
     public DateTimeOffset? QuietUntil { get; set; }
 
     public void SetQuiet(DateTimeOffset? until) => QuietUntil = until;
@@ -96,6 +98,16 @@ internal sealed class FakeRemoteDesk : IRemoteDesk
         Record(text is null ? $"answer {tabId} {promptId} {optionId}" : $"answer {tabId} {promptId} {optionId}: {text}");
 
     public Task<RemoteResult> RestartAsync(string tabId, string client, CancellationToken cancellationToken = default) => Record($"restart {tabId}");
+
+    /// <summary>Records the call, and watches the tab, or stops, as the desk would.</summary>
+    public Task<RemoteResult> WatchAsync(string tabId, bool watch, CancellationToken cancellationToken = default)
+    {
+        lock (_lock)
+        {
+            Tabs = [.. Tabs.Select(t => t.Id == tabId ? t with { IsWatched = watch } : t)];
+        }
+        return Record(watch ? $"watch {tabId}" : $"unwatch {tabId}");
+    }
 
     public Task<RemoteReply?> GetLastReplyAsync(string tabId, CancellationToken cancellationToken = default) => Task.FromResult(LastReply);
 

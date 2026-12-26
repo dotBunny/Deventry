@@ -40,6 +40,14 @@
       <c:SettingRow Key="remoteClients.projectActions">
         <ToggleSwitch IsChecked="{Binding SendProjectActions}" />
       </c:SettingRow>
+      <c:SettingRow Key="remoteClients.tabs" IsStacked="True">
+        <StackPanel Classes="options">
+          <RadioButton GroupName="RemoteTabs" Content="Every tab" IsChecked="{Binding TabsEvery}" />
+          <RadioButton GroupName="RemoteTabs" Content="Only tabs I choose" IsChecked="{Binding TabsChosen}" />
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Margin="28,0,0,4"
+                     Text="Choose a tab with the bell on its composer, or /watch from your phone. Its messages come whether or not you're away." />
+        </StackPanel>
+      </c:SettingRow>
       <c:SettingRow Key="remoteClients.when" IsStacked="True">
         <StackPanel Classes="options">
           <RadioButton GroupName="RemoteWhen" Content="While I'm away" IsChecked="{Binding WhenAway}" />

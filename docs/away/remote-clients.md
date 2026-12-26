@@ -167,6 +167,8 @@ The bot's commands are in the **/** menu, in Telegram and in Discord. In Discord
 | `/tabs` | The tabs, by project, with what each is doing; tap one for its card and buttons. |
 | `/to` | Picks the tab your plain messages go to. |
 | `/stop` | Stops Claude in a tab, asking which when several are working. |
+| `/watch` | Watches a tab, `/watch Grappling`, so its messages come while **Notification** is **Only tabs I choose**; with no tab, it offers the ones not watched yet. See [Watching only some tabs](#watching-only-some-tabs). |
+| `/unwatch` | Stops watching a tab: its messages stop coming, though you can still use it. |
 | `/usage` | Your plan's usage and when it resets, and your accounts' spend today. |
 | `/quiet` | No messages for an hour; `/quiet 30` for 30 minutes, `/quiet off` to end it. Answers to what you do from your phone still come, silently, and the prompts still waiting when it ends come then. It's the same as the header's **Quiet for an hour**. |
 | `/new` | Opens a tab in a favorite or recent folder, when **Open new tabs** is on. With more than one agent set up, it then asks which, the folder's usual first. |
@@ -187,6 +189,19 @@ When you go away, the prompts already waiting are sent then, so walking off with
 Choose **Always** to have every message come, silently while you're at the desk, so the chat keeps a record and your phone buzzes only when you're away.
 
 A tab you sent a message to from your phone always answers, away or not, and a tab whose status you're following sends you its prompts.
+
+## Watching only some tabs
+
+{% include unreleased.html %}
+
+When only a few tabs matter, have just theirs come. Set Settings → Remote clients → All clients → **Notification** to **Only tabs I choose**, and no tab sends messages until you choose it:
+
+- **At the desk**, click the bell on the tab's composer, at the start of the counts beside **Send**. It takes the accent color while the tab is watched; click it again to stop.
+- **From your phone**, send `/watch` and the tab's name, or tap **Watch** on its card in `/tabs`. `/unwatch`, or **Stop watching**, stops. `/tabs` marks a watched tab with 🔔.
+
+A watched tab's prompts, finished turns and errors come with your phone's sound whether or not you're away, and its thinking and media, if you send them, come silently as ever: choosing it is asking for it. Every other tab sends nothing, though it's still in `/tabs`, and you can still send it a message, answer it and stop it from your phone; a tab you sent a message to answers you. When you watch a tab with a prompt already waiting, the prompt is sent then. The icon in the header takes the accent color while any tab is watched, and its tooltip says how many are.
+
+The bell shows only while a bot is on and **Notification** is **Only tabs I choose**. Usage alerts, `/quiet` and **Quiet for an hour** work as before. A tab stays watched after Deventry restarts, but a new tab never starts watched, not even a copy of a watched one: you choose each tab yourself. A tab [kept from remote clients](#keeping-a-tab-from-them) has none. **Every tab**, the default, sends every tab's messages as **When** says.
 
 ## The icon in the header
 
@@ -261,6 +276,8 @@ All this computer's: none of them sync.
 | **Open new tabs** | Off | Settings → Remote clients → All clients |
 | A tab needs permission or an answer; finishes its turn; its Claude Code stops with an error; usage alerts | On | Settings → Remote clients → All clients |
 | A project action finishes | Off | Settings → Remote clients → All clients |
+| **Notification** | Every tab | Settings → Remote clients → All clients |
+| Watching a tab | Off, for each tab | The bell on the tab's composer, or `/watch` |
 | **When** | While I'm away | Settings → Remote clients → All clients |
 | **Count me away after (minutes)** | 5 | Settings → Remote clients → All clients |
 | **What they say** | Everything | Settings → Remote clients → All clients |

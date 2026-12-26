@@ -223,6 +223,15 @@ public static class RemoteMessages
     /// <summary>The line a kept tab's messages end with, losing their buttons.</summary>
     public static string NowKept => "Kept from remote clients now: use it at the desk.";
 
+    /// <summary>What <c>/watch</c> says while every tab sends messages, so watching one changes nothing.</summary>
+    public static string EveryTabSends =>
+        "Every tab's messages come now. To have only the tabs you watch, choose Only tabs I choose in Settings → Remote clients → Notification.";
+
+    /// <summary>A tab is watched now, or not.</summary>
+    public static string Watching(string tab, bool watched) => watched
+        ? $"Watching {tab}: its messages come here."
+        : $"Not watching {tab}: its messages don't come here, though you can still use it.";
+
     public static string Status(RemoteTabStatus status) => status switch
     {
         RemoteTabStatus.NotStarted => "Not started",

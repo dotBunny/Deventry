@@ -36,6 +36,20 @@ public class RemoteAwayTests
         Assert.Equal(expected, RemoteAway.Notice(wanted, away, when));
     }
 
+    [Theory]
+    [InlineData(true, false, RemoteSendWhen.Away, RemoteWhichTabs.Every, false, RemoteNotice.None)]
+    [InlineData(true, true, RemoteSendWhen.Away, RemoteWhichTabs.Every, false, RemoteNotice.Sound)]
+    [InlineData(true, false, RemoteSendWhen.Away, RemoteWhichTabs.Chosen, true, RemoteNotice.Sound)]
+    [InlineData(true, false, RemoteSendWhen.Always, RemoteWhichTabs.Chosen, true, RemoteNotice.Sound)]
+    [InlineData(true, true, RemoteSendWhen.Away, RemoteWhichTabs.Chosen, false, RemoteNotice.None)]
+    [InlineData(true, false, RemoteSendWhen.Always, RemoteWhichTabs.Chosen, false, RemoteNotice.None)]
+    [InlineData(false, true, RemoteSendWhen.Away, RemoteWhichTabs.Chosen, true, RemoteNotice.None)]
+    public void With_only_chosen_tabs_a_watched_tab_is_loud_wherever_the_user_is_and_another_is_not_sent(bool wanted, bool away, RemoteSendWhen when,
+        RemoteWhichTabs tabs, bool watched, RemoteNotice expected)
+    {
+        Assert.Equal(expected, RemoteAway.Notice(wanted, away, when, tabs, watched));
+    }
+
     [Fact]
     public void The_minutes_are_kept_between_1_and_60()
     {

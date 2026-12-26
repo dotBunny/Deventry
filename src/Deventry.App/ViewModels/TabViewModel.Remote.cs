@@ -31,8 +31,43 @@ public sealed partial class TabViewModel
         State.KeepFromRemoteClients = !State.KeepFromRemoteClients;
         _services.SaveState();
         OnPropertyChanged(nameof(KeepsFromRemoteClients));
+        OnPropertyChanged(nameof(ShowsRemoteWatch));
         Remote.OnKeepFromRemoteClientsChanged(this);
     }
+
+    /// <summary>
+    /// The composer's bell, or <c>/watch</c> (DESIGN.md §18, "Remote clients", "Watching a tab"): while Settings → Remote
+    /// clients → Notification is <b>Only tabs I choose</b>, this tab's messages go to the clients, and no unwatched tab's do.
+    /// </summary>
+    public bool IsWatchedByRemoteClients => State.WatchedByRemoteClients;
+
+    /// <summary>The bell is on the composer: a client is on, only the tabs chosen send messages, and this tab isn't kept from them.</summary>
+    public bool ShowsRemoteWatch => Remote.IsActive && _services.Settings.RemoteClients.Tabs == RemoteWhichTabs.Chosen && !KeepsFromRemoteClients;
+
+    /// <summary>The bell's tooltip, saying what a click does.</summary>
+    public string RemoteWatchTip => IsWatchedByRemoteClients
+        ? "Your phone gets this tab's messages. Click to stop."
+        : "Send this tab's messages to your phone";
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ToggleRemoteWatch() => SetWatchedByRemoteClients(!IsWatchedByRemoteClients);
+
+    /// <summary>Watches the tab from the remote clients, or stops: the bell, and <c>/watch</c> through the desk.</summary>
+    internal void SetWatchedByRemoteClients(bool watched)
+    {
+        if (State.WatchedByRemoteClients == watched)
+        {
+            return;
+        }
+        State.WatchedByRemoteClients = watched;
+        _services.SaveState();
+        OnPropertyChanged(nameof(IsWatchedByRemoteClients));
+        OnPropertyChanged(nameof(RemoteWatchTip));
+        Remote.OnWatchChanged(this);
+    }
+
+    /// <summary>A client started or stopped, or Settings → Remote clients changed: the bell shows or hides.</summary>
+    internal void OnRemoteClientsChanged() => OnPropertyChanged(nameof(ShowsRemoteWatch));
 
     /// <summary>This tab now, for a client; <paramref name="project"/> is its group's name.</summary>
     /// <param name="withPrompt">With the prompt waiting, which reads the conversation: not for what changes as it works.</param>
@@ -63,6 +98,7 @@ public sealed partial class TabViewModel
         Prompt = withPrompt ? RemotePrompts().FirstOrDefault() : null,
         IsReadOnly = IsReadOnly,
         CanRestart = CanRestart,
+        IsWatched = IsWatchedByRemoteClients,
     };
 
     // ---- Prompts ----------------------------------------------------------------------------------------------------

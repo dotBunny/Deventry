@@ -109,6 +109,15 @@ public static class RemoteAway
         : when == RemoteSendWhen.Always ? RemoteNotice.Silent
         : RemoteNotice.None;
 
+    /// <summary>
+    /// Whether, and how, a message goes for a tab's event: as <see cref="Notice(bool, bool, RemoteSendWhen)"/> says for
+    /// every tab; with <see cref="RemoteWhichTabs.Chosen"/>, loud for a tab the user watches, whether or not they're away,
+    /// since watching it is asking for it, and not at all for any other.
+    /// </summary>
+    public static RemoteNotice Notice(bool wanted, bool away, RemoteSendWhen when, RemoteWhichTabs tabs, bool watched) =>
+        tabs == RemoteWhichTabs.Chosen ? wanted && watched ? RemoteNotice.Sound : RemoteNotice.None
+        : Notice(wanted, away, when);
+
     /// <summary>What counts as away on this desktop, for Settings under <b>While I'm away</b>.</summary>
     public static string Describe(PresenceSignals signals, int minutes)
     {

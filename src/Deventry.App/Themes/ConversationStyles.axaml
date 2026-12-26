@@ -981,6 +981,20 @@
     <Setter Property="Stretch" Value="None" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+  <!-- The composer's bell (DESIGN.md §18, "Remote clients", "Watching a tab"): muted, and in the accent color while the
+       tab is watched -->
+  <Style Selector="Path.watchbell">
+    <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+    <Setter Property="StrokeThickness" Value="1.1" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="Stretch" Value="None" />
+  </Style>
+  <Style Selector="Path.watchbell.on">
+    <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
+  </Style>
   <!-- Attached images (DESIGN.md §5, "Attachments"), and every thumbnail: the outline, and inside it a Border.thumbclip that
        clips the image to the outline's inner curve. The image draws after the outline, so clipped to its outer curve it
        would cover the outline's corners. -->

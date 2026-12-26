@@ -451,6 +451,13 @@ public sealed class TabState
     public bool KeepFromRemoteClients { get; set; }
 
     /// <summary>
+    /// The composer's bell, or <c>/watch</c> from a remote client (DESIGN.md §18, "Remote clients", "Watching a tab"):
+    /// while Settings → Remote clients → Notification is <b>Only tabs I choose</b>, this tab's messages go to the clients.
+    /// Off for every new tab, a copy of this one included: only the user watches a tab.
+    /// </summary>
+    public bool WatchedByRemoteClients { get; set; }
+
+    /// <summary>
     /// Claude finished a turn in the tab and the user hasn't opened it since (DESIGN.md §4, "Sidebar"), kept so the
     /// sidebar still says so after Deventry restarts, when the tab comes back not started.
     /// </summary>

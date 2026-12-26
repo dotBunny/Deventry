@@ -549,6 +549,13 @@
 
             <!-- In a pane too narrow even for these on their own line, they wrap onto another, Send still last at the right -->
             <WrapPanel ItemSpacing="2" LineSpacing="4" ItemsAlignment="End">
+              <!-- Watching the tab from the remote clients (DESIGN.md §18, "Remote clients", "Watching a tab"): only while a
+                   client is on and Settings sends only the tabs chosen -->
+              <Button x:Name="RemoteWatchButton" Classes="flat" Padding="6,4" IsVisible="{Binding ShowsRemoteWatch}"
+                      Command="{Binding ToggleRemoteWatchCommand}" ToolTip.Tip="{Binding RemoteWatchTip}" AutomationProperties.Name="{Binding RemoteWatchTip}">
+                <Path Classes="watchbell" Classes.on="{Binding IsWatchedByRemoteClients}" Data="{StaticResource IconBell}" />
+              </Button>
+
               <!-- Processes summary (DESIGN.md §4) -->
               <Button Classes="flat" IsVisible="{Binding ProcessMonitor.ShowSummary}"
                       ToolTip.Tip="Processes this tab started" Click="OnShowProcesses">

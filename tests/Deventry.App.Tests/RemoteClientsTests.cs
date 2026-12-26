@@ -272,6 +272,135 @@ public class RemoteClientsTests
         Assert.Equal("A turn to share.", remote.Client.Of<RemoteTurnFinished>()[0].Reply);
     }
 
+    // ---- Watching a tab ----------------------------------------------------------------------------------------------
+
+    private static void ToggleWatch(Remote remote) => remote.H.OnUiThread(() => remote.Tab.ToggleRemoteWatchCommand.Execute(null));
+
+    [Fact]
+    public async Task The_bell_shows_only_while_a_client_sends_just_the_tabs_chosen()
+    {
+        await using var every = await StartAsync();
+        Assert.False(InlineDispatcher.Read(() => every.Tab.ShowsRemoteWatch));
+
+        await using var chosen = await StartAsync(s => s.RemoteClients.Tabs = RemoteWhichTabs.Chosen);
+        Assert.True(InlineDispatcher.Read(() => chosen.Tab.ShowsRemoteWatch));
+        Assert.False(InlineDispatcher.Read(() => chosen.Tab.IsWatchedByRemoteClients));
+
+        ToggleKeep(chosen);
+        Assert.False(InlineDispatcher.Read(() => chosen.Tab.ShowsRemoteWatch));
+    }
+
+    [Fact]
+    public async Task With_only_chosen_tabs_an_unwatched_tabs_turn_sends_nothing_and_a_watched_ones_is_loud()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.Tabs = RemoteWhichTabs.Chosen);
+
+        remote.H.Transport.EmitTurn("Not watched.");
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteTurnFinished>().Count == 1, "the first turn's end");
+        Assert.Equal(RemoteNotice.None, remote.Client.Of<RemoteTurnFinished>()[0].Notice);
+
+        ToggleWatch(remote);
+        Assert.True(InlineDispatcher.Read(() => remote.Tab.IsWatchedByRemoteClients && remote.Tab.State.WatchedByRemoteClients));
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteTabChanged>().Any(c => c.Tab.IsWatched), "the clients to hear it's watched");
+
+        remote.H.Transport.EmitTurn("Watched.");
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteTurnFinished>().Count == 2, "the second turn's end");
+        Assert.Equal(RemoteNotice.Sound, remote.Client.Of<RemoteTurnFinished>()[1].Notice);
+    }
+
+    /// <summary>Only the user watches a tab, one at a time: a copy of a watched tab, as a new tab, starts unwatched.</summary>
+    [Fact]
+    public async Task A_copy_of_a_watched_tab_is_not_watched()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.Tabs = RemoteWhichTabs.Chosen);
+        ToggleWatch(remote);
+        Assert.True(InlineDispatcher.Read(() => remote.Tab.IsWatchedByRemoteClients));
+
+        Assert.False(InlineDispatcher.Read(() => remote.Tab.CopyState(CopyPoint.Whole).WatchedByRemoteClients));
+    }
+
+    [Fact]
+    public async Task With_only_chosen_tabs_quiet_ending_tells_an_unwatched_tabs_prompt_again_with_no_notice()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.Tabs = RemoteWhichTabs.Chosen);
+        remote.H.OnUiThread(() => remote.Service.SetQuiet(remote.H.Time.GetUtcNow() + TimeSpan.FromHours(1)));
+        await PromptAsync(remote);
+
+        remote.H.Time.Advance(TimeSpan.FromHours(1));
+
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemotePromptWaiting>().Count == 2, "the prompt told again");
+        Assert.Equal(RemoteNotice.None, remote.Client.Of<RemotePromptWaiting>()[^1].Notice);
+    }
+
+    [Fact]
+    public async Task With_only_chosen_tabs_an_unwatched_tabs_thinking_and_media_send_nothing()
+    {
+        await using var remote = await StartAsync(s =>
+        {
+            s.RemoteClients.Tabs = RemoteWhichTabs.Chosen;
+            s.RemoteClients.SetSendThinking("telegram", true);
+            s.RemoteClients.SetSendImages("telegram", true);
+        });
+        remote.H.Transport.Emit(Wire.Init());
+
+        remote.H.Transport.Emit(Wire.Thinking(null, "Not watched."));
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteThinking>().Count == 1, "the thinking");
+        Assert.Equal(RemoteNotice.None, remote.Client.Of<RemoteThinking>()[0].Notice);
+
+        EmitTurnWithImages(remote);
+        await MediaShownAsync(remote);
+        Assert.Equal(RemoteNotice.None, remote.Client.Of<RemoteMediaShown>()[0].Notice);
+
+        ToggleWatch(remote);
+        remote.H.Transport.Emit(Wire.Thinking(null, "Watched."));
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteThinking>().Count == 2, "the watched tab's thinking");
+        Assert.Equal(RemoteNotice.Sound, remote.Client.Of<RemoteThinking>()[1].Notice);
+    }
+
+    [Fact]
+    public async Task Watching_a_tab_sends_the_prompt_already_waiting_there()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.Tabs = RemoteWhichTabs.Chosen);
+        var waiting = await PromptAsync(remote);
+        Assert.Equal(RemoteNotice.None, waiting.Notice);
+
+        var result = await remote.Desk.WatchAsync(remote.Tab.Id, true, Ct);
+
+        Assert.True(result.Done);
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemotePromptWaiting>().Count == 2, "the prompt again");
+        var again = remote.Client.Of<RemotePromptWaiting>()[1];
+        Assert.Equal((waiting.Prompt.Id, RemoteNotice.Sound, true), (again.Prompt.Id, again.Notice, again.Tab.IsWatched));
+        Assert.True(InlineDispatcher.Read(() => remote.Tab.IsWatchedByRemoteClients));
+    }
+
+    [Fact]
+    public async Task Choosing_every_tab_again_while_away_sends_the_prompts_the_unwatched_tabs_held()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.Tabs = RemoteWhichTabs.Chosen);
+        remote.H.OnUiThread(() => remote.H.Services.Notifications.SetAppActive(false));
+        var waiting = await PromptAsync(remote);
+        Assert.Equal(RemoteNotice.None, waiting.Notice);
+
+        remote.H.OnUiThread(() =>
+        {
+            remote.H.Services.Settings.RemoteClients.Tabs = RemoteWhichTabs.Every;
+            remote.H.Services.SaveSettings();
+        });
+
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemotePromptWaiting>().Count == 2, "the prompt again");
+        Assert.Equal((waiting.Prompt.Id, RemoteNotice.Sound), (remote.Client.Of<RemotePromptWaiting>()[1].Prompt.Id, remote.Client.Of<RemotePromptWaiting>()[1].Notice));
+    }
+
+    [Fact]
+    public async Task A_kept_tab_cannot_be_watched_from_a_client()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.Tabs = RemoteWhichTabs.Chosen);
+        ToggleKeep(remote);
+
+        Assert.Equal(RemoteResult.No(RemoteMessages.TabKept), await remote.Desk.WatchAsync(remote.Tab.Id, true, Ct));
+        Assert.False(InlineDispatcher.Read(() => remote.Tab.IsWatchedByRemoteClients));
+    }
+
     [Fact]
     public async Task A_closed_tab_is_gone_for_the_client()
     {

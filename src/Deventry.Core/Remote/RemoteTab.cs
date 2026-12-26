@@ -74,6 +74,12 @@ public sealed record RemoteTab
 
     /// <summary>It stopped or exited, and can be started again.</summary>
     public bool CanRestart { get; init; }
+
+    /// <summary>
+    /// The user watches it, from the composer's bell or <c>/watch</c>: with <see cref="RemoteWhichTabs.Chosen"/>, only
+    /// watched tabs send messages.
+    /// </summary>
+    public bool IsWatched { get; init; }
 }
 
 /// <summary>A file a turn, or the session, changed, with its lines added and removed.</summary>

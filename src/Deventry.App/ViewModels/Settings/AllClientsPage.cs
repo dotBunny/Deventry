@@ -28,6 +28,8 @@ public sealed class AllClientsPage : SettingsPage, IDisposable
             Setting("remoteClients.processErrors", "A tab's agent stops with an error", s => s.RemoteClients.ProcessErrors, (s, v) => s.RemoteClients.ProcessErrors = v),
             Setting("remoteClients.usageAlerts", "Usage alerts and accounts' spend warnings", s => s.RemoteClients.UsageAlerts, (s, v) => s.RemoteClients.UsageAlerts = v),
             Setting("remoteClients.projectActions", "A project action finishes", s => s.RemoteClients.ProjectActions, (s, v) => s.RemoteClients.ProjectActions = v),
+            Setting("remoteClients.tabs", "Notification", s => s.RemoteClients.Tabs, (s, v) => s.RemoteClients.Tabs = v,
+                keywords: ["watch", "bell", "opt in", "choose", "selective", "notifications"]),
             Setting("remoteClients.when", "When", s => s.RemoteClients.When, (s, v) => s.RemoteClients.When = v, keywords: ["away", "idle", "locked"]),
             Setting("remoteClients.awayAfterMinutes", "Count me away after (minutes)", s => s.RemoteClients.AwayAfterMinutes, (s, v) => s.RemoteClients.AwayAfterMinutes = v,
                 "Without the keyboard or mouse.", keywords: ["idle"]),
@@ -116,6 +118,30 @@ public sealed class AllClientsPage : SettingsPage, IDisposable
     {
         get => Settings.RemoteClients.ProjectActions;
         set => Set(value, v => Settings.RemoteClients.ProjectActions = v);
+    }
+
+    public bool TabsEvery
+    {
+        get => Settings.RemoteClients.Tabs == RemoteWhichTabs.Every;
+        set => SetTabs(value, RemoteWhichTabs.Every);
+    }
+
+    public bool TabsChosen
+    {
+        get => Settings.RemoteClients.Tabs == RemoteWhichTabs.Chosen;
+        set => SetTabs(value, RemoteWhichTabs.Chosen);
+    }
+
+    private void SetTabs(bool on, RemoteWhichTabs tabs)
+    {
+        if (!on || Settings.RemoteClients.Tabs == tabs)
+        {
+            return;
+        }
+        Settings.RemoteClients.Tabs = tabs;
+        Save();
+        OnPropertyChanged(nameof(TabsEvery));
+        OnPropertyChanged(nameof(TabsChosen));
     }
 
     public bool WhenAway
