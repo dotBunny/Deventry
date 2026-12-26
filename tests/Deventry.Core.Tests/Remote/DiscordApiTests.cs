@@ -151,7 +151,7 @@ public sealed class DiscordApiTests : IDisposable
         var call = Assert.Single(_discord.Of("PUT", "/applications/"));
         Assert.Equal($"/applications/{FakeDiscord.ApplicationId}/commands", call.Route);
         var commands = call.Body["_array"]!.AsArray().Select(c => c!.AsObject()).ToList();
-        Assert.Equal(["pair", "tabs", "to", "stop", "usage", "quiet", "new", "help"], commands.Select(c => (string)c["name"]!));
+        Assert.Equal(["pair", "tabs", "to", "stop", "watch", "unwatch", "usage", "quiet", "new", "help"], commands.Select(c => (string)c["name"]!));
         Assert.All(commands, c => Assert.Equal([1], Ints(c["integration_types"])));
         Assert.Equal([0, 1, 2], Ints(commands[0]["contexts"]));
         Assert.True((bool)commands[0]["options"]![0]!["required"]!);

@@ -19,6 +19,8 @@ public abstract partial class ChatBotClient
         "/tabs: the tabs and what they're doing",
         "/to: pick the tab your messages go to",
         "/stop: stop Claude in a tab",
+        "/watch: get a tab's messages, when only watched tabs send them",
+        "/unwatch: stop getting a tab's messages",
         "/usage: the plan's usage",
         "/quiet: no messages for an hour (/quiet 30, /quiet off)",
         "/new: open a tab in a folder, when Deventry allows it",
@@ -67,11 +69,19 @@ public abstract partial class ChatBotClient
             }
             foreach (var tab in project)
             {
-                text.Append('\n').Append(Glyph(tab.Status)).Append(' ').Append(Format.Escape(tab.Name)).Append(": ").Append(Format.Escape(StatusLine(tab)));
+                text.Append('\n').Append(Glyph(tab.Status)).Append(' ').Append(Format.Escape(tab.Name));
+                if (Desk.WhichTabs == RemoteWhichTabs.Chosen && tab.IsWatched)
+                {
+                    text.Append(' ').Append(WatchedGlyph);
+                }
+                text.Append(": ").Append(Format.Escape(StatusLine(tab)));
             }
         }
         return text.ToString();
     }
+
+    /// <summary>After a watched tab's name in <c>/tabs</c>, while only watched tabs send messages.</summary>
+    internal const string WatchedGlyph = "🔔";
 
     private string LiveText(string heading, RemoteTab tab) => $"{heading}\n{Format.Escape(StatusLine(tab))}";
 
@@ -80,7 +90,7 @@ public abstract partial class ChatBotClient
             ? Rows([MakeButton("Stop", new StopButton(tab.Id))], 1)
             : null;
 
-    /// <summary>A tab's card: where plain messages go, Stop, the reply and its files, and Start it again.</summary>
+    /// <summary>A tab's card: where plain messages go, Stop, the reply and its files, Start it again, and Watch.</summary>
     private IReadOnlyList<IReadOnlyList<ChatButton>> CardButtons(RemoteTab tab)
     {
         var rows = new List<IReadOnlyList<ChatButton>>();
@@ -98,6 +108,10 @@ public abstract partial class ChatBotClient
         if (full && tab.CanRestart)
         {
             rows.Add([MakeButton("Start it again", new RestartButton(tab.Id))]);
+        }
+        if (Desk.WhichTabs == RemoteWhichTabs.Chosen)
+        {
+            rows.Add([tab.IsWatched ? MakeButton("Stop watching", new WatchButton(tab.Id, false)) : MakeButton("Watch", new WatchButton(tab.Id, true))]);
         }
         return rows;
     }

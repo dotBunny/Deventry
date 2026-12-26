@@ -20,6 +20,19 @@ public enum RemoteDetail
     JustWhatHappened,
 }
 
+/// <summary>Which tabs' messages clients send (Settings → Remote clients → <b>Notification</b>).</summary>
+public enum RemoteWhichTabs
+{
+    /// <summary>Every tab's, as <b>When</b> says. The default.</summary>
+    Every,
+
+    /// <summary>
+    /// Only the tabs the user chose to watch, from the composer's bell or <c>/watch</c>: theirs whether or not the user is
+    /// away, and no other tab's.
+    /// </summary>
+    Chosen,
+}
+
 /// <summary>
 /// What Deventry offers a remote client, and all a client can reach (DESIGN.md §18, "Remote clients"): the tabs as
 /// snapshots, what can be done to them, and what happens at the desk. The App implements it over the shell's tabs; a
@@ -39,6 +52,9 @@ public interface IRemoteDesk
 
     /// <summary>How much the messages say.</summary>
     RemoteDetail Detail { get; }
+
+    /// <summary>Which tabs send messages: every tab, or only those the user watches (<see cref="RemoteTab.IsWatched"/>).</summary>
+    RemoteWhichTabs WhichTabs { get; }
 
     /// <summary>
     /// While it's later than now, clients send no messages but answers to what the user did from them (<c>/quiet</c>,
@@ -93,6 +109,12 @@ public interface IRemoteDesk
 
     /// <summary>Starts a tab that stopped or exited again.</summary>
     Task<RemoteResult> RestartAsync(string tabId, string client, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Watches a tab, so its messages come while <see cref="WhichTabs"/> is <see cref="RemoteWhichTabs.Chosen"/>, or stops
+    /// watching it, as the composer's bell does. Any client may, whatever <see cref="Access"/> says: it only chooses messages.
+    /// </summary>
+    Task<RemoteResult> WatchAsync(string tabId, bool watch, CancellationToken cancellationToken = default);
 
     /// <summary>The tab's last reply, in full; null when it has none or is gone.</summary>
     Task<RemoteReply?> GetLastReplyAsync(string tabId, CancellationToken cancellationToken = default);

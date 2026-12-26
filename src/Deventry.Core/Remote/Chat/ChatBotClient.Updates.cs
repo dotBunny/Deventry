@@ -18,6 +18,8 @@ public abstract partial class ChatBotClient
         new("tabs", "The tabs and what they're doing"),
         new("to", "Pick the tab your messages go to", "tab", "The tab's name, or the start of it"),
         new("stop", "Stop Claude in a tab", "tab", "The tab's name, or the start of it"),
+        new("watch", "Get a tab's messages, when only watched tabs send them", "tab", "The tab's name, or the start of it"),
+        new("unwatch", "Stop getting a tab's messages", "tab", "The tab's name, or the start of it"),
         new("usage", "The plan's usage"),
         new("quiet", "No messages for an hour (/quiet 30, /quiet off)", "minutes", "How many minutes, or off"),
         new("new", "Open a tab in a folder"),
@@ -57,6 +59,8 @@ public abstract partial class ChatBotClient
     private sealed record StopButton(string TabId) : Button;
 
     private sealed record RestartButton(string TabId) : Button;
+
+    private sealed record WatchButton(string TabId, bool Watch) : Button;
 
     private sealed record ReplyButton(string TabId) : Button;
 
@@ -189,6 +193,8 @@ public abstract partial class ChatBotClient
         "tabs" => ListTabsAsync(chat, cancellationToken),
         "to" => PickTargetAsync(chat, argument, cancellationToken),
         "stop" => StopCommandAsync(chat, argument, cancellationToken),
+        "watch" => WatchCommandAsync(chat, argument, watch: true, cancellationToken),
+        "unwatch" => WatchCommandAsync(chat, argument, watch: false, cancellationToken),
         "usage" => UsageAsync(chat, cancellationToken),
         "quiet" => QuietAsync(chat, argument, cancellationToken),
         "new" => NewTabAsync(chat, cancellationToken),
@@ -261,6 +267,42 @@ public abstract partial class ChatBotClient
         var tab = await FindTabAsync(tabId, cancellationToken).ConfigureAwait(false);
         await SendAsync(chat, result.Done ? $"Stopped {Format.Bold(tab?.Name ?? "the tab")}." : Format.Escape(result.Reason ?? "Couldn't stop it."), silent: true,
             tabId: tabId, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// <c>/watch</c> and <c>/unwatch</c>: the tab named, or a button for each tab that isn't so yet. While every tab sends
+    /// messages, says how to have only the watched ones.
+    /// </summary>
+    private async Task WatchCommandAsync(long chat, string? argument, bool watch, CancellationToken cancellationToken)
+    {
+        if (Desk.WhichTabs == RemoteWhichTabs.Every)
+        {
+            await SendAsync(chat, Format.Escape(RemoteMessages.EveryTabSends), silent: true, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return;
+        }
+        var tabs = await Desk.GetTabsAsync(cancellationToken).ConfigureAwait(false);
+        if (argument is not null && FindByName(tabs, argument) is { } named)
+        {
+            await WatchTabAsync(chat, named.Id, watch, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+        var left = tabs.Where(t => t.IsWatched != watch).ToList();
+        if (left.Count == 0)
+        {
+            var none = tabs.Count == 0 ? "No tabs are open." : watch ? "Every tab is watched." : "No tab is watched.";
+            await SendAsync(chat, none, silent: true, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return;
+        }
+        var buttons = Rows(left.Select(t => MakeButton(t.Name, new WatchButton(t.Id, watch))), 2);
+        await SendAsync(chat, watch ? "Watch which tab?" : "Stop watching which tab?", buttons, silent: true, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task WatchTabAsync(long chat, string tabId, bool watch, CancellationToken cancellationToken)
+    {
+        var result = await Desk.WatchAsync(tabId, watch, cancellationToken).ConfigureAwait(false);
+        var tab = await FindTabAsync(tabId, cancellationToken).ConfigureAwait(false);
+        var text = result.Done ? RemoteMessages.Watching(tab?.Name ?? "the tab", watch) : result.Reason ?? "Couldn't change it.";
+        await SendAsync(chat, Format.Escape(text), silent: true, tabId: tabId, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     private async Task UsageAsync(long chat, CancellationToken cancellationToken)
@@ -425,6 +467,10 @@ public abstract partial class ChatBotClient
             case RestartButton restart:
                 var restarted = await Desk.RestartAsync(restart.TabId, Name, cancellationToken).ConfigureAwait(false);
                 await Toast(tap, restarted.Done ? "Starting it again." : restarted.Reason, cancellationToken).ConfigureAwait(false);
+                break;
+            case WatchButton watch:
+                await Toast(tap, null, cancellationToken).ConfigureAwait(false);
+                await WatchTabAsync(chat, watch.TabId, watch.Watch, cancellationToken).ConfigureAwait(false);
                 break;
             case ReplyButton reply:
                 await Toast(tap, null, cancellationToken).ConfigureAwait(false);

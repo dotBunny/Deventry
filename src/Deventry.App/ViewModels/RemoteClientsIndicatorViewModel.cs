@@ -86,7 +86,10 @@ public sealed partial class RemoteClientsIndicatorViewModel : ObservableObject, 
             var levels = Enabled.Select(LevelOf).ToList();
             return levels.Contains(RemoteIndicatorLevel.Trouble) ? RemoteIndicatorLevel.Trouble
                 : levels.Contains(RemoteIndicatorLevel.Connecting) ? RemoteIndicatorLevel.Connecting
-                : _remote.IsAway && _remote.QuietUntil is null ? RemoteIndicatorLevel.Away
+                : _remote.QuietUntil is not null ? RemoteIndicatorLevel.Held
+                // With only the chosen tabs, messages go whenever a tab is watched, away or not.
+                : Settings.Tabs == RemoteWhichTabs.Chosen ? _remote.WatchedTabs > 0 ? RemoteIndicatorLevel.Away : RemoteIndicatorLevel.Held
+                : _remote.IsAway ? RemoteIndicatorLevel.Away
                 : RemoteIndicatorLevel.Held;
         }
     }
@@ -131,6 +134,12 @@ public sealed partial class RemoteClientsIndicatorViewModel : ObservableObject, 
     /// <summary>What every client shares: away, at the desk, or quiet.</summary>
     public string SharedLine => _remote.QuietUntil is { } until
         ? $"Quiet until {Time(until)}: messages wait, but answers to what you do from your phone still come."
+        : Settings.Tabs == RemoteWhichTabs.Chosen ? _remote.WatchedTabs switch
+        {
+            0 => "Only the tabs you watch send messages, and none is watched: click a tab's bell.",
+            1 => "Only the tabs you watch send messages: 1 is watched.",
+            var n => $"Only the tabs you watch send messages: {n} are watched.",
+        }
         : _remote.IsAway ? "You're away, so messages go to your phone."
         : Settings.When == RemoteSendWhen.Always ? "At the desk: messages come silently."
         : "At the desk: messages wait until you're away.";
@@ -142,8 +151,11 @@ public sealed partial class RemoteClientsIndicatorViewModel : ObservableObject, 
     {
         RemoteIndicatorLevel.Trouble => "one needs you",
         RemoteIndicatorLevel.Connecting => "connecting",
+        RemoteIndicatorLevel.Away when Settings.Tabs == RemoteWhichTabs.Chosen => "the tabs you watch send messages to your phone",
         RemoteIndicatorLevel.Away => "messages go to your phone",
-        _ => _remote.QuietUntil is not null ? "messages are quiet" : "messages wait until you're away",
+        _ when _remote.QuietUntil is not null => "messages are quiet",
+        _ when Settings.Tabs == RemoteWhichTabs.Chosen => "no tab is watched",
+        _ => "messages wait until you're away",
     }}";
 
     // ---- Quiet ------------------------------------------------------------------------------------------------------

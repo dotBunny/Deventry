@@ -110,6 +110,9 @@ public sealed class RemoteClientSettings
     /// <summary>A project action finished or failed.</summary>
     public bool ProjectActions { get; set; }
 
+    /// <summary><b>Notification</b>: every tab's messages, or only the tabs the user watches.</summary>
+    public RemoteWhichTabs Tabs { get; set; } = RemoteWhichTabs.Every;
+
     /// <summary><b>When</b>: while the user is away, or always.</summary>
     public RemoteSendWhen When { get; set; } = RemoteSendWhen.Away;
 

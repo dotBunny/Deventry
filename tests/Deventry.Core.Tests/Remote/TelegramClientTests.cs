@@ -1016,6 +1016,46 @@ public sealed class TelegramClientTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Watch_says_how_to_choose_tabs_while_every_tab_sends()
+    {
+        await StartAsync();
+
+        _telegram.Message(Me, "/watch Grappling", Now);
+
+        Assert.Equal(TelegramFormat.Escape(RemoteMessages.EveryTabSends), Text(await NextSentAsync(1)));
+        Assert.Empty(_desk.CallsCopy());
+    }
+
+    [Fact]
+    public async Task Watch_watches_the_tab_named_and_tabs_marks_it()
+    {
+        _desk.WhichTabs = RemoteWhichTabs.Chosen;
+        await StartAsync();
+
+        _telegram.Message(Me, "/watch Grap", Now);
+
+        Assert.Equal(TelegramFormat.Escape(RemoteMessages.Watching("Grappling hook", true)), Text(await NextSentAsync(1)));
+        Assert.Contains("watch t1", _desk.CallsCopy());
+
+        _telegram.Message(Me, "/tabs", Now);
+        Assert.Contains($"○ Grappling hook {Deventry.Core.Remote.Chat.ChatBotClient.WatchedGlyph}: Idle\n○ Inventory: Idle", Text(await NextSentAsync(2)));
+    }
+
+    [Fact]
+    public async Task Unwatch_with_no_tab_offers_the_watched_ones()
+    {
+        _desk.WhichTabs = RemoteWhichTabs.Chosen;
+        _desk.Tabs[1] = _desk.Tabs[1] with { IsWatched = true };
+        await StartAsync();
+
+        _telegram.Message(Me, "/unwatch", Now);
+
+        var sent = await NextSentAsync(1);
+        Assert.Equal("Stop watching which tab?", Text(sent));
+        Assert.Equal(["Inventory"], FakeTelegram.Buttons(sent).Select(b => b.Text));
+    }
+
+    [Fact]
     public async Task Quiet_holds_messages_for_the_minutes_given()
     {
         await StartAsync();
@@ -1217,6 +1257,6 @@ public sealed class TelegramClientTests : IAsyncLifetime
 
         Assert.Equal("deventry_bot", identified);
         var commands = Assert.Single(_telegram.Of("setMyCommands"));
-        Assert.Equal(["tabs", "to", "stop", "usage", "quiet", "new", "help"], commands["commands"]!.AsArray().Select(c => (string)c!["command"]!));
+        Assert.Equal(["tabs", "to", "stop", "watch", "unwatch", "usage", "quiet", "new", "help"], commands["commands"]!.AsArray().Select(c => (string)c!["command"]!));
     }
 }

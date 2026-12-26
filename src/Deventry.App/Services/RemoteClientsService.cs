@@ -16,7 +16,8 @@ namespace Deventry.App.Services;
 /// and the clients themselves, one of each kind Deventry knows (<see cref="AllTypes"/>) that Settings → Remote clients
 /// turns on. Each kind's secret, such as a bot's token, is only in the credential store. Decides when a
 /// client sends a message: the events the user wants, loud while they're away and, with <b>Always</b>, silent at the
-/// desk. The desk's methods may be called from any thread; everything else is on the UI thread.
+/// desk; or, with <b>Only tabs I choose</b>, loud for the tabs the user watches and none for the rest. The desk's
+/// methods may be called from any thread; everything else is on the UI thread.
 /// </summary>
 public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
 {
@@ -48,6 +49,9 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     private bool _away;
     private bool _started;
     private bool _closing;
+
+    /// <summary>Which tabs sent messages when Settings last changed, to tell a change to every tab.</summary>
+    private RemoteWhichTabs _whichTabs;
 
     public RemoteClientsService(AppServices services, ICredentialStore credentials, IUserPresence presence)
     {
@@ -189,6 +193,9 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     /// <summary>The user is away from the desk, as Settings → Remote clients counts it.</summary>
     public bool IsAway => _away;
 
+    /// <summary>How many tabs the user watches, of those not kept from the clients, for the header's indicator.</summary>
+    public int WatchedTabs => Tabs().Count(t => t.Tab.IsWatchedByRemoteClients);
+
     // ---- Starting and stopping --------------------------------------------------------------------------------------
 
     /// <summary>The tabs are up: the clients Settings turns on start.</summary>
@@ -196,6 +203,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     {
         _shell = shell;
         _started = true;
+        _whichTabs = Settings.Tabs;
         _ = UpdateAsync();
     }
 
@@ -204,6 +212,13 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     {
         _ = UpdateAsync();
         UpdateAway();
+        var was = _whichTabs;
+        _whichTabs = Settings.Tabs;
+        // Every tab sends again while the user is away: the prompts the unwatched ones held go now, as on going away.
+        if (was == RemoteWhichTabs.Chosen && _whichTabs == RemoteWhichTabs.Every && _away)
+        {
+            RaiseWaitingPrompts();
+        }
     }
 
     /// <summary>For tests: starts or stops the clients as Settings says, and waits for it.</summary>
@@ -239,6 +254,10 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
             {
                 _services.KeepAwake.SetRemoteClientOn(IsActive);
                 UpdateAway();
+                foreach (var tab in _shell?.AllTabs ?? [])
+                {
+                    tab.OnRemoteClientsChanged();
+                }
                 Changed?.Invoke();
             });
         }
@@ -468,13 +487,17 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
         }
         _away = away;
         Changed?.Invoke();
-        if (away)
+        // With only the chosen tabs, a watched tab's prompts went as they came, and no other tab's go.
+        if (away && Settings.Tabs == RemoteWhichTabs.Every)
         {
             RaiseWaitingPrompts();
         }
     }
 
-    /// <summary>The prompts waiting in every tab, told again: each client sends those it hasn't, as the notice says.</summary>
+    /// <summary>
+    /// The prompts waiting in every tab, told again, for each client to send those it hasn't, as each tab's notice says:
+    /// the user went away, quiet ended, or every tab sends again while they're away.
+    /// </summary>
     private void RaiseWaitingPrompts()
     {
         if (!IsActive || _shell is null)
@@ -485,12 +508,16 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
         {
             foreach (var prompt in tab.RemotePrompts())
             {
-                Raise(new RemotePromptWaiting(tab.ToRemote(project), prompt) { Notice = NoticeFor(Settings.NeedsInput), Again = true });
+                Raise(new RemotePromptWaiting(tab.ToRemote(project), prompt) { Notice = NoticeFor(tab, Settings.NeedsInput), Again = true });
             }
         }
     }
 
     private RemoteNotice NoticeFor(bool wanted) => RemoteAway.Notice(wanted, _away, Settings.When);
+
+    /// <summary>For a tab's event: as <see cref="NoticeFor(bool)"/>, or with only the chosen tabs, loud for a watched tab and none for another.</summary>
+    private RemoteNotice NoticeFor(TabViewModel tab, bool wanted) =>
+        RemoteAway.Notice(wanted, _away, Settings.When, Settings.Tabs, tab.IsWatchedByRemoteClients);
 
     // ---- What the tabs tell the desk --------------------------------------------------------------------------------
 
@@ -535,7 +562,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     {
         if (IsActive && !tab.KeepsFromRemoteClients)
         {
-            Raise(new RemotePromptWaiting(tab.ToRemote(ProjectOf(tab)), prompt) { Notice = NoticeFor(Settings.NeedsInput) });
+            Raise(new RemotePromptWaiting(tab.ToRemote(ProjectOf(tab)), prompt) { Notice = NoticeFor(tab, Settings.NeedsInput) });
         }
     }
 
@@ -556,7 +583,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     {
         if (IsActive && WantsThinking && !tab.KeepsFromRemoteClients)
         {
-            Raise(new RemoteThinking(tab.ToRemote(ProjectOf(tab), withPrompt: false), text, took) { Notice = NoticeFor(Settings.TurnFinished) });
+            Raise(new RemoteThinking(tab.ToRemote(ProjectOf(tab), withPrompt: false), text, took) { Notice = NoticeFor(tab, Settings.TurnFinished) });
         }
     }
 
@@ -564,7 +591,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     {
         if (IsActive && !tab.KeepsFromRemoteClients)
         {
-            Raise(new RemoteTurnFinished(tab.ToRemote(ProjectOf(tab)), took, tasks, reply, files) { Notice = NoticeFor(Settings.TurnFinished) });
+            Raise(new RemoteTurnFinished(tab.ToRemote(ProjectOf(tab)), took, tasks, reply, files) { Notice = NoticeFor(tab, Settings.TurnFinished) });
         }
     }
 
@@ -577,7 +604,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     {
         if (IsActive && WantsMedia && !tab.KeepsFromRemoteClients)
         {
-            Raise(new RemoteMediaShown(tab.ToRemote(ProjectOf(tab), withPrompt: false), readyAsync) { Notice = NoticeFor(Settings.TurnFinished) });
+            Raise(new RemoteMediaShown(tab.ToRemote(ProjectOf(tab), withPrompt: false), readyAsync) { Notice = NoticeFor(tab, Settings.TurnFinished) });
         }
     }
 
@@ -585,7 +612,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     {
         if (IsActive && !tab.KeepsFromRemoteClients)
         {
-            Raise(new RemoteTabFailed(tab.ToRemote(ProjectOf(tab)), message, needsSignIn) { Notice = NoticeFor(Settings.ProcessErrors) });
+            Raise(new RemoteTabFailed(tab.ToRemote(ProjectOf(tab)), message, needsSignIn) { Notice = NoticeFor(tab, Settings.ProcessErrors) });
         }
     }
 
@@ -600,9 +627,16 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
         {
             Raise(new RemoteUsageAlert(title, body) { Notice = NoticeFor(Settings.UsageAlerts) });
         }
-        else if (kind == NotificationKind.ProjectAction && (tabId is null || Find(tabId) is not null))
+        else if (kind == NotificationKind.ProjectAction)
         {
-            Raise(new RemoteProjectAction(tabId, title, body) { Notice = NoticeFor(Settings.ProjectActions) });
+            if (tabId is null)
+            {
+                Raise(new RemoteProjectAction(tabId, title, body) { Notice = NoticeFor(Settings.ProjectActions) });
+            }
+            else if (Find(tabId) is { } tab)
+            {
+                Raise(new RemoteProjectAction(tabId, title, body) { Notice = NoticeFor(tab, Settings.ProjectActions) });
+            }
         }
     }
 
@@ -639,6 +673,8 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
 
     public RemoteDetail Detail => Settings.Detail;
 
+    public RemoteWhichTabs WhichTabs => Settings.Tabs;
+
     public bool SendsImages(string kind) => Settings.SendsImages(kind) && Settings.Detail == RemoteDetail.Everything;
 
     public bool SendsReadImages(string kind) => Settings.SendsReadImages(kind) && Settings.Detail == RemoteDetail.Everything;
@@ -673,6 +709,17 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
 
     public Task<RemoteResult> RestartAsync(string tabId, string client, CancellationToken cancellationToken = default) =>
         WithTabAsync(tabId, RemoteAction.Restart, tab => Task.FromResult(tab.RestartRemote()), cancellationToken);
+
+    public Task<RemoteResult> WatchAsync(string tabId, bool watch, CancellationToken cancellationToken = default) =>
+        OnUiAsync(() =>
+        {
+            if (Find(tabId) is not { } tab)
+            {
+                return RemoteResult.No(WhyNot(tabId));
+            }
+            tab.SetWatchedByRemoteClients(watch);
+            return RemoteResult.Ok;
+        }, cancellationToken);
 
     public Task<RemoteReply?> GetLastReplyAsync(string tabId, CancellationToken cancellationToken = default) =>
         OnUiAsync(() => Find(tabId)?.LastRemoteReply(), cancellationToken);
@@ -790,7 +837,29 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
         Raise(new RemoteTabChanged(remote));
         foreach (var prompt in tab.RemotePrompts())
         {
-            Raise(new RemotePromptWaiting(remote, prompt) { Notice = NoticeFor(Settings.NeedsInput) });
+            Raise(new RemotePromptWaiting(remote, prompt) { Notice = NoticeFor(tab, Settings.NeedsInput) });
+        }
+    }
+
+    /// <summary>
+    /// The user watched <paramref name="tab"/>, from its bell or a client, or stopped: the clients' view of it follows, and
+    /// once watched, with only the chosen tabs sending, the prompts already waiting there are sent.
+    /// </summary>
+    internal void OnWatchChanged(TabViewModel tab)
+    {
+        Changed?.Invoke();
+        if (!IsActive || tab.KeepsFromRemoteClients)
+        {
+            return;
+        }
+        var remote = tab.ToRemote(ProjectOf(tab));
+        Raise(new RemoteTabChanged(remote));
+        if (tab.IsWatchedByRemoteClients && Settings.Tabs == RemoteWhichTabs.Chosen)
+        {
+            foreach (var prompt in tab.RemotePrompts())
+            {
+                Raise(new RemotePromptWaiting(remote, prompt) { Notice = NoticeFor(tab, Settings.NeedsInput), Again = true });
+            }
         }
     }
 
@@ -855,6 +924,7 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
             var reason = state.Reason is { } why ? $": {why}" : "";
             return $"{type.Name}, {identity}, {state.Status}{reason}; {accounts}";
         });
-        return $"Remote clients: {string.Join(". ", clients)}; {(_away ? "away" : "at the desk")}.";
+        var tabs = Settings.Tabs == RemoteWhichTabs.Chosen ? $"; only watched tabs, {_shell?.AllTabs.Count(t => t.IsWatchedByRemoteClients) ?? 0} of them" : "";
+        return $"Remote clients: {string.Join(". ", clients)}; {(_away ? "away" : "at the desk")}{tabs}.";
     }
 }

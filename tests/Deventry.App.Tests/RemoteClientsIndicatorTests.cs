@@ -118,6 +118,29 @@ public class RemoteClientsIndicatorTests
     }
 
     [Fact]
+    public async Task With_only_chosen_tabs_it_lights_while_a_tab_is_watched_even_at_the_desk()
+    {
+        await using var indicator = await StartAsync("telegram");
+        await indicator.PairAsync("telegram");
+        indicator.H.OnUiThread(() =>
+        {
+            indicator.H.Services.Settings.RemoteClients.Tabs = RemoteWhichTabs.Chosen;
+            indicator.H.Services.SaveSettings();
+        });
+        indicator.SetAppActive(true);
+
+        Assert.Equal(RemoteIndicatorLevel.Held, indicator.Read(v => v.Level));
+        Assert.Equal("Only the tabs you watch send messages, and none is watched: click a tab's bell.", indicator.Read(v => v.SharedLine));
+        Assert.Equal("Remote clients: no tab is watched", indicator.Read(v => v.AccessibleName));
+
+        var tab = InlineDispatcher.Read(() => indicator.H.Shell.AllTabs.First());
+        indicator.H.OnUiThread(() => tab.ToggleRemoteWatchCommand.Execute(null));
+
+        Assert.Equal(RemoteIndicatorLevel.Away, indicator.Read(v => v.Level));
+        Assert.Equal("Only the tabs you watch send messages: 1 is watched.", indicator.Read(v => v.SharedLine));
+    }
+
+    [Fact]
     public async Task Connected_with_no_phone_paired_needs_the_user()
     {
         await using var indicator = await StartAsync("telegram");

@@ -25,6 +25,10 @@
 [toggle on] Usage alerts and accounts' spend warnings
 "A project action finishes"
 [toggle] A project action finishes
+"Notification"
+[toggle on] Every tab
+[toggle] Only tabs I choose
+"Choose a tab with the bell on its composer, or /watch from your phone. Its messages come whether or not you're away."
 "When"
 [toggle on] While I'm away
 "Away is when Deventry isn't in front, the computer is locked, its screen saver is on, its display is asleep or nobody has used its keyboard or mouse for 5 minutes."
