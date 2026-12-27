@@ -31,7 +31,7 @@ Colors come from the file's language, picked by its extension. A file with no ex
 
 **Wrap lines**, in the bar under the file tabs, wraps the file's long lines at the editor's width, so nothing runs off to the side. Click it again to have them on one line, scrolling sideways. It's there for any text file while the editor shows, and for a Markdown file in **Edit** and **Edit and preview** ([Markdown files](markdown-files.md)). `Alt+Z` (`Option+Z`) and the [command palette](../tabs/the-command-palette.md)'s **Wrap the file's lines** do the same.
 
-Each file keeps its own, and it comes back with the file's tab when Deventry starts again. A file you haven't turned it on or off for follows Settings → **Files and diffs** → **Wrap long lines**, which is off by default. In **Inline changes** and **Side by side** the bar's **Wrap lines** is the diff's ([Claude's changes in the editor](claudes-changes-in-the-editor.md)).
+Each file keeps its own, and it comes back with the file's tab when Deventry starts again. A file you haven't turned it on or off for follows Settings → **Files and diffs** → **Wrap long lines**, which is off by default. In **Inline changes** and **Side by side** the bar's **Wrap lines** is the diff's ([Agents' changes in the editor](agents-changes-in-the-editor.md)).
 
 ## The chip
 
@@ -48,7 +48,7 @@ A small rounded chip at the editor's bottom right says where the cursor is and w
 - A file that isn't valid text in one of those, such as Latin-1, opens read-only and says why. Saving a guess would change characters nobody touched.
 - A file Deventry isn't allowed to write opens read-only, and says so.
 - A file with a line over 1,000,000 characters opens read-only, since typing on a line that long takes about half a second a key.
-- A binary file, or one over 10 MB, doesn't open. The editor says so, with **Open in the OS's app**, and for an image, **Open in Deventry's image viewer** ([Images](../conversation/images.md#opening-an-image-claude-names)).
+- A binary file, or one over 10 MB, doesn't open. The editor says so, with **Open in the OS's app**, and for an image, **Open in Deventry's image viewer** ([Images](../conversation/images.md#opening-an-image-the-agent-names)).
 
 ## Screen readers and input methods
 
@@ -79,5 +79,5 @@ An input method that composes text, such as for Japanese or Korean, does it in i
 
 ## See also
 
-- [Claude's changes in the editor](claudes-changes-in-the-editor.md) for the bars in the gutter.
+- [Agents' changes in the editor](agents-changes-in-the-editor.md) for the bars in the gutter.
 - [Markdown files](markdown-files.md) for reading a Markdown file rendered, beside the editor or in its place.

@@ -85,7 +85,7 @@ The foot of the sidebar shows which Deventry this is, such as "Deventry 1.2.0". 
 
 ## Where the settings are kept
 
-Deventry keeps its settings in its own file, separate from Claude Code's. Deventry doesn't change Claude Code's settings except where a page says it does. [Where Deventry keeps things](../privacy/where-deventry-keeps-things.md) says where the file is, and [Settings back to their defaults](../troubleshooting/settings-back-to-their-defaults.md) says what happens if it can't be read.
+Deventry keeps its settings in its own file, separate from your agents'. Deventry doesn't change an agent's settings except where a page says it does. [Where Deventry keeps things](../privacy/where-deventry-keeps-things.md) says where the file is, and [Settings back to their defaults](../troubleshooting/settings-back-to-their-defaults.md) says what happens if it can't be read.
 
 To keep the same settings on every machine that shares your session library, turn on **Sync Deventry's settings through the library** in Sessions. [Settings sync](../history/settings-sync.md) explains it, and [Every setting](every-setting.md) says which settings it carries.
 

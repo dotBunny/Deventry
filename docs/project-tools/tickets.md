@@ -45,9 +45,9 @@ In a narrow pane, the ticket takes the list's place, with **← Tickets** to go 
 
 **Work on it** opens a new tab in the project's folder, with the ticket in its message:
 
-- The message box has the ticket as an attachment, *GitHub issue #142 · 3 comments · 4 KB*, with *Work on this ticket.* typed under it. **Nothing is sent** until you send it: say what you want done, and read what the ticket asks first. Anyone can file an issue on a public repository, and its text goes to Claude, marked as the tracker's text rather than yours.
+- The message box has the ticket as an attachment, *GitHub issue #142 · 3 comments · 4 KB*, with *Work on this ticket.* typed under it. **Nothing is sent** until you send it: say what you want done, and read what the ticket asks first. Anyone can file an issue on a public repository, and its text goes to the agent, marked as the tracker's text rather than yours.
 - Its arrow lists **A new tab** with each agent that's set up, and **A new tab in a worktree** with Claude Code, a [worktree](../tabs/worktree-tabs.md) named for the ticket (`issue-142`, on the branch `worktree-issue-142`). The folder's usual agent is ticked; picking another makes it the folder's usual, as the [new tab picker](../tabs/opening-tabs.md) does. Settings → Tickets → **All providers** → **Work on a ticket in** chooses what the button does by itself, with the folder's usual agent.
-- The tab is named after the ticket, *#142 Grappling hook detaches on slopes*, as a rename would name it; **Reset name** gives it Claude Code's name back.
+- The tab is named after the ticket, *#142 Grappling hook detaches on slopes*, as a rename would name it; **Reset name** gives it its automatic name back.
 
 {% include shot.html name="guide/project-tools/tickets-work-on-it" alt="A new tab in the starfall group named #142 Grappling hook detaches on slopes, its message box holding the ticket as an attachment, GitHub issue #142 · 3 comments · 1 KB, with Work on this ticket. typed under it, nothing sent yet." %}
 
@@ -109,5 +109,5 @@ All of them are this computer's, and don't sync.
 
 ## See also
 
-- [Plans, tasks and agents](../plans/index.md): Claude's own task list, which isn't tickets.
+- [Plans, tasks and agents](../plans/index.md): the agent's own task list, which isn't tickets.
 - [Actions and links](actions-and-links.md): a link to your issue board in the project's menu.

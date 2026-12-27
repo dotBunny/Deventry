@@ -7,7 +7,7 @@ summary: "A folder can carry its own configuration for its agents: hooks, comman
 
 # Folder trust
 
-A folder can carry its own configuration for its agents: hooks, commands, environment variables, MCP servers. In a terminal, Claude Code asks before it works in a folder for the first time. When another app starts Claude Code, as Deventry does, it doesn't ask ([its permissions docs](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder) explain), and a cloned repository could run anything as its tab starts. A tab never shows any agent's own question about a folder, so Deventry asks first, once for every agent, before a tab of any agent starts in a folder you haven't trusted.
+A folder can carry its own configuration for its agents: hooks, commands, environment variables, MCP servers. In a terminal, an agent asks before it works in a folder for the first time. When another app starts it, as Deventry does, Claude Code doesn't ask ([its permissions docs](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder) explain), and a cloned repository could run anything as its tab starts. A tab never shows any agent's own question about a folder, so Deventry asks first, once for every agent, before a tab of any agent starts in a folder you haven't trusted.
 
 ## The question
 
@@ -49,7 +49,7 @@ A folder you trusted that gains something later, say an MCP server from a pull, 
   A note in the conversation says what it did, and Deventry remembers the choice for the tab.
 - **Close tab** closes it. For a pinned tab the button says **Unpin and close**.
 
-To use the folder's configuration after **Start without it**, open the tab's menu and choose **Trust this folder**. A Claude Code tab starts again with it.
+To use the folder's configuration after **Start without it**, open the tab's menu and choose **Trust this folder**. The tab starts again with it.
 
 ## Which folders are trusted
 

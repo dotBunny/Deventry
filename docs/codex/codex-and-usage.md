@@ -7,7 +7,7 @@ summary: "Codex's usage limits in the header, their alerts, and continuing in th
 
 # Codex's usage
 
-Codex has usage limits of its own, a five-hour window and a weekly one, separate from Claude's. The header shows whichever agent's the selected tab runs.
+Codex has usage limits of its own, a five-hour window and a weekly one, separate from other agents'. The header shows whichever agent's the selected tab runs.
 
 ## The header follows the selected tab
 

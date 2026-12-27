@@ -25,9 +25,9 @@ The dialog shows only what applies to the tab's agent. **Continue tasks when a u
 
 | Section | Setting | Choices | The default comes from |
 |---|---|---|---|
-| **Model and mode** | **Model** | Default, or a model | Settings → Claude Code → New Claude Code tabs → **Model** |
-| | **Effort** | Default, or an effort level | Settings → Claude Code → New Claude Code tabs → **Effort** |
-| | **Permission mode** | Default, or a mode | Settings → Claude Code → New Claude Code tabs → **Permission mode** |
+| **Model and mode** | **Model** | Default, or a model | Settings → Agents → Claude Code → New Claude Code tabs → **Model** |
+| | **Effort** | Default, or an effort level | Settings → Agents → Claude Code → New Claude Code tabs → **Effort** |
+| | **Permission mode** | Default, or a mode | Settings → Agents → Claude Code → New Claude Code tabs → **Permission mode** |
 | | **Subagents** | Default, **The agent decides**, **Discourage them**, **Don't allow them** | Settings → Agents → All agents → **Subagents** |
 | **At a usage limit** | **Continue tasks when a usage limit resets** | Default, **On**, **Off** | Settings → Tabs → At a usage limit → **Continue tasks when a usage limit resets** |
 | | **Use usage credits** | Default, **On**, **Off** | Settings → Tabs → At a usage limit → **Use usage credits once a limit is used up** |
@@ -35,11 +35,11 @@ The dialog shows only what applies to the tab's agent. **Continue tasks when a u
 | **Conversation** | **Steps** | Default, **Folded**, **All** | Settings → Conversation → Steps and replies → **Fold each chain of steps** |
 
 - **Model** and **Effort** are explained in [Model, effort and output style](../composer/model-effort-and-output-style.md), and **Permission mode** in [Permission modes](../permissions/permission-modes.md). A change reaches the running session at once.
-- **Subagents** is whether Claude hands parts of its work to subagents in this tab. It applies at once, and Claude hears about it with your next message. See [Discouraging or turning off subagents](../conversation/subagents.md#discouraging-or-turning-off-subagents).
-- **Continue tasks when a usage limit resets** is whether Claude carries on a task by itself when a usage limit resets. See [When a limit stops a task](../usage/when-a-limit-stops-a-task.md).
+- **Subagents** is whether the agent hands parts of its work to subagents in this tab. It applies at once, and the agent hears about it with your next message. See [Discouraging or turning off subagents](../conversation/subagents.md#discouraging-or-turning-off-subagents).
+- **Continue tasks when a usage limit resets** is whether the agent carries on a task by itself when a usage limit resets. See [When a limit stops a task](../usage/when-a-limit-stops-a-task.md).
 - **Use usage credits** is whether the tab carries on with your plan's usage credits once a limit is used up, or stops and waits for the reset. The tab's menu has it too, and a tab on an API-key account doesn't have it. See [Tabs that don't use usage credits](../usage/tabs-that-dont-use-usage-credits.md).
 - **Show the process monitor** turns the [Processes](processes.md) page and the composer bar's summary on or off for this tab.
-- **Steps** folds each chain of Claude's steps between two messages into one line in this tab, or shows every step. **Steps** in the tab's menu is the same choice. See [Folding a chain of steps](../conversation/tool-calls.md#folding-a-chain-of-steps).
+- **Steps** folds each chain of the agent's steps between two messages into one line in this tab, or shows every step. **Steps** in the tab's menu is the same choice. See [Folding a chain of steps](../conversation/tool-calls.md#folding-a-chain-of-steps).
 
 ### Check-ins on long turns
 
@@ -55,9 +55,9 @@ These are in the dialog's **This tab** section, but they're the tab's own choice
 
 - **Sync to other machines** copies the tab's session to the session library after each turn. It's the same switch as the tab's menu. Once the session is there, the line under it says how much it takes: *This session takes 312 MB in the session library.* See [Syncing a tab](../history/syncing-a-tab.md).
 - **Connect to the Claude app** connects the tab to the Claude app on your phone or at claude.ai/code while it runs here, reconnecting whenever the tab starts. It's greyed out, with the reason under it, when the account can't use it. See [The Claude app](../away/the-claude-app.md).
-- **Extra folders** are folders Claude may also read and edit, besides the tab's own. Choose **Add folder…**, or the remove button beside a folder. Their own settings and `CLAUDE.md` aren't loaded, and a folder that's gone isn't passed on.
+- **Extra folders** are folders the agent may also read and edit, besides the tab's own. Choose **Add folder…**, or the remove button beside a folder. Their own settings and `CLAUDE.md` aren't loaded, and a folder that's gone isn't passed on.
 
-Claude Code takes extra folders when it starts, so changing them starts it again once you click **Done**, carrying the conversation on. When Claude is working, that waits until it has nothing left to do: the turn under way, and any messages you sent meanwhile, run first. Extra folders are saved with the tab, copied by **Duplicate tab**, and listed on the [info card](the-tab-info-card.md).
+Claude Code takes extra folders when it starts, so changing them starts it again once you click **Done**, carrying the conversation on. When the agent is working, that waits until it has nothing left to do: the turn under way, and any messages you sent meanwhile, run first. Extra folders are saved with the tab, copied by **Duplicate tab**, and listed on the [info card](the-tab-info-card.md).
 
 ## Project actions
 

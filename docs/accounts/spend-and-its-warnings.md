@@ -3,6 +3,7 @@ title: Spend and its warnings
 parent: Accounts
 nav_order: 7
 summary: "An API key or a cloud provider has no plan limits, so there's nothing for the usage meters to measure."
+agents: [claude-code]
 ---
 
 # Spend and its warnings
@@ -25,7 +26,7 @@ It shows the account's name and color with *API key, estimated*, or the provider
 
 Each account can warn when its spend passes an amount. They're off until you set one.
 
-1. Open Settings → Claude Code → Accounts.
+1. Open Settings → Agents → Claude Code → Accounts.
 2. On the account, set **Warn when today's estimated spend passes ($)**, **Warn when this month's estimated spend passes ($)**, or both. An empty box or 0 means no warning.
 
 When the spend passes the amount, you get a notification such as *Studio: $12.40 today*, saying *The estimated spend on Studio's API key passed $10 today.* There's one a day and one a month at most, and Deventry remembers them, so a restart doesn't repeat one. The spend is the header's, so other machines' turns under the same name count. Each machine warns for itself.
@@ -45,8 +46,8 @@ Once you have an account besides Default, the Usage window lists **Accounts** un
 
 | Setting | Default | Where |
 |---|---|---|
-| **Warn when today's estimated spend passes ($)** | Off | Settings → Claude Code → Accounts, on each account |
-| **Warn when this month's estimated spend passes ($)** | Off | Settings → Claude Code → Accounts, on each account |
+| **Warn when today's estimated spend passes ($)** | Off | Settings → Agents → Claude Code → Accounts, on each account |
+| **Warn when this month's estimated spend passes ($)** | Off | Settings → Agents → Claude Code → Accounts, on each account |
 | **Usage crosses a warning level, is on pace to run out, or resets** | On | Settings → Notifications |
 
 ## See also

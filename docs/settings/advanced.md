@@ -23,12 +23,12 @@ Deventry already passes the arguments it needs to talk to each agent. An extra a
 
 ## Log protocol traffic
 
-**Log protocol traffic** writes everything each session sends to and receives from its agent, Claude Code or Codex, to the log folder. It's meant for bug reports: when Claude Code changes, a log shows exactly what changed. It applies to tabs started after you turn it on.
+**Log protocol traffic** writes everything each session sends to and receives from its agent to the log folder. It's meant for bug reports: when an agent changes, a log shows exactly what changed. It applies to tabs started after you turn it on.
 
-With it on, a message Deventry can't read also appears in the conversation, as a collapsed row, *Unsupported message from Claude Code*, with the raw message inside.
+With it on, a message Deventry can't read also appears in the conversation, as a collapsed row, *Unsupported message from Claude Code* or the agent that sent it, with the raw message inside.
 
 {: .warning }
-A protocol log holds your prompts and the contents of files Claude read. Deventry deletes logs after 7 days, but check one before you share it.
+A protocol log holds your prompts and the contents of files the agent read. Deventry deletes logs after 7 days, but check one before you share it.
 
 ## The log and data folders
 
@@ -39,7 +39,7 @@ A protocol log holds your prompts and the contents of files Claude read. Deventr
 
 ## Diagnostics
 
-The page's **Diagnostics** section shows how Deventry is getting on with the Claude Code it found:
+The page's **Diagnostics** section shows how Deventry is getting on with Claude Code, and with this computer:
 
 - **Claude Code** is the installed version, or "Not found".
 - **Minimum supported Claude Code version** is the oldest one Deventry works with.

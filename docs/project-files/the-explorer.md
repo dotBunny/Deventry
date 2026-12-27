@@ -7,7 +7,7 @@ summary: "The explorer is the tree of the project's folders and files at the sid
 
 # The explorer
 
-The explorer is the tree of the project's folders and files at the side of a Files tab. It marks the files Claude changed, and it keeps up with the disk.
+The explorer is the tree of the project's folders and files at the side of a Files tab. It marks the files the agent changed, and it keeps up with the disk.
 
 ## The header
 
@@ -16,7 +16,7 @@ The header has the group's name, then:
 - **New file**, a page with a plus ([New files and folders](#new-files-and-folders));
 - **Find file**, a magnifier, which is `Ctrl/Cmd+P` ([Finding a file by name](finding-a-file-by-name.md));
 - **Collapse all**;
-- **⋯**, which has **New folder**, **Find in files…** and **Replace in files…** in the whole project ([Finding in files](finding-in-files.md)), **Show only changed files**, **Show ignored files** and **Show hidden files** ([The tree](#the-tree)), **Claude's changes** and **Against git HEAD** (in a repository), **Move to the right** (or **Move to the left**) and **Refresh**.
+- **⋯**, which has **New folder**, **Find in files…** and **Replace in files…** in the whole project ([Finding in files](finding-in-files.md)), **Show only changed files**, **Show ignored files** and **Show hidden files** ([The tree](#the-tree)), **Agents' changes** and **Against git HEAD** (in a repository), **Move to the right** (or **Move to the left**) and **Refresh**.
 
 ## The tree
 
@@ -31,16 +31,16 @@ The header has the group's name, then:
 
 ## Opening a file
 
-- A click opens the file in the preview tab, a double-click or `Enter` opens it to stay ([File tabs](file-tabs.md)). An image's double-click, `Enter` or **Open** shows it in Deventry's image window instead, as Settings → Files and diffs → **Open images in** says ([Images](../conversation/images.md#opening-an-image-claude-names)).
+- A click opens the file in the preview tab, a double-click or `Enter` opens it to stay ([File tabs](file-tabs.md)). An image's double-click, `Enter` or **Open** shows it in Deventry's image window instead, as Settings → Files and diffs → **Open images in** says ([Images](../conversation/images.md#opening-an-image-the-agent-names)).
 - The arrow keys move without opening anything. `Right` and `Left` expand and collapse a folder.
 
-## Claude's changes in the tree
+## The agent's changes in the tree
 
-- A file Claude changed has a letter at its right: **M** for modified, **A** for one Claude created. A reviewed file's letter is faint.
+- A file the agent changed has a letter at its right: **M** for modified, **A** for one the agent created. A reviewed file's letter is faint.
 - A folder holding a changed file has a dot.
-- **Show only changed files** lists just those files, plus the ones Claude deleted, struck through. Opening a deleted file shows its diff. With nothing changed, it says *Nothing has changed.*
+- **Show only changed files** lists just those files, plus the ones the agent deleted, struck through. Opening a deleted file shows its diff. With nothing changed, it says *Nothing has changed.*
 
-How the changes are worked out, and **Claude's changes** against **Against git HEAD**, are on [Claude's changes in the editor](claudes-changes-in-the-editor.md).
+How the changes are worked out, and **Agents' changes** against **Against git HEAD**, are on [Agents' changes in the editor](agents-changes-in-the-editor.md).
 
 ## New files and folders
 
@@ -86,7 +86,7 @@ Files you had open from it close, and the next row in the tree is selected.
 
 ## Menus
 
-Right-click a file for **Open**, **Open in the OS's app**, **Open diff** (when Claude changed it), **New file**, **New folder**, **Copy path**, **Copy relative path**, **Reveal in file manager**, **Rename** and **Delete**.
+Right-click a file for **Open**, **Open in the OS's app**, **Open diff** (when the agent changed it), **New file**, **New folder**, **Copy path**, **Copy relative path**, **Reveal in file manager**, **Rename** and **Delete**.
 
 On a program or shortcut that isn't text (`.exe`, `.lnk`, `.app`, `.desktop`), **Open in the OS's app** shows it in its folder rather than running it.
 

@@ -2,12 +2,12 @@
 title: Check-ins on long turns
 parent: The composer
 nav_order: 10
-summary: "If a turn runs for a long time, Deventry can ask Claude how it's going, so a tab doesn't sit stuck and burn usage without anyone noticing."
+summary: "If a turn runs for a long time, Deventry can ask the agent how it's going, so a tab doesn't sit stuck and burn usage without anyone noticing."
 ---
 
 # Check-ins on long turns
 
-If a turn runs for a long time, Deventry can ask Claude how it's going, so a tab doesn't sit stuck and burn usage without anyone noticing.
+If a turn runs for a long time, Deventry can ask the agent how it's going, so a tab doesn't sit stuck and burn usage without anyone noticing.
 
 ## When a check-in is sent
 
@@ -21,19 +21,19 @@ Either of two things starts a check-in. Each can be changed or turned off:
 When a check-in is due, a bar over the message box counts down 30 seconds first: *Checking in with Claude in 30s.* Hover it to see the message that will be sent.
 
 - **Send now** sends it straight away.
-- The ✕ (**Don't check in**) skips it. The timers start again, so the next check-in is a whole interval away, as if Claude had just said something.
+- The ✕ (**Don't check in**) skips it. The timers start again, so the next check-in is a whole interval away, as if the agent had just said something.
 
-The bar goes away by itself if the turn no longer calls for a check-in: Claude said something after a quiet spell, a permission prompt or question came up, or the turn ended. Once a check-in is sent it can't be taken back.
+The bar goes away by itself if the turn no longer calls for a check-in: the agent said something after a quiet spell, a permission prompt or question came up, or the turn ended. Once a check-in is sent it can't be taken back.
 
 ## What happens
 
-Deventry sends a message into the session, as if you'd typed it while Claude was working. The default is:
+Deventry sends a message into the session, as if you'd typed it while the agent was working. The default is:
 
 > Everything OK? Give me a one or two sentence status update: what you're doing, and whether you're stuck or waiting on something.
 
-In the conversation it shows as your message with an **Automatic check-in** label, so it's clear you didn't type it. Claude's reply shows as usual, and the turn carries on.
+In the conversation it shows as your message with an **Automatic check-in** label, so it's clear you didn't type it. The agent's reply shows as usual, and the turn carries on.
 
-Claude only sees the message between steps. If it's running one long command, such as a long test run, the check-in arrives when that command finishes. If Claude is in the middle of a long text-only reply, the check-in runs as the next turn.
+The agent only sees the message between steps. If it's running one long command, such as a long test run, the check-in arrives when that command finishes. If the agent is in the middle of a long text-only reply, the check-in runs as the next turn.
 
 ## Possibly stuck
 
@@ -41,8 +41,8 @@ If two check-ins in a row get no reply, Deventry stops sending them for that tur
 
 ## Limits
 
-- At most one check-in per interval. The timers restart after Claude replies.
-- No check-in while the tab is waiting on a permission prompt or question. That's waiting on you, not on Claude.
+- At most one check-in per interval. The timers restart after the agent replies.
+- No check-in while the tab is waiting on a permission prompt or question. That's waiting on you, not on the agent.
 - Check-ins use a small amount of usage, counted in the tab's tokens like any other message.
 
 ## Settings
@@ -67,5 +67,5 @@ A tab can also have its own times, message and notification: **Tab settings…**
 
 ## See also
 
-- [Sending and stopping](sending-and-stopping.md): a check-in always goes into the turn, whichever way **Messages sent while Claude works** is set.
+- [Sending and stopping](sending-and-stopping.md): a check-in always goes into the turn, whichever way **Messages sent while the agent works** is set.
 - [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md), which shows how long the turn has run.

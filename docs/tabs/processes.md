@@ -51,11 +51,11 @@ Right-click a row. It lights up under the pointer and stays lit while its menu i
 1. Right-click the process and choose **Stop…**.
 2. Read the question and choose **Stop**.
 
-For a background task Claude started, Claude Code stops it and tells Claude it ended. For anything else, Deventry asks the process to close and ends it if it doesn't, and Claude isn't told directly.
+For a background task the agent keeps, Deventry has the agent stop it, so it knows the task ended. For anything else, Deventry asks the process to close and ends it if it doesn't, and the agent isn't told directly.
 
 ## When a tab closes
 
-Deventry tracks each tab's processes even with the monitor off, so closing a tab can stop what it started. If processes are still running, the close question lists them and offers **Close and stop them** or **Close, leave running**. It leaves out the tab's MCP servers, which the Processes window lists with the rest: Claude Code started them for itself, and stops them as it closes. See [Closing and restoring](closing-and-restoring.md).
+Deventry tracks each tab's processes even with the monitor off, so closing a tab can stop what it started. If processes are still running, the close question lists them and offers **Close and stop them** or **Close, leave running**. It leaves out the tab's MCP servers, which the Processes window lists with the rest: the agent started them for itself, and stops them as it closes. See [Closing and restoring](closing-and-restoring.md).
 
 ## Settings
 

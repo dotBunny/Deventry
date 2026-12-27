@@ -31,7 +31,7 @@ The selected tab is the focused pane's. The keyboard shortcuts, the command pale
 - Picking a tab in the sidebar focuses it when it's already on a pane. Any other tab takes the focused pane's place.
 - Each pane has a header line with the tab's name, its folder and **Close pane**. A bar before the name is in its project's color, the same as its group in the sidebar, and the focused pane's header has that color under it.
 
-Every tab in a pane counts as on screen: its Claude starts, its working line runs, its changed files stay fresh, and it isn't marked unread. Deventry skips its [notifications](../away/notifications.md) while Deventry is in front.
+Every tab in a pane counts as on screen: its agent starts, its working line runs, its changed files stay fresh, and it isn't marked unread. Deventry skips its [notifications](../away/notifications.md) while Deventry is in front.
 
 The [tool windows](tool-windows.md) show the focused pane's tab, and name it over them while other tabs are on screen too.
 

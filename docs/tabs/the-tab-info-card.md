@@ -25,20 +25,20 @@ A row shows only when the tab has something to say. They come in this order:
 | **Folder** | The full folder path. |
 | **Branch** | The git branch the folder has checked out. |
 | **Worktree** | For a tab in a worktree: its name and the checkout it belongs to (*brisk-otter, of C:\code\game*). See [Worktree tabs](worktree-tabs.md). |
-| **Extra folders** | The folders Claude may also use, one per line. See [Tab settings](tab-settings.md). |
+| **Extra folders** | The folders the agent may also use, one per line. See [Tab settings](tab-settings.md). |
 | **Model** | The model and effort, such as `Opus · High`, with *Ultracode* added while it's on. |
 | **Mode** | The permission mode. See [Permission modes](../permissions/permission-modes.md). |
 | **Started** | When the session started. For a resumed session, that's its transcript's first entry. |
-| **Session** | The session's ID, which `claude --resume` takes. Has **Copy** in the ⓘ card. |
-| **Reached as** | The name other Claude Code sessions message this one by. Has **Copy** in the ⓘ card. |
+| **Session** | The session's ID, which `claude --resume` takes for a Claude Code tab. Has **Copy** in the ⓘ card. |
+| **Reached as** | For a Claude Code tab, the name other Claude Code sessions message it by. Has **Copy** in the ⓘ card. |
 | **Sync size** | For a tab that syncs: how much its session takes in the session library, *312 MB in the session library*, as of its last copy there. See [Syncing a tab](../history/syncing-a-tab.md#how-much-it-takes). |
 | **Tokens** | A short count of the tokens the tab has used, about what they cost, its number of turns and, once Deventry has worked it out, about how much of the session limit it used. On the **ⓘ** card, **Breakdown ›** opens the tab's [token breakdown](../usage/token-breakdown.md). See [A tab's tokens](../usage/a-tabs-tokens.md). |
 | **Claude Code**, **Codex** or **GitHub Copilot** | The version of its agent this tab runs. When a newer one is installed, it says so: open tabs keep their version and new tabs use the newest. See [Your agents' updates](../updates/agents-updates.md). |
 | **Context** | How full the context window is. See [Context and compacting](../usage/context-and-compacting.md). |
 | **Agents** | While the tab has subagents: how many are running or waiting on you, or how they ended. See [The agent map](../plans/the-agent-map.md). |
-| **Running tasks** | While Claude Code has work going in the background: one line each (*Shell command: Start the dev server*), up to four, then *and 2 more*. |
-| **Tasks** | While Claude keeps a task list: *3 of 7 done · Now: Running the tests*. See [The Tasks page](../plans/the-tasks-page.md). |
-| **Project** | The project the folder holds, and whether Claude was told how to build it. See [Project tools](../project-tools/using-project-tools.md). |
+| **Running tasks** | While the agent has work going in the background: one line each (*Shell command: Start the dev server*), up to four, then *and 2 more*. |
+| **Tasks** | While the agent keeps a task list: *3 of 7 done · Now: Running the tests*. See [The Tasks page](../plans/the-tasks-page.md). |
+| **Project** | The project the folder holds, and whether the agent was told how to build it. See [Project tools](../project-tools/using-project-tools.md). |
 | **Perforce** and **Changelist** | The Perforce login's state and the tab's changelists. In the ⓘ card each changelist has **Copy** and **Open in P4V**. See [Perforce](../project-tools/perforce.md). |
 | **Claude app** | Whether the tab is connected, connecting, or why not. See [The Claude app](../away/the-claude-app.md). |
 | **Usage limit** | While a usage limit has stopped the tab's task: when it resets, and whether the task continues then. See [When a limit stops a task](../usage/when-a-limit-stops-a-task.md). |

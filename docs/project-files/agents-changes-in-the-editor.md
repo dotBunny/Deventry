@@ -1,28 +1,29 @@
 ---
-title: Claude's changes in the editor
+title: Agents' changes in the editor
+redirect_from: /project-files/claudes-changes-in-the-editor/
 parent: Project files
 nav_order: 9
-summary: "Claude's changes marked in the explorer and the editor's gutter, with a peek at what was there and Revert."
+summary: "The agent's changes marked in the explorer and the editor's gutter, with a peek at what was there and Revert."
 ---
 
-# Claude's changes in the editor
+# Agents' changes in the editor
 
-A Files tab marks what Claude changed where it is: a letter in the explorer, a bar in the editor's gutter beside each changed line, and the lines it replaced a click away.
+A Files tab marks what the agent changed where it is: a letter in the explorer, a bar in the editor's gutter beside each changed line, and the lines it replaced a click away.
 
 ## What the changes are against
 
-A file's "before" is what it held before Claude first changed it in any of the project's open tabs. Where several tabs changed it, it's the earliest.
+A file's "before" is what it held before the agent first changed it in any of the project's open tabs. Where several tabs changed it, it's the earliest.
 
 - With one tab, the editor and that tab's [Changed files](../changes/changed-files.md) show the same changes.
 - The changes come from open tabs. Closing the last tab that changed a file takes its marks away.
-- In a git repository, the explorer's **⋯** menu switches the whole Files tab from **Claude's changes** to **Against git HEAD**, as **Working tree vs HEAD** does in Changed files. That also shows changes you, commands and closed tabs made.
-- A Files tab starts as Settings → Git → **New Files tabs show** says: **Claude's changes**, or **Changes against git HEAD**. From then on, each Files tab keeps its own choice.
+- In a git repository, the explorer's **⋯** menu switches the whole Files tab from **Agents' changes** to **Against git HEAD**, as **Working tree vs HEAD** does in Changed files. That also shows changes you, commands and closed tabs made.
+- A Files tab starts as Settings → Git → **New Files tabs show** says: **Agents' changes**, or **Changes against git HEAD**. From then on, each Files tab keeps its own choice.
 
 The "before" is compared with the editor's text, unsaved edits and all, and worked out again 300 milliseconds after you stop typing. A file over 20,000 lines, or with too many changes to compare, shows none, and its tab's tip says *Too long to show what changed*.
 
 ## In the explorer
 
-A changed file has **M** (or **A** for one Claude created) at its right, a folder holding one has a dot, and a reviewed file's letter is faint. **Show only changed files** in the explorer's **⋯** menu lists just those ([The explorer](the-explorer.md)).
+A changed file has **M** (or **A** for one the agent created) at its right, a folder holding one has a dot, and a reviewed file's letter is faint. **Show only changed files** in the explorer's **⋯** menu lists just those ([The explorer](the-explorer.md)).
 
 ## The gutter
 
@@ -44,7 +45,7 @@ Under the header are the lines the change replaced, in the removed color.
 
 `F3` and `F4`, the keys for the conversation's previous and next message, go to the previous and next change in a file and open its peek.
 
-To put back all of Claude's changes to a file at once, **Revert Claude's changes** at the end of the bar puts the whole file back as it was before Claude first changed it, in the editor, after asking ([Saving](saving.md#the-bars-save-and-revert)).
+To put back all of the agent's changes to a file at once, **Revert agents' changes** at the end of the bar puts the whole file back as it was before the agent first changed it, in the editor, after asking ([Saving](saving.md#the-bars-save-and-revert)).
 
 ## Edit, Inline changes and Side by side
 
@@ -63,8 +64,8 @@ The bar has a **Reviewed** button, and so does the file tab's menu. Ticking it t
 
 | Setting | Default | Where |
 |---|---|---|
-| **Claude's changes** or **Against git HEAD** | **Claude's changes** | The explorer's **⋯** menu, in a repository |
-| **New Files tabs show** | **Claude's changes** | Settings → **Git** |
+| **Agents' changes** or **Against git HEAD** | **Agents' changes** | The explorer's **⋯** menu, in a repository |
+| **New Files tabs show** | **Agents' changes** | Settings → **Git** |
 
 ## Shortcuts
 

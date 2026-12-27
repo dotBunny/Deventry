@@ -3,11 +3,12 @@ title: When a limit stops a task
 parent: Usage and limits
 nav_order: 10
 summary: "When a plan limit stops a task, the tab waits for the reset and carries on by itself."
+agents: [claude-code, codex]
 ---
 
 # When a limit stops a task
 
-When a plan usage limit stops Claude in the middle of a task, the tab waits for the limit to reset and then carries on, so work left running overnight or over lunch picks up again in the next window. It's on by default.
+When a plan usage limit stops the agent in the middle of a task, the tab waits for the limit to reset and then carries on, so work left running overnight or over lunch picks up again in the next window. It's on by default.
 
 {% include shot.html name="guide/usage/limit" alt="A tab stopped at its session limit: a bar over the composer says the task continues by itself when the limit resets, with Don't continue beside it" %}
 

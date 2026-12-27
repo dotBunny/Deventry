@@ -9,7 +9,7 @@ summary: "The sidebar lists your tabs down the left of the window, grouped by wo
 
 The sidebar lists your tabs down the left of the window, grouped by working folder, so long session names, a status line and many tabs all fit. Each tab is one row with two lines.
 
-{% include shot.html name="guide/tabs/sidebar" alt="The sidebar with three folder groups and eight tabs, each group with its usual agent's icon and a tab of another agent with its own, showing branches, marks, context rings and a tab's finished subagents washed in green." %}
+{% include shot.html name="guide/tabs/sidebar" alt="The sidebar with three folder groups and nine tabs, each group with its usual agent's icon and a tab of another agent with its own, showing branches, marks, context rings and a tab's finished subagents washed in green." %}
 
 ## A tab's row
 
@@ -23,11 +23,11 @@ The first line holds the tab's name, with small icons before it. The second line
 
 ## What the tab is doing
 
-A tab's row is colored by what Claude is doing in it, with faint washes behind its text that fill the row.
+A tab's row is colored by what the agent is doing in it, with faint washes behind its text that fill the row.
 
 | The row | Meaning |
 |---|---|
-| A soft highlight running across it | Claude is working, or subagents it started in the background still are. |
+| A soft highlight running across it | The agent is working, or subagents it started in the background still are. |
 | An orange wash, blinking | Needs your input: a permission prompt, a question or a plan is waiting. |
 | A pale green wash, fading out to the right | Finished while you were in another tab. It stays until you open the tab, through a restart too. |
 | A pale red wash, fading out to the right | An error. The row's second line says what went wrong. |
@@ -45,7 +45,7 @@ Settings → Appearance → **Tab activity** → **Status dots** leaves the row 
 | Icon | Meaning |
 |---|---|
 | `○` | Not started yet, or not running. A restored tab doesn't start its `claude` until you send it a message, and one left idle may have stopped it ([Closing and restoring](closing-and-restoring.md#settings)). |
-| `●` (pulsing) | Starting, or Claude is working. |
+| `●` (pulsing) | Starting, or the agent is working. |
 | `!` (highlighted) | Needs your input: a permission prompt, a question or a plan is waiting. |
 | `•` | Finished while you were in another tab. It clears when you look at the tab. |
 | `✕` | An error, or the process exited. The row's second line says what went wrong. |
@@ -59,7 +59,7 @@ The second line shows the first of these that applies:
 
 - **Needs your input**, or the error, while the tab waits for you or has failed.
 - **Possibly stuck**, when two [check-ins](../composer/check-ins-on-long-turns.md) got no reply.
-- The task Claude is working on, in its active form (*Running the tests*), when it keeps a [task list](../plans/the-tasks-page.md).
+- The task the agent is working on, in its active form (*Running the tests*), when it keeps a [task list](../plans/the-tasks-page.md).
 - *Usage limit · continues at 15:45*, while a [usage limit](../usage/when-a-limit-stops-a-task.md) has stopped the task and it will carry on at the reset.
 - *Thread · 2 of 3 working*, on a [thread](../threads/making-a-thread.md) while its sub-threads work.
 - Otherwise, the model and effort.
@@ -78,7 +78,7 @@ Small icons before the name and bordered badges at the right of the second line 
 | `⚙` | A process the tab started is using CPU. | [Processes](processes.md) |
 | A number | Background tasks still running after the turn ended, subagents among them unless **Show running subagents** gives them their chip. Hover it for which. | [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md) |
 | Agents icon and `2 running` | Subagents still running, in the turn or after it, with **Show running subagents** on. Click it to see them: their rows come out from under a collapsed tab, or the Agents window opens. | [Subagents](../conversation/subagents.md#subagents-that-run-in-the-background) |
-| `3/7` | How many of Claude's tasks are done. Click it to open the Tasks page. | [The Tasks page](../plans/the-tasks-page.md) |
+| `3/7` | How many of the agent's tasks are done. Click it to open the Tasks page. | [The Tasks page](../plans/the-tasks-page.md) |
 | Branch name | The git branch the folder has checked out, such as `main`. Click it for **Copy branch name**. A worktree tab shows the worktree's name. | [Worktree tabs](worktree-tabs.md) |
 | `CL 12345` | The Perforce changelist. | [Perforce](../project-tools/perforce.md) |
 | Ring | How full the tab's context window is. It turns amber near auto-compact and red from 95%. Click it to see what fills the context, without selecting the tab. | [Context and compacting](../usage/context-and-compacting.md) |
@@ -97,7 +97,7 @@ Once you've added an API-key account, a folder group whose new tabs use an accou
 
 A thread's sub-threads sit right under it, indented, and move with it.
 
-Each subagent Claude starts has a small row under its tab, with the agents icon before its task. Click it to see its work in the tab. Settings → Conversation → **Show subagents' work** → **In the conversation** leaves the rows out. See [Subagents under their tab](../conversation/subagents.md#subagents-under-their-tab).
+Each subagent the agent starts has a small row under its tab, with the agents icon before its task. Click it to see its work in the tab. Settings → Conversation → **Show subagents' work** → **In the conversation** leaves the rows out. See [Subagents under their tab](../conversation/subagents.md#subagents-under-their-tab).
 
 While the project's editor runs, the log it writes has a row under one of the project's tabs, with its errors and warnings counted. Click it to read the log where the conversation is. See [Editor logs](../project-tools/editor-logs.md).
 
@@ -133,7 +133,7 @@ Settings → Appearance → **Tab activity**: **Colored rows**, the default, or 
 Settings → Conversation → Tab rows:
 
 - **Show context**: the ring. On by default.
-- **Show task progress**: `3/7`, and the task Claude is working on in place of the model while it works. On by default.
+- **Show task progress**: `3/7`, and the task the agent is working on in place of the model while it works. On by default.
 - **Show running subagents**: the **2 running** chip. Off by default. With it on, the count before the name leaves the subagents out.
 
 Settings → Git → Tab rows → **Show the git branch**: the branch badge. On by default. With it off, a worktree tab shows a branch icon before its name instead.

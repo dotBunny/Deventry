@@ -2,7 +2,7 @@
 title: Quick suffixes
 parent: The composer
 nav_order: 7
-summary: "Saved snippets of instructions you add to a message in a click, such as asking Claude to ask questions first."
+summary: "Saved snippets of instructions you add to a message in a click, such as asking the agent to ask questions first."
 ---
 
 # Quick suffixes
@@ -20,7 +20,7 @@ When you send, the suffixes are added in the order shown, after a blank line. Th
 
 ### After a slash command
 
-Claude Code takes everything after a command's name as its arguments, so a message that starts with `/` puts its suffixes in a block of their own before the command. A command that runs a prompt, such as a skill or a custom command, gets them alongside that prompt, and its arguments stay what you typed. A local command such as `/compact` or `/model` doesn't ask the model anything, so its suffixes change nothing.
+Everything after a command's name is its arguments, so a message that starts with `/` puts its suffixes in a block of their own before the command. A command that runs a prompt, such as a skill or a custom command, gets them alongside that prompt, and its arguments stay what you typed. A local command such as `/compact` or `/model` doesn't ask the model anything, so its suffixes change nothing.
 
 ## Keep a suffix on
 

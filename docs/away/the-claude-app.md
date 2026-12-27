@@ -3,6 +3,7 @@ title: The Claude app
 parent: Away from your desk
 nav_order: 3
 summary: "A tab can be used from the Claude app on your phone, or at claude.ai/code in a browser, while Deventry keeps running it on your computer."
+agents: [claude-code]
 ---
 
 # The Claude app
@@ -20,7 +21,7 @@ The tab connects straight away, or when the running turn ends. It says *Connecte
 
 The switch is saved with the tab, so a connected tab connects again whenever its session starts: after you restore it, resume it or restart it. It's the tab's own choice, so no **Use defaults** in Tab settings changes it.
 
-To connect every new tab, turn on Settings → Claude Code → **Connect new tabs to the Claude app**. It only sets the switch for tabs you open from then on; open tabs keep theirs.
+To connect every new tab, turn on Settings → Agents → Claude Code → **Connect new tabs to the Claude app**. It only sets the switch for tabs you open from then on; open tabs keep theirs.
 
 ## Opening the session
 
@@ -49,7 +50,7 @@ Remote Control needs a claude.ai subscription: Pro, Max, Team or Enterprise (on 
 - A custom `ANTHROPIC_BASE_URL`, or a token from `claude setup-token` or in `ANTHROPIC_AUTH_TOKEN`.
 - `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.
 
-When Deventry can tell your account can't use it, Settings → Claude Code says *Not available:* with the reason, and every tab's switch is disabled. A tab whose switch was already on says why it didn't connect, and can still be turned off. Claude Code checks the rest when a tab connects, such as your plan, your organization's policy and feature flags, and the tab shows its reason. If your organization's policy turns Remote Control off for your account, Deventry remembers it as a rule for that account: no tab tries again, on this launch or later ones, and a tab's switch says it's your organization's rule and since when. The rule is listed in Settings → Claude Code → Accounts under **What an organization has turned off**; choose **Remove** there when your organization changes its mind, and tabs try again. Another account isn't affected. Rules stay on this machine.
+When Deventry can tell your account can't use it, Settings → Agents → Claude Code says *Not available:* with the reason, and every tab's switch is disabled. A tab whose switch was already on says why it didn't connect, and can still be turned off. Claude Code checks the rest when a tab connects, such as your plan, your organization's policy and feature flags, and the tab shows its reason. If your organization's policy turns Remote Control off for your account, Deventry remembers it as a rule for that account: no tab tries again, on this launch or later ones, and a tab's switch says it's your organization's rule and since when. The rule is listed in Settings → Agents → Claude Code → Accounts under **What an organization has turned off**; choose **Remove** there when your organization changes its mind, and tabs try again. Another account isn't affected. Rules stay on this machine.
 
 A tab that runs under one of Deventry's [API-key accounts](../accounts/api-key-accounts.md) can't connect either, whatever your Default account can do.
 
@@ -66,7 +67,7 @@ A sleeping computer can't be reached from your phone. While at least one tab is 
 | Setting | Default | Where |
 |---|---|---|
 | **Connect to the Claude app** | Off, for each tab | The tab's menu, or **Tab settings…** |
-| **Connect new tabs to the Claude app** | Off | Settings → Claude Code → Claude app |
+| **Connect new tabs to the Claude app** | Off | Settings → Agents → Claude Code → Claude app |
 | **Also while tabs are connected to the Claude app** | On | Settings → General → Keeping the computer awake |
 
 These stay on this machine.

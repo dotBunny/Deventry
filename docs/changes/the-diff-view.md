@@ -2,22 +2,22 @@
 title: The diff view
 parent: Reviewing changes
 nav_order: 2
-summary: "The diff view shows what Claude changed in one file: the file as it was before Claude's first change in the session, against the file as it is now."
+summary: "The diff view shows what the agent changed in one file: the file as it was before the agent's first change in the session, against the file as it is now."
 ---
 
 # The diff view
 
-The diff view shows what Claude changed in one file: the file as it was before Claude's first change in the session, against the file as it is now. It's a window of its own, so it can stay open beside the conversation.
+The diff view shows what the agent changed in one file: the file as it was before the agent's first change in the session, against the file as it is now. It's a window of its own, so it can stay open beside the conversation.
 
 {% include shot.html name="diff-standard" alt="The diff view window for StarfallCharacter.cpp, with the changed lines marked and a Revert button on each change." %}
 
 ## Opening it
 
-Click a file in [Changed files](changed-files.md), or select it and press `Enter`. The line under the title says what the file is compared with: its contents before Claude's first change in the session, or, with **Working tree vs HEAD** on, HEAD.
+Click a file in [Changed files](changed-files.md), or select it and press `Enter`. The line under the title says what the file is compared with: its contents before the agent's first change in the session, or, with **Working tree vs HEAD** on, HEAD.
 
 ## A file that changed since
 
-When the file has changed since this session's last change to it, by another tab, you or a command ([Changed since](changed-files.md#changed-since)), the view shows this session's changes: from before Claude's first change to how its last one left the file. There's no **Revert** then, since that isn't the file as it is.
+When the file has changed since this session's last change to it, by another tab, you or a command ([Changed since](changed-files.md#changed-since)), the view shows this session's changes: from before the agent's first change to how its last one left the file. There's no **Revert** then, since that isn't the file as it is.
 
 **With later changes** shows the file as it is now instead, with what changed since, and **Revert** as usual. Click it again to go back.
 
@@ -27,7 +27,7 @@ When the file has changed since this session's last change to it, by another tab
 - Inline shows one column of lines with the old ones marked `−` and the new ones `+`. **Side by side** puts the old file on the left and the new one on the right.
 - Lines are colored by the file's language, in the app's light or dark theme. Files over 20,000 lines and binary files are shown without colors.
 - Long lines scroll sideways, with the scroll bar along the bottom, `Shift` and the mouse wheel, or a touchpad. Both sides scroll together, and the line numbers stay where they are.
-- **Wrap lines** wraps long lines at the width of the window instead, each side in its half when they're side by side, so there's nothing to scroll sideways. The next diff you open, in its window or a [Files tab](../project-files/claudes-changes-in-the-editor.md), starts the way you left it.
+- **Wrap lines** wraps long lines at the width of the window instead, each side in its half when they're side by side, so there's nothing to scroll sideways. The next diff you open, in its window or a [Files tab](../project-files/agents-changes-in-the-editor.md), starts the way you left it.
 - Line endings, a byte order mark at the start of a file and the newline at its end aren't counted as changed lines ([below](#what-the-lines-dont-show)).
 - A binary file says there's nothing to show line by line, and a file that's gone says it has been deleted.
 
@@ -37,7 +37,7 @@ When no line changed, the view says what did in their place, as the file's row i
 
 A line whose only change is its whitespace shows its spaces as · and its tabs as →, in a faint gray, on both sides, and the line under the path says so. A tab shown as → takes one character's width.
 
-When Claude changes the file while the window is open, choose **Refresh** in the **…** menu to read it again.
+When the agent changes the file while the window is open, choose **Refresh** in the **…** menu to read it again.
 
 ## The file's actions
 
@@ -76,4 +76,4 @@ The view shows the file as it is now, with nothing marked as changed, and says t
 ## See also
 
 - A turn's own diffs, which are read-only, are in [Changes per turn](changes-per-turn.md).
-- In a Files tab, a changed file shows the same diff inside its tab ([Claude's changes in the editor](../project-files/claudes-changes-in-the-editor.md)).
+- In a Files tab, a changed file shows the same diff inside its tab ([Agents' changes in the editor](../project-files/agents-changes-in-the-editor.md)).

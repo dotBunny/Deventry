@@ -9,7 +9,7 @@ summary: "A Project Files tab shows a project's files beside, or instead of, its
 
 A Project Files tab shows a project's files beside, or instead of, its conversations: the explorer on one side and the files you've opened, in tabs, on the other. A folder group has at most one.
 
-{% include shot.html name="guide/project-files/files-tab" alt="A project's Files tab: the explorer's tree on the left with letters beside the files Claude changed, and a C++ file open in the editor with its tabs above it and Claude's changes marked in the gutter." %}
+{% include shot.html name="guide/project-files/files-tab" alt="A project's Files tab: the explorer's tree on the left with letters beside the files the agents changed, and a C++ file open in the editor with its tabs above it and the agents' changes marked in the gutter." %}
 
 ## Opening the tab
 
@@ -65,4 +65,4 @@ The editor's own keys are on the pages that use them and in [Keyboard shortcuts]
 
 ## See also
 
-- [Changed files](../changes/changed-files.md) lists what Claude changed in one session, without opening a Files tab.
+- [Changed files](../changes/changed-files.md) lists what the agent changed in one session, without opening a Files tab.

@@ -3,6 +3,7 @@ title: Worktree tabs
 parent: Tabs and sessions
 nav_order: 11
 summary: "Several tabs in one folder edit the same files, so one tab's changes can trip another's."
+agents: [claude-code]
 ---
 
 # Worktree tabs

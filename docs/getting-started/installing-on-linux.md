@@ -1,7 +1,7 @@
 ---
 title: Installing on Linux
 parent: Getting started
-nav_order: 3
+nav_order: 4
 summary: "There's no package for Linux yet, so you build Deventry from its source: a few commands, then a launcher in your app menu."
 ---
 
@@ -9,14 +9,15 @@ summary: "There's no package for Linux yet, so you build Deventry from its sourc
 
 There's no package for Linux yet, so you build Deventry from its source. It takes a few commands and a few minutes. From then on Deventry keeps itself current: when there are new changes, it pulls them, builds them and restarts into them, with your tabs as they were.
 
-Linux isn't an afterthought. Every change to Deventry is built and tested on Linux, as on Windows and macOS, and Linux is where the tests drive the real Claude Code.
+Linux isn't an afterthought. Every change to Deventry is built and tested on Linux, as on Windows and macOS.
 
 ## What you need
 
 - **A Linux desktop on x64.** Every change is tested on x64. Arm64 builds the same way, but hasn't been tried yet.
 - **X11 or Wayland.** Deventry draws its window through X11. On a Wayland desktop, such as GNOME or KDE Plasma, it runs through XWayland, which they include. It also needs the X11 and font libraries every desktop has: libX11, libICE, libSM and fontconfig.
 - **git and curl**, to get the source and the installers.
-- **Claude Code** and **the .NET SDK**. The steps below install them.
+- **An agent**: Claude Code, Codex or GitHub Copilot CLI ([Choosing an agent](choosing-an-agent.md)). If you have one already, skip that step.
+- **The .NET SDK**. The steps below install it.
 
 A few features use programs a desktop may not have: `notify-send` for notifications, `secret-tool` for Perforce passwords and API keys, and `systemd-inhibit`, which comes with systemd, for keeping the computer awake. Deventry runs without them and says what's missing ([Something missing on Linux](../troubleshooting/something-missing-on-linux.md)). Install them with the rest:
 
@@ -26,14 +27,17 @@ A few features use programs a desktop may not have: `notify-send` for notificati
 | Fedora | `sudo dnf install git curl libnotify libsecret` |
 | Arch | `sudo pacman -S git curl libnotify libsecret` |
 
-## Install Claude Code
+## Install an agent
 
-```sh
-curl -fsSL https://claude.ai/install.sh | bash
-claude --version
-```
+You can leave this to Deventry: with no agent on your computer, its [start screen](the-first-launch.md) offers **Install Claude Code** and **Install Codex**, and gives the command for GitHub Copilot CLI. To install one yourself first, run its maker's installer:
 
-That's Claude Code's own installer, which puts `claude` in `~/.local/bin`. Any way its [setup page](https://code.claude.com/docs/en/setup) describes works too. You can also skip this step: when Deventry doesn't find Claude Code, its start screen offers **Install Claude Code**, which runs the same installer ([The first launch](the-first-launch.md)).
+| Agent | Command |
+|---|---|
+| Claude Code | `curl -fsSL https://claude.ai/install.sh \| bash` |
+| Codex | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` |
+| GitHub Copilot CLI | See [GitHub's docs](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) |
+
+They install in your home folder, without `sudo`. Any other way their docs describe works too, as long as the program is on your `PATH`.
 
 ## Get the source
 
@@ -102,7 +106,7 @@ The shell fills in `$HOME` as it writes the file. **Deventry** is now in your ap
 - The launcher starts the build in the checkout with the .NET you installed above, which a launcher can't find by itself in `~/.dotnet`. If your .NET is somewhere else, use its `dotnet`.
 - The build starts a copy of itself, as with `dotnet run`, so the launcher always starts the newest build you've made.
 - `net10.0` in the path is the .NET version Deventry is built for. When Deventry moves to a newer one, the build's folder changes with it, and so does this line.
-- Started from the menu, Deventry reads your login shell's environment, so `claude`, `git`, `dotnet` and the rest are found as in a terminal ([Claude can't find a program](../troubleshooting/claude-cant-find-a-program.md)).
+- Started from the menu, Deventry reads your login shell's environment, so your agent, `git`, `dotnet` and the rest are found as in a terminal ([Your agent can't find a program](../troubleshooting/your-agent-cant-find-a-program.md)).
 
 To start Deventry when you log in, turn on Settings → General → **Start Deventry when I log in**. It adds `deventry.desktop` to `~/.config/autostart`, which starts this build the same way, with the .NET it runs on. See [Starting at login](../away/starting-at-login.md).
 
@@ -122,7 +126,7 @@ Deventry works on Linux as on Windows and macOS. Shortcuts use `Ctrl`, as on Win
 - *XOpenDisplay failed*: there's no desktop to draw on, as over SSH. Start it from your desktop session.
 - **An error naming `libICE`, `libSM` or `libfontconfig`**: the system lacks a desktop's usual libraries. On Debian and Ubuntu, `sudo apt install libice6 libsm6 libfontconfig1`.
 - **`dotnet` can't find a compatible SDK**: install the one `global.json` names, as in [Install the .NET SDK](#install-the-net-sdk).
-- **Claude can't run `node`, `dotnet` or another program** in a tab started from the menu: see [Claude can't find a program](../troubleshooting/claude-cant-find-a-program.md).
+- **Your agent can't run `node`, `dotnet` or another program** in a tab started from the menu: see [Your agent can't find a program](../troubleshooting/your-agent-cant-find-a-program.md).
 
 Anything else, ask on [dotBunny's Discord](../discord.md) or see [Reporting an issue](../troubleshooting/reporting-an-issue.md).
 

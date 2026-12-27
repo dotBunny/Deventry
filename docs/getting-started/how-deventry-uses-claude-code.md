@@ -1,14 +1,14 @@
 ---
 title: How Deventry uses Claude Code
 parent: Getting started
-nav_order: 9
+nav_order: 10
 summary: "Deventry doesn't replace Claude Code and doesn't call Claude's API itself."
 redirect_from: /getting-started/how-claudette-uses-claude-code/
 ---
 
 # How Deventry uses Claude Code
 
-Deventry doesn't replace Claude Code and doesn't call Claude's API itself. Each tab runs the real `claude` program in the tab's folder and draws what it says as a window instead of a terminal. This page says what that means for your settings, your sessions and the programs you see running.
+Deventry doesn't replace Claude Code and doesn't call Claude's API itself. Each Claude Code tab runs the real `claude` program in the tab's folder and draws what it says as a window instead of a terminal. This page says what that means for your settings, your sessions and the programs you see running. Codex and GitHub Copilot tabs run the real `codex` and `copilot` in the same way: [Codex tabs](../codex/codex-tabs.md) and [GitHub Copilot](../copilot/index.md) say what's theirs.
 
 ## Your configuration loads as in a terminal
 
@@ -30,7 +30,7 @@ In [Skills and plugins](../tabs/skills-and-plugins.md), you can attach a local p
 - **A folder's own configuration.** A terminal `claude` asks before it works in a new folder. A tab doesn't get that question from Claude Code, so Deventry asks first, before Claude Code starts there: see [Folder trust](../permissions/folder-trust.md). A tab started without the folder's configuration leaves out the folder's settings, its `.mcp.json` servers and its `CLAUDE.md`.
 - **Allow rules in a project's shared settings.** Claude Code holds these back in this mode until you've trusted the folder in Claude Code itself. Trusting a folder in Deventry doesn't change that.
 - **Prompts.** Claude Code's permission questions arrive in Deventry, which shows them as cards: see [Permission cards](../permissions/permission-cards.md).
-- **The session's name.** Deventry gives each session the tab's name in Claude Code, so other sessions can message it by name and `claude --resume <name>` finds it. Settings → Claude Code → **Name each tab's session in Claude Code after the tab** turns that off. See [Reaching other sessions](../threads/reaching-other-sessions.md).
+- **The session's name.** Deventry gives each session the tab's name in Claude Code, so other sessions can message it by name and `claude --resume <name>` finds it. Settings → Agents → Claude Code → **Name each tab's session in Claude Code after the tab** turns that off. See [Reaching other sessions](../threads/reaching-other-sessions.md).
 
 ## Where Claude Code keeps sessions
 
@@ -51,7 +51,7 @@ Tabs you haven't sent a message to since launch don't start `claude`, even when 
 Closing Deventry's window doesn't end it at once. The window stays while Deventry:
 
 1. Tells your [Telegram or Discord bot](../away/remote-clients.md) it's closing, if one is connected.
-2. Stops every tab, all at once. A tab Claude is working in is interrupted first, so the session ends cleanly, and each `claude` gets a moment to finish writing its transcript. What the tabs started is stopped too.
+2. Stops every tab, all at once. A tab whose agent is working is interrupted first, so the session ends cleanly, and each agent gets a moment to finish writing its session. What the tabs started is stopped too.
 3. Saves your scratch pads, the message in each tab's box, and which tabs are open.
 
 With no tab working, that's well under a second. With one in a turn it can take a few seconds, so once it takes a moment the window dims under a card that says what Deventry is doing, such as *Stopping Claude in 3 tabs (1 of 3 done)*, with a bar that fills as it goes, and Joulene waving goodbye. Restarting into an update or a new build shows the same card, with *Installing Deventry 1.2.0…* or *Restarting into the new build…*.
@@ -59,7 +59,7 @@ With no tab working, that's well under a second. With one in a turn it can take 
 ## What Deventry asks Claude Code for on its own
 
 - After your first message in a new session, one small request for a title, which becomes the tab's name.
-- A check on a turn that has gone quiet, if you leave check-ins on: see [Check-ins on long turns](../composer/check-ins-on-long-turns.md).
+- A check on a turn that has gone quiet, if you leave check-ins on, as on any agent's tab: see [Check-ins on long turns](../composer/check-ins-on-long-turns.md).
 
 Both are small model calls that count toward your usage, and the tab's token counts include them. Deventry also asks Claude Code for your plan's usage from time to time, for the header.
 
@@ -73,4 +73,4 @@ Both are small model calls that count toward your usage, and the tab's token cou
 ## See also
 
 - [A tour of the window](a-tour-of-the-window.md)
-- [Claude is having problems](../troubleshooting/claude-is-having-problems.md), for when Claude itself is at fault.
+- [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md), for when Claude itself is at fault.

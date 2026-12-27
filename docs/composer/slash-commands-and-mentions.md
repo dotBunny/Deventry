@@ -2,24 +2,24 @@
 title: Slash commands and mentions
 parent: The composer
 nav_order: 3
-summary: "Type / or @ in the message box and a list opens above it: / for Claude Code's commands, @ for files, folders and other sessions."
+summary: "Type / or @ in the message box and a list opens above it: / for the agent's commands, @ for files, folders and other sessions."
 ---
 
 # Slash commands and mentions
 
-Type `/` or `@` in the message box and a list opens above it: `/` for Claude Code's commands, `@` for files, folders and other sessions. The text box keeps the focus, so you carry on typing to narrow the list.
+Type `/` or `@` in the message box and a list opens above it: `/` for the agent's commands, `@` for files, folders and other sessions. The text box keeps the focus, so you carry on typing to narrow the list.
 
 ## Slash commands
 
-`/` at the very start of a message lists the commands the session accepts, under the heading **Commands**: Claude Code's built-in ones, your own, the project's, plugins' and MCP servers'. Only the start counts, because that's the only place Claude Code runs a command.
+`/` at the very start of a message lists the commands the session accepts, under the heading **Commands**. A Claude Code tab has Claude Code's built-in ones, your own, the project's, plugins' and MCP servers', and a GitHub Copilot tab the ones Copilot offers Deventry. Codex doesn't offer its commands to Deventry, so a Codex tab has none. Only the start counts, because that's the only place an agent runs a command.
 
 - Each entry shows the command's name, what it takes, such as an argument hint, and a description.
 - Typing narrows the list, ignoring case. Names that start with what you typed come first, then aliases (`/reset` finds `/clear`), then names that contain it and, from three letters, descriptions.
-- Picking one replaces the word with `/name ` and closes the list. Claude Code runs the command when you send the message, as it does in a terminal.
+- Picking one replaces the word with `/name ` and closes the list. The agent runs the command when you send the message, as it does in a terminal.
 - Commands that only work in a terminal, such as `doctor`, aren't offered.
-- The list updates when Claude Code finds new commands mid-session, such as skills in a subfolder. A new tab says *Claude Code hasn't listed its commands yet.* until Claude Code has. A word that matches nothing says *No matching commands*.
+- The list updates when the agent finds new commands mid-session, such as skills in a subfolder. A new tab says *The agent hasn't listed its commands yet.* until it has. A word that matches nothing says *No matching commands*.
 
-What the commands do is Claude Code's: see [Claude Code's commands](https://code.claude.com/docs/en/slash-commands) and [skills](https://code.claude.com/docs/en/skills). A message that starts with `/` and has [quick suffixes](quick-suffixes.md) on it handles them differently from a plain message, which that page explains.
+What the commands do is the agent's own affair: for Claude Code's, see [its commands](https://code.claude.com/docs/en/slash-commands) and [skills](https://code.claude.com/docs/en/skills). A message that starts with `/` and has [quick suffixes](quick-suffixes.md) on it handles them differently from a plain message, which that page explains.
 
 ## Files and folders
 
@@ -30,7 +30,7 @@ What the commands do is Claude Code's: see [Claude Code's commands](https://code
 - Picking a file inserts `@path/to/file `, relative to the working folder. Picking a folder inserts `@folder/` and lists what's inside. A path with spaces is quoted: `@"docs/my notes.md"`.
 - A word that matches nothing says *No matching files*, and an empty folder *No files in this folder*.
 
-When you send the message, Claude Code reads each mentioned file and gives Claude its content, with no permission prompt. A folder becomes a listing, and an image file becomes an image. Absolute paths outside the folder work too. A path that doesn't exist stays as text. See [Claude Code's common workflows](https://code.claude.com/docs/en/common-workflows).
+When you send the message, Claude Code reads each mentioned file at once and gives Claude its content, with no permission prompt. A folder becomes a listing, and an image file becomes an image. Absolute paths outside the folder work too. A path that doesn't exist stays as text. Codex and GitHub Copilot get the path in your message and read the file themselves. See [Claude Code's common workflows](https://code.claude.com/docs/en/common-workflows).
 
 ## Typing a path
 
@@ -46,19 +46,19 @@ The files in the tab's [extra folders](../tabs/tab-settings.md) are in the list 
 
 ## Sessions, tabs and agents
 
-The same `@` list starts with the sessions Claude can message, up to eight, and its heading reads **Sessions and files**. Each is marked by what it is:
+In a Claude Code tab, the same `@` list starts with the sessions the agent can message, up to eight, and its heading reads **Sessions and files**. Each is marked by what it is:
 
 - *Sub-thread*, one of this thread's sub-threads.
 - *Tab*, another tab of Deventry's.
 - *Session · C:\work\api*, another Claude Code session on this machine, such as a terminal's, with its folder.
 - *Subagent · Explore*, one of this tab's subagents, with its type.
 
-Picking one inserts `@name `. When you send, Deventry tells Claude how to reach each one, and the card shows *Told Claude how to reach Art page* under your message. The details are in [Reaching other sessions](../threads/reaching-other-sessions.md), and threads in [What threads are](../threads/what-threads-are.md).
+Picking one inserts `@name `. When you send, Deventry tells the agent how to reach each one, and the card shows *Told Claude how to reach Art page* under your message. The details are in [Reaching other sessions](../threads/reaching-other-sessions.md), and threads in [What threads are](../threads/what-threads-are.md).
 
 ## Keys
 
 - `Up` and `Down` move through the list. `Enter` or `Tab` picks, and clicking an entry does too.
-- `Esc` closes the list without stopping Claude. It stays closed while the caret is in that command or mention.
+- `Esc` closes the list without stopping the agent. It stays closed while the caret is in that command or mention.
 - `Enter` still sends when the list has nothing to pick, or when what you typed is already the highlighted entry, such as `/compact` in full.
 
 ## See also

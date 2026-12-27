@@ -25,11 +25,11 @@ Install it, from `libsecret-tools` on Debian and Ubuntu or `libsecret` on Fedora
 
 ## API keys for accounts: `secret-tool`
 
-An API-key account's key goes in the same store, through `secret-tool`. Without it, adding an API key in Settings → Claude Code → Accounts is off, and Settings says why. Install `libsecret-tools` as above.
+An API-key account's key goes in the same store, through `secret-tool`. Without it, adding an API key in Settings → Agents → Claude Code → Accounts is off, and Settings says why. Install `libsecret-tools` as above.
 
 ## Environment
 
-Programs missing from Claude's `PATH` are a different problem: see [Claude can't find a program](claude-cant-find-a-program.md). Deventry started from a launcher reads your login shell's environment, as on macOS.
+Programs missing from your agent's `PATH` are a different problem: see [Your agent can't find a program](your-agent-cant-find-a-program.md). Deventry started from a launcher reads your login shell's environment, as on macOS.
 
 ## A `dotnet run` build on macOS
 

@@ -14,7 +14,7 @@ Deventry runs on all three, and almost everything works the same. This page coll
 - **Windows**: an MSIX package for x64 or Arm64.
 - **macOS**: a `.dmg` for Apple silicon or Intel, on macOS 12 or later.
 - **Linux**: a desktop on x64, with X11 or Wayland. There's no package yet, so you build Deventry from source, in a few commands. Every change to Deventry is built and tested on Linux, as on Windows and macOS.
-- **Everywhere**: [Claude Code](https://code.claude.com/docs), installed first.
+- **Everywhere**: an agent, [Claude Code, Codex or GitHub Copilot](../getting-started/choosing-an-agent.md). Deventry can install Claude Code and Codex for you.
 
 See [What you need](../getting-started/what-you-need.md), [Installing](../getting-started/installing.md), [Installing on Linux](../getting-started/installing-on-linux.md) and [Running from source](../getting-started/running-from-source.md).
 
@@ -31,7 +31,7 @@ Updating restarts Deventry with every tab as it was. See [Deventry's updates](..
 - **Windows**: the header is the window's title bar, as in JetBrains Rider, with minimize, maximize and close at its right; drag the header's gaps to move the window. Deventry's other windows have their own title bars too, the same way. Settings → Appearance → **Use the system's title bar** puts Windows' own title bar over each window instead.
 - **macOS**: the header is the window's title bar too, with the traffic lights at its left (or, with **Use the system's title bar**, the native title bar over it), and a menu bar with **File → New Tab**, **Open Recent**, **History…** and **Close Tab**, **Help → User Guide**, **Ask on Discord** and **Report an Issue**, and **Settings…** in the app menu. Each command with a shortcut shows it, from Settings → Keyboard.
 - **Linux** draws Deventry's window through X11, and through XWayland on a Wayland desktop, with your window manager's title bar over the header, always: a window manager may not draw the buttons of a window that takes its title bar. Its menu entry is a desktop entry you add ([Installing on Linux](../getting-started/installing-on-linux.md#add-it-to-your-app-menu)).
-- In the Claude style, Claude's replies are set in a serif: Charter on macOS, Georgia or Cambria on Windows, and Charter, Noto Serif or DejaVu Serif on Linux.
+- In the Claude style, the agent's replies are set in a serif: Charter on macOS, Georgia or Cambria on Windows, and Charter, Noto Serif or DejaVu Serif on Linux.
 
 See [Styles and themes](../settings/styles-and-themes.md).
 
@@ -75,7 +75,7 @@ Perforce passwords and API keys go in the OS's credential store: Windows Credent
 
 ## Your environment
 
-Windows apps get your full environment. On macOS and Linux, an app started from the Dock, Finder or a desktop launcher gets only a minimal one, so Deventry reads your login shell's environment, as VS Code does, and gives it to `claude` and the other programs it starts. See [Command line and environment](command-line-and-environment.md#what-a-login-shell-sees) and [Claude can't find a program](../troubleshooting/claude-cant-find-a-program.md).
+Windows apps get your full environment. On macOS and Linux, an app started from the Dock, Finder or a desktop launcher gets only a minimal one, so Deventry reads your login shell's environment, as VS Code does, and gives it to `claude` and the other programs it starts. See [Command line and environment](command-line-and-environment.md#what-a-login-shell-sees) and [Your agent can't find a program](../troubleshooting/your-agent-cant-find-a-program.md).
 
 ## Smaller differences
 

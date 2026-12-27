@@ -2,13 +2,13 @@
 title: Games with Joulene
 parent: Joulene
 nav_order: 2
-summary: "While Claude works, or a usage limit holds a task, you can play a game against Joulene: tic-tac-toe, Four in a Row, hangman, Minesweeper or Pipeline."
+summary: "While the agent works, or a usage limit holds a task, you can play a game against Joulene: tic-tac-toe, Four in a Row, hangman, Minesweeper or Pipeline."
 redirect_from: /claudette/games-with-claudette/
 ---
 
 # Games with Joulene
 
-While Claude works, or a usage limit holds a task, you can play a game against Joulene: tic-tac-toe, Four in a Row, hangman, Minesweeper or Pipeline. The games never touch Claude Code, use no usage and reach nothing outside Joulene. A game left open stays out of the way of everything else.
+While the agent works, or a usage limit holds a task, you can play a game against Joulene: tic-tac-toe, Four in a Row, hangman, Minesweeper or Pipeline. The games never touch your agents, use no usage and reach nothing outside Joulene. A game left open stays out of the way of everything else.
 
 ## Start a game
 
@@ -19,7 +19,7 @@ Any of these shows the **Games** tool window:
 - Open the [command palette](../tabs/the-command-palette.md) and choose **Play tic-tac-toe with Joulene**, **Play Four in a Row with Joulene**, **Play hangman with Joulene**, **Play Minesweeper with Joulene** or **Play Pipeline with Joulene**.
 - When a usage limit stops a task, choose **Play a game while you wait** on the limit bar over the message box ([When a limit stops a task](../usage/when-a-limit-stops-a-task.md)).
 
-Now and then, while Claude works or a limit holds the task, one of her tips says *Right-click me for a game while you wait*. If you've hidden her, the palette and the limit bar still work.
+Now and then, while the agent works or a limit holds the task, one of her tips says *Right-click me for a game while you wait*. If you've hidden her, the palette and the limit bar still work.
 
 ## One game at a time
 
@@ -76,7 +76,7 @@ If the flow gets into her cup, you win. If it comes to an open end, the edge of 
 - **Normal**: at least 8 pipes away, 20 seconds and 3 seconds a pipe, with 2 of her rocks in the way. This is the default.
 - **Hard**: at least 10 pipes away, 15 seconds and 2.4 seconds a pipe, with 4 rocks.
 
-Changing it starts a new board. The flow, and her countdown, wait while the Games window is hidden or Deventry is in the background, and carry on when you're back, so going off to answer Claude doesn't lose you the round.
+Changing it starts a new board. The flow, and her countdown, wait while the Games window is hidden or Deventry is in the background, and carry on when you're back, so going off to answer the agent doesn't lose you the round.
 
 ## Her turn
 
@@ -90,7 +90,7 @@ Each game keeps its own score, such as *You 3 · Joulene 2 · Draws 1*, and its 
 
 During a round, **New game** drops it without counting it. When a round ends, **Play again** starts the next.
 
-## When Claude needs you
+## When the agent needs you
 
 A game never moves or hides anything. While a tab waits on you, a line over the board says so: *Claude needs you in auth refactor*, or *Claude needs you in 2 tabs*, with **Go there**, which goes to the next one. In the tab that's waiting, it says *Claude is waiting for you in this tab*. Her waving, the badge and notifications carry on as usual.
 

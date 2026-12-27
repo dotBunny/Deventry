@@ -2,24 +2,24 @@
 title: The working line and running tasks
 parent: The conversation
 nav_order: 14
-summary: "While Claude works, a line above the composer says so."
+summary: "While the agent works, a line above the composer says so."
 ---
 
 # The working line and running tasks
 
-While Claude works, a line above the composer says so. After a turn, Claude Code can keep work going in the background, and a chip in the composer bar counts it.
+While the agent works, a line above the composer says so. After a turn, the agent can keep work going in the background, and a chip in the composer bar counts it.
 
 ## The working line
 
-The line works like Claude Code's terminal spinner: *✻ Noodling… 42s · 3.1k tokens · Esc to stop*.
+The line works like the spinner in Claude Code's terminal, whichever agent the tab runs: *✻ Noodling… 42s · 3.1k tokens · Esc to stop*.
 
 - **The glyph** twinkles through · ✢ ✳ ✶ ✻ ✽ and back, in the accent color.
 - **The verb** is picked at random and changes every 8 seconds, never to the same one twice in a row.
 - **After the verb** come how long the turn has run, the tokens it has used so far, and the Stop shortcut as you have it set.
 
-### What Claude is doing
+### What the agent is doing
 
-While one of Claude's own tools runs, the verb gives way to what the tool is doing, and comes back afterward:
+While one of the agent's own tools runs, the verb gives way to what the tool is doing, and comes back afterward:
 
 - *Running dotnet test…*, *Reading TabView.axaml…*, *Editing App.cs…*, *Searching for TODO…*, *Fetching code.claude.com…*, *Using create_issue (github)…*
 - When several run at once, the newest: *Reading b.cs and 2 more…*. A fan-out says *Running 3 agents…*.
@@ -32,17 +32,17 @@ From the start of a turn to its end. It hides while a permission prompt, questio
 
 ### Your own verbs
 
-Claude Code's documented `spinnerVerbs` setting changes the list of verbs: `"append"` adds yours, and `"replace"` shows only yours (an empty list keeps the built-in ones). Deventry reads it from the tab's `.claude/settings.local.json`, then `.claude/settings.json`, then your `settings.json` in Claude Code's folder. The first file that sets it wins. See [Claude Code's settings documentation](https://code.claude.com/docs/en/settings).
+Claude Code's documented `spinnerVerbs` setting changes the list of verbs, for every agent's tabs: `"append"` adds yours, and `"replace"` shows only yours (an empty list keeps the built-in ones). Deventry reads it from the tab's `.claude/settings.local.json`, then `.claude/settings.json`, then your `settings.json` in Claude Code's folder. The first file that sets it wins. See [Claude Code's settings documentation](https://code.claude.com/docs/en/settings).
 
 ## Running tasks
 
-Claude Code keeps some work going after a turn ends, and counts it (*1 running task*). Deventry does too. This is what counts:
+Claude Code keeps some work going after a turn ends, and counts it (*1 running task*). Deventry does too, in a Claude Code tab. This is what counts:
 
 - a shell command started with `run_in_background`, or moved to the background later;
 - a Monitor watch;
 - a remote agent or a workflow.
 
-A command or subagent running in the foreground is part of the turn, and Claude Code's own housekeeping isn't counted. Background subagents are counted by the **Agents** button, not here ([The agent map](../plans/the-agent-map.md)).
+A command or subagent running in the foreground is part of the turn, and the agent's own housekeeping isn't counted. Background subagents are counted by the **Agents** button, not here ([The agent map](../plans/the-agent-map.md)).
 
 ### The chip
 
@@ -50,11 +50,11 @@ While tasks run, the composer bar shows a pulsing dot and *1 running task* or *3
 
 - an icon for its kind, its description or command, and its kind under it (*Shell command*, *Monitor*, *Remote agent*, *Workflow*, *Task*);
 - how long it has been running, ticking each second while the list is open;
-- **Stop**, after a confirmation. The task stays in the list until Claude Code says it ended, and Claude is told it was stopped.
+- **Stop**, after a confirmation. The task stays in the list until Claude Code says it ended, and the agent is told it was stopped.
 
 Click a task to go to the card of the call that started it, opened. Hover it for the command in full.
 
-When the tab's `claude` exits or restarts, its tasks go with it and the count clears.
+When the tab's agent exits or restarts, its tasks go with it and the count clears.
 
 ### Elsewhere
 
@@ -64,17 +64,17 @@ After the turn is over, the tab's row in the sidebar counts the background work 
 
 | Setting | Default | Where |
 |---|---|---|
-| **Show fun words** | On | Settings → Conversation → While Claude works |
-| **Show what Claude is doing** | On | Settings → Conversation → While Claude works |
+| **Show fun words** | On | Settings → Conversation → While the agent works |
+| **Show what the agent is doing** | On | Settings → Conversation → While the agent works |
 | **Motion** | Follow the system | Settings → Appearance |
 
-With **Show fun words** off, the line says *Working…*. With **Show what Claude is doing** off, the verb stays and the tool's name doesn't replace it. **Motion** can stop the twinkling glyph and the pulsing dot ([Accessibility](../settings/accessibility.md)).
+With **Show fun words** off, the line says *Working…*. With **Show what the agent is doing** off, the verb stays and the tool's name doesn't replace it. **Motion** can stop the twinkling glyph and the pulsing dot ([Accessibility](../settings/accessibility.md)).
 
 ## Shortcuts
 
 | Action | Shortcut |
 |---|---|
-| Stop Claude | `Esc` |
+| Stop the agent | `Esc` |
 
 ## See also
 

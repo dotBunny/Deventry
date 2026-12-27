@@ -66,7 +66,7 @@ A run's log shows in the main area, in the conversation's place, without the mes
 - At the top: how the run went (running, succeeded, failed with its exit code, or stopped), when it started and how long it took, with **Stay current** and **Wrap lines** (below), **Stop**, which ends the job and every process it started, **Copy**, which copies the whole log, and **Close** once it's done.
 - Under it, the output, following the newest line as it comes. A run keeps its last 5,000 lines, and the log says how many older ones were dropped.
 - Select text and copy it as anywhere else, and `Ctrl/Cmd+F` finds in the log.
-- **Links.** Web addresses open in your browser. Files and folders the log names open with a click, as files Claude names do: in Deventry's [editor](../project-files/opening-files-from-the-conversation.md) at the line an error points to, such as `Source/Player.cpp(42,7)` or `src/main.rs:42:7`, or in the OS's app, as Settings → Files and diffs says. A path is a link only once Deventry finds it, from the folder the action ran in or the tab's, so text that only looks like a path stays plain. A program or script shows in its folder rather than running.
+- **Links.** Web addresses open in your browser. Files and folders the log names open with a click, as files the agent names do: in Deventry's [editor](../project-files/opening-files-from-the-conversation.md) at the line an error points to, such as `Source/Player.cpp(42,7)` or `src/main.rs:42:7`, or in the OS's app, as Settings → Files and diffs says. A path is a link only once Deventry finds it, from the folder the action ran in or the tab's, so text that only looks like a path stays plain. A program or script shows in its folder rather than running.
 - To see the log and the conversation at once, right-click the run and pick **Open beside**, or drag the run onto the conversation. See [Split panes](../tabs/split-panes.md).
 - `Ctrl/Cmd+W` closes a finished run's log. On a running one, it goes back to the tab, so it never stops a build.
 
@@ -85,9 +85,9 @@ The page's tab shows a busy dot while a job runs. It's there when the tab has pr
 
 `Ctrl/Cmd+Shift+E` runs the project's main action: **Launch editor** for Unreal, **Open in Unity** for Unity, **Open in Godot** for Godot, and otherwise the folder's first action of your own. You can rebind it in Settings → Keyboard.
 
-## Telling Claude about the project
+## Telling the agent about the project
 
-For Unreal, Unity and Godot projects, Deventry adds a short note to the session when a tab starts: the engine's version and folder, how to build or check the project without the editor, and not to open the editor unless asked. Each engine has its own switch on its page in Settings → Project tools, such as **Tell the agents about Unreal Engine projects**. The tab's [info card](../tabs/the-tab-info-card.md) has a **Project** row that says whether Claude was told.
+For Unreal, Unity and Godot projects, Deventry adds a short note to the session when a tab starts: the engine's version and folder, how to build or check the project without the editor, and not to open the editor unless asked. Each engine has its own switch on its page in Settings → Project tools, such as **Tell the agents about Unreal Engine projects**. The tab's [info card](../tabs/the-tab-info-card.md) has a **Project** row that says whether the agent was told.
 
 ## A project action finishes
 
@@ -97,12 +97,12 @@ When a job finishes or fails while Deventry isn't in front, a notification says 
 
 **Project tools**, a group of pages in the Settings sidebar, holds the defaults every project starts with. They stay on this machine and don't sync.
 
-{% include shot.html name="guide/settings/project-tools" alt="Settings on Unreal Engine's page in the Project tools group, under All tools: its Recognize and Tell Claude switches under Projects, then its default editor configuration and project files under Defaults" %}
+{% include shot.html name="guide/settings/project-tools" alt="Settings on Unreal Engine's page in the Project tools group, under All tools: its Recognize and Tell the agents switches under Projects, then its default editor configuration and project files under Defaults" %}
 
 - **All tools** has what every kind of project shares:
   - **Solutions** → **Open solutions with**: the IDE a solution opens in. See [Unreal Engine](unreal-engine.md#open-solution-and-open-in-rider).
   - **Editor logs** → **Show editor logs under the tab**: the rows for the logs the editor writes. See [Editor logs](editor-logs.md).
-- **Unreal Engine**, **Unity** and **Godot** have a page each, with the engine's icon. Each starts with **Recognize Unreal Engine projects** (or Unity, or Godot), on by default. Turn it off and Deventry treats that engine's projects as plain folders: the project row shows the folder, with no engine actions, editor logs or note to Claude, though the folder's own actions and links still work. The sidebar then says *Off* beside the engine's page, which you can still open to switch it back on. The rest of each page is explained on its engine's page in this guide:
+- **Unreal Engine**, **Unity** and **Godot** have a page each, with the engine's icon. Each starts with **Recognize Unreal Engine projects** (or Unity, or Godot), on by default. Turn it off and Deventry treats that engine's projects as plain folders: the project row shows the folder, with no engine actions, editor logs or note to the agent, though the folder's own actions and links still work. The sidebar then says *Off* beside the engine's page, which you can still open to switch it back on. The rest of each page is explained on its engine's page in this guide:
   - **Unreal Engine**: **Tell the agents about Unreal Engine projects**, then under **Defaults**, **Default editor configuration** and **Project files for**. See [Unreal Engine](unreal-engine.md).
   - **Unity**: **Tell the agents about Unity projects**, then **Default code optimization**. See [Unity](unity.md).
   - **Godot**: **Tell the agents about Godot projects**, then **Godot executable**. See [Godot](godot.md).

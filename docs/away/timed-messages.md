@@ -7,7 +7,7 @@ summary: "A message Deventry sends at a time you choose, to a new tab in a proje
 
 # Timed messages
 
-A timed message is one you write ahead, which Deventry sends at a time you choose to a new tab in a project: a morning triage at 7:00 every weekday, a check on last night's build, a reminder for Claude once on a date. When the time comes, Deventry opens the tab, sends the message as if you'd typed it, and Claude gets to work. If the computer is asleep then, Deventry wakes it to send the message.
+A timed message is one you write ahead, which Deventry sends at a time you choose to a new tab in a project: a morning triage at 7:00 every weekday, a check on last night's build, a reminder for the agent once on a date. When the time comes, Deventry opens the tab, sends the message as if you'd typed it, and the agent gets to work. If the computer is asleep then, Deventry wakes it to send the message.
 
 A message is sent only while Deventry is running. One whose time comes while Deventry is closed isn't sent, then or later.
 
@@ -45,9 +45,9 @@ Times are your computer's own. A time the clock skips when summer time starts is
 
 ## When the time comes
 
-Deventry opens the message's tab without taking you away from the tab you're in, and sends the message. Its card says *Timed message: Morning triage* over it. A notification says *Timed message sent: Morning triage in starfall*, and from then on it's a tab like any other: its row shows Claude working, and you're told when it needs you or finishes, here and on your [remote clients](remote-clients.md).
+Deventry opens the message's tab without taking you away from the tab you're in, and sends the message. Its card says *Timed message: Morning triage* over it. A notification says *Timed message sent: Morning triage in starfall*, and from then on it's a tab like any other: its row shows the agent working, and you're told when it needs you or finishes, here and on your [remote clients](remote-clients.md).
 
-If Claude Code asks whether to trust the folder first, the tab waits for you, and the notification says so.
+If Deventry asks whether to trust the folder first, the tab waits for you, and the notification says so.
 
 ### If the computer is asleep
 

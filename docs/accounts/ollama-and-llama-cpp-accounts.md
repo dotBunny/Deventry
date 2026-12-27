@@ -3,13 +3,14 @@ title: Ollama and llama.cpp accounts
 parent: Accounts
 nav_order: 4
 summary: "An Ollama or llama.cpp account runs Claude Code on a model your own computer serves, for nothing and with no Claude account."
+agents: [claude-code]
 ---
 
 # Ollama and llama.cpp accounts
 
 An Ollama or llama.cpp account runs a tab's Claude Code on a model your own computer serves, through [Ollama](https://ollama.com) or llama.cpp's `llama-server`. Claude Code is still the agent: its tools, permission prompts, subagents and the rest are as ever, but its model is yours, so nothing is spent and nothing needs a Claude account. You choose where it's used as for any account: [a folder's account](a-folders-account.md), or [moving a tab](moving-a-tab-to-another-account.md).
 
-{% include shot.html name="guide/accounts/ollama-account" alt="Settings → Claude Code → Accounts, with an Ollama account named Workstation opened for Change settings…: what an Ollama account is, the server's address with Check, the model, the window, where Claude Code compacts the conversation, the longest reply, and starting Ollama when it isn't running" %}
+{% include shot.html name="guide/accounts/ollama-account" alt="Settings → Agents → Claude Code → Accounts, with an Ollama account named Workstation opened for Change settings…: what an Ollama account is, the server's address with Check, the model, the window, where Claude Code compacts the conversation, the longest reply, and starting Ollama when it isn't running" %}
 
 Anthropic doesn't support Claude Code on models other than Claude. How well it works depends on the model you choose: a small one follows Claude Code's tools less well, and Deventry's permission prompts matter on it as much as on Claude. What goes wrong is the model's or the server's to fix, not Claude Code's.
 
@@ -21,7 +22,7 @@ Anthropic doesn't support Claude Code on models other than Claude. How well it w
 
 ## Adding an account
 
-1. Open Settings → Claude Code → Accounts.
+1. Open Settings → Agents → Claude Code → Accounts.
 2. Under **Add an account**, type a **Name**, such as Workstation, and choose **Ollama** or **llama.cpp** as its **Kind**. The form says what an account of that kind is before anything else.
 3. Check the **Address**: `http://localhost:11434` for Ollama, and `http://localhost:9931`, `llama-server`'s own, for llama.cpp. Click **Check**: it says the server's version and how many models it has, or why it couldn't ask.
 4. Choose the **Model** from what **Check** found, or type its name. Each says its size, its window and whether it can use tools, think and see images.

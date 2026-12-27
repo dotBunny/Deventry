@@ -3,11 +3,12 @@ title: Syncing a tab
 parent: History and syncing
 nav_order: 3
 summary: "Syncing is a choice each tab makes."
+agents: [claude-code, codex]
 ---
 
 # Syncing a tab
 
-Syncing is a choice each tab makes. A tab that syncs copies its session to the [session library](the-session-library.md) after every turn, so you can continue it on another machine. A tab that doesn't sync never writes to the library: no copy, no record and no claim on the session. That way you only bring over the work you know you'll pick up elsewhere.
+Syncing is a choice each tab makes. A tab that syncs copies its session to the [session library](the-session-library.md) after every turn, so you can continue it on another machine. Claude Code and Codex tabs can sync; GitHub Copilot keeps its sessions itself, so its tabs can't. A tab that doesn't sync never writes to the library: no copy, no record and no claim on the session. That way you only bring over the work you know you'll pick up elsewhere.
 
 A tab that syncs has a small icon of two arrows chasing round a circle on its row, with the tip *Synced to the session library*, and once its session is there, how much it takes: *Synced to the session library · 312 MB*.
 
@@ -16,7 +17,7 @@ A tab that syncs has a small icon of two arrows chasing round a circle on its ro
 1. Open the tab's menu, or **Tab settings…**.
 2. Check or uncheck **Sync to other machines** in the menu, or turn it on or off in Tab settings.
 
-- **Turning it on** copies the session to the library straight away, or when the turn ends if Claude is working. If another machine has the session open, sync stays off and the tab says so, because copying from here would overwrite what the other machine wrote.
+- **Turning it on** copies the session to the library straight away, or when the turn ends if the agent is working. If another machine has the session open, sync stays off and the tab says so, because copying from here would overwrite what the other machine wrote.
 - **Turning it off** stops the copying and lets go of this tab's claim on the session. The copy already in the library stays as it was, so other machines can still open it.
 
 The choice is saved with the tab. It's the tab's own, not one of the per-tab overrides, so no **Use defaults** in Tab settings changes it.
@@ -29,7 +30,7 @@ A session you open from [History](history.md) syncs when it came from the librar
 
 ## When it copies
 
-After each turn finishes, a moment after Claude's last message so Claude Code is done writing. After the first copy, only the new part of the conversation is added. Ticking a changed file as [reviewed](../changes/reviewed-files.md) copies the tab's record a couple of seconds later, so ticking several files writes it once.
+After each turn finishes, a moment after the agent's last message so the agent is done writing. After the first copy, only the new part of the conversation is added. Ticking a changed file as [reviewed](../changes/reviewed-files.md) copies the tab's record a couple of seconds later, so ticking several files writes it once.
 
 If a copy fails, because the library's drive isn't there, say, the conversation says so once: *Couldn't copy this session to the session library: … It's tried again after the next turn, or use Sync now.* When a later copy works, it says *Copied this session to the session library again.*
 
@@ -39,7 +40,7 @@ If a copy fails, because the library's drive isn't there, say, the conversation 
 
 It's disabled, with the reason in its tip, in these cases:
 
-- Claude is working. The copy follows when the turn ends.
+- The agent is working. The copy follows when the turn ends.
 - The session has no message yet, or it's a copy that hasn't had its first message.
 - The tab is read-only because another machine took the session over.
 

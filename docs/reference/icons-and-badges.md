@@ -9,31 +9,31 @@ summary: "Every status icon, badge and dot in Deventry's window, what it means, 
 
 Every status icon, badge and dot in Deventry's window, what it means, and the page that explains it. Hovering an icon shows a tooltip that says the same.
 
-{% include shot.html name="guide/tabs/sidebar" alt="The sidebar with three folder groups and eight tabs, each group with its usual agent's icon and a tab of another agent with its own, showing branches, marks, context rings and a tab's finished subagents washed in green." %}
+{% include shot.html name="guide/tabs/sidebar" alt="The sidebar with three folder groups and nine tabs, each group with its usual agent's icon and a tab of another agent with its own, showing branches, marks, context rings and a tab's finished subagents washed in green." %}
 
 ## What a tab is doing
 
-A tab's row is colored by what Claude is doing in it, with faint washes behind its text. See [The sidebar](../tabs/the-sidebar.md#what-the-tab-is-doing).
+A tab's row is colored by what the agent is doing in it, with faint washes behind its text. See [The sidebar](../tabs/the-sidebar.md#what-the-tab-is-doing).
 
 | The row | What it means |
 |---|---|
-| A soft highlight running across it | Claude is working on a turn, or subagents it started in the background still are. With reduced motion on, it holds still. |
+| A soft highlight running across it | The agent is working on a turn, or subagents it started in the background still are. With reduced motion on, it holds still. |
 | An orange wash, blinking | A permission prompt, question or plan is waiting. See [Permission cards](../permissions/permission-cards.md). |
 | A pale green wash, fading out to the right | A turn ended while you were looking at another tab. It goes once you open the tab. |
-| A pale red wash, fading out to the right | Claude Code stopped with an error, or couldn't start. The row and the info card say why. See [A tab that won't start](../troubleshooting/a-tab-that-wont-start.md). |
-| The name shimmering | Its Claude Code is starting. |
+| A pale red wash, fading out to the right | The agent stopped with an error, or couldn't start. The row and the info card say why. See [A tab that won't start](../troubleshooting/a-tab-that-wont-start.md). |
+| The name shimmering | Its agent is starting. |
 | Nothing | Idle, not started yet, or not running. |
 
 With Settings → Appearance → **Tab activity** → **Status dots**, an icon at the start of the row says it instead:
 
 | Icon | Tooltip | What it means |
 |---|---|---|
-| A pulsing dot | *Working*, or *Starting…* | Claude is working on a turn, or its Claude Code is starting. With reduced motion on, the dot doesn't pulse. |
+| A pulsing dot | *Working*, or *Starting…* | The agent is working on a turn, or its agent is starting. With reduced motion on, the dot doesn't pulse. |
 | A pulsing dot | *Possibly stuck: no reply to two check-ins* | A long turn got no answer to two check-ins. See [Check-ins on long turns](../composer/check-ins-on-long-turns.md) and [A tab that seems stuck](../troubleshooting/a-tab-that-seems-stuck.md). |
 | `!`, highlighted | *Needs your input* | A permission prompt, question or plan is waiting. See [Permission cards](../permissions/permission-cards.md). |
 | A small dot | *Finished while in the background* | A turn ended while you were looking at another tab. It goes once you look. |
-| `✕` in the error color | The error | Claude Code stopped with an error, or couldn't start. The row and the info card say why. See [A tab that won't start](../troubleshooting/a-tab-that-wont-start.md). |
-| An empty circle | *Not started yet*, or *Not running* | A restored tab that hasn't started its Claude Code yet, or one whose Claude Code has stopped. See [Closing and restoring](../tabs/closing-and-restoring.md). |
+| `✕` in the error color | The error | The agent stopped with an error, or couldn't start. The row and the info card say why. See [A tab that won't start](../troubleshooting/a-tab-that-wont-start.md). |
+| An empty circle | *Not started yet*, or *Not running* | A restored tab that hasn't started its agent yet, or one whose agent has stopped. See [Closing and restoring](../tabs/closing-and-restoring.md). |
 | No icon | *Idle* | Nothing is happening. |
 
 A collapsed group shows only the most urgent status of its tabs.
@@ -43,7 +43,7 @@ A collapsed group shows only the most urgent status of its tabs.
 | Icon | What it means | More |
 |---|---|---|
 | A check mark, cross, question mark, star, flag, pause sign or hub (a disc joined to three smaller ones) at the start of the second line, or under the status icon | The mark you gave the tab, each in its own color | [Names, marks and pins](../tabs/names-marks-and-pins.md) |
-| A green disc with a check cut out of it, in the mark's place | Every file Claude changed in this session is ticked as reviewed (*All changed files reviewed*) | [Reviewed files](../changes/reviewed-files.md) |
+| A green disc with a check cut out of it, in the mark's place | Every file the agent changed in this session is ticked as reviewed (*All changed files reviewed*) | [Reviewed files](../changes/reviewed-files.md) |
 | A pin | The tab is pinned, so it comes back every launch | [Names, marks and pins](../tabs/names-marks-and-pins.md) |
 | A sync icon | *Synced to the session library*, with how much the session takes there (*· 312 MB*) | [Syncing a tab](../history/syncing-a-tab.md) |
 | A thread icon before the name | A thread, or a sub-thread indented under it | [Making a thread](../threads/making-a-thread.md) |
@@ -53,12 +53,12 @@ A collapsed group shows only the most urgent status of its tabs.
 | A gear | A process the tab started is using CPU | [Processes](../tabs/processes.md) |
 | A small number | Tasks still running after the turn ended, such as *2 tasks still running*, subagents among them (*1 agent and 2 tasks still running*) unless **Show running subagents** gives them their chip | [The agent map](../plans/the-agent-map.md) |
 | The agents icon with *2 running* | Subagents still running, in the turn or after it, with **Show running subagents** on. A click shows them | [Subagents](../conversation/subagents.md#subagents-that-run-in-the-background) |
-| `3/7` | How many of Claude's tasks are done. A click opens the Tasks page | [The Tasks page](../plans/the-tasks-page.md) |
+| `3/7` | How many of the agent's tasks are done. A click opens the Tasks page | [The Tasks page](../plans/the-tasks-page.md) |
 | A small bordered badge with a name, such as `main` | The git branch (or the worktree's name, or a short commit on a detached HEAD). A click offers **Copy branch name** | [The sidebar](../tabs/the-sidebar.md) |
-| `CL 12345` | The Perforce changelist Claude is working in, with **Show changelist on tabs** on | [Perforce](../project-tools/perforce.md) |
+| `CL 12345` | The Perforce changelist the agent is working in, with **Show changelist on tabs** on | [Perforce](../project-tools/perforce.md) |
 | A ring at the row's end | How full the context window is: muted, amber near auto-compact, red from 95% | [Context and compacting](../usage/context-and-compacting.md) |
 
-The second line of a row shows the model and effort, or what needs attention: *Needs your input*, the error, *Possibly stuck*, *Usage limit · continues at 15:45* ([When a limit stops a task](../usage/when-a-limit-stops-a-task.md)), or the task Claude is working on.
+The second line of a row shows the model and effort, or what needs attention: *Needs your input*, the error, *Possibly stuck*, *Usage limit · continues at 15:45* ([When a limit stops a task](../usage/when-a-limit-stops-a-task.md)), or the task the agent is working on.
 
 ## Under a tab's row
 
@@ -100,7 +100,7 @@ It shows, under a line, only while one of these does.
 | The session and Fable's meters | How much of your plan's limits you've used, with a warning color near the limit; the week is on the agent's card | [The usage header](../usage/the-usage-header.md) |
 | CPU and memory totals | Every tab's processes added up, while the process monitor is on | [Processes](../tabs/processes.md) |
 | A cup | **Keep this computer awake**: accent-colored while it's on, and steaming while sleep is held off | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
-| A green dot | Claude's services are operational | [Claude is having problems](../troubleshooting/claude-is-having-problems.md) |
+| A green dot | The agent's provider is operational | [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md) |
 | An amber dot | A service is degraded, or under maintenance | |
 | A red dot | A service is in an outage | |
 | A grey dot | The status is unknown, or hasn't been checked yet | |
@@ -108,7 +108,7 @@ It shows, under a line, only while one of these does.
 | Three lines, after the logo | The menu: **User Guide**, **Ask on Discord**, **Report an issue** and **About Deventry** | [A tour of the window](../getting-started/a-tour-of-the-window.md#the-header) |
 | Sliders, last | **Settings** | [The Settings window](../settings/the-settings-window.md) |
 
-A banner under the header says what's wrong while Claude has an incident. A line under the meters says so when usage is on pace to hit a limit.
+A banner under the header says what's wrong while an agent's provider has an incident. A line under the meters says so when usage is on pace to hit a limit.
 
 ## Tool windows
 
@@ -126,6 +126,6 @@ On Windows, the taskbar button's overlay shows the number of tabs needing input,
 |---|---|---|
 | A small tag with an account's name beside a group's label, or on a tab's row | New tabs here run under that API-key account, or this tab does. Default's tag is muted | [A folder's account](../accounts/a-folders-account.md) |
 | The key's estimated spend in the header | A tab on an API-key account is selected | [Spend and its warnings](../accounts/spend-and-its-warnings.md) |
-| `M` or `A` at the right of an explorer row, and a dot on a folder | Claude changed or created that file, or a file inside the folder. A reviewed file's letter is faint | [Claude's changes in the editor](../project-files/claudes-changes-in-the-editor.md) |
+| `M` or `A` at the right of an explorer row, and a dot on a folder | The agent changed or created that file, or a file inside the folder. A reviewed file's letter is faint | [Agents' changes in the editor](../project-files/agents-changes-in-the-editor.md) |
 | Marks beside the conversation's scroll bar | Your messages, waiting prompts and errors. `F3` and `F4` move between messages | [Finding your way](../conversation/finding-your-way.md) |
-| *Cache 52m* beside the context | How long your next message can read the conversation from Claude's cache. It turns amber in its last three minutes | [The prompt cache](../usage/the-prompt-cache.md) |
+| *Cache 52m* beside the context | How long your next message can read the conversation from Claude's cache, on a Claude Code tab. It turns amber in its last three minutes | [The prompt cache](../usage/the-prompt-cache.md) |

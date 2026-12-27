@@ -2,16 +2,16 @@
 title: Opening files from the conversation
 parent: Project files
 nav_order: 10
-summary: "When Claude names a file, or you click a file in Changed files, the file opens in the project's Files tab, at the line that's named."
+summary: "When the agent names a file, or you click a file in Changed files, the file opens in the project's Files tab, at the line that's named."
 ---
 
 # Opening files from the conversation
 
-When Claude names a file, or you click a file in Changed files, the file opens in the project's Files tab, at the line that's named. Claude's replies, a tool call's details and Changed files all reach the editor this way.
+When the agent names a file, or you click a file in Changed files, the file opens in the project's Files tab, at the line that's named. The agent's replies, a tool call's details and Changed files all reach the editor this way.
 
 ## Where a file opens from
 
-- A file named in Claude's replies ([Files and links in replies](../conversation/files-and-links-in-replies.md)).
+- A file named in the agent's replies ([Files and links in replies](../conversation/files-and-links-in-replies.md)).
 - **Open** in Changed files, and in the diff window, which then closes so it doesn't hide the editor ([The diff view](../changes/the-diff-view.md#opening-the-file)). Settings → **Files and diffs** → **Open in the diff window** can send the diff window's elsewhere.
 - **Open** in the details of a Read, Edit, Write or NotebookEdit call's tile, beside **Open diff** ([Tool calls](../conversation/tool-calls.md)).
 
@@ -39,7 +39,7 @@ Close the file when you're done with it, and the Files tab closes too: the conve
 
 - A program or shortcut that isn't text (`.exe`, `.lnk`, `.app`, `.desktop`) still shows in its folder, since opening it would run it.
 - Binary files, and files over 10 MB, open in the OS's app.
-- An image opens in Deventry's image window, as Settings → **Files and diffs** → **Open images in** says ([Images](../conversation/images.md#opening-an-image-claude-names)).
+- An image opens in Deventry's image window, as Settings → **Files and diffs** → **Open images in** says ([Images](../conversation/images.md#opening-an-image-the-agent-names)).
 - A web page (`.html`, `.htm`, `.xhtml`) that a reply or a Markdown file's preview links to opens in your browser. From Changed files or a tool tile's **Open**, it opens in the editor.
 - A folder in the project shows in the explorer, expanded and selected. One elsewhere opens in Explorer, Finder or your file manager.
 - A script (`.bat`, `.ps1`, `.sh`, `.py`, `.js`) opens in the editor as text, since showing its text doesn't run it.

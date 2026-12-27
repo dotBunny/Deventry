@@ -15,7 +15,7 @@ A row of tabs sits over the editor, one for each open file. With no file open, t
 - A dot while the file has unsaved edits, which becomes a **×** (**Close**) when you point at it.
 - A pin while it's pinned, and a small check while it's reviewed ([Reviewed files](../changes/reviewed-files.md)).
 
-Point at a tab for its path from the project's folder and, when Claude changed the file, who: *Changed by Claude in refactor auth*.
+Point at a tab for its path from the project's folder and, when the agent changed the file, who: *Changed by Claude in refactor auth*.
 
 ## Preview and kept tabs
 
@@ -37,7 +37,7 @@ A file can leave the Files tab for a window of its own, so you can keep the code
 - drag its tab out of Deventry's window and let go where you want it;
 - or, with the Files tab focused, choose **Open the file in a window** in the [command palette](../tabs/the-command-palette.md).
 
-The window has the file's name in its title bar, with a dot while it has unsaved edits, and its project's name. Under it, a toolbar has the file's path and **Put back**. The rest is the file as its tab shows it: the editor, Claude's changes, the chip and the Markdown preview, with your edits, the cursor and where you'd scrolled. It follows your zoom, and the Files tab's keys work in it: `Ctrl/Cmd+S` saves it, **Find in files** opens over Deventry's window, and `Ctrl/Cmd+W` puts it back.
+The window has the file's name in its title bar, with a dot while it has unsaved edits, and its project's name. Under it, a toolbar has the file's path and **Put back**. The rest is the file as its tab shows it: the editor, the agent's changes, the chip and the Markdown preview, with your edits, the cursor and where you'd scrolled. It follows your zoom, and the Files tab's keys work in it: `Ctrl/Cmd+S` saves it, **Find in files** opens over Deventry's window, and `Ctrl/Cmd+W` puts it back.
 
 Meanwhile its tab stays in the row, with a small window after its name. Click it, or choose it in **⋯**, to bring the window forward. Opening the file again, from a reply, Changed files or **Go to file**, goes to its window too, at the line. `Ctrl+PageDown` and `Ctrl+PageUp` skip it. When every open file is in a window, the editor's place says so.
 
@@ -63,7 +63,7 @@ A file with unsaved edits asks first ([Saving](saving.md)).
 
 When the Files tab is beside another tab with its explorer hidden, as it is when a file you clicked in the conversation opened it ([Opening files from the conversation](opening-files-from-the-conversation.md)), closing its last file closes the Files tab too, and the conversation has its width back. With the explorer showing, or with the Files tab on its own, it stays open with no file.
 
-The rest of the menu is **Pin** or **Unpin**, **Open in a window** or **Put back** ([In a window of its own](#in-a-window-of-its-own)), **Reviewed** while Claude has changed the file, **Copy path**, **Copy relative path**, **Reveal in the explorer** (which selects it in the tree, and shows the explorer if it's hidden), **Reveal in file manager** and **Open in the OS's app**.
+The rest of the menu is **Pin** or **Unpin**, **Open in a window** or **Put back** ([In a window of its own](#in-a-window-of-its-own)), **Reviewed** while the agent has changed the file, **Copy path**, **Copy relative path**, **Reveal in the explorer** (which selects it in the tree, and shows the explorer if it's hidden), **Reveal in file manager** and **Open in the OS's app**.
 
 ## Moving between files
 

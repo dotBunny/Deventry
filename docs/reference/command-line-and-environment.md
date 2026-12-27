@@ -33,7 +33,7 @@ To run from a checkout: `dotnet run --project src/Deventry.App -- --folder <path
 
 ## Claude Code's variables
 
-Deventry starts every `claude` with your environment (on macOS and Linux with your login shell's variables merged in, [below](#what-a-login-shell-sees)), after removing the variables Claude Code sets for the programs it starts, such as `CLAUDECODE` and `CLAUDE_CODE_CHILD_SESSION`. Left in, they'd make a `claude` started from a terminal inside a Claude Code session behave as a child session. Deventry removes exactly those, and nothing by prefix: your own `CLAUDE_CONFIG_DIR`, `CLAUDE_CODE_USE_BEDROCK` and the rest pass through to `claude` as your configuration. See [How Deventry uses Claude Code](../getting-started/how-deventry-uses-claude-code.md).
+Deventry starts every agent with your environment (on macOS and Linux with your login shell's variables merged in, [below](#what-a-login-shell-sees)). For Claude Code, that's after removing the variables Claude Code sets for the programs it starts, such as `CLAUDECODE` and `CLAUDE_CODE_CHILD_SESSION`. Left in, they'd make a `claude` started from a terminal inside a Claude Code session behave as a child session. Deventry removes exactly those, and nothing by prefix: your own `CLAUDE_CONFIG_DIR`, `CLAUDE_CODE_USE_BEDROCK` and the rest pass through to `claude` as your configuration. See [How Deventry uses Claude Code](../getting-started/how-deventry-uses-claude-code.md).
 
 [Claude Code's own list of variables](https://code.claude.com/docs/en/env-vars) says what each one does. These are the ones that change what Deventry shows:
 
@@ -53,7 +53,7 @@ Deventry also sets some variables itself on every `claude` it starts:
 |---|---|
 | `CLAUDE_CLIENT_PRESENCE_FILE` | Names a file that exists only while Deventry's window is in front. Claude Code skips pushes to your phone while it exists, so they reach you only when you're away from Deventry. See [The Claude app](../away/the-claude-app.md). |
 | `CLAUDE_CODE_STARTUP_FAILURE_RESULTS` | Makes a start that Claude Code refuses say why, so the tab can tell you in words. See [A tab that won't start](../troubleshooting/a-tab-that-wont-start.md). |
-| `CLAUDE_CODE_ENABLE_TODO_TOOLS` | Set while Settings → Claude Code → **Give Claude a task list** is on, so newer models make a task list too. |
+| `CLAUDE_CODE_ENABLE_TODO_TOOLS` | Set while Settings → Agents → Claude Code → **Give Claude a task list** is on, so newer models make a task list too. |
 
 ### Keys and accounts
 
@@ -62,6 +62,16 @@ A tab on an [API-key account](../accounts/api-key-accounts.md) starts without `A
 ### The prompt cache
 
 To say how long the prompt cache lasts, Deventry reads `CLAUDE_CODE_PROMPT_CACHE_TTL`, `ENABLE_PROMPT_CACHING_1H`, `FORCE_PROMPT_CACHING_5M`, `DISABLE_PROMPT_CACHING` and the per-model `DISABLE_PROMPT_CACHING_…` variables, both from the environment and from the `env` of Claude Code's settings files. See [The prompt cache](../usage/the-prompt-cache.md).
+
+## Codex's and GitHub Copilot's variables
+
+They get your environment as it is, so what you set for them in a terminal holds here. These change what Deventry shows:
+
+| Variable | What Deventry does |
+|---|---|
+| `CODEX_HOME` | Passes through, and Deventry reads that folder for Codex's past sessions and skills. A tab on a [Codex account](../codex/codex-accounts.md) gets its account's folder instead. |
+| `COPILOT_HOME` | Passes through, and Deventry reads that folder for Copilot's past sessions. |
+| `GH_TOKEN` | Passes through. A GitHub Copilot signed in with it, or through GitHub CLI, is signed out there rather than in Deventry. |
 
 ## What project actions get
 
@@ -76,9 +86,9 @@ See [Actions and links](../project-tools/actions-and-links.md#setting-up-each-ne
 
 ## What a login shell sees
 
-An app started from the Dock, Finder or a desktop launcher gets a minimal environment: on macOS its `PATH` is only the system's. Homebrew, nvm and the like are usually set in your shell's startup files. So on macOS and Linux, Deventry reads your login shell's environment once, in the background, and gives it to `claude` and to the programs it starts for you: git, `p4`, diff tools and project tools. It's the same `PATH` as a terminal's. Windows apps get your full environment, so Windows never needs it.
+An app started from the Dock, Finder or a desktop launcher gets a minimal environment: on macOS its `PATH` is only the system's. Homebrew, nvm and the like are usually set in your shell's startup files. So on macOS and Linux, Deventry reads your login shell's environment once, in the background, and gives it to your agents and to the programs it starts for you: git, `p4`, diff tools and project tools. It's the same `PATH` as a terminal's. Windows apps get your full environment, so Windows never needs it.
 
-- **When.** Settings → Claude Code → **Use my login shell's environment**, on by default, on macOS and Linux, when Deventry wasn't started from a terminal. Started from a terminal, it already has that shell's environment.
+- **When.** Settings → Agents → Claude Code → **Use my login shell's environment**, on by default, on macOS and Linux, when Deventry wasn't started from a terminal. Started from a terminal, it already has that shell's environment.
 - **Which shell.** Your `$SHELL`, or `zsh` on macOS and `bash` on Linux, run as an interactive login shell. bash, zsh, sh, dash, ksh, mksh, yash, fish, tcsh and csh work. Others, such as nushell, xonsh and PowerShell, aren't run, and Diagnostics says so.
 - **If it fails.** It gets 10 seconds. On a timeout or a failure Deventry carries on with its own environment.
 - **`DEVENTRY_RESOLVING_ENVIRONMENT`.** It's set to `1` while the shell runs, so a startup file can skip slow or interactive setup:
@@ -92,4 +102,4 @@ An app started from the Dock, Finder or a desktop launcher gets a minimal enviro
 - **What it doesn't change.** Deventry's own `DEVENTRY_*` variables always come from Deventry's environment, and Claude Code's session variables are never taken from the shell.
 - **Checking it.** Settings → Advanced → **Diagnostics** says whether it was used, which shell, how long it took and the names of the variables it added or changed, never their values.
 
-If Claude can't find a program, see [Claude can't find a program](../troubleshooting/claude-cant-find-a-program.md).
+If the agent can't find a program, see [Your agent can't find a program](../troubleshooting/your-agent-cant-find-a-program.md).

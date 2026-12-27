@@ -3,11 +3,12 @@ title: The session library
 parent: History and syncing
 nav_order: 2
 summary: "The session library is Deventry's own folder of sessions."
+agents: [claude-code, codex]
 ---
 
 # The session library
 
-The session library is Deventry's own folder of sessions. A tab that [syncs](syncing-a-tab.md) copies its session there after every turn, and History lists what's in it next to the sessions Claude Code kept on this computer. If the folder is one a sync client keeps up to date, your other machines see the same sessions and can [pick them up](picking-up-on-another-machine.md).
+The session library is Deventry's own folder of sessions. A tab that [syncs](syncing-a-tab.md) copies its session there after every turn, and History lists what's in it next to the sessions your agents kept on this computer. If the folder is one a sync client keeps up to date, your other machines see the same sessions and can [pick them up](picking-up-on-another-machine.md).
 
 Deventry doesn't talk to Google Drive or any other cloud service. It reads and writes files in the folder, and your sync client does the rest.
 
@@ -27,7 +28,7 @@ Use the same folder, as your sync client sees it, on every machine. The folder's
 
 ### A cloud-synced folder
 
-Transcripts hold your code, command output and anything else Claude read in your projects. When you pick a folder that Google Drive, Dropbox, OneDrive, iCloud Drive or Box is keeping in sync, Deventry says so and asks before using it: *This folder is synced by Dropbox. Session transcripts contain your code, command output and anything else Claude read in your projects, and they'll be uploaded there. Use it anyway?* Choose **Use this folder** to go on, or **Cancel**.
+Transcripts hold your code, command output and anything else the agent read in your projects. When you pick a folder that Google Drive, Dropbox, OneDrive, iCloud Drive or Box is keeping in sync, Deventry says so and asks before using it: *This folder is synced by Dropbox. Session transcripts contain your code, command output and anything else the agents read in your projects, and they'll be uploaded there. Use it anyway?* Choose **Use this folder** to go on, or **Cancel**.
 
 {: .warning }
 Anyone who can read the synced folder can read your sessions. Keep it in an account and a folder only you can reach.
@@ -37,12 +38,12 @@ Anyone who can read the synced folder can read your sessions. Keep it in an acco
 Each synced session has a folder of its own with:
 
 - A record: the tab's name and mark, its model, effort and per-tab choices, its token counts, which machine used it last and when, when it was last opened, what project it belongs to (the git remote, the branch and the folder inside the repository), and which changed files you ticked as reviewed.
-- A copy of Claude Code's transcript, with the subagents' transcripts.
+- A copy of Claude Code's transcript, with the subagents' transcripts, or of Codex's session file.
 - A usage file, while you [share usage](../usage/sharing-usage-across-machines.md): each machine's turns in the session, counts only.
 
 The library also holds the file that [settings sync](settings-sync.md) uses, a `usage` folder with a file for each machine that shares its plan usage, and a `scratch` folder with the [scratch pads](../conversation/the-scratch-pad.md) of projects that have a git remote.
 
-Claude Code's sign-in and settings are never copied.
+Your agents' sign-ins and settings are never copied.
 
 Deventry writes each file under a temporary name and renames it when it's whole, so a sync client never uploads half a file.
 

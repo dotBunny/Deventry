@@ -38,7 +38,7 @@ Click an agent's line, or the card, for its details.
 {% include shot.html name="guide/usage/agent-details" alt="Claude Code's details: its name and Max plan, the account it's signed in as, the session's, week's and Fable's limits with their bars and resets and a Plan usage link, the session's projection and what's left of the week, three other accounts with their spend today and this month, its tabs and version, and the buttons Usage window, Plan and billing, Settings and Sign out" %}
 
 - **Who it's signed in as**, and for Claude Code the organization.
-- **Its provider's status**, while **Show the agents' service status** is on: the level, when it was read, any incident, and a link to the status page. See [Claude is having problems](../troubleshooting/claude-is-having-problems.md).
+- **Its provider's status**, while **Show the agents' service status** is on: the level, when it was read, any incident, and a link to the status page. See [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md).
 - **Its limits**, each with its bar, percent and when it resets, then the session's projection and what's left of the week. The link beside them opens the plan's usage page: **Plan usage ›** on claude.ai for Claude Code (**Console billing ›** for a Console account), **Copilot on GitHub ›** for Copilot.
 - **Other accounts**, for Claude Code: the [accounts](../accounts/index.md) besides Default that its tabs run under, each with its spend today and this month.
 - **Its tabs** (*7 open · 2 working · 1 waiting on you*) and its version.
@@ -54,7 +54,7 @@ When the window narrows, the agents fold before the meters at the left lose more
 
 ## Settings
 
-Settings → General → **Show the agents' service status**, on by default, shows the status dots and checks each provider's status page. Off hides the dots and the banner. See [Claude is having problems](../troubleshooting/claude-is-having-problems.md).
+Settings → General → **Show the agents' service status**, on by default, shows the status dots and checks each provider's status page. Off hides the dots and the banner. See [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md).
 
 ## See also
 

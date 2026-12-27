@@ -7,7 +7,7 @@ summary: "Your OS's notifications when a tab needs you and you aren't looking: a
 
 # Notifications
 
-Deventry sends your operating system's own notifications when something needs you and you aren't looking at it: a tab finished, a prompt is waiting, a tab's Claude Code stopped. Each kind has its own switch.
+Deventry sends your operating system's own notifications when something needs you and you aren't looking at it: a tab finished, a prompt is waiting, a tab's agent stopped. Each kind has its own switch.
 
 On Windows they're toast notifications, on macOS they come from the Notification Center, and on Linux Deventry uses `notify-send`. Without `notify-send` there are no notifications on Linux, and a macOS build run with `dotnet run` has none either, since macOS needs the app itself. Settings → Notifications says so when notifications aren't available.
 
@@ -17,11 +17,11 @@ Every switch is on by default. They're under **Notify me when** in Settings → 
 
 | Switch | When it comes | What it says |
 |---|---|---|
-| **A tab finishes its turn** | A tab's turn ended normally. A turn you stopped, or that ended with an error, doesn't count. | The first line of Claude's reply. After a turn that changed Claude's task list, it starts with where the list stands: *All 7 tasks done · Fixed the config and the tests pass.* or *4 of 7 tasks left · …* |
-| **A tab needs permission or an answer** | A permission prompt, question, plan, or an MCP server's request for input is waiting. A Perforce login that needs you counts too. | What's waiting: *Allow this command? npm test*, *Claude has a question: Which database?*, *Claude has a plan for you to review.* |
-| **A tab's agent stops with an error** | A tab's Claude Code exited unexpectedly or couldn't start. | Why, such as *Claude Code stopped unexpectedly (exit code 3).* |
+| **A tab finishes its turn** | A tab's turn ended normally. A turn you stopped, or that ended with an error, doesn't count. | The first line of the agent's reply. After a turn that changed the agent's task list, it starts with where the list stands: *All 7 tasks done · Fixed the config and the tests pass.* or *4 of 7 tasks left · …* |
+| **A tab needs permission or an answer** | A permission prompt, question, plan, or an MCP server's request for input is waiting. A Perforce login that needs you counts too. | What's waiting: *Allow this command? npm test*, *Claude has a question: Which database?*, *Codex has a plan for you to review.* |
+| **A tab's agent stops with an error** | A tab's agent exited unexpectedly or couldn't start. | Why, such as *Claude Code stopped unexpectedly (exit code 3).* |
 | **Usage crosses a warning level, is on pace to run out, or resets** | A [usage alert](../usage/alerts.md). | The alert's own text. |
-| **An agent needs me to sign in** | Claude Code asks to sign in again. | *Your tabs are waiting until you sign in again.* |
+| **An agent needs me to sign in** | A tab's agent asks to sign in again. | *Your tabs are waiting until you sign in again.* |
 | **An agent's update is ready** | A new version of Claude Code, Codex or GitHub Copilot is waiting for you, or was installed, by itself if you chose that ([Your agents' updates](../updates/agents-updates.md)). | The agent and its version, and what to do. It comes once for each version. |
 | **A project action finishes** | A long [project action](../project-tools/using-project-tools.md), such as a build, ended or failed. | *Build editor failed (exit code 6).* A job you stopped doesn't notify. |
 | **A timed message is sent or skipped** | A [timed message](timed-messages.md) was sent to its tab, is waiting for you to trust the folder, couldn't be sent, or was skipped because the computer slept through its time. | *Timed message sent: Morning triage in starfall*, or why it wasn't. |

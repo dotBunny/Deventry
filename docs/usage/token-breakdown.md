@@ -24,12 +24,12 @@ Opening it again brings its window to the front, on the turn you asked for.
 
 ## What the tokens were
 
-Claude Code counts four kinds of token, and the breakdown shows each in its own color:
+The breakdown shows each kind of token in its own color. Claude Code counts four:
 
 - **Cache read**: the conversation so far, read from the [prompt cache](the-prompt-cache.md) at a tenth of the input price.
 - **Cache write**: what's new since the last call, written to the cache at more than the input price.
 - **Fresh input**: neither. Claude Code caches nearly everything, so there's little of it.
-- **Output**: what Claude wrote, thinking included, at five times the input price.
+- **Output**: what the agent wrote, thinking included, at five times the input price.
 
 Counted in tokens, cache reads are nearly all of a tab. Counted in cost, which is closer to what counts against your plan's limits, they're much less, and output, a sliver of the tokens, is a good share. So the window shows two bars, one in tokens and one in cost, with each kind's numbers and share under them.
 
@@ -39,7 +39,7 @@ Counted in tokens, cache reads are nearly all of a tab. Counted in cost, which i
 
 - **Tokens** and **Estimated cost**: the cost is Claude Code's estimate at list price, not your bill.
 - **Session limit**: about how much of the current 5-hour window this tab used, marked as an estimate. Each time the session meter rose, the rise is shared between the tabs working then by their cost; its tooltip says how much rose while no tab here was working, from another computer or claude.ai. A tab on an API-key account doesn't use the plan.
-- **From the cache**: the share of what Claude read that came from the prompt cache.
+- **From the cache**: the share of what the agent read that came from the prompt cache.
 - **Model calls**, the main conversation's and its subagents', and **Tool calls**.
 
 ## Turn by turn
@@ -54,7 +54,7 @@ Under them, the context after each turn. Hover over a column for its numbers, an
 
 ## The turns
 
-A row for each turn: its prompt, from the conversation, when it ended and how long it ran, its model calls (*4 +9* is four of the main conversation's and nine by subagents), its tokens and cost, how much came from the cache, and how full the context was after it. Click a turn to see its calls in order, with what each tool gave Claude between them: *Read · its result added 4.7k, read again by 13 later calls*.
+A row for each turn: its prompt, from the conversation, when it ended and how long it ran, its model calls (*4 +9* is four of the main conversation's and nine by subagents), its tokens and cost, how much came from the cache, and how full the context was after it. Click a turn to see its calls in order, with what each tool gave the agent between them: *Read · its result added 4.7k, read again by 13 later calls*.
 
 The calls add up to the turn. Some calls Claude Code makes itself and doesn't show, such as compacting the conversation, naming it, or reading the pages WebFetch fetched; each turn has a row for those, so nothing is left out.
 
@@ -86,9 +86,9 @@ The **Tokens** tool window keeps the parts of the breakdown that help while you 
 
 {% include shot.html name="guide/usage/tokens-window" alt="The Tokens tool window of the Grappling hook tab: the context, This tab's tiles with its tokens, cost, share of the session limit and cache, the tokens and cost bars, its latest turns newest first with their prompts and costs, and its findings" %}
 
-- **Your next message**, between turns: what its first model call costs if you send it before the [prompt cache](the-prompt-cache.md) expires, and after, with why. Before, Claude reads the conversation from the cache; after, it writes all of it to the cache again, which costs many times more. Once the cache has expired, it says what sending now costs. It's the first call only: how many more a turn takes is up to Claude.
-- **Turn 15 · running**, while Claude works: the turn's tokens and cost so far, each model call as it comes in, with what each tool added between them (*↳ Read · +8.1k*), a subagent's calls as one row, and *Claude is choosing its next step…* after a tool's result.
-- **Context**: how full the context is, with the end Claude Code compacts it at, when it says.
+- **Your next message**, between turns: what its first model call costs if you send it before the [prompt cache](the-prompt-cache.md) expires, and after, with why. Before, the agent reads the conversation from the cache; after, it writes all of it to the cache again, which costs many times more. Once the cache has expired, it says what sending now costs. It's the first call only: how many more a turn takes is up to the agent.
+- **Turn 15 · running**, while the agent works: the turn's tokens and cost so far, each model call as it comes in, with what each tool added between them (*↳ Read · +8.1k*), a subagent's calls as one row, and *Claude is choosing its next step…*, or the agent that is, after a tool's result.
+- **Context**: how full the context is, with the end the agent compacts it at, when it says.
 - **This tab**: its tokens, cost, share of the session limit and how much came from the cache, and its tokens and cost as bars by kind, the turn running included.
 - **Latest turns**: the last six, newest first, each with its prompt, a bar of its cost by kind and the cost, a dot when it was sent after the cache had expired. Click one to open the breakdown on it.
 - **Findings**: the costliest two, each with **Go to turn ›**, and **Open breakdown** for the rest.

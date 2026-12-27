@@ -1,13 +1,13 @@
 ---
 title: Installing
 parent: Getting started
-nav_order: 2
-summary: "Install Claude Code first, then Deventry."
+nav_order: 3
+summary: "Installing Deventry on Windows and macOS, and building it on Linux."
 ---
 
 # Installing
 
-Install [Claude Code](https://code.claude.com/docs/en/setup) first, then Deventry. Run `claude --version` in a terminal to check that Claude Code works.
+Deventry installs like any other app. It doesn't matter whether your [agent](choosing-an-agent.md) is installed yet: Deventry finds the ones you have, and if there are none, its start screen helps you install one.
 
 The [Downloads page](../downloads.md) lists the packages for the latest release, and says how to tell which one your computer needs.
 
@@ -23,7 +23,7 @@ Deventry comes as an MSIX package, one for x64 processors and one for Arm64.
 Windows installs only signed packages, so use the files from the Downloads page, not a build you made yourself.
 
 {: .note }
-Windows normally gives a packaged app a private copy of the files it writes under your profile. Deventry turns that off. Claude Code and the tools it runs read and write the same files as the `claude` in your terminal, so your settings, sessions and sign-in are shared between the two.
+Windows normally gives a packaged app a private copy of the files it writes under your profile. Deventry turns that off. Your agents and the tools they run read and write the same files as in your terminal, so your settings, sessions and sign-ins are shared between the two.
 
 ## On macOS
 
@@ -38,11 +38,11 @@ Open it from Applications, not from the disk image or from Downloads. macOS runs
 
 ### Privacy prompts
 
-Claude Code runs as Deventry's child, so when Claude reads a project in Documents, Desktop, Downloads, a removable volume or a network volume, macOS asks whether Deventry may use it. Allow it, or Claude can't read that project. You can change your answer later in System Settings → Privacy & Security.
+Your agents run as Deventry's children, so when one reads a project in Documents, Desktop, Downloads, a removable volume or a network volume, macOS asks whether Deventry may use it. Allow it, or the agent can't read that project. You can change your answer later in System Settings → Privacy & Security.
 
 ## On Linux
 
-There is no package yet, so you build Deventry from its source, and it keeps itself current from there. Every change to Deventry is built and tested on Linux, as on Windows and macOS. [Installing on Linux](installing-on-linux.md) takes you through it: Claude Code, the source and .NET, then a launcher in your app menu.
+There is no package yet, so you build Deventry from its source, and it keeps itself current from there. Every change to Deventry is built and tested on Linux, as on Windows and macOS. [Installing on Linux](installing-on-linux.md) takes you through it: an agent, the source and .NET, then a launcher in your app menu.
 
 ## Upgrading from 0.1.0
 

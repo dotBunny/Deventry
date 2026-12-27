@@ -8,7 +8,7 @@ redirect_from: /privacy/where-claudette-keeps-things/
 
 # Where Deventry keeps things
 
-Deventry keeps its files in two folders in your user profile: one for its settings and one for everything else, its data. Claude Code keeps its own files separately.
+Deventry keeps its files in two folders in your user profile: one for its settings and one for everything else, its data. Your agents keep their own files separately.
 
 ## The folders
 
@@ -32,14 +32,15 @@ The data folder holds:
 | Where | What it is |
 |---|---|
 | `state.json` | What Deventry remembers about this machine: your open tabs and their order, groups, recent and favorite folders, which folder a session's project is on this machine, and notices you dismissed. |
-| `usage.db` | [Usage history](../usage/usage-history.md): plan usage readings, and for each turn the tab, model, token counts and estimated cost, with each of its model calls and the names of the tools used between them. Never your prompts, Claude's replies or any code. It's this machine's own, and kept for as long as Settings → Usage → **Keep usage history** says (1 month by default). |
+| `usage.db` | [Usage history](../usage/usage-history.md): plan usage readings, and for each turn the tab, model, token counts and estimated cost, with each of its model calls and the names of the tools used between them. Never your prompts, the agent's replies or any code. It's this machine's own, and kept for as long as Settings → Usage → **Keep usage history** says (1 month by default). |
 | `drafts` | Each tab's unsent message, and the stash ([Earlier prompts, drafts and the stash](../composer/earlier-prompts-drafts-and-the-stash.md)). |
 | `scratch` | This machine's copy of each [scratch pad](../conversation/the-scratch-pad.md). |
 | `library` | The [session library](../history/the-session-library.md), unless you've pointed it somewhere else. |
-| `sessions` | Working copies of sessions you opened from the library, which Claude Code continues from. |
+| `sessions` | Working copies of sessions you opened from the library, which the agent continues from. |
+| `codex-accounts` | A Codex folder for each [Codex account](../codex/codex-accounts.md) you've added, with its configuration and its sessions. Its sign-in is in your credential store, not here. |
 | `logs` | `deventry.log`, with Deventry's own warnings and errors, kept under 2 MB (with one older copy). The `protocol` folder inside holds raw logs of what each session sends and receives, only while Settings → Advanced → **Log protocol traffic** is on. They hold your prompts and file contents, and Deventry deletes them after 7 days. **Open log folder** opens the `protocol` folder. |
 | `updates` | A Deventry update you've downloaded, until you've installed it. |
-| `before-content`, `diff-temp` | Files Deventry keeps so it can show and revert what Claude changed: large files as they were before Claude's first change, and the "before" files an external diff tool is handed. |
+| `before-content`, `diff-temp` | Files Deventry keeps so it can show and revert what the agent changed: large files as they were before the agent's first change, and the "before" files an external diff tool is handed. |
 | `utility`, `project-jobs`, `builds`, `presence` | Working files: the folder of Deventry's hidden helper session, files that project actions write for Deventry to read, the copies a source build runs from, and a marker that exists while Deventry's window is in front. |
 | `restart.json`, `restart-ready` | Files that exist only while Deventry restarts into an update or a new build, to carry your tabs across. |
 
@@ -49,18 +50,28 @@ Deventry writes its files whole or not at all: to a temporary file, then renamed
 
 ## In your projects
 
-The images and files you send a tab from a [remote client](../away/remote-clients.md#sending-images-and-files) mostly go to Claude in the message. A PDF or a long log is saved in the tab's project instead, in `.deventry/attachments`, for Claude to read, and so are the frames of a [video](../composer/videos.md) you attach, each video's in a folder of its own. They're deleted once they're older than Settings → Attachments → **Keep attachments** (1 month by default). The `.deventry` folder has a `.gitignore` of its own, so git leaves it out of your repository without your project's own `.gitignore` changing.
+The images and files you send a tab from a [remote client](../away/remote-clients.md#sending-images-and-files) mostly go to the agent in the message. A PDF or a long log is saved in the tab's project instead, in `.deventry/attachments`, for the agent to read, and so are the frames of a [video](../composer/videos.md) you attach, each video's in a folder of its own. They're deleted once they're older than Settings → Attachments → **Keep attachments** (1 month by default). The `.deventry` folder has a `.gitignore` of its own, so git leaves it out of your repository without your project's own `.gitignore` changing.
 
 ## The session library
 
-The library is where a tab that syncs copies its session, in the `library` folder or the one you chose. Each session has its record and a copy of the transcript, which holds your code, command output and anything else Claude read. [The session library](../history/the-session-library.md) lists what's in it and [What leaves this computer](what-leaves-this-computer.md) says when it goes anywhere.
+The library is where a tab that syncs copies its session, in the `library` folder or the one you chose. Each session has its record and a copy of the transcript, which holds your code, command output and anything else the agent read. [The session library](../history/the-session-library.md) lists what's in it and [What leaves this computer](what-leaves-this-computer.md) says when it goes anywhere.
 
-## Claude Code's own files
+<a id="claude-codes-own-files"></a>
 
-Claude Code keeps its sign-in, its settings and its transcripts of your sessions in its own folder: `~/.claude`, or the folder `CLAUDE_CONFIG_DIR` names. Each tab runs the real `claude`, so those files are the ones the terminal's `claude` uses.
+## The agents' own files
 
-- Deventry reads the transcripts, for History and to show a session's earlier conversation.
-- Deventry never reads or stores your sign-in. Claude Code keeps it, and Deventry only asks Claude Code whether you're signed in.
+Each tab runs the real `claude`, `codex` or `copilot`, so each agent's files are the ones it uses in a terminal:
+
+| Agent | Its folder |
+|---|---|
+| Claude Code | `~/.claude`, or the folder `CLAUDE_CONFIG_DIR` names |
+| Codex | `~/.codex`, or the folder `CODEX_HOME` names |
+| GitHub Copilot | `~/.copilot`, or the folder `COPILOT_HOME` names |
+
+Deventry reads their sessions, for History and to show a session's earlier conversation. It never reads or stores a sign-in: the agent keeps it, and Deventry only asks the agent whether you're signed in.
+
+Claude Code keeps its sign-in, its settings and its transcripts of your sessions in its folder.
+
 - Deventry's settings are separate from Claude Code's. Deventry doesn't edit Claude Code's `settings.json` or a project's `.claude` settings, except where a feature says so: **Always allow** on a permission card has Claude Code save a rule to the project's `.claude/settings.local.json` ([Permission cards](../permissions/permission-cards.md)).
 - Claude Code deletes its transcripts after 30 days by default, which History can only list as long as they last. Sessions that sync keep their copy in the library.
 

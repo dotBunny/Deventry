@@ -39,7 +39,7 @@ Actions run when you click them, without asking, whichever file they're in. A pr
 Links show in **Links** in the project's menu, under **Folder**, the shared file's first, or under their group there, each with an arrow out of a box unless you gave it another icon. Hovering one shows the address it opens, and a click opens it in your browser.
 
 - Only `https`, `http` and `mailto` links open. Anything else, such as a `file:` address, shows greyed out with the reason, and never opens.
-- An address can use placeholders, filled in from the selected tab and escaped for a web address: `{branch}` (the git branch), `{changelist}` (the Perforce changelist Claude is working in) and `{folderName}` (the tab's folder name). A link whose placeholder can't be filled right now is greyed out and says why, for example "No git branch." For example, `https://github.com/org/repo/compare/{branch}?expand=1` opens a pull request for the tab's branch.
+- An address can use placeholders, filled in from the selected tab and escaped for a web address: `{branch}` (the git branch), `{changelist}` (the Perforce changelist the agent is working in) and `{folderName}` (the tab's folder name). A link whose placeholder can't be filled right now is greyed out and says why, for example "No git branch." For example, `https://github.com/org/repo/compare/{branch}?expand=1` opens a pull request for the tab's branch.
 
 ## Groups and icons
 
@@ -60,7 +60,7 @@ Each change is saved as you make it, and every tab in the folder reads the files
 
 ## When Deventry reads the files again
 
-Deventry doesn't watch the files. It reads them again when you select the tab, when Deventry comes to the front, when a turn ends (Claude may have edited them), when the project's menu opens, and after the project's settings save. **Refresh** in the menu does it on demand. An entry it can't use is skipped with a reason, which the menu and the Project page show, such as "deventry.json: actions[2] has no command, so it was skipped."
+Deventry doesn't watch the files. It reads them again when you select the tab, when Deventry comes to the front, when a turn ends (the agent may have edited them), when the project's menu opens, and after the project's settings save. **Refresh** in the menu does it on demand. An entry it can't use is skipped with a reason, which the menu and the Project page show, such as "deventry.json: actions[2] has no command, so it was skipped."
 
 ## Setting up each new worktree
 

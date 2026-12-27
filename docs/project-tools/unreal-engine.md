@@ -54,8 +54,8 @@ In Settings → Project tools, on this machine only: the **Unreal Engine** page,
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Recognize Unreal Engine projects** | On | Off, Deventry treats an Unreal project's folder as a plain folder: no engine actions, editor logs or note to Claude, though its own actions and links still work. |
-| **Tell the agents about Unreal Engine projects** | On | Adds a note to the session with the engine's version and folder and the commands to build the editor and regenerate project files, and asks Claude not to start the editor or packaging unless you ask. Applies to tabs started after the change. |
+| **Recognize Unreal Engine projects** | On | Off, Deventry treats an Unreal project's folder as a plain folder: no engine actions, editor logs or note to the agent, though its own actions and links still work. |
+| **Tell the agents about Unreal Engine projects** | On | Adds a note to the session with the engine's version and folder and the commands to build the editor and regenerate project files, and asks the agent not to start the editor or packaging unless you ask. Applies to tabs started after the change. |
 | **Default editor configuration** | Development | The configuration for projects that haven't a choice of their own. |
 | **Project files for** | Visual Studio on Windows, Xcode on macOS, VS Code on Linux | Which project files **Generate project files** makes, and which solution **Open solution** opens. |
 | **Open solutions with** | The app the OS uses for it | **The app the OS uses for it**, **Rider**, **Visual Studio**, **VS Code** or **Another program…**, with **Browse…**. Unity and Godot solutions open the same way. |
