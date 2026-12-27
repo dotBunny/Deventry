@@ -1,5 +1,5 @@
 ﻿"2 running tasks"
-"Claude Code keeps these going after the turn, and tells Claude when each one ends."
+"The agent keeps these going after the turn, and is told when each one ends."
 [button] (parts below)
   "Start the dev server"
   "Shell command"
