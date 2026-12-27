@@ -138,7 +138,7 @@ public class FoldChainsTests
         h.Transport.Emit("""{"type":"assistant","message":{"content":[{"type":"text","text":"Done"}]}}""");
         h.Transport.Emit("""{"type":"result","subtype":"success","is_error":false,"session_id":"s1"}""");
         await TabTestHarness.Eventually(
-            () => tab.IsSettled && InlineDispatcher.Read(() => tab.Items.OfType<AssistantTextItem>().Any(r => r.Text == "Done")), "the reply");
+            () => tab.Status == TabStatus.Idle && tab.IsSettled && InlineDispatcher.Read(() => tab.Items.OfType<AssistantTextItem>().Any(r => r.Text == "Done")), "the reply and the turn's end");
         return tab;
     }
 }
