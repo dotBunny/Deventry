@@ -112,7 +112,7 @@ Some cards can only be answered at the desk: an MCP server's form, whether to tr
 
 Buttons belong to the Deventry that sent them. After Deventry restarts, an old button says so and loses its buttons; `/tabs` gives you new ones.
 
-<a id="claudes-thinking"></a>
+<span id="claudes-thinking"></span>
 
 ## The agent's thinking
 
@@ -124,7 +124,7 @@ A bot can send you the agent's thinking while a turn works, so you can follow ho
 
 The agent's thinking can quote your code and the files it read, and the service sees it as it sees the agent's replies ([Privacy](#privacy)).
 
-<a id="media-claude-makes"></a>
+<span id="media-claude-makes"></span>
 
 ## Media the agent makes
 

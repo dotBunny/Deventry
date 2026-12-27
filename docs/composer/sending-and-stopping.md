@@ -39,7 +39,7 @@ Stopping interrupts the current turn. It doesn't close the tab or end the sessio
 
 If the `/` or `@` list is open, `Esc` closes the list and doesn't stop the agent.
 
-<a id="messages-sent-while-claude-works"></a>
+<span id="messages-sent-while-claude-works"></span>
 
 ## Messages sent while the agent works
 

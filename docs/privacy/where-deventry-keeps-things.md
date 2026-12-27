@@ -56,7 +56,7 @@ The images and files you send a tab from a [remote client](../away/remote-client
 
 The library is where a tab that syncs copies its session, in the `library` folder or the one you chose. Each session has its record and a copy of the transcript, which holds your code, command output and anything else the agent read. [The session library](../history/the-session-library.md) lists what's in it and [What leaves this computer](what-leaves-this-computer.md) says when it goes anywhere.
 
-<a id="claude-codes-own-files"></a>
+<span id="claude-codes-own-files"></span>
 
 ## The agents' own files
 

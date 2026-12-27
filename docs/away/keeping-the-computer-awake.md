@@ -35,7 +35,7 @@ While any [timed message](timed-messages.md) is on, the cup has a clock's two ha
 
 Tabs connected to the [Claude app](the-claude-app.md) also keep the computer awake while Settings → General → **Also while tabs are connected to the Claude app** is on, and so does a bot of [Remote clients](remote-clients.md) while it's on, as long as **Also while a remote client is on** is. The cup steams for those too, and the tooltip names them.
 
-<a id="when-claude-is-done"></a>
+<span id="when-claude-is-done"></span>
 
 ## When the agents are done
 

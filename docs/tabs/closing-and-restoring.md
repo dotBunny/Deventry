@@ -59,7 +59,7 @@ If a restored tab's folder no longer exists, for example a deleted clone, the ta
 - **Choose folder…**, for a folder that moved or another clone of the same project. The tab moves to the chosen folder's group and its session carries on there.
 - **Unpin and close**, or **Close tab** for a tab that isn't pinned.
 
-<a id="a-session-claude-code-deleted"></a>
+<span id="a-session-claude-code-deleted"></span>
 
 ## A session that's gone
 
@@ -67,7 +67,7 @@ Claude Code deletes local transcripts after 30 days by default, so a pinned tab 
 
 If neither copy exists, the tab says so (*The earlier conversation couldn't be found here or in the session library*) and waits. It never starts a new session by itself. Choose **Start a new session** to start one in the same folder, keeping the tab's name, pinned state, settings and suffixes, or **Unpin and close** (**Close tab**) to close it.
 
-<a id="when-claude-code-stops"></a>
+<span id="when-claude-code-stops"></span>
 
 ## When the agent stops
 

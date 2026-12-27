@@ -61,7 +61,7 @@ An address you loaded once loads by itself in that tab from then on, until you c
 
 This applies wherever Markdown shows: replies, plans, the Tasks page, and a subagent's prompt and report.
 
-<a id="opening-an-image-claude-names"></a>
+<span id="opening-an-image-claude-names"></span>
 
 ## Opening an image the agent names
 
