@@ -409,7 +409,7 @@ public sealed partial class AgentNode : ObservableObject
     internal void OnTaskProgress(JsonObject raw)
     {
         ApplyUsage(raw.GetObject("usage"), duration: false);
-        // Claude Code's one-line summary of its progress, with Settings → Agents → Claude Code → Subagent progress summaries on.
+        // Claude Code's one-line summary of its progress, with Settings → Agents → Claude Code → Summarize subagents' progress on.
         if (raw.GetString("summary") is { Length: > 0 } summary)
         {
             ProgressSummary = summary.Trim();

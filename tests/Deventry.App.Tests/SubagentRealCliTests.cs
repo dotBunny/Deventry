@@ -10,7 +10,7 @@ namespace Deventry.App.Tests;
 
 /// <summary>
 /// Subagents in a tab running the real <c>claude</c> against the mock Messages API (DESIGN.md §5, "Subagents"): their
-/// rows under the tab and their work in it, and Settings → Agents → Claude Code → Subagents → Don't allow turning them down. No
+/// rows under the tab and their work in it, and Settings → Agents → All agents → Subagents → Don't allow turning them down. No
 /// account and no tokens. Skipped when Claude Code isn't installed.
 /// </summary>
 [Trait("Category", "RealCli")]

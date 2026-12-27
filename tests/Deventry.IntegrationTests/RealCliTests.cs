@@ -1272,7 +1272,7 @@ public sealed class RealCliTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// The hook Settings → Agents → Claude Code → Subagents registers (DESIGN.md §5, "Subagents"): Claude Code calls it back
+    /// The hook Settings → Agents → All agents → Subagents registers (DESIGN.md §5, "Subagents"): Claude Code calls it back
     /// before every Agent call, a subagent's own included.
     /// </summary>
     [Fact]
@@ -1303,7 +1303,7 @@ public sealed class RealCliTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// Settings → Agents → Claude Code → Subagents → Don't allow (DESIGN.md §5, "Subagents"): the hook's refusal stops each
+    /// Settings → Agents → All agents → Subagents → Don't allow (DESIGN.md §5, "Subagents"): the hook's refusal stops each
     /// Agent call before a subagent starts, and Claude reads why as the call's result. The note goes in with
     /// --append-system-prompt.
     /// </summary>
