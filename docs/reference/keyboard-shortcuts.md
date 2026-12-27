@@ -108,6 +108,7 @@ These aren't in the list of rebindable shortcuts.
 | The new tab picker | `1` to `9` | Opens one of the first nine entries, while the search box is empty. |
 | The quick suffixes menu | `1` to `9` | Picks one of the first nine suffixes. |
 | The command palette | `Up`, `Down`, `Enter`, `Esc` | Choose, run and close. |
+| A link in the conversation | `Ctrl/Cmd` and a click | Opens it with your OS rather than in Deventry ([Files and links in replies](../conversation/files-and-links-in-replies.md#opening-a-link-with-the-os)). |
 | Find in the conversation | `Enter`, `Shift+Enter`, `Esc` | Next match, previous match, close the bar. |
 | History | `Esc` | Closes it. `Enter` in the search box also searches Claude's replies. |
 | A tab's name, while renaming | `Enter`, `Esc` | Saves, or cancels. |

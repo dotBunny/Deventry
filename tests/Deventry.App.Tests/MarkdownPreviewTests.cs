@@ -269,6 +269,20 @@ public class MarkdownPreviewTests
     }
 
     [Fact]
+    public async Task A_Ctrl_click_on_a_link_to_a_file_opens_it_in_the_OS_app()
+    {
+        await using var h = new TabTestHarness();
+        var spec = Write(Path.Combine(h.WorkFolder, "docs", "specs", "weapons.md"), "# Weapons\n\nGuns.\n");
+        var (files, file) = await OpenAsync(h, Write(Path.Combine(h.WorkFolder, "docs", "index.md"), "[spec](specs/weapons.md#L3)\n"));
+
+        await file.OpenLinkCommand.ExecuteAsync(new SystemLinkClickedEventArgs(MarkdownTextBlock.LinkClickEvent, new object(), new Uri("specs/weapons.md#L3", UriKind.Relative)));
+
+        Assert.Equal([spec], h.Platform.OpenedFiles);
+        Assert.Same(file, files.Showing);
+        Assert.Null(file.LinkProblem);
+    }
+
+    [Fact]
     public async Task A_link_to_a_file_that_isnt_there_says_so_until_the_next_link_or_mode()
     {
         await using var h = new TabTestHarness();

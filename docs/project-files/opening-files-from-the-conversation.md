@@ -48,6 +48,8 @@ Close the file when you're done with it, and the Files tab closes too: the conve
 
 Settings → **Files and diffs** → **Open files in** has two choices, **Deventry's editor, at the line named** (the default) and **The app the OS uses for the file**. With the second, every file goes where it went before the Files tab existed, and **Show a file clicked in a conversation** turns off, since it only applies to the editor.
 
+For one link alone, hold `Ctrl` (`Cmd` on macOS) as you click it ([Opening a link with the OS](../conversation/files-and-links-in-replies.md#opening-a-link-with-the-os)).
+
 ## Settings
 
 | Setting | Default | Where |

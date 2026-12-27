@@ -1651,7 +1651,8 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     /// the project's links do (DESIGN.md §18, "Links"): a reply can't run a program through an app's own link. A link in
     /// Markdown to a file, or inline code that names one, opens the file, but never runs it (DESIGN.md §18, "Files named
     /// in Claude's replies"). A web link to an image shows it in the image window, as Settings → Files and diffs → Open images in
-    /// says (DESIGN.md §18, "Opening images"). Clicks don't wait for each other: a file being looked for, an image
+    /// says (DESIGN.md §18, "Opening images"). A Ctrl+click opens any of them with the OS
+    /// (<see cref="SystemLinkClickedEventArgs"/>). Clicks don't wait for each other: a file being looked for, an image
     /// loading, or the menu of several, leaves every other link working.
     /// </summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -1663,10 +1664,10 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         }
         if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && ProjectLinks.AllowedSchemes.Contains(uri.Scheme))
         {
-            return _shell.OpenWebLinkAsync(uri, ReplyImages);
+            return _shell.OpenWebLinkAsync(uri, ReplyImages, link is SystemLinkClickedEventArgs);
         }
         return link is LinkClickedEventArgs markdown && ReplyFileReference.FromLink(url) is { } file
-            ? OpenFileReferenceAsync(file, markdown.Source)
+            ? OpenFileReferenceAsync(file, markdown.Source, markdown is SystemLinkClickedEventArgs)
             : Task.CompletedTask;
     }
 

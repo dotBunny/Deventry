@@ -266,7 +266,6 @@ public sealed partial class ShellViewModel
             {
                 return OpenedPath.InDeventry;
             }
-            await _services.Platform.RevealFolderAsync(path);
         }
         else if (ShownPath(path, folder) is var shown && await Task.Run(() => ImageToView(path, shown)) is { } image)
         {
@@ -278,28 +277,61 @@ public sealed partial class ShellViewModel
             await OpenInEditorAsync(path, line, column, endLine, from);
             return OpenedPath.InDeventry;
         }
-        else if (ReplyFileReference.IsProgram(path, isExecutable))
+        await OpenInSystemAsync(path, isFolder, isExecutable);
+        return OpenedPath.Elsewhere;
+    }
+
+    /// <summary>
+    /// Opens a path with the OS, whatever Settings → Files and diffs says: a file in the app the OS uses for it, and a
+    /// folder in Finder, Explorer or the file manager, even one in a project. A program still shows in its folder.
+    /// </summary>
+    private async Task<OpenedPath> OpenPathInSystemAsync(string path)
+    {
+        var (exists, isFolder, isExecutable) = await Task.Run(() => Inspect(path));
+        if (!exists)
+        {
+            return OpenedPath.NotFound;
+        }
+        await OpenInSystemAsync(path, isFolder, isExecutable);
+        return OpenedPath.Elsewhere;
+    }
+
+    /// <summary>
+    /// A file in the app the OS uses for it, and a folder in Finder, Explorer or the file manager. What that would run
+    /// shows in its folder instead: a program, a script, or on macOS an app, which is a folder there.
+    /// </summary>
+    private async Task OpenInSystemAsync(string path, bool isFolder, bool isExecutable)
+    {
+        if (isFolder ? OperatingSystem.IsMacOS() && ReplyFileReference.IsProgram(path) : ReplyFileReference.IsProgram(path, isExecutable))
         {
             if (Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)) is { Length: > 0 } parent)
             {
                 await _services.Platform.RevealFolderAsync(parent);
             }
         }
+        else if (isFolder)
+        {
+            await _services.Platform.RevealFolderAsync(path);
+        }
         else
         {
             await _services.Platform.OpenFileAsync(path);
         }
-        return OpenedPath.Elsewhere;
     }
 
     /// <summary>
     /// Opens a file a link names, in a reply or a Markdown file's preview (DESIGN.md §18, "Files named in Claude's
     /// replies"): a web page in the browser, the app the OS uses for it, since a link to one means the page; anything else
     /// as <see cref="OpenPathAsync"/> does. A file worked on elsewhere, from Changed files or a tool card, still opens in
-    /// the editor.
+    /// the editor. With <paramref name="inSystem"/>, a Ctrl+click (<see cref="SystemLinkClickedEventArgs"/>), it opens with
+    /// the OS instead.
     /// </summary>
-    internal async Task<OpenedPath> OpenLinkedPathAsync(string path, string folder, TabViewModel? from, int? line = null, int? column = null, int? endLine = null)
+    internal async Task<OpenedPath> OpenLinkedPathAsync(string path, string folder, TabViewModel? from, int? line = null, int? column = null, int? endLine = null, bool inSystem = false)
     {
+        if (inSystem)
+        {
+            return await OpenPathInSystemAsync(path);
+        }
         if (!ReplyFileReference.IsWebPage(path) || !await Task.Run(() => File.Exists(path)))
         {
             return await OpenPathAsync(path, folder, from, line, column, endLine);

@@ -500,10 +500,11 @@ public sealed partial class ProjectFilesViewModel
     internal Task<OpenedPath> OpenPathAsync(string path, int? line, int? column, int? endLine) => _shell.OpenPathAsync(path, Folder, null, line, column, endLine);
 
     /// <summary>A file a link in a Markdown file's preview names, as a reply's link opens it: a web page in the browser.</summary>
-    internal Task<OpenedPath> OpenLinkedPathAsync(string path, int? line, int? column, int? endLine) => _shell.OpenLinkedPathAsync(path, Folder, null, line, column, endLine);
+    internal Task<OpenedPath> OpenLinkedPathAsync(string path, int? line, int? column, int? endLine, bool inSystem) =>
+        _shell.OpenLinkedPathAsync(path, Folder, null, line, column, endLine, inSystem);
 
     /// <summary>A web link in a preview: the browser, or the image window for an image.</summary>
-    internal Task OpenWebLinkAsync(Uri uri, Conversation.ReplyImages images) => _shell.OpenWebLinkAsync(uri, images);
+    internal Task OpenWebLinkAsync(Uri uri, Conversation.ReplyImages images, bool inSystem) => _shell.OpenWebLinkAsync(uri, images, inSystem);
 
     /// <summary>An image clicked in a preview, full size.</summary>
     internal void ShowImage(ToolImage image) => _shell.ShowImage(image);

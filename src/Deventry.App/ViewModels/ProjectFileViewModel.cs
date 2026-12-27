@@ -1361,7 +1361,8 @@ public sealed partial class ProjectFileViewModel : ViewModelBase, IMarkdownHost,
 
     /// <summary>
     /// A link clicked in the preview: a heading in the file scrolls the preview to it; a web link opens in the browser, or
-    /// the image window for an image; a file, read against the file's own folder, opens as a file named in a reply does.
+    /// the image window for an image; a file, read against the file's own folder, opens as a file named in a reply does. A
+    /// Ctrl+click opens either with the OS, as in a reply.
     /// </summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task OpenLinkAsync(object? link)
@@ -1378,7 +1379,7 @@ public sealed partial class ProjectFileViewModel : ViewModelBase, IMarkdownHost,
         }
         if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && ProjectLinks.AllowedSchemes.Contains(uri.Scheme))
         {
-            await _owner.OpenWebLinkAsync(uri, ReplyImages);
+            await _owner.OpenWebLinkAsync(uri, ReplyImages, link is SystemLinkClickedEventArgs);
             return;
         }
         if (ReplyFileReference.FromLink(url) is not { } reference)
@@ -1395,7 +1396,7 @@ public sealed partial class ProjectFileViewModel : ViewModelBase, IMarkdownHost,
             LinkProblem = $"Couldn't find {reference.Path}.";
             return;
         }
-        if (await _owner.OpenLinkedPathAsync(target, reference.Line, reference.Column, reference.EndLine) == OpenedPath.NotFound)
+        if (await _owner.OpenLinkedPathAsync(target, reference.Line, reference.Column, reference.EndLine, link is SystemLinkClickedEventArgs) == OpenedPath.NotFound)
         {
             LinkProblem = $"Couldn't find {reference.Path}.";
         }

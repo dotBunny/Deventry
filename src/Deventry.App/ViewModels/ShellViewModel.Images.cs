@@ -21,12 +21,13 @@ public sealed partial class ShellViewModel
     /// A web link clicked in Markdown (DESIGN.md §18, "Opening images"). One whose address ends in an image's extension,
     /// while Settings → Files and diffs → Open images in is the viewer, loads as a web image in Markdown does, through
     /// Deventry's own client and remembered in <paramref name="images"/>, then shows in the image window. What isn't an
-    /// image there (a page, an error, more than 20 MB), and any other link, opens in the browser.
+    /// image there (a page, an error, more than 20 MB), and any other link, opens in the browser, as does every link with
+    /// <paramref name="inSystem"/>, a Ctrl+click (<see cref="SystemLinkClickedEventArgs"/>).
     /// </summary>
-    internal async Task OpenWebLinkAsync(Uri uri, ReplyImages images)
+    internal async Task OpenWebLinkAsync(Uri uri, ReplyImages images, bool inSystem = false)
     {
         var url = uri.OriginalString;
-        if (!OpensImages || uri.Scheme is not ("http" or "https") || !ViewerImages.HasExtension(uri.AbsolutePath))
+        if (inSystem || !OpensImages || uri.Scheme is not ("http" or "https") || !ViewerImages.HasExtension(uri.AbsolutePath))
         {
             await _services.Platform.OpenUrlAsync(url);
             return;

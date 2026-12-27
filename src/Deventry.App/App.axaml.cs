@@ -62,6 +62,8 @@ public partial class App : Application
             .Unregister<LineBreakInlineNode>().Register<SoftBreakInlineNode>());
         // Right-click menus as wide as their longest entry (DESIGN.md §3).
         ContextMenuPlacement.Use();
+        // Ctrl+click on a link opens it with the OS (DESIGN.md §18, "Files named in Claude's replies").
+        SystemLinkClicks.Use();
     }
 
     public override void OnFrameworkInitializationCompleted()

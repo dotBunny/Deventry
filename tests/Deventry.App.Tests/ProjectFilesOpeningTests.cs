@@ -15,6 +15,10 @@ public class ProjectFilesOpeningTests
     private static LinkClickedEventArgs Click(string address) =>
         new(MarkdownTextBlock.LinkClickEvent, new object(), new Uri(address, UriKind.RelativeOrAbsolute));
 
+    /// <summary>A Ctrl+click, as <c>Views/SystemLinkClicks</c> passes it on.</summary>
+    private static SystemLinkClickedEventArgs CtrlClick(string address) =>
+        new(MarkdownTextBlock.LinkClickEvent, new object(), new Uri(address, UriKind.RelativeOrAbsolute));
+
     /// <summary>
     /// A click on a link in a reply, on the UI thread as in the app. A Files tab it opens lists its folder there too, in one
     /// step once the folder is read: that's waited for, so what the test does next from its own thread can't land in it.
@@ -299,6 +303,44 @@ public class ProjectFilesOpeningTests
         Assert.True(files.SelectedRow!.IsExpanded);
         Assert.Contains(files.Rows, r => r.Name == "Player.cpp");
         Assert.Empty(h.Platform.RevealedFolders);
+    }
+
+    [Fact]
+    public async Task A_Ctrl_click_opens_a_file_or_a_folder_with_the_OS_whatever_Settings_says()
+    {
+        await using var h = new TabTestHarness();
+        var tab = await h.OpenTabAsync();
+        var spec = Write(Path.Combine(h.WorkFolder, "docs", "weapons.md"), FiftyLines);
+        var docs = Path.Combine(h.WorkFolder, "docs");
+
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick("docs/weapons.md#L12"));
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick("docs"));
+
+        Assert.Equal([spec], h.Platform.OpenedFiles);
+        Assert.Equal([docs], h.Platform.RevealedFolders);
+        // Neither the editor nor the explorer.
+        Assert.Null(h.Shell.Groups.Single().Files);
+    }
+
+    [Fact]
+    public async Task A_Ctrl_click_never_runs_a_program_and_says_when_a_file_isnt_there()
+    {
+        await using var h = new TabTestHarness();
+        var tab = await h.OpenTabAsync();
+        var tools = Path.GetDirectoryName(Write(Path.Combine(h.WorkFolder, "tools", "setup.bat"), "echo hi"))!;
+        Write(Path.Combine(h.WorkFolder, "build", "Game.exe"));
+        // An app is a folder on macOS, where opening it would run it; elsewhere it's a folder like any other.
+        var app = Path.Combine(h.WorkFolder, "out", "Game.app");
+        Directory.CreateDirectory(app);
+
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick("tools/setup.bat"));
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick("build/Game.exe"));
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick("out/Game.app"));
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick("docs/shots.md"));
+
+        Assert.Empty(h.Platform.OpenedFiles);
+        Assert.Equal([tools, Path.Combine(h.WorkFolder, "build"), OperatingSystem.IsMacOS() ? Path.GetDirectoryName(app)! : app], h.Platform.RevealedFolders);
+        Assert.Equal("Couldn't find docs/shots.md.", Assert.IsType<Conversation.NoteItem>(tab.Items.Last()).Text);
     }
 
     [Fact]

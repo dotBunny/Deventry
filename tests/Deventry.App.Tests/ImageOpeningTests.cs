@@ -27,6 +27,10 @@ public class ImageOpeningTests
     private static LinkClickedEventArgs Click(string address) =>
         new(MarkdownTextBlock.LinkClickEvent, new object(), new Uri(address, UriKind.RelativeOrAbsolute));
 
+    /// <summary>A Ctrl+click, as <c>Views/SystemLinkClicks</c> passes it on.</summary>
+    private static SystemLinkClickedEventArgs CtrlClick(string address) =>
+        new(MarkdownTextBlock.LinkClickEvent, new object(), new Uri(address, UriKind.RelativeOrAbsolute));
+
     /// <summary>The image windows the shell opens from now on.</summary>
     private static List<ImageViewerViewModel> Windows(TabTestHarness h)
     {
@@ -227,6 +231,24 @@ public class ImageOpeningTests
 
         Assert.Empty(opened);
         Assert.Equal([Page, Missing], h.Platform.OpenedUrls);
+    }
+
+    [Fact]
+    public async Task A_Ctrl_click_opens_an_image_in_the_OS_app_and_one_on_the_web_in_the_browser_unasked()
+    {
+        var http = new FakeHttpHandler().OnBytes(Url, TestImages.Png);
+        await using var h = new TabTestHarness(http: http);
+        var tab = await h.OpenTabAsync();
+        var path = Write(Path.Combine(h.WorkFolder, "docs", "menu.png"), TestImages.Png);
+        var opened = Windows(h);
+
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick("docs/menu.png"));
+        await tab.OpenLinkCommand.ExecuteAsync(CtrlClick(Url));
+
+        Assert.Empty(opened);
+        Assert.Empty(http.Requests);
+        Assert.Equal([path], h.Platform.OpenedFiles);
+        Assert.Equal([Url], h.Platform.OpenedUrls);
     }
 
     [Fact]

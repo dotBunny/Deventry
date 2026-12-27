@@ -56,6 +56,51 @@ public class ReplyFileUiTests
         Assert.Empty(h.Platform.OpenedUrls);
     }
 
+    /// <summary>
+    /// A real click with Ctrl held, Cmd on macOS, on a Markdown link and on inline code: LiveMarkdown's click doesn't say
+    /// which keys were, so <see cref="SystemLinkClicks"/> has to. The click after it, without the key, is an ordinary one.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task A_Ctrl_click_on_a_link_opens_it_with_the_OS_and_the_next_click_opens_in_Deventry()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        await h.OpenTabAsync();
+        var spec = Path.Combine(h.WorkFolder, "docs", "weapons.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(spec)!);
+        await File.WriteAllTextAsync(spec, "# Weapons", TestContext.Current.CancellationToken);
+        var window = UiText.Show(new ShellView { DataContext = h.Shell });
+        h.Transport.EmitTurn("`docs/weapons.md` is written, in [the docs](docs).");
+        await UiText.SettleUntilAsync(window, () => Codes(window).Any(c => c.IsLink), "the file's link");
+        var file = Codes(window).Single();
+        var block = file.FindLogicalAncestorOfType<MarkdownTextBlock>()!;
+        var code = file.GetLogicalDescendants().OfType<CodeInline>().Single();
+        var atFile = block.TranslatePoint(block.GetCodeInlineRects(code).First().Center, window)!.Value;
+        // The link to the folder ends the line, just before its full stop.
+        var line = block.TextLayout.TextLines[0];
+        var atFolder = block.TranslatePoint(new Point(line.Start + line.Width - 20, line.Height / 2), window)!.Value;
+        var primary = Shortcuts.IsMac ? RawInputModifiers.Meta : RawInputModifiers.Control;
+
+        Click(window, atFile, primary);
+        await UiText.SettleUntilAsync(window, () => h.Platform.OpenedFiles.Count > 0, "the file to open");
+        Click(window, atFolder, primary);
+        await UiText.SettleUntilAsync(window, () => h.Platform.RevealedFolders.Count > 0, "the folder to open");
+
+        Assert.Equal([spec], h.Platform.OpenedFiles);
+        Assert.Equal([Path.GetDirectoryName(spec)!], h.Platform.RevealedFolders);
+        Assert.Null(h.Shell.Groups.Single().Files);
+
+        Click(window, atFile);
+        await UiText.SettleUntilAsync(window, () => h.Shell.Groups.Single().Files?.Showing?.Path == spec, "the file in the editor");
+        Assert.Single(h.Platform.OpenedFiles);
+    }
+
+    private static void Click(Window window, Point at, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.MouseMove(at, modifiers);
+        window.MouseDown(at, MouseButton.Left, modifiers);
+        window.MouseUp(at, MouseButton.Left, modifiers);
+    }
+
     private static List<ReplyFileCode> Codes(Window window) =>
         [.. window.GetVisualDescendants().OfType<MarkdownTextBlock>().SelectMany(b => b.GetLogicalDescendants().OfType<ReplyFileCode>())];
 }

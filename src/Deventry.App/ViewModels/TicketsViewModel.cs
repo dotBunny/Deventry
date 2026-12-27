@@ -284,15 +284,15 @@ public sealed partial class TicketsViewModel : ViewModelBase, IShellTab, IMarkdo
     }
 
     /// <summary>
-    /// A link in a ticket's text: a web address opens in the browser, or the image window for an image. Nothing else
-    /// does: a ticket is anyone's text, and its paths aren't this computer's.
+    /// A link in a ticket's text: a web address opens in the browser, or the image window for an image, which a Ctrl+click
+    /// opens in the browser too. Nothing else opens: a ticket is anyone's text, and its paths aren't this computer's.
     /// </summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task OpenLinkAsync(object? link)
     {
         var url = link is LiveMarkdown.Avalonia.LinkClickedEventArgs clicked ? clicked.HRef?.OriginalString : link?.ToString();
         return url is { Length: > 0 } && Uri.TryCreate(url, UriKind.Absolute, out var uri) && Core.ProjectTools.ProjectLinks.AllowedSchemes.Contains(uri.Scheme)
-            ? _shell.OpenWebLinkAsync(uri, ReplyImages)
+            ? _shell.OpenWebLinkAsync(uri, ReplyImages, link is SystemLinkClickedEventArgs)
             : Task.CompletedTask;
     }
 
