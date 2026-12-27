@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The header didn't show GitHub Copilot's premium requests.** With a Copilot tab selected, it said Copilot hadn't said them this month even when it had. It now shows them as a meter: how much of the month's allowance you've used, and when it resets. The Usage window's **All agents** shows them on Copilot's card too. See [GitHub Copilot](https://deventry.app/copilot/).
 - **What each agent can do** now says that Codex tabs can run under an API key too, and that only Claude Code's tabs show their MCP servers.
 - **On macOS, clicking an app Claude names shows it in its folder** rather than starting it, as with any other program.
+- **Clicks near the ends of wide rows could do nothing.** A row, tab or section header shrank a little while pressed, away from a pointer near its left or right end, so the click was lost. They now keep their size.
 
 ## [1.2.0] - 2026-12-20
 

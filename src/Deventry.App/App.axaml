@@ -243,6 +243,11 @@
       <Setter Property="HorizontalContentAlignment" Value="Left" />
       <Setter Property="Padding" Value="4,2" />
     </Style>
+    <!-- Fluent shrinks a pressed button to 98%. One as wide as its place would draw in from under a pointer near its ends, 10
+         pixels in a row 1000 wide, and let go there it doesn't click: it keeps its size. -->
+    <Style Selector=":is(Button)[HorizontalAlignment=Stretch]:pressed">
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
     <!-- A chip that only tells, such as the composer bar's prompt cache (DESIGN.md §6): a flat button's room, no hover. -->
     <Style Selector="TextBlock.infochip">
       <Setter Property="Padding" Value="6,3" />

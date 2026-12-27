@@ -337,6 +337,8 @@ Settings → Appearance → **Style** picks one of three looks, in light and dar
 
 **Scroll bars** rest as a 6-pixel line at the edge, Fluent's thumb scaled down from the bar's 16 (Fluent's own is 2), and widen to 16 under the pointer, as Fluent's do; the app sets the scale in `VerticalSmallScrollThumbScaleTransform` and its horizontal twin.
 
+**Pressed buttons** shrink a little, to 98%, as Fluent's do, except one as wide as its place, such as a tab, a row or a section's header, which keeps its size. In a row 1000 pixels wide the shrink would take 10 pixels off each end, from under the pointer, and a button clicks only if the pointer is still on it when it's let go.
+
 **Every style is islands**, as JetBrains Rider's Islands theme has it (built 2026-10-28): the sidebar, each pane and the tool windows ([Tool windows](#tool-windows)) are rounded panels (10-pixel corners, their content clipped to them) with a 6-pixel gap between them, on the window's frame, which the usage header and the tool window strip sit on. The banners under the header (usage credits, the demo, service status, sign-in and usage alerts) stack against each other, with the same gap below the last. Each has **Dismiss** at its right, after its own button. Panes side by side have a gap between them rather than a line, and the lines to drag, the panes', the right side's and the bottom's, are the gaps. The frame is opaque, as Rider's is: there's no Mica backdrop.
 
 **Standard** (the default) takes JetBrains Rider (its New UI, with the Islands theme) as its reference for the window, and Claude Code's own Visual Studio Code extension for the conversation's layout:
