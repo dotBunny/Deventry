@@ -336,7 +336,16 @@ public class TaskProgressTests
         h.Start();
         var tab = h.Shell.AllTabs.Single();
 
-        await TabTestHarness.Eventually(() => tab.Status == TabStatus.Idle && tab.TodoList.HasItems, "the restored list");
+        try
+        {
+            await TabTestHarness.Eventually(() => tab.Status == TabStatus.Idle && tab.TodoList.HasItems, "the restored list");
+        }
+        catch (Exception ex)
+        {
+            // It never came once, on a busy machine (2026-12-27), and not again in 129 runs: this says how far the tab got.
+            var shown = tab.Items.Select(i => i is NoteItem note ? $"\"{note.Text}\"" : i.GetType().Name);
+            Assert.Fail($"{ex.Message} The tab is {tab.Status} ({tab.ErrorMessage}), its session missing: {tab.IsSessionMissing}, launches: {h.Factory.Launches.Count}, tasks: {tab.TodoList.Items.Count}, items: {string.Join(", ", shown)}.");
+        }
         Assert.Equal(!closed && !allDone, tab.TodoList.IsExpanded);
         // A finished list closes by itself: nothing to keep.
         Assert.Equal(closed && !allDone, tab.State.TodoListClosed);

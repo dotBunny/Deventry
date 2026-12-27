@@ -27,6 +27,8 @@ a fixed delay (CLAUDE.md, "Tests").
 - `git log` the test and the code it covers since the failing commit: a later commit may already have fixed it.
 - A test failing on all three systems at once is rarely a flake: a stale snapshot (the artifact has its
   `*.received.txt`) or a real regression. Fix it as one.
+- A run that fails with no test named failed outside its tests: a project's tests never started, or its test process
+  ended early. The summary has what it said under *Failed outside a test*, as the project's `.trx` does in its `RunInfo`s.
 - A RealCli test that fails only inside a Claude Code session isn't CI's failure: there the real `claude` is the
   session's own, not the version `compat/surface.yaml` names (`lastTested`), and the session's `CLAUDE_*` variables
   pass through to it as user configuration.

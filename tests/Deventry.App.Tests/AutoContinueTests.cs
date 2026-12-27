@@ -54,7 +54,7 @@ public class AutoContinueTests
             ["tool_use_result"] = new JsonObject { ["type"] = "create", ["filePath"] = path, ["content"] = "class Hook\n{\n}\n", ["originalFile"] = null },
         });
         h.Transport.EmitTurn("The hook is written.");
-        await TabTestHarness.Eventually(() => tab.ChangedFiles.Files.Count == 1, "the changed file");
+        await TabTestHarness.Eventually(() => tab.Items.OfType<TurnSummaryItem>().Any() && tab.IsSettled && tab.ChangedFiles.Files.Count == 1, "the turn to end, with its changed file");
 
         var parts = await InlineDispatcher.RunAsync(() => tab.HandoverPartsAsync());
 

@@ -679,7 +679,8 @@ public sealed class CodexTabTests
         h.Transport.Emit(Item(new JsonObject { ["type"] = "userMessage", ["id"] = $"u-{turnId}", ["clientId"] = sentId, ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = text }) }));
         h.Transport.Emit(Item(new JsonObject { ["type"] = "agentMessage", ["id"] = $"a-{turnId}", ["text"] = reply }));
         h.Transport.Emit(Note("turn/completed", new JsonObject { ["threadId"] = ScriptedTransport.CodexThread, ["turn"] = new JsonObject { ["id"] = turnId, ["status"] = "completed" } }));
-        await TabTestHarness.Eventually(() => tab.Items.OfType<AssistantTextItem>().Count() == replies + 1 && tab.IsSettled, "the turn to end");
+        // Idle too: a tab is settled for a moment between the reply and the turn's end, and a message sent then joins the turn.
+        await TabTestHarness.Eventually(() => tab.Items.OfType<AssistantTextItem>().Count() == replies + 1 && tab.Status == TabStatus.Idle && tab.IsSettled, "the turn to end");
     }
 
     [Fact]
