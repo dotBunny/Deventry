@@ -1,5 +1,6 @@
 // Writes a Markdown summary of the .trx files under a folder: counts per test assembly, then each failed test with the
-// start of its message. CI appends it to the job's summary page. Node 20+, no dependencies.
+// start of its message, then what failed a run outside its tests, such as a project whose tests never started. CI appends it
+// to the job's summary page. Node 20+, no dependencies.
 //
 //   node .github/scripts/test-summary.mjs <folder> [title]
 import fs from 'node:fs';
@@ -14,6 +15,7 @@ if (files.length === 0) {
 } else {
   const rows = [];
   const failures = [];
+  const errors = [];
   for (const file of files) {
     const xml = fs.readFileSync(file, 'utf8');
     const counters = attributes(xml.match(/<Counters\b[^>]*>/)?.[0] ?? '');
@@ -30,6 +32,11 @@ if (files.length === 0) {
       const message = decode((match[2] ?? '').match(/<Message>([\s\S]*?)<\/Message>/)?.[1] ?? '').trim();
       failures.push({ name, test: decode(result.testName ?? '?'), message });
     }
+    // The run's own errors, which no test has. A failed test's line is among them too.
+    for (const match of xml.matchAll(/<RunInfo\b[^>]*outcome="Error"[^>]*>\s*<Text>([\s\S]*?)<\/Text>/g)) {
+      const text = decode(match[1]).trim();
+      if (text && !text.includes('[FAIL]')) errors.push(text);
+    }
   }
   rows.sort((a, b) => a.name.localeCompare(b.name));
   lines.push('| Assembly | Passed | Failed | Skipped |', '| --- | ---: | ---: | ---: |');
@@ -37,16 +44,23 @@ if (files.length === 0) {
   if (failures.length) {
     lines.push('', `#### Failed (${failures.length})`, '');
     for (const f of failures.slice(0, 50)) {
-      const text = f.message.split('\n').slice(0, 8).join('\n').slice(0, 1200).replace(/```/g, "'''");
-      lines.push(`<details><summary><code>${escape(f.test)}</code> (${f.name})</summary>`, '', '```', text, '```', '', '</details>');
+      lines.push(`<details><summary><code>${escape(f.test)}</code> (${f.name})</summary>`, '', '```', shorten(f.message), '```', '', '</details>');
     }
     if (failures.length > 50) lines.push('', `… and ${failures.length - 50} more.`);
+  }
+  if (errors.length) {
+    lines.push('', `#### Failed outside a test (${errors.length})`);
+    for (const e of errors.slice(0, 10)) lines.push('', '```', shorten(e), '```');
   }
 }
 console.log(lines.join('\n'));
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+}
+
+function shorten(message) {
+  return message.split('\n').slice(0, 8).join('\n').slice(0, 1200).replace(/```/g, "'''");
 }
 
 function attributes(tag) {
