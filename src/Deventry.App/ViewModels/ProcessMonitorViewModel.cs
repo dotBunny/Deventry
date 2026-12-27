@@ -426,8 +426,8 @@ public sealed partial class ProcessMonitorViewModel : ViewModelBase
         _host.Confirm(
             $"Stop {row.Name} (PID {row.Pid})?",
             taskId is not null
-                ? "It's a background task Claude started. Claude Code stops it and tells Claude it ended."
-                : "Deventry asks it to close, then ends it if it doesn't. Claude isn't told directly.",
+                ? "It's a background task the agent started, so it's stopped through the agent, which is told it ended."
+                : "Deventry asks it to close, then ends it if it doesn't. The agent isn't told directly.",
             "Stop",
             async () =>
             {

@@ -41,7 +41,12 @@
 "—"
 "—"
 [button] Guide
-"Run under an API key, a cloud provider or a local model"
+"Run a folder or a tab under an API key"
+"✓"
+"✓"
+"—"
+[button] Guide
+"Run on a cloud provider or a local model"
 "✓"
 "—"
 "—"
@@ -57,6 +62,11 @@
 "—"
 [button] Guide
 "Name its tab after the first prompt"
+"✓"
+"—"
+"—"
+[button] Guide
+"Show its MCP servers, and sign in to them"
 "✓"
 "—"
 "—"

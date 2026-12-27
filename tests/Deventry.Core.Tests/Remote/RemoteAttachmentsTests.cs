@@ -31,7 +31,7 @@ public class RemoteAttachmentsTests
         // Named for when it came, with no spaces, so the mention reads as one path.
         Assert.Equal("@.deventry/attachments/20261116-143205-Design-Review.pdf", Assert.Single(prepared.Mentions));
         Assert.True(File.Exists(Path.Combine(folder.Path, ".deventry", "attachments", "20261116-143205-Design-Review.pdf")));
-        Assert.Equal("tool.exe: Claude can't read it. Images, text files and PDFs can be sent.", Assert.Single(prepared.Refused));
+        Assert.Equal("tool.exe: The agent can't read it. Images, text files and PDFs can be sent.", Assert.Single(prepared.Refused));
     }
 
     [Fact]

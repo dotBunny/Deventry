@@ -24,7 +24,7 @@
 [button] (icon)
 [field] "5"
 "Message"
-"What Deventry sends Claude."
+"What Deventry sends the agent."
 [field] "Everything OK? Give me a one or two sentence status update: what you're doing, and whether you're stuck or waiting on something."
 "Notify me when a check-in is sent"
 [toggle] Notify me when a check-in is sent

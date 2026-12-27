@@ -66,6 +66,10 @@ public sealed class AgentFeaturesTests
         Assert.Equal(["✓", "✓", "—"], copies.Cells.Select(c => c.Mark));
         Assert.Equal("https://deventry.app/conversation/rewind-and-branch/", copies.GuideUrl);
         Assert.Equal("Go back to an earlier message, branch and open a copy", copies.Name);
+        // Codex runs under an API key too, but on no cloud provider or local model
+        Assert.Equal(["✓", "✓", "—"], rows.Single(r => r.Name == "Run a folder or a tab under an API key").Cells.Select(c => c.Mark));
+        Assert.Equal(["✓", "—", "—"], rows.Single(r => r.Name == "Run on a cloud provider or a local model").Cells.Select(c => c.Mark));
+        Assert.Equal(["✓", "—", "—"], rows.Single(r => r.Name == "Show its MCP servers, and sign in to them").Cells.Select(c => c.Mark));
         // The rows describe the agents: search finds their section, not a feature before the settings it shares a word with
         settings.SearchText = "worktree";
         Assert.NotEqual(SettingsCategory.AllAgents, settings.SearchResults[0].Category);

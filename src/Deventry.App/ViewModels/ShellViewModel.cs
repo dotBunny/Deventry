@@ -257,7 +257,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         var others = all.Length - sampled.Length;
         ProcessTotalsTip = string.Join("\n",
         [
-            "Processes of every tab, Claude Code included",
+            "Processes of every tab, its agent included",
             .. sampled.Select(t => $"{t.DisplayName}: {t.ProcessMonitor.LatestSummary}"),
             .. others == 0 ? Array.Empty<string>()
                 : [$"Not counted: {(others == 1 ? "1 tab" : $"{others} tabs")} not started, or with the process monitor off"],
@@ -819,7 +819,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         }
         if (tab.IsWorking && _services.Settings.General.ConfirmCloseWorkingTab)
         {
-            reasons.Add("Claude is still working in it and will be stopped.");
+            reasons.Add($"{tab.AgentShortName} is still working in it and will be stopped.");
         }
         // Processes the tab started, such as dev servers, are stopped with it unless the user keeps them (DESIGN.md §4).
         // Its MCP servers aren't among them: they're Claude Code's, which stops them as it exits. Listing them scans every
@@ -1607,7 +1607,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     {
         if (tabs.Length > 0)
         {
-            closing?.StoppingTabs([.. tabs.Select(t => t.DisplayName)]);
+            closing?.StoppingTabs([.. tabs.Select(t => t.DisplayName)], WorkingAgents.Of(tabs.Select(t => t.Agent)).Name);
         }
         await Task.WhenAll(tabs.Select(async t =>
         {

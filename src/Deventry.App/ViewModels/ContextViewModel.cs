@@ -158,7 +158,7 @@ public sealed partial class ContextViewModel : ObservableObject
         Detail = indicator.Detail;
         IsHigh = indicator.IsHigh;
         HighWarning = indicator.AutoCompacts
-            ? "Nearly full. Claude Code will compact the conversation soon on its own."
+            ? "Nearly full. The agent will compact the conversation soon on its own."
             : "Nearly full. Compact now to free up context.";
         Percent = indicator.Percent;
         Breakdown = breakdown.KeepingExpanded(Breakdown);

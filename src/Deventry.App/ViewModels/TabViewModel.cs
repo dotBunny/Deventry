@@ -152,6 +152,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         _conversation.WithdrawnOutcome = RemoteControl.WithdrawnPromptOutcome;
         // The cards name the tab's agent, and offer its modes (DESIGN.md §18, "Codex, a second agent").
         _conversation.AgentName = AgentShortName;
+        _conversation.AgentProgram = Agent.Name;
         TodoList.AgentName = AgentShortName;
         _conversation.OffersAcceptingEdits = Agent.Modes.AcceptEdits is not null;
         _conversation.ShowsClaudeDocs = Offers(AgentFeatures.ClaudeDocs);
@@ -395,7 +396,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         TabStatus.Unread => "Finished while in the background",
         TabStatus.Error => IsFolderMissing ? "Its folder no longer exists"
             : IsWaitingForSignIn ? "Waiting for you to sign in"
-            : ErrorMessage ?? "Claude Code stopped with an error",
+            : ErrorMessage ?? $"{Agent.Name} stopped with an error",
         TabStatus.Exited => "Not running",
         _ => "Idle",
     };
@@ -600,6 +601,9 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RowDetail), nameof(StatusTip), nameof(InfoRows))]
     public partial bool IsPossiblyStuck { get; set; }
+
+    /// <summary>What the composer says while <see cref="IsPossiblyStuck"/>.</summary>
+    public string StuckText => $"{AgentShortName} hasn't answered two check-ins. It may be stuck.";
 
     // ---- Model, effort and mode (DESIGN.md §5, "Model & effort") ------------------------------------------
 
@@ -1587,7 +1591,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         }
         else if (message.IsQueued)
         {
-            _conversation.AddNote("Couldn't take that message back: Claude Code has it already, or can't cancel one message on its own.", NoteKind.Warning);
+            _conversation.AddNote($"Couldn't take that message back: {Agent.Name} has it already, or can't cancel one message on its own.", NoteKind.Warning);
         }
     }
 
@@ -2553,7 +2557,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 ErrorMessage = exited.Exit.ExitCode == 0 ? null : ExitErrorMessage(exited.Exit, Agent.Name);
                 // What it was doing for a thread ended with it (DESIGN.md §18, "Threads").
                 _threadMessagesSent = 0;
-                OnThreadWorkEnded(SubThreadOutcome.Failed, ErrorMessage ?? "Claude Code exited.");
+                OnThreadWorkEnded(SubThreadOutcome.Failed, ErrorMessage ?? $"{Agent.Name} exited.");
                 Status = exited.Exit.ExitCode == 0 ? TabStatus.Exited : TabStatus.Error;
                 OnPropertyChanged(nameof(CanRestart));
                 _services.Notifications.ClearTab(Id, NotificationKind.NeedsInput);

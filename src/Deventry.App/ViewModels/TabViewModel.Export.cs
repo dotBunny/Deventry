@@ -21,8 +21,8 @@ public sealed partial class TabViewModel
         var html = Path.GetExtension(path).ToLowerInvariant() is ".html" or ".htm";
         // Built on the UI thread, which owns the items; written off it.
         var text = html
-            ? ConversationExport.ToHtml(DisplayName, Items.ToArray(), Folder)
-            : ConversationExport.ToMarkdown(DisplayName, Items.ToArray(), Folder);
+            ? ConversationExport.ToHtml(DisplayName, Items.ToArray(), Folder, new(AgentName: AgentShortName))
+            : ConversationExport.ToMarkdown(DisplayName, Items.ToArray(), Folder, new(AgentName: AgentShortName));
         try
         {
             await Task.Run(() => AtomicFile.WriteAllText(path, text));

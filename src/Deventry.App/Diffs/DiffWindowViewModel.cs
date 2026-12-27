@@ -275,7 +275,7 @@ public sealed partial class DiffWindowViewModel : ViewModelBase
     private bool HasRevertTarget => Source.AllowRevert && (Source.After is null || Source.RevertInto is not null) && Source.BeforeKnown && !(Source.FromGit && Source.Before is null);
 
     /// <summary><b>Revert file</b>'s tip: what the file goes back to.</summary>
-    public string RevertFileTip => Source.FromGit ? "Put the whole file back as it is at HEAD" : "Put the whole file back as it was before Claude changed it";
+    public string RevertFileTip => Source.FromGit ? "Put the whole file back as it is at HEAD" : "Put the whole file back as it was before the agent changed it";
 
     /// <summary><b>Revert file</b> asks first: the second step shows in place.</summary>
     public InlineConfirmation RevertConfirmation => field ??= new(RevertFileAsync);

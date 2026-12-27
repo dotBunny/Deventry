@@ -5,7 +5,7 @@ using Deventry.Core.Processes;
 
 namespace Deventry.App.Tests;
 
-/// <summary>Settings → Claude Code → Use my login shell's environment, and what Diagnostics says (DESIGN.md §13, §14).</summary>
+/// <summary>Settings → Agents → Claude Code → Use my login shell's environment, and what Diagnostics says (DESIGN.md §13, §14).</summary>
 public class LoginShellSettingsTests
 {
     private const string Secret = "ghp_do-not-show-me";
@@ -38,7 +38,7 @@ public class LoginShellSettingsTests
 
         Assert.False(settings.ClaudeCode.UseLoginShellEnvironment);
         Assert.Equal(0, shell.Reads);
-        Assert.Equal("Not used: turned off in Settings → Claude Code → Use my login shell's environment.", settings.Advanced.LoginShellText);
+        Assert.Equal("Not used: turned off in Settings → Agents → Claude Code → Use my login shell's environment.", settings.Advanced.LoginShellText);
 
         settings.ClaudeCode.UseLoginShellEnvironment = true;
         var environment = await h.Services.UserEnvironment.GetAsync(TestContext.Current.CancellationToken);

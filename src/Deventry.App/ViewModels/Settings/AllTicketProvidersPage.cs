@@ -14,9 +14,9 @@ public sealed class AllTicketProvidersPage : SettingsPage
             Setting("tickets.workIn", "Work on a ticket in", s => s.Tickets.WorkIn, (s, v) => s.Tickets.WorkIn = v,
                 "What Work on it opens; its arrow offers both.", keywords: ["work on it", "worktree", "new tab"]),
             Setting("tickets.nameTabs", "Name new tabs after their ticket", s => s.Tickets.NameTabs, (s, v) => s.Tickets.NameTabs = v,
-                "#142 Grappling hook detaches on slopes. Reset name gives Claude Code's back.", keywords: ["tab name", "rename"]),
+                "#142 Grappling hook detaches on slopes. Reset name gives the agent's back.", keywords: ["tab name", "rename"]),
             Setting("tickets.includeComments", "Include the ticket's comments", s => s.Tickets.IncludeComments, (s, v) => s.Tickets.IncludeComments = v,
-                "In the ticket Claude gets, after its text.", keywords: ["comments", "prompt", "tokens"]),
+                "In the ticket the agent gets, after its text.", keywords: ["comments", "prompt", "tokens"]),
         ], description: "The ticket goes in the new tab's message, ready to send: nothing is sent until you send it.");
 
     public override string IconKey => "IconTicket";

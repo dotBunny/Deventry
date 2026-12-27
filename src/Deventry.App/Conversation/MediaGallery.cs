@@ -250,7 +250,7 @@ public sealed partial class MediaGallery : ObservableObject
     public MediaGallery()
     {
         User = new MediaSection(MediaSource.User, "User", "Images you attach, and the media files your messages name.");
-        Agent = new MediaSection(MediaSource.Agent, "Agent", "Images Claude's tools see, and the media files Claude makes, reads or names.");
+        Agent = new MediaSection(MediaSource.Agent, "Agent", "Images the agent's tools see, and the media files it makes, reads or names.");
         UserCleared = new MediaSection(MediaSource.User, "User (Cleared)", "", cleared: true);
         AgentCleared = new MediaSection(MediaSource.Agent, "Agent (Cleared)", "", cleared: true);
         Sections = [User, Agent];

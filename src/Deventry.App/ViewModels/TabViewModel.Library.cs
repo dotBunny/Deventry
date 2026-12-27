@@ -123,7 +123,7 @@ public sealed partial class TabViewModel
     /// <summary><b>Sync now</b>'s tip: what it does, or why it's disabled.</summary>
     public string SyncNowTip =>
         IsReadOnly ? $"This session continued on {TakenOverBy}"
-        : IsWorking ? "Claude is working: the session is copied when the turn ends"
+        : IsWorking ? $"{AgentShortName} is working: the session is copied when the turn ends"
         : State.SessionId is null || State.ForkOnNextStart || _forkAwaitingId ? "There's nothing to copy until the first message"
         : "Copy this session to the session library now, without waiting for the next turn";
 

@@ -164,7 +164,7 @@ public partial class ComposerTests
 
         Assert.True(tab.Completions.IsOpen);
         Assert.Empty(tab.Completions.Items);
-        Assert.Equal("Claude Code hasn't listed its commands yet.", tab.Completions.Message);
+        Assert.Equal("The agent hasn't listed its commands yet.", tab.Completions.Message);
     }
 
     // ---- @ files ------------------------------------------------------------------------------------------------
@@ -525,7 +525,7 @@ public partial class ComposerTests
 
         h.Platform.ClipboardImage = [0x42, 0x4D, 0, 0];
         await tab.PasteAttachmentsAsync();
-        Assert.Equal("Pasted image isn't an image Claude can read. Use PNG, JPEG, GIF or WebP.", tab.AttachmentError);
+        Assert.Equal("Pasted image isn't an image the agent can read. Use PNG, JPEG, GIF or WebP.", tab.AttachmentError);
     }
 
     [Fact]

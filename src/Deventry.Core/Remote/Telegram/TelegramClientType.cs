@@ -21,7 +21,7 @@ public sealed class TelegramClientType : IRemoteClientType
     public string? SwitchMore => "Not the Claude app's Remote Control, which is Claude Code's own link to one tab at a time.";
 
     public string Privacy =>
-        "Telegram can read bot chats: they aren't end-to-end encrypted. It sees what the bot sends: your tabs' and projects' names, Claude's replies, and the commands and files Claude asks about. All clients → What they say can keep the messages to the tab's name and what happened.";
+        "Telegram can read bot chats: they aren't end-to-end encrypted. It sees what the bot sends: your tabs' and projects' names, the agents' replies, and the commands and files they ask about. All clients → What they say can keep the messages to the tab's name and what happened.";
 
     public IReadOnlyList<string> Keywords { get; } = ["telegram", "bot", "phone", "remote", "pair", "mobile"];
 

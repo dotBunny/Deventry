@@ -66,7 +66,7 @@ public sealed partial class PerforcePage : SettingsPage
                 "Logs in with p4 login -a.", keywords: ["ticket", "hosts"]),
             Setting("perforce.showChangelistOnTabs", "Show changelist on tabs", s => s.Perforce.ShowChangelistOnTabs, (s, v) => s.Perforce.ShowChangelistOnTabs = v,
                 "A CL 12345 badge at the right of a tab's second line.",
-                "The tab info card always shows the changelist Claude is working in.", ["changelist", "cl", "tab rows"]),
+                "The tab info card always shows the changelist the agent is working in.", ["changelist", "cl", "tab rows"]),
         ]);
         Section("files", "Opening files in Perforce",
         [
@@ -76,7 +76,7 @@ public sealed partial class PerforcePage : SettingsPage
                 "A file Perforce hasn't checked out is read-only, so it couldn't be saved or written otherwise. It goes in the changelist the tab is working in, or the default one.",
                 ["p4 edit", "check out", "checkout", "read-only"]),
             Setting("perforce.addNewFiles", "Add new files", s => s.Perforce.AddNewFiles, (s, v) => s.Perforce.AddNewFiles = v,
-                "Files made with a Files tab's New file, or created by Claude's Write, are marked for add.",
+                "Files made with a Files tab's New file, or created by Claude Code's Write, are marked for add.",
                 "Perforce's own ignore rules (P4IGNORE) still apply.", ["p4 add", "mark for add"]),
             Setting("perforce.deleteRemovedFiles", "Mark deleted files for delete", s => s.Perforce.DeleteRemovedFiles, (s, v) => s.Perforce.DeleteRemovedFiles = v,
                 "Files and folders deleted from a Files tab's explorer are marked for delete.",
@@ -94,13 +94,13 @@ public sealed partial class PerforcePage : SettingsPage
         Section("folders", "Per-folder server and user",
         [
             Info("perforce.folderOverrides", "Folders", keywords: ["p4port", "p4user", "server", "user", "override"]),
-        ], description: "Perforce finds the server and user itself, as Claude's p4 commands do. Set them here for a folder when that isn't right.");
+        ], description: "Perforce finds the server and user itself, as the agents' p4 commands do. Set them here for a folder when that isn't right.");
         FillPerforceLogin();
     }
 
     public override string IconKey => Logos.Perforce;
 
-    public override string Description => "Keeping Perforce logins fresh, so Claude's p4 commands keep working, and opening files in Perforce as they change.";
+    public override string Description => "Keeping Perforce logins fresh, so the agents' p4 commands keep working, and opening files in Perforce as they change.";
 
     private PerforceSettings Perforce => Settings.Perforce;
 

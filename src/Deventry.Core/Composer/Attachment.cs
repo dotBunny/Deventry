@@ -61,7 +61,7 @@ public static class Attachments
         }
         return MessageImage.DetectMediaType(data) is { } mediaType
             ? new Attachment { Name = name, Image = new MessageImage(mediaType, data) }
-            : Attachment.Failed(name, $"{name} isn't an image Claude can read. Use {SupportedImagesText}.");
+            : Attachment.Failed(name, $"{name} isn't an image the agent can read. Use {SupportedImagesText}.");
     }
 
     /// <summary>A dropped or pasted file or folder.</summary>
@@ -104,7 +104,7 @@ public static class Attachments
             }
             if (Array.IndexOf(head, (byte)0) >= 0 && !ReadableBinaryExtensions.Contains(Path.GetExtension(path)))
             {
-                return Attachment.Failed(name, $"Claude can't read {name}. Attach text files, PDFs, folders or images ({SupportedImagesText}).");
+                return Attachment.Failed(name, $"The agent can't read {name}. Attach text files, PDFs, folders or images ({SupportedImagesText}).");
             }
             return new Attachment { Name = name, Mention = ComposerTokens.Mention(MentionPath(path, workingFolder)) };
         }

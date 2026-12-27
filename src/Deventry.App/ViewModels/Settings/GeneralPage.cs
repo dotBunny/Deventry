@@ -40,7 +40,7 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
                 "Only sleep is held off: the screen can still turn off, and the screensaver can still start. Closing a laptop's lid may still put it to sleep. The cup in the header turns this on and off, and steams while the computer is kept awake.",
                 ["sleep", "caffeinate", "cup", "insomnia"]),
             Setting("general.keepAwakeWhen", "When", s => s.General.KeepAwakeWhen, (s, v) => s.General.KeepAwakeWhen = v,
-                more: "The agents have work to finish while a turn runs, while Claude Code keeps tasks running in the background, or while a task waits for a usage limit to reset so it can carry on. Once there's none, the computer can sleep again a couple of minutes later."),
+                more: "The agents have work to finish while a turn runs, while one keeps tasks running in the background, or while a task waits for a usage limit to reset so it can carry on. Once there's none, the computer can sleep again a couple of minutes later."),
             Setting("agents.claude-code.keepAwakeWhileConnected", "Also while tabs are connected to the Claude app",
                 s => s.Agents.ClaudeCode().KeepAwakeWhileConnected, (s, v) => s.Agents.ClaudeCode().KeepAwakeWhileConnected = v,
                 "So the Claude app can still reach them. The screen can still turn off.", keywords: ["remote control", "phone"]),

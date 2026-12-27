@@ -409,7 +409,7 @@ public sealed class TelegramClientTests : IAsyncLifetime
 
         _telegram.Tap(Me, FakeTelegram.Data(sent, "Deny with a message…"), 5000);
         var ask = await NextSentAsync(2);
-        Assert.StartsWith("What should Claude do instead?", Text(ask));
+        Assert.StartsWith("What should it do instead?", Text(ask));
         _telegram.Message(Me, "Use the staging database", Now);
 
         await Waiting.UntilAsync(() => _desk.CallsCopy().Contains("answer t1 p1 deny-message: Use the staging database"), "the answer with words");

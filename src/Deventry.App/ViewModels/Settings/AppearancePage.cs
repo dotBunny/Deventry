@@ -91,8 +91,8 @@ public sealed class AppearancePage : SettingsPage
                 "Ctrl and + or −, or Ctrl+0, change it too (Cmd on a Mac). Each computer keeps its own, to suit its screen.",
                 ["scale", "bigger", "magnify"]),
             Setting("appearance.tabActivity", "Tab activity", s => s.Appearance.TabActivity, (s, v) => s.Appearance.TabActivity = v,
-                "How the sidebar shows that Claude is working in a tab, or waiting for you.",
-                "Colored rows: no status icons; a soft highlight runs across the row while Claude works, the row flashes orange while it waits for your answer, a pale green wash marks a tab it finished in while you weren't looking, until you open it, and a red one a tab that stopped with an error. A tab's name shimmers while its session starts. Status dots: the dot before the tab's name pulses while Claude works.",
+                "How the sidebar shows that an agent is working in a tab, or waiting for you.",
+                "Colored rows: no status icons; a soft highlight runs across the row while its agent works, the row flashes orange while it waits for your answer, a pale green wash marks a tab it finished in while you weren't looking, until you open it, and a red one a tab that stopped with an error. A tab's name shimmers while its session starts. Status dots: the dot before the tab's name pulses while Claude works.",
                 ["working", "busy", "waiting", "progress", "bar", "dot", "sidebar", "activity"]),
             Setting("appearance.motion", "Motion", s => s.Appearance.Motion, (s, v) => s.Appearance.Motion = v,
                 "Whether the busy dots pulse, the working line twinkles and the icon moves.",
@@ -103,7 +103,7 @@ public sealed class AppearancePage : SettingsPage
         [
             Setting("appearance.showJoulene", "Show Joulene on the composer", s => s.Appearance.ShowJoulene, (s, v) => s.Appearance.ShowJoulene = v,
                 "She stands on the message box and does little things every so often.",
-                "She walks about, dances, juggles, sits on the edge, and sometimes falls off behind it. While Claude works she works too, with whatever suits what it's doing, and she points out other tabs that need you. Click her to startle her, drag her about, or right-click to hide her. She stands still when motion is reduced.",
+                "She walks about, dances, juggles, sits on the edge, and sometimes falls off behind it. While the agent works she works too, with whatever suits what it's doing, and she points out other tabs that need you. Click her to startle her, drag her about, or right-click to hide her. She stands still when motion is reduced.",
                 ["mascot", "character"]),
             Setting("appearance.jouleneSize", "Size", s => s.Appearance.JouleneSize, (s, v) => s.Appearance.JouleneSize = v, keywords: ["joulene", "mascot"]),
             Setting("appearance.jouleneLiveliness", "How often", s => s.Appearance.JouleneLiveliness, (s, v) => s.Appearance.JouleneLiveliness = v,
@@ -112,7 +112,7 @@ public sealed class AppearancePage : SettingsPage
                 "Now and then she holds up a tip, such as a shortcut you might not know.",
                 "At most every ten minutes, and never while you're typing.", ["joulene", "hints"]),
             Setting("appearance.gamesWithJoulene", "Games with Joulene", s => s.Appearance.GamesWithJoulene, (s, v) => s.Appearance.GamesWithJoulene = v,
-                "Tic-tac-toe, Four in a Row, hangman, Minesweeper or Pipeline against her while Claude works.",
+                "Tic-tac-toe, Four in a Row, hangman, Minesweeper or Pipeline against her while the agent works.",
                 "Or while a usage limit holds a task. Start one by right-clicking her, from the command palette, or from the usage limit bar; it opens in the Games tool window. She plays whether or not she's on the composer.",
                 ["play", "tic-tac-toe", "four in a row", "hangman", "minesweeper", "pipeline", "pipes"]),
         ]);

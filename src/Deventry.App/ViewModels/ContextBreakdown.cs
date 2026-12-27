@@ -108,7 +108,7 @@ public sealed class ContextBreakdown
         foreach (var held in usage.Categories.Where(c => c.Kind is ContextCategoryKind.Deferred or ContextCategoryKind.Unknown && c.Tokens > 0))
         {
             rows.Add(new ContextRow(held.Name, N(held.Tokens), "", null,
-                held.Kind == ContextCategoryKind.Deferred ? "Held out of the context until Claude needs them" : null));
+                held.Kind == ContextCategoryKind.Deferred ? "Held out of the context until the agent needs them" : null));
         }
         return new ContextBreakdown(segments.Where(s => s.Tokens > 0).ToList(), rows, SectionsOf(usage), null);
     }
@@ -121,7 +121,7 @@ public sealed class ContextBreakdown
             [.. new[] { Segment("In the context", tokens, window, EstimateBrush), Segment(ContextCategory.FreeSpace, free, window, FreeBrush) }.Where(s => s.Tokens > 0)],
             [Row("In the context", tokens, window, EstimateBrush), Row(ContextCategory.FreeSpace, free, window, FreeBrush)],
             [],
-            "This version of Claude Code doesn't say what's in the context, so this is estimated from the last call.");
+            "The agent doesn't say what's in the context, so this is estimated from the last call.");
     }
 
     /// <summary>Opens the sections that were open in <paramref name="previous"/>, so a refresh after a turn doesn't close them.</summary>
@@ -188,7 +188,7 @@ public sealed class ContextBreakdown
             Add("Tool calls", messages.ToolCallTokens);
             Add("Attachments", messages.AttachmentTokens);
             Add("Your messages", messages.UserTokens);
-            Add("Claude's replies", messages.AssistantTokens);
+            Add("The agent's replies", messages.AssistantTokens);
             Add("Redirected context", messages.RedirectedTokens);
             Add("Not attributed", messages.UnattributedTokens);
             rows.Sort((a, b) => b.TokenCount.CompareTo(a.TokenCount));

@@ -201,7 +201,7 @@ public sealed partial class TabViewModel
         if (IsWorking)
         {
             _restartForExtraFolders = true;
-            _conversation.AddNote("The extra folders apply once this turn ends, when Claude Code starts again.");
+            _conversation.AddNote($"The extra folders apply once this turn ends, when {Agent.Name} starts again.");
             return;
         }
         await RestartForExtraFoldersAsync();
@@ -220,8 +220,8 @@ public sealed partial class TabViewModel
         _restartForExtraFolders = false;
         await StopSessionAsync();
         _conversation.AddNote(State.ExtraFolders.Count == 0
-            ? "Started Claude Code again without extra folders."
-            : $"Started Claude Code again with {(State.ExtraFolders.Count == 1 ? "an extra folder" : $"{State.ExtraFolders.Count} extra folders")}: {string.Join(", ", State.ExtraFolders)}.");
+            ? $"Started {Agent.Name} again without extra folders."
+            : $"Started {Agent.Name} again with {(State.ExtraFolders.Count == 1 ? "an extra folder" : $"{State.ExtraFolders.Count} extra folders")}: {string.Join(", ", State.ExtraFolders)}.");
         Status = TabStatus.NotStarted;
         await EnsureStartedAsync();
     }

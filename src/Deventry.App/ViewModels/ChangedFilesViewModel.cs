@@ -743,7 +743,7 @@ public sealed partial class ChangedFilesViewModel : ViewModelBase
             StatusText = (state.Status switch
             {
                 ChangedFileStatus.Unchanged => "Back to how it was",
-                _ when !file.BeforeKnown => $"{state.Status} (Claude Code didn't report the earlier content)",
+                _ when !file.BeforeKnown => $"{state.Status} (the agent didn't report the earlier content)",
                 _ => state.Status.ToString(),
             }) + (file.ChangedBetween ? ", with changes made outside this session between its edits" : "")
                 + (treeGone ? ", in a worktree that's gone" : ""),

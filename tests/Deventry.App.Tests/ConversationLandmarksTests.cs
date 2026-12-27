@@ -45,6 +45,7 @@ public class ConversationLandmarksTests
         Assert.Equal(LandmarkKind.Prompt, ConversationLandmarks.KindOf(you, answers: true));
         Assert.Null(ConversationLandmarks.KindOf(you, yourMessages: false, answers: true));
         Assert.Equal("Claude: All the tests pass.", ConversationLandmarks.Describe(answer));
+        Assert.Equal("Codex: All the tests pass.", ConversationLandmarks.Describe(answer, "Codex"));
     }
 
     [Fact]

@@ -42,7 +42,7 @@ public class VideoFramesTests
         Assert.Equal("clip.mp4 · 0:10 · 3 frames", video.Label);
         var folder = Path.Combine(FramesFolder(h), "20260928-120000-clip");
         Assert.Equal(folder, video.Frames?.Folder);
-        Assert.Equal($"Its frames are in {folder}. Claude reads frames.md first.", video.Tip);
+        Assert.Equal($"Its frames are in {folder}. The agent reads frames.md first.", video.Tip);
 
         // The contact sheet, drawn here: three frames of 640 × 360 in a row.
         using (var sheet = SKBitmap.Decode(Path.Combine(folder, "sheet.png")))

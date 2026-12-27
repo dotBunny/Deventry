@@ -57,7 +57,8 @@ public class RunningTasksUiTests
         // The list fits its flyout, Stop and all: a long title trims rather than the list scrolling sideways.
         var scroller = list.FindAncestorOfType<ScrollViewer>()!;
         Assert.True(scroller.Extent.Width <= scroller.Viewport.Width, $"The list is {scroller.Extent.Width} px wide in {scroller.Viewport.Width}.");
-        Assert.Equal(480, list.Bounds.Width, precision: 3);
+        // As wide as its words, up to its limit: where the line above the rows wraps decides which.
+        Assert.InRange(list.Bounds.Width, 440, 480);
 
         // The running time ticks while the list is open.
         h.Time.Advance(TimeSpan.FromSeconds(2));

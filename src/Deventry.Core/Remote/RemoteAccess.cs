@@ -43,7 +43,7 @@ public static class RemoteAccess
     {
         RemoteAction.OpenTab => "Opening tabs from here is turned off. Settings → Remote clients → Open new tabs turns it on.",
         RemoteAction.Answer => "Remote clients can only watch here. Settings → Remote clients lets them answer prompts.",
-        _ => "Remote clients can't send messages or stop Claude here. Settings → Remote clients lets them.",
+        _ => "Remote clients can't send messages or stop the agents here. Settings → Remote clients lets them.",
     };
 
     /// <summary>What each level lets a client do, for Settings.</summary>
@@ -51,6 +51,6 @@ public static class RemoteAccess
     {
         RemoteAccessLevel.Watch => "Watch",
         RemoteAccessLevel.Answer => "Watch and answer prompts",
-        _ => "Watch, answer, send messages and stop Claude",
+        _ => "Watch, answer, send messages and stop the agents",
     };
 }

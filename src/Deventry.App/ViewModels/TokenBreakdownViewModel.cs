@@ -441,7 +441,7 @@ public sealed partial class TokenBreakdownViewModel : ObservableObject, IDisposa
     [
         Kind("Cache read", new(1, 0, 0, 0), "Read from the prompt cache: the conversation so far, at a tenth of the input price", tokens.CacheRead, costs.CacheRead, tokens, costs),
         Kind("Cache write", new(0, 1, 0, 0), "Written to the prompt cache: what was new since the last call, at more than the input price", tokens.CacheWrite, costs.CacheWrite, tokens, costs),
-        Kind("Fresh input", new(0, 0, 1, 0), "Neither read from the cache nor written to it. Claude Code caches nearly everything, so it's small", tokens.Input, costs.Input, tokens, costs),
+        Kind("Fresh input", new(0, 0, 1, 0), "Neither read from the cache nor written to it. Nearly everything is cached, so it's small", tokens.Input, costs.Input, tokens, costs),
         Kind("Output", new(0, 0, 0, 1), $"What {agent} wrote, thinking included, at five times the input price", tokens.Output, costs.Output, tokens, costs),
     ];
 

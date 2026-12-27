@@ -358,7 +358,7 @@ public sealed partial class ProjectToolsViewModel : ViewModelBase, IProjectRunsH
         if (_noteSent is not null)
         {
             // A header line can be a sentence of its own, such as an engine that wasn't found.
-            text += text.EndsWith('.') ? " Claude was told how to build it." : ". Claude was told how to build it.";
+            text += $"{(text.EndsWith('.') ? "" : ".")} {_host.AgentShortName} was told how to build it.";
         }
         rows.Add(new InfoRow("Project", text));
     }

@@ -232,6 +232,9 @@ public sealed class ConversationBuilder
         set => _prompts.AgentName = value;
     }
 
+    /// <summary>What the notes call the program the tab runs: "Claude Code", "GitHub Copilot".</summary>
+    public string AgentProgram { get; set; } = "Claude Code";
+
     /// <summary>
     /// A call to claude.ai's Docs connector gets its doc's link, a row on the Tasks page and one at the turn's end: the
     /// tab's agent has the connector (<see cref="Core.Agents.AgentFeatures.ClaudeDocs"/>; DESIGN.md §5, "Claude Docs").
@@ -626,7 +629,7 @@ public sealed class ConversationBuilder
                 break;
 
             case SystemNotice { Message.CompactBoundary: { } compacted }:
-                AddNote(compacted.IsAutomatic ? "Claude Code compacted the conversation to free up context." : "Conversation compacted.");
+                AddNote(compacted.IsAutomatic ? $"{AgentProgram} compacted the conversation to free up context." : "Conversation compacted.");
                 break;
 
             case SystemNotice { Message.Informational: { } informational }:
@@ -641,7 +644,7 @@ public sealed class ConversationBuilder
             case SystemNotice { Message.PermissionDenied: { } denied }:
                 // Denied without asking, by a rule or the permission mode.
                 var tool = denied.ToolName ?? "a tool";
-                AddNote(denied.Reason is { } why ? $"Claude Code denied {tool}: {why}" : $"Claude Code denied {tool}.", NoteKind.Warning);
+                AddNote(denied.Reason is { } why ? $"{AgentProgram} denied {tool}: {why}" : $"{AgentProgram} denied {tool}.", NoteKind.Warning);
                 break;
 
             case TurnCompleted completed:
@@ -680,7 +683,7 @@ public sealed class ConversationBuilder
                 _turnDocs.Clear();
                 var code = exited.Exit.ExitCode is { } exitCode ? $" (exit code {exitCode})" : "";
                 var detail = string.IsNullOrWhiteSpace(exited.Exit.StandardErrorTail) ? "" : $"\n{LastLines(exited.Exit.StandardErrorTail, 5)}";
-                AddNote($"Claude Code exited{code}.{detail}", exited.Exit.ExitCode == 0 ? NoteKind.Info : NoteKind.Error);
+                AddNote($"{AgentProgram} exited{code}.{detail}", exited.Exit.ExitCode == 0 ? NoteKind.Info : NoteKind.Error);
                 _agents?.OnSessionExited();
                 _tasks?.Clear();
                 break;

@@ -164,7 +164,7 @@ public sealed partial class ShellViewModel
             }
             if (tab.StopCommand.CanExecute(null))
             {
-                Command("Stop Claude", () => tab.StopCommand.Execute(null), KeyboardShortcuts.Stop);
+                Command($"Stop {tab.AgentShortName}", () => tab.StopCommand.Execute(null), KeyboardShortcuts.Stop);
             }
             if (tab.ProjectTools.MainAction is { } main)
             {
@@ -240,7 +240,7 @@ public sealed partial class ShellViewModel
             }
             if (tab.RestartCommand.CanExecute(null))
             {
-                AsyncCommand("Restart Claude Code", () => tab.RestartCommand.ExecuteAsync(null));
+                AsyncCommand($"Restart {tab.Agent.Name}", () => tab.RestartCommand.ExecuteAsync(null));
             }
             AsyncCommand("Close tab", () => CloseTabAsync(tab), KeyboardShortcuts.CloseTab);
         }

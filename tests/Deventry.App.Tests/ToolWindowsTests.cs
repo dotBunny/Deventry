@@ -1062,7 +1062,7 @@ public class ToolWindowsTests
 
         // claude's 1% and 100 MB with the child's 20% and 50 MB.
         await TabTestHarness.Eventually(() => h.Shell.ProcessTotalsText == "21% CPU · 150 MB", "the header's total");
-        Assert.Equal($"Processes of every tab, Claude Code included\n{tab.DisplayName}: 1 proc · 21% CPU · 150 MB", h.Shell.ProcessTotalsTip);
+        Assert.Equal($"Processes of every tab, its agent included\n{tab.DisplayName}: 1 proc · 21% CPU · 150 MB", h.Shell.ProcessTotalsTip);
 
         // Off in Tab settings: nothing to add up, so the header shows nothing.
         var previous = tab.State.Overrides;

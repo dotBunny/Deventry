@@ -201,7 +201,7 @@ public static class KeyboardShortcuts
         new(History, "Open from History", Chord("Primary+Shift+H")),
         new(Settings, "Settings", Chord("Primary+OemComma")),
         new(ToggleSidebar, "Collapse or expand the sidebar", Chord("Primary+B")),
-        new(Stop, "Stop Claude", Chord("Escape")),
+        new(Stop, "Stop the agent", Chord("Escape")),
         new(Suffixes, "Quick suffixes menu", Chord("Primary+Shift+S")),
         new(Stash, "Stash the message", Chord("Primary+S")),
         new(AllowPrompt, "Allow the waiting prompt", Chord("Primary+Enter")),

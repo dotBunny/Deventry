@@ -26,7 +26,7 @@ public sealed class ClaudeCodeAgent : IAgentType
     public AgentFeatures Features =>
         AgentFeatures.RemoteControl | AgentFeatures.UsageCredits | AgentFeatures.Ultracode | AgentFeatures.OutputStyles
         | AgentFeatures.PromptSuggestions | AgentFeatures.PromptCacheTimer | AgentFeatures.ClaudeDocs | AgentFeatures.SessionMessaging
-        | AgentFeatures.GeneratedTitles | AgentFeatures.Accounts | AgentFeatures.Transcripts | AgentFeatures.PolledUsage
+        | AgentFeatures.GeneratedTitles | AgentFeatures.Accounts | AgentFeatures.ApiKeyAccounts | AgentFeatures.McpServers | AgentFeatures.Transcripts | AgentFeatures.PolledUsage
         | AgentFeatures.Threads | AgentFeatures.Copies | AgentFeatures.SessionLibrary | AgentFeatures.Worktrees
         | AgentFeatures.PlanLimits;
 

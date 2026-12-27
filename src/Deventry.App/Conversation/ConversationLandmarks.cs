@@ -42,10 +42,11 @@ public static class ConversationLandmarks
     };
 
     /// <summary>What a mark's tooltip says about its item: "Your message: fix the login bug".</summary>
-    public static string Describe(ConversationItem item) => item switch
+    /// <param name="agent">What a reply's mark calls the tab's agent: "Claude", "Codex".</param>
+    public static string Describe(ConversationItem item, string agent = "Claude") => item switch
     {
         UserMessageItem user => $"{(user.AutomaticLabel ?? "Your message")}: {OneLine(user.Text)}",
-        AssistantTextItem reply => $"Claude: {OneLine(reply.Text)}",
+        AssistantTextItem reply => $"{agent}: {OneLine(reply.Text)}",
         PromptItem or McpInputItem => "Waiting for your answer",
         NoteItem note => $"Error: {OneLine(note.Text)}",
         HookRunItem hook => $"{hook.Title} failed",

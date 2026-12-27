@@ -610,7 +610,7 @@
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
               <TextBlock TextWrapping="Wrap" VerticalAlignment="Center">
                 <Run FontWeight="SemiBold" Text="This is a demo," />
-                <Run Text="with made-up projects and a stand-in for Claude. Nothing in it reaches Claude or your account." />
+                <Run Text="with made-up projects and stand-ins for the agents. Nothing in it reaches a real one or your accounts." />
               </TextBlock>
               <Button Grid.Column="1" Classes="flat" Content="Leave demo" Command="{Binding LeaveDemoCommand}" VerticalAlignment="Center"
                       ToolTip.Tip="Close the demo; what it made goes with it" />

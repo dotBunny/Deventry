@@ -108,7 +108,7 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
             Override("tab.effort", "Effort", () => SelectedEffort.Value is null, () => SelectedEffort = EffortChoices[0]),
             Override("tab.permissionMode", "Permission mode", () => SelectedMode.Value is null, () => SelectedMode = ModeChoices[0]),
             Override("tab.subagents", "Subagents", () => SelectedSubagents.Value is null, () => SelectedSubagents = SubagentChoices[0],
-                "Applies at once; Claude is told with the next message."),
+                $"Applies at once; {tab.AgentShortName} is told with the next message."),
         ]);
         Section("limits", "At a usage limit",
         [
@@ -129,14 +129,14 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
         Section("conversation", "Conversation",
         [
             Override("tab.foldChains", "Steps", () => SelectedSteps.Value is null, () => SelectedSteps = StepsChoices[0],
-                "Folded, each chain of Claude's steps between two messages is one line, such as “7 steps · 18m 43s”. All shows every step."),
+                "Folded, each chain of the agent's steps between two messages is one line, such as “7 steps · 18m 43s”. All shows every step."),
         ]);
         // The tab's own switches, not overrides: no defaults to go back to.
         Section("thisTab", "This tab",
         [
             Own("tab.syncToLibrary", "Sync to other machines", "Copies this session to the session library after each turn, so another machine can open it from History."),
             Own("tab.remoteControl", "Connect to the Claude app", "Continue this tab from your phone or claude.ai/code while it runs here."),
-            Own("tab.extraFolders", "Extra folders", "Claude can also read and edit files in these. Claude Code starts again with them when you click Done.",
+            Own("tab.extraFolders", "Extra folders", $"{tab.AgentShortName} can also read and edit files in these. {tab.Agent.Name} starts again with them when you click Done.",
                 "Their own settings and CLAUDE.md aren't loaded."),
             Own("tab.projectActions", "Project actions", ProjectActionsText),
         ]);
@@ -464,7 +464,7 @@ public sealed partial class TabSettingsViewModel : ViewModelBase, ISettingsSourc
     [RelayCommand]
     private async Task AddExtraFolderAsync()
     {
-        if (await _services.Platform.PickFolderAsync("A folder Claude may also use") is not { } picked)
+        if (await _services.Platform.PickFolderAsync($"A folder {_tab.AgentShortName} may also use") is not { } picked)
         {
             return;
         }

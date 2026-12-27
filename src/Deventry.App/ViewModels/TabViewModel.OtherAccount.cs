@@ -169,7 +169,7 @@ public partial class TabViewModel
     private async Task NewChatWithDigestAsync()
     {
         var to = _askedCurrent?.Describe();
-        var digest = ConversationDigest(Items);
+        var digest = ConversationDigest(Items, AgentShortName);
         CloseOtherAccountCard();
         TakeBackHeldForAccount();
         await StartNewChatAsync(to);
@@ -189,13 +189,13 @@ public partial class TabViewModel
     /// The user's prompts and Claude's answers, each cut short, newest kept when it's too long; tool calls and thinking
     /// are left out. Empty when there's nothing to keep.
     /// </summary>
-    internal static string ConversationDigest(IEnumerable<ConversationItem> items)
+    internal static string ConversationDigest(IEnumerable<ConversationItem> items, string agent = "Claude")
     {
         static string Cut(string text) => (text = text.Trim()).Length <= DigestMessageLimit ? text : text[..DigestMessageLimit].TrimEnd() + "…";
         var lines = items.Select(item => item switch
             {
                 UserMessageItem { IsCheckIn: false, IsAutoContinue: false } user when user.Text.Trim().Length > 0 => $"Me: {Cut(user.Text)}",
-                AssistantTextItem { IsIntermediate: false } answer when answer.Text.Trim().Length > 0 => $"Claude: {Cut(answer.Text)}",
+                AssistantTextItem { IsIntermediate: false } answer when answer.Text.Trim().Length > 0 => $"{agent}: {Cut(answer.Text)}",
                 _ => null,
             })
             .OfType<string>()

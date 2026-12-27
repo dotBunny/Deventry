@@ -269,8 +269,8 @@ public sealed partial class TabViewModel
 
     /// <summary>What the bar under a subagent's work says, in place of the composer.</summary>
     public string ViewedAgentNote => ViewedAgent is { } node && node.CanBeMessaged
-        ? "A subagent's work, read-only. Claude Code doesn't let you write to a subagent, but Claude can pass it a message."
-        : "A subagent's work, read-only. Claude Code doesn't let you write to a subagent.";
+        ? $"A subagent's work, read-only. {Agent.Name} doesn't let you write to a subagent, but {AgentShortName} can pass it a message."
+        : $"A subagent's work, read-only. {Agent.Name} doesn't let you write to a subagent.";
 
     partial void OnViewedAgentChanged(AgentNode? oldValue, AgentNode? newValue)
     {

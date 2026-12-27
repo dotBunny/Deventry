@@ -14,9 +14,10 @@ public static class ConversationExport
     /// <summary>How much of a command's output an export keeps.</summary>
     public const int OutputLimit = 4_000;
 
-    /// <param name="IncludeThinking">Claude's thinking, as quoted blocks.</param>
+    /// <param name="IncludeThinking">The agent's thinking, as quoted blocks.</param>
     /// <param name="IncludeSubagents">What each subagent did, under its call.</param>
-    public sealed record Options(bool IncludeThinking = false, bool IncludeSubagents = false);
+    /// <param name="AgentName">What the replies are headed: "Claude", "Codex".</param>
+    public sealed record Options(bool IncludeThinking = false, bool IncludeSubagents = false, string AgentName = "Claude");
 
     public static string ToMarkdown(string title, IEnumerable<ConversationItem> items, string? folder = null, Options? options = null)
     {
@@ -75,7 +76,7 @@ public static class ConversationExport
                     Block(Fence(user.CopyText.Length > 0 ? user.CopyText : "(images)", "text"));
                     break;
                 case AssistantTextItem reply when reply.Text.Trim().Length > 0:
-                    Block($"**Claude**{Time(reply)}");
+                    Block($"**{options.AgentName}**{Time(reply)}");
                     Block(reply.Text);
                     break;
                 case ThinkingItem thinking when options.IncludeThinking && thinking.HasText:
@@ -134,7 +135,7 @@ public static class ConversationExport
                     break;
                 case AssistantTextItem reply when reply.Text.Trim().Length > 0:
                     // The reply's Markdown as written: readable as text, and nothing in it runs.
-                    html.Append("<section class=\"claude\"><h2>Claude").Append(Encode(Time(reply))).AppendLine("</h2>")
+                    html.Append("<section class=\"claude\"><h2>").Append(Encode(options.AgentName)).Append(Encode(Time(reply))).AppendLine("</h2>")
                         .Append("<div class=\"md\">").Append(Encode(reply.Text.TrimEnd())).AppendLine("</div></section>");
                     break;
                 case ThinkingItem thinking when options.IncludeThinking && thinking.HasText:

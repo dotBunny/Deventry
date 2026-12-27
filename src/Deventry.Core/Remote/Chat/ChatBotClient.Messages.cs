@@ -18,7 +18,7 @@ public abstract partial class ChatBotClient
         "",
         "/tabs: the tabs and what they're doing",
         "/to: pick the tab your messages go to",
-        "/stop: stop Claude in a tab",
+        "/stop: stop the agent in a tab",
         "/usage: the plan's usage",
         "/quiet: no messages for an hour (/quiet 30, /quiet off)",
         "/new: open a tab in a folder, when Deventry allows it",

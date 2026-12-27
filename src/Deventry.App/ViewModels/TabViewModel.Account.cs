@@ -108,7 +108,7 @@ public sealed partial class TabViewModel
     /// </summary>
     private async Task NewChatWithDigestUnderAsync(ClaudeAccount account)
     {
-        var digest = ConversationDigest(Items);
+        var digest = ConversationDigest(Items, AgentShortName);
         State.AccountId = account.Id;
         ConfirmCurrentAccount();
         _services.SaveState();

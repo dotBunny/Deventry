@@ -318,7 +318,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
             return;
         }
         StopCountdown(RemoteWhenDoneEnd.Now, null);
-        _logger.LogInformation("Claude is done: {Action}.", action == WhenDone.Sleep ? "going to sleep" : "closing to shut down");
+        _logger.LogInformation("The agents are done: {Action}.", action == WhenDone.Sleep ? "going to sleep" : "closing to shut down");
         if (action == WhenDone.ShutDown)
         {
             // Closing as from the window, which shuts the computer down once it's done (App.OnMainWindowClosing).

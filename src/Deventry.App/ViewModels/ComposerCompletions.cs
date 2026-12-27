@@ -275,7 +275,7 @@ public sealed partial class ComposerCompletions : ObservableObject
             Detail = c.Description,
             Hint = string.IsNullOrWhiteSpace(c.ArgumentHint) ? null : c.ArgumentHint,
             IconKey = "IconToolSkill",
-        }).ToArray(), catalog.Commands.Count == 0 ? "Claude Code hasn't listed its commands yet." : "No matching commands", query);
+        }).ToArray(), catalog.Commands.Count == 0 ? "The agent hasn't listed its commands yet." : "No matching commands", query);
     }
 
     /// <summary>

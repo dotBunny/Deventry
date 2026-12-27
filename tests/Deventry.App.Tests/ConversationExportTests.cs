@@ -90,6 +90,8 @@ public class ConversationExportTests
         Assert.DoesNotContain("secret plan", md, StringComparison.Ordinal);
 
         Assert.Contains("> secret plan", ConversationExport.ToMarkdown("t", _items, options: new(IncludeThinking: true)), StringComparison.Ordinal);
+        // Another agent's replies are headed with its name
+        Assert.Contains("**Codex**\n\nRunning **them** now.", ConversationExport.ToMarkdown("t", _items, options: new(AgentName: "Codex")), StringComparison.Ordinal);
     }
 
     [Fact]

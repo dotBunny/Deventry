@@ -59,7 +59,7 @@ public class ContextRingTests
         Assert.Equal(ContextLevel.High, tab.Context.Level);
         Assert.False(tab.Context.IsCritical);
         Assert.Equal("Context 75% (150,000 of 200,000 tokens · auto-compacts at 160,000)", tab.Context.Tip);
-        Assert.Equal("Nearly full. Claude Code will compact the conversation soon on its own.", tab.Context.HighWarning);
+        Assert.Equal("Nearly full. The agent will compact the conversation soon on its own.", tab.Context.HighWarning);
 
         // Nearly full: with auto-compact off, say.
         usage = new JsonObject { ["totalTokens"] = 192000, ["maxTokens"] = 200000, ["percentage"] = 96 };
