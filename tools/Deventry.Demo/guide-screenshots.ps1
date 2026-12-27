@@ -761,6 +761,31 @@ if (Test-Wanted 'codex/codex-tab', 'codex/new-codex-tab', 'codex/settings-codex'
     }
 }
 
+# GitHub Copilot (DESIGN.md §18, "GitHub Copilot CLI, a third agent"), with fake-copilot as the demo's Copilot: its tab in
+# orbit-game's group, with its month's premium requests in the header, and its page in Settings.
+if (Test-Wanted 'copilot/copilot-tab', 'copilot/settings-copilot') {
+    Use-Deventry @{} {
+        Shot 'copilot/copilot-tab' {
+            param($path)
+            Select-Tab 'Slow motion on near misses'
+            # Started as it's shown, which replays its conversation from Copilot and reads its premium requests into the header.
+            Wait-Until { Find-ByText $window 'Premium requests' -Optional } "Copilot's premium requests" 30
+            Wait-Settled $window
+            Save-Window $window $path
+        }
+
+        Shot 'copilot/settings-copilot' {
+            param($path)
+            $settings = Open-Settings
+            Select-ListItem $settings 'GitHub Copilot'
+            Wait-Until { Find-ByPrefix $settings 'Signed in as orbit-studio' } "Copilot's sign-in" 20
+            Wait-Settled $settings
+            Save-Window $settings $path
+            Close-Other $settings
+        }
+    }
+}
+
 if (Test-Wanted 'tabs/skills', 'tabs/skills-settings', 'tabs/tool-windows') {
     Use-Deventry @{} {
         Shot 'tabs/skills' {

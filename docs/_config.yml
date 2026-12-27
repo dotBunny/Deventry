@@ -38,7 +38,7 @@ defaults:
         path: /assets/social-card.png
         width: 1280
         height: 640
-        alt: "Deventry: Claude Code, Codex and Copilot, in a real desktop window. Every session in a tab, every change in sight."
+        alt: "Deventry: Claude Code, Codex and GitHub Copilot side by side in one desktop app. Every session in a tab, every change in sight."
   # Which agents a page's feature works with, under its title (_includes/works-with.html). These chapters are for every
   # agent's tabs; a page that's only for some says which in its own front matter (GUIDE.md, "Which agents a page is for").
   - scope:
