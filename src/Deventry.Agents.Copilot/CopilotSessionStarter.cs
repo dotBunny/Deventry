@@ -12,11 +12,13 @@ namespace Deventry.Agents.Copilot;
 /// <param name="host">The GitHub host Settings names, read as each session starts.</param>
 /// <param name="dataDirectory">Deventry's data folder, where the instructions' folders go.</param>
 /// <param name="home">Copilot's own folder, whose MCP servers it names; null for none.</param>
+/// <param name="variables">What each session's <c>copilot</c> has in its environment besides (<see cref="CopilotRuntime.Variables"/>).</param>
 public sealed class CopilotSessionStarter(
     ICopilotSessionFactory factory,
     Func<string?> host,
     string dataDirectory,
-    Func<string?> home) : IAgentSessionFactory
+    Func<string?> home,
+    IReadOnlyDictionary<string, string?>? variables = null) : IAgentSessionFactory
 {
     public async Task<IAgentSession> StartAsync(AgentLaunch launch, CancellationToken cancellationToken = default)
     {
@@ -30,7 +32,7 @@ public sealed class CopilotSessionStarter(
         {
             throw new AgentSessionMissingException(resume, "GitHub Copilot no longer has this session.");
         }
-        var environment = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var environment = new Dictionary<string, string?>(variables ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
         CopilotHost.Apply(environment, host());
         foreach (var (name, value) in launch.Environment)
         {

@@ -1,21 +1,22 @@
 ---
-title: Claude can't find a program
+title: Your agent can't find a program
+redirect_from: /troubleshooting/claude-cant-find-a-program/
 parent: Troubleshooting
 nav_order: 5
-summary: "On macOS and Linux, you may see Claude fail to run node, dotnet, brew or another program in a Deventry tab, while the same command works in a terminal with claude."
+summary: "When an agent can't run node, dotnet, brew or another program in a tab on macOS or Linux, though the same command works in a terminal."
 ---
 
-# Claude can't find a program
+# Your agent can't find a program
 
-On macOS and Linux, you may see Claude fail to run `node`, `dotnet`, `brew` or another program in a Deventry tab, while the same command works in a terminal with `claude`.
+On macOS and Linux, you may see your agent fail to run `node`, `dotnet`, `brew` or another program in a Deventry tab, while the same command works when you run the agent in a terminal.
 
-An app started from the Dock, Finder or a desktop launcher gets a minimal environment. On macOS its `PATH` is just `/usr/bin:/bin:/usr/sbin:/sbin`. Homebrew, nvm, pyenv and the like are set up in your shell's startup files, such as `~/.zprofile` or `~/.bashrc`, which a launcher doesn't read. So Deventry reads your login shell's environment, as VS Code does, and gives it to every `claude` it starts and to the other programs it runs for you.
+An app started from the Dock, Finder or a desktop launcher gets a minimal environment. On macOS its `PATH` is just `/usr/bin:/bin:/usr/sbin:/sbin`. Homebrew, nvm, pyenv and the like are set up in your shell's startup files, such as `~/.zprofile` or `~/.bashrc`, which a launcher doesn't read. So Deventry reads your login shell's environment, as VS Code does, and gives it to every agent it starts and to the other programs it runs for you.
 
 On Windows apps get your full environment, so this page doesn't apply there.
 
 ## Check that it's on
 
-Settings → Claude Code → **Use my login shell's environment** (macOS and Linux only). It's on by default. It applies to programs started after you change it.
+Settings → Agents → Claude Code → **Use my login shell's environment** (macOS and Linux only). It's on by default, and it's for every agent, though it's on Claude Code's page. It applies to programs started after you change it.
 
 ## See what Deventry did
 
@@ -38,13 +39,13 @@ Claude Code's own Bash tool reads your shell's startup file for aliases and func
 
 ## What gets it
 
-Every `claude` Deventry starts (tabs and its helper), and the programs it runs for you: git, `p4` and P4V, diff tools, and project tools' builds, editors and actions. `claude` and the diff tool presets are looked for on the login shell's `PATH` too. Deventry's own small helpers keep its own environment.
+Every agent Deventry starts, in tabs and behind them, and the programs it runs for you: git, `p4` and P4V, diff tools, and project tools' builds, editors and actions. The agents and the diff tool presets are looked for on the login shell's `PATH` too. Deventry's own small helpers keep its own environment.
 
 ## Settings
 
-- Settings → Claude Code → **Use my login shell's environment**: on by default, macOS and Linux only.
+- Settings → Agents → Claude Code → **Use my login shell's environment**: on by default, macOS and Linux only.
 
 ## See also
 
-- [Claude Code missing or too old](claude-code-missing-or-too-old.md), when it's `claude` itself that isn't found.
+- [An agent missing or too old](an-agent-missing-or-too-old.md), when it's the agent itself that isn't found.
 - [Command line and environment](../reference/command-line-and-environment.md)

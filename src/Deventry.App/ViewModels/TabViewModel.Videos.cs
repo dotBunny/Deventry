@@ -45,7 +45,7 @@ public sealed partial class VideoAttachment : ObservableObject
             : $"{Name} · making frames…";
 
     public string Tip => Frames is { } frames
-        ? $"Its frames are in {frames.Folder}. Claude reads {VideoFrames.SummaryFile} first."
+        ? $"Its frames are in {frames.Folder}. The agent reads {VideoFrames.SummaryFile} first."
         : "Making frames with ffmpeg. Send waits until they're made.";
 
     /// <summary>Stops ffmpeg: the chip's ×, or its tab closing.</summary>
@@ -88,14 +88,14 @@ public sealed partial class TabViewModel
         var settings = _services.Settings.Attachments;
         if (!settings.VideoFrames)
         {
-            return ("Claude can't watch video. Make frames from videos is off in Settings → Attachments.", "Open Settings",
+            return ($"{AgentShortName} can't watch video. Make frames from videos is off in Settings → Attachments.", "Open Settings",
                 $"{SettingsCategory.Attachments}#attachments.videoFrames");
         }
         var ffmpeg = _services.Ffmpeg;
         var check = await Task.Run(() => ffmpeg.CheckAsync(_closing.Token));
         if (!check.IsReady)
         {
-            return ($"Claude can't watch video, and Deventry needs ffmpeg to make frames from {name} for it.", "Set up ffmpeg",
+            return ($"{AgentShortName} can't watch video, and Deventry needs ffmpeg to make frames from {name} for it.", "Set up ffmpeg",
                 $"{SettingsCategory.Attachments}#attachments.ffmpegPath");
         }
         var video = new VideoAttachment(name, _closing.Token);

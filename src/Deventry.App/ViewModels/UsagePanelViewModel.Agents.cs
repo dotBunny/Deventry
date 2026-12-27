@@ -24,8 +24,8 @@ public sealed record UsageAgentChoice(IAgentType? Agent)
 public sealed record UsageLimitLine(string Label, double Percent, string PercentText, string? ResetText, bool IsWarning, bool IsCritical);
 
 /// <summary>
-/// An agent's card under <b>All agents</b>: its plan, its session's and week's limits, and its session so far as a small
-/// chart; or that it says none. Picking it shows the window for it.
+/// An agent's card under <b>All agents</b>: its plan, its session's and week's limits, or its month's for one without them,
+/// and its session so far as a small chart; or that it says none. Picking it shows the window for it.
 /// </summary>
 public sealed record UsageAgentCard(IAgentType Agent, string? Plan, IReadOnlyList<UsageLimitLine> Limits, string? NoLimitsText,
     IReadOnlyList<ChartPoint> Points, IReadOnlyList<ChartPoint> Projection, DateTimeOffset? WindowStart, DateTimeOffset? WindowEnd, IRelayCommand<UsageAgentCard?> Pick)
@@ -256,7 +256,7 @@ public sealed partial class UsagePanelViewModel
     private UsageAgentCard CardOf(IAgentType agent, DateTimeOffset now)
     {
         var plan = _headerOf?.Invoke(agent)?.PlanText;
-        if (_tracker.ReadingOf(agent) is not { } reading || (reading.Session is null && reading.WeeklyAll is null))
+        if (_tracker.ReadingOf(agent) is not { } reading || (reading.Session ?? reading.WeeklyAll ?? reading.Monthly) is null)
         {
             return new UsageAgentCard(agent, plan, [], NoLimitsOf(agent), [], [], null, null, PickCardCommand);
         }
@@ -268,6 +268,12 @@ public sealed partial class UsagePanelViewModel
         if (reading.WeeklyAll is { } week)
         {
             limits.Add(Line(week, now) with { Label = "Week" });
+        }
+        if (limits.Count == 0 && reading.Monthly is { } month)
+        {
+            // What it's an allowance of, such as GitHub Copilot's premium requests, is in its tip: the bars' names are short.
+            var line = Line(month, now);
+            limits.Add(line with { Label = "Month", ResetText = line.ResetText is { } resets ? $"{month.Label}, {resets}" : month.Label });
         }
         IReadOnlyList<ChartPoint> points = [];
         IReadOnlyList<ChartPoint> projected = [];

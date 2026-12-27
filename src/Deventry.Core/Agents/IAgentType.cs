@@ -150,7 +150,10 @@ public enum AgentFeatures
     /// <summary>A session title the agent writes after the first prompt (DESIGN.md §13, "Session naming").</summary>
     GeneratedTitles = 1 << 8,
 
-    /// <summary>Accounts besides Default that a tab runs under: API keys, cloud providers, local models (DESIGN.md §4, "Accounts").</summary>
+    /// <summary>
+    /// Claude Code's accounts besides Default, which a tab runs under: API keys, cloud providers, local models (DESIGN.md
+    /// §4, "Accounts"). An agent with accounts of its own kind has <see cref="ApiKeyAccounts"/> alone.
+    /// </summary>
     Accounts = 1 << 9,
 
     /// <summary>
@@ -196,4 +199,10 @@ public enum AgentFeatures
     /// Tab settings has no <b>Continue when a limit resets</b> (DESIGN.md §18, "Agents side by side").
     /// </summary>
     PlanLimits = 1 << 16,
+
+    /// <summary>A folder's tabs, or one tab, can run under an API key of the user's, apart from the agent's own sign-in.</summary>
+    ApiKeyAccounts = 1 << 17,
+
+    /// <summary>Its sessions say which MCP servers they have (<see cref="IHasMcpServers"/>), for the MCP tool window (DESIGN.md §4, "MCP servers").</summary>
+    McpServers = 1 << 18,
 }

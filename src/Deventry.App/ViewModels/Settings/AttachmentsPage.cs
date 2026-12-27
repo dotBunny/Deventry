@@ -25,8 +25,8 @@ public sealed partial class AttachmentsPage : SettingsPage, IDisposable
         Section("videos", "Videos",
         [
             Setting("attachments.videoFrames", "Make frames from videos", s => s.Attachments.VideoFrames, (s, v) => s.Attachments.VideoFrames = v,
-                "A video you attach becomes frames Claude can look at, with a summary it reads first, since Claude can't watch video.",
-                "Deventry makes them with ffmpeg in the project's .deventry/attachments, which git ignores, and draws a contact sheet of them. Claude looks at the frames it needs, so the rest cost nothing.",
+                "A video you attach becomes frames the agent can look at, with a summary it reads first, since agents can't watch video.",
+                "Deventry makes them with ffmpeg in the project's .deventry/attachments, which git ignores, and draws a contact sheet of them. The agent looks at the frames it needs, so the rest cost nothing.",
                 ["video", "frames", "ffmpeg", "mp4", "mov", "screen recording", "contact sheet"]),
             Setting("attachments.ffmpegPath", "Path to ffmpeg", s => s.Attachments.FfmpegPath, (s, v) => s.Attachments.FfmpegPath = v,
                 "Empty uses the first ffmpeg on your PATH, or one where WinGet, Homebrew or a package manager put it.",
@@ -37,13 +37,13 @@ public sealed partial class AttachmentsPage : SettingsPage, IDisposable
             Setting("attachments.mostFrames", "At most", s => s.Attachments.MostFrames, (s, v) => s.Attachments.MostFrames = v,
                 "Frames for each video. Past it, they're thinned evenly, keeping the first and the last.", keywords: ["limit", "maximum", "frames"]),
             Setting("attachments.largestSide", "Largest side", s => s.Attachments.LargestSide, (s, v) => s.Attachments.LargestSide = v,
-                "Of each frame. A larger frame shows more, and costs Claude more tokens to look at. A smaller video isn't enlarged.",
+                "Of each frame. A larger frame shows more, and costs more tokens to look at. A smaller video isn't enlarged.",
                 keywords: ["size", "resolution", "width", "pixels", "tokens"]),
             Setting("attachments.skipSimilarFrames", "Skip frames that barely change", s => s.Attachments.SkipSimilarFrames, (s, v) => s.Attachments.SkipSimilarFrames = v,
                 "So a screen recording, which is mostly still, comes down to the moments something happened.",
                 "Each frame is compared with the last one kept, in .NET, at no cost in tokens. The summary says where each one changed.",
                 ["duplicate", "similar", "screen recording", "change"]),
-        ], description: "Claude can't watch video. Deventry makes a video you attach into frames for it.");
+        ], description: "Agents can't watch video. Deventry makes a video you attach into frames for them.");
         Section("keeping", "Keeping them",
         [
             Setting("remoteClients.keepAttachments", "Keep attachments", s => s.RemoteClients.KeepAttachments, (s, v) => s.RemoteClients.KeepAttachments = v,
@@ -54,7 +54,7 @@ public sealed partial class AttachmentsPage : SettingsPage, IDisposable
 
     public override string IconKey => "IconAttach";
 
-    public override string Description => "Videos made into frames for Claude, and how long attachments are kept.";
+    public override string Description => "Videos made into frames for the agents, and how long attachments are kept.";
 
     /// <summary>The window closed: a check or install still running is dropped. The window's view model is disposed more than once.</summary>
     public void Dispose()

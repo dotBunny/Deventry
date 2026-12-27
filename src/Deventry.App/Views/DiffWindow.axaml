@@ -67,7 +67,7 @@
           </Button>
           <!-- DESIGN.md §8, "Reviewed": ticks the file in Changed files and closes the view -->
           <Button x:Name="ReviewedButton" Classes="accent" Command="{Binding MarkReviewedCommand}" IsVisible="{Binding CanMarkReviewed}"
-                  ToolTip.Tip="Mark this file as reviewed and close the diff. It stays reviewed until Claude changes it again.">
+                  ToolTip.Tip="Mark this file as reviewed and close the diff. It stays reviewed until the agent changes it again.">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Path Data="{StaticResource IconCheck}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform"
                     VerticalAlignment="Center" IsVisible="{Binding IsReviewed}" />

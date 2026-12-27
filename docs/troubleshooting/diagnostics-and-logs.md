@@ -14,7 +14,7 @@ When something looks wrong, Deventry has a page of diagnostics and two kinds of 
 The **Diagnostics** section of Settings → Advanced shows:
 
 - **Claude Code**, the installed version, and **Minimum supported Claude Code version**.
-- **Login shell environment**: whether Deventry used your login shell's, and if not, why. See [Claude can't find a program](claude-cant-find-a-program.md).
+- **Login shell environment**: whether Deventry used your login shell's, and if not, why. See [Your agent can't find a program](your-agent-cant-find-a-program.md).
 - **Keeping the computer awake**: whether it's being kept awake, for how many connected tabs, or why not.
 - What Claude Code sent this run that Deventry doesn't know yet, in words: the message types it skipped and how many times, the new fields it saw, and how many lines couldn't be read.
 
@@ -39,7 +39,7 @@ Deventry always writes its own warnings and errors to `deventry.log`, including 
 
 ## The protocol log
 
-**Log protocol traffic** (off by default) writes everything each session sends and receives, one file per session, to help find out what Claude Code did differently. It applies to tabs started after you turn it on.
+**Log protocol traffic** (off by default) writes everything each session sends and receives, one file per session, to help find out what an agent did differently. It applies to tabs started after you turn it on.
 
 - The files are in the `protocol` folder inside `logs`. **Open log folder** opens it.
 - They hold your prompts and file contents, and are deleted after 7 days. Don't post one without reading it.

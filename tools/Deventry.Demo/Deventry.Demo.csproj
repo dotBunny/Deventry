@@ -15,5 +15,7 @@
     <ProjectReference Include="..\Deventry.FakeClaude\Deventry.FakeClaude.csproj" />
     <!-- And its Codex, for its Codex tab. -->
     <ProjectReference Include="..\Deventry.FakeCodex\Deventry.FakeCodex.csproj" />
+    <!-- And its GitHub Copilot, for its Copilot tab. -->
+    <ProjectReference Include="..\Deventry.FakeCopilot\Deventry.FakeCopilot.csproj" />
   </ItemGroup>
 </Project>

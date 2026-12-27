@@ -164,7 +164,7 @@ public sealed partial class SessionsPage : SettingsPage
         // Transcripts hold code and command output; say so before they go to a synced folder (DESIGN.md §9, "Privacy").
         if (SessionLibrary.IsInCloudSyncFolder(folder, out var provider))
         {
-            LibraryConfirmText = $"This folder is synced by {provider}. Session transcripts contain your code, command output and anything else Claude read in your projects, and they'll be uploaded there. Use it anyway?";
+            LibraryConfirmText = $"This folder is synced by {provider}. Session transcripts contain your code, command output and anything else the agents read in your projects, and they'll be uploaded there. Use it anyway?";
             LibraryFolderConfirmation.Ask(folder);
             return;
         }

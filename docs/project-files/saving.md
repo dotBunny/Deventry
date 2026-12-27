@@ -22,11 +22,11 @@ It writes only if the file is still what you opened or last saved. If something 
 
 ## The bar's Save and Revert
 
-At the end of the bar under the file tabs, a file you can edit has **Revert** and **Save**, and a file Claude changed has **Revert Claude's changes** before them. They stay there while you edit, dimmed when there's nothing for them to do. In a narrow pane they move onto a line of their own under the rest of the bar. A file in a window of its own has them too.
+At the end of the bar under the file tabs, a file you can edit has **Revert** and **Save**, and a file the agent changed has **Revert agents' changes** before them. They stay there while you edit, dimmed when there's nothing for them to do. In a narrow pane they move onto a line of their own under the rest of the bar. A file in a window of its own has them too.
 
 - **Save** saves the file, as `Ctrl/Cmd+S` does. It's there for a file that's gone from disk too, to write it back.
 - **Revert** throws your unsaved edits away and reads the file from disk again. It asks first, in a banner under the bar: *Discard your edits to Player.cpp?*, with **Revert** and **Cancel**. Changed your mind? `Ctrl/Cmd+Z` brings the edits back.
-- **Revert Claude's changes** puts the whole file back as it was before Claude first changed it, in any of the project's tabs. It asks first in the same way. It changes only the editor's text, as the peek's **Revert** does for one change ([Claude's changes in the editor](claudes-changes-in-the-editor.md)): nothing is written until you save, and `Ctrl/Cmd+Z` takes it back. It's dimmed once the text is that again. A file Claude created doesn't have it, since there was no file before; Changed files' **Revert file** deletes one ([Reverting](../changes/reverting.md)).
+- **Revert agents' changes** puts the whole file back as it was before the agent first changed it, in any of the project's tabs. It asks first in the same way. It changes only the editor's text, as the peek's **Revert** does for one change ([Agents' changes in the editor](agents-changes-in-the-editor.md)): nothing is written until you save, and `Ctrl/Cmd+Z` takes it back. It's dimmed once the text is that again. A file the agent created doesn't have it, since there was no file before; Changed files' **Revert file** deletes one ([Reverting](../changes/reverting.md)).
 
 ## Unsaved edits are kept
 
@@ -39,7 +39,7 @@ A file's unsaved text is copied to Deventry's data folder a second after you sto
 
 ## When a file changes on disk
 
-An open file is watched. It's also looked at again when a tab of the project changes it with a tool, when one finishes a turn, and when Deventry comes to the front. The change may be Claude's, a `git checkout`, or your other editor.
+An open file is watched. It's also looked at again when a tab of the project changes it with a tool, when one finishes a turn, and when Deventry comes to the front. The change may be the agent's, a `git checkout`, or your other editor.
 
 - **With no unsaved edits**, the file is read again where it was. The cursor, selection, scroll position and folds stay on their lines as near as they can, and Undo takes the change back as one step.
 - **With unsaved edits**, a banner over the editor, in the caution colors, says *Claude changed PlayerController.cpp in refactor auth while you were editing it.* When none of the project's tabs changed it, it says *PlayerController.cpp changed on disk while you were editing it.* It offers:
@@ -61,4 +61,4 @@ None. Saving works the same everywhere.
 
 ## See also
 
-- [Claude's changes in the editor](claudes-changes-in-the-editor.md): **Revert** there changes the text and leaves it unsaved.
+- [Agents' changes in the editor](agents-changes-in-the-editor.md): **Revert** there changes the text and leaves it unsaved.

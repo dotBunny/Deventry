@@ -9,7 +9,7 @@ namespace Deventry.App.Tests;
 
 /// <summary>
 /// Subagents (DESIGN.md §5, "Subagents"): Settings → Appearance → Show subagents' work puts each one's work under its
-/// tab in the sidebar, read-only, and Settings → Claude Code → Subagents discourages or refuses them. The lines Claude
+/// tab in the sidebar, read-only, and Settings → Agents → All agents → Subagents discourages or refuses them. The lines Claude
 /// Code sends are <see cref="Wire"/>'s, as for the agent map.
 /// </summary>
 public class SubagentTests

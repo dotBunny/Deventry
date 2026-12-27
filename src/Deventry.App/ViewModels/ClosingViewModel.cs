@@ -95,13 +95,14 @@ public sealed partial class ClosingViewModel : ViewModelBase, IDisposable
         Step = $"Telling {string.Join(" and ", names)} that Deventry is closing";
 
     /// <summary>The tabs, by name, are stopping, all at once.</summary>
-    public void StoppingTabs(IReadOnlyList<string> names)
+    /// <param name="agents">Who runs in them, as <see cref="WorkingAgents"/> calls them: "Claude", "the agents".</param>
+    public void StoppingTabs(IReadOnlyList<string> names, string agents)
     {
         lock (_lock)
         {
             _tabCount = names.Count;
             _tabsDone = 0;
-            _tabs = names.Count == 1 ? $"Stopping Claude in {names[0]}" : $"Stopping Claude in {names.Count} tabs";
+            _tabs = names.Count == 1 ? $"Stopping {agents} in {names[0]}" : $"Stopping {agents} in {names.Count} tabs";
             Step = _tabs;
         }
     }

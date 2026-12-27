@@ -1,11 +1,11 @@
 ﻿"Attachments"
 "This computer"
-"Videos made into frames for Claude, and how long attachments are kept."
+"Videos made into frames for the agents, and how long attachments are kept."
 "Videos"
 [button] Reset to defaults
-"Claude can't watch video. Deventry makes a video you attach into frames for it."
+"Agents can't watch video. Deventry makes a video you attach into frames for them."
 "Make frames from videos"
-"A video you attach becomes frames Claude can look at, with a summary it reads first, since Claude can't watch video.  "
+"A video you attach becomes frames the agent can look at, with a summary it reads first, since agents can't watch video.  "
 [toggle on] Make frames from videos
 "Path to ffmpeg"
 "Empty uses the first ffmpeg on your PATH, or one where WinGet, Homebrew or a package manager put it.  "
@@ -21,7 +21,7 @@
 "Frames for each video. Past it, they're thinned evenly, keeping the first and the last."
 [choice] "40 frames"
 "Largest side"
-"Of each frame. A larger frame shows more, and costs Claude more tokens to look at. A smaller video isn't enlarged."
+"Of each frame. A larger frame shows more, and costs more tokens to look at. A smaller video isn't enlarged."
 [choice] "1280 pixels"
 "Skip frames that barely change"
 "So a screen recording, which is mostly still, comes down to the moments something happened.  "

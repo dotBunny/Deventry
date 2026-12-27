@@ -19,10 +19,10 @@ public static class AppIconAnimations
     /// The taskbar overlay while tabs work (Windows): three chevrons, in her gown's blue on a light taskbar and white on a
     /// dark one, lighting one after another, like an arrow board's.
     /// </summary>
-    public static AppIconAnimation Chevrons { get; } = Load("chevrons", "Claude is working", ArrowBoard, onDark: true);
+    public static AppIconAnimation Chevrons { get; } = Load("chevrons", "An agent is working", ArrowBoard, onDark: true);
 
     /// <summary>The Dock icon while tabs work (macOS): the sign's prompt becomes an arrow board's chevrons, lighting in turn.</summary>
-    public static AppIconAnimation Working { get; } = Load("working", "Claude is working", ArrowBoard);
+    public static AppIconAnimation Working { get; } = Load("working", "An agent is working", ArrowBoard);
 
     /// <summary>
     /// The Dock icon while a tab needs input (macOS): the sign shows a "?" for a second, then a "!", a "?" and a "!"

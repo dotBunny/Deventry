@@ -1,5 +1,6 @@
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
+using Deventry.Agents.Copilot;
 using Deventry.Core.Agents;
 using Deventry.Core.Processes;
 using Deventry.Core.Protocol;
@@ -110,5 +111,38 @@ public sealed class CodexSessionContract : AgentSessionContract
     {
         base.Dispose();
         _home.Dispose();
+    }
+}
+
+/// <summary>GitHub Copilot's session, against <c>fake-copilot</c>, in a Copilot folder of its own.</summary>
+public sealed class CopilotSessionContract : AgentSessionContract
+{
+    private readonly TempFolder _home = new();
+
+    protected override IAgentType Agent => CopilotAgent.Instance;
+
+    protected override IAgentSessionFactory Factory =>
+        new CopilotSessionStarter(new CopilotSessionFactory(FakeCopilot.Path, new ProcessLauncher(), TimeProvider.System), () => null, _home.Combine("data"), () => _home.Path);
+
+    protected override IReadOnlyDictionary<string, string?> Environment => new Dictionary<string, string?> { ["COPILOT_HOME"] = _home.Path };
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _home.Dispose();
+    }
+
+    [Fact]
+    public async Task Its_found_by_its_version_and_says_who_its_signed_in_as()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var located = await new CopilotLocator(new ProcessLauncher(), TimeProvider.System).LocateAsync(FakeCopilot.Path, ct);
+        var auth = new CopilotAuth(FakeCopilot.Path, new ProcessLauncher(), TimeProvider.System, () => null, variables: Environment);
+
+        var account = await auth.GetAccountAsync(_home.Path, includeModels: true, ct);
+
+        Assert.Equal(Version.Parse(StandInCopilot.Version), located.Install?.Version);
+        Assert.Equal((true, DemoCopilot.Login, DemoCopilot.Offered.Count), (account.SignedIn, account.Login, account.Models.Count));
+        Assert.NotNull(await auth.GetQuotaAsync(_home.Path, ct));
     }
 }

@@ -25,7 +25,7 @@ A preset fills in the tool's arguments, including a title for each side (`auth.c
 
 Choose **Custom command…** and write a program and its arguments in **Command**. These placeholders are filled in:
 
-- `{left}`: the file before Claude's changes, a read-only copy;
+- `{left}`: the file before the agent's changes, a read-only copy;
 - `{right}`: the file now;
 - `{leftTitle}` and `{rightTitle}`: a title for each side.
 

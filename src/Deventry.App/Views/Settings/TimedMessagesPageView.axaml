@@ -68,7 +68,7 @@
                     </c:SettingRow>
                     <c:SettingRow Title="Message" Padding="8,4" IsStacked="True">
                       <TextBox Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"
-                               PlaceholderText="What Claude is asked, as you'd type it" AutomationProperties.Name="Message" />
+                               PlaceholderText="What the agent is asked, as you'd type it" AutomationProperties.Name="Message" />
                     </c:SettingRow>
                     <c:SettingRow Title="Agent" Padding="8,4" IsVisible="{Binding ShowsAgents}">
                       <ComboBox ItemsSource="{Binding AgentChoices}" SelectedItem="{Binding SelectedAgent}" MinWidth="200" AutomationProperties.Name="Agent" />

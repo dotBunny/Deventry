@@ -2,12 +2,15 @@
 title: MCP servers
 parent: Tabs and sessions
 nav_order: 13
-summary: "MCP servers give Claude extra tools."
+summary: "The MCP tool window: a Claude Code tab's MCP servers, how they're doing, and turning them off, reconnecting and signing in to them."
+agents: [claude-code]
 ---
 
 # MCP servers
 
-MCP servers give Claude extra tools. Claude Code runs them, from your own and the project's configuration: see [Claude Code's MCP documentation](https://code.claude.com/docs/en/mcp). Deventry shows each tab's servers in the **MCP** tool window, and lets you reconnect, turn off and sign in to them without leaving the window.
+MCP servers give an agent extra tools. Every agent runs its own, from its own and the project's configuration, and their calls show in the conversation like any other tool's. For a Claude Code tab, Deventry also shows its servers in the **MCP** tool window, and lets you reconnect, turn off and sign in to them without leaving the window. How to add one is in [Claude Code's MCP documentation](https://code.claude.com/docs/en/mcp).
+
+Codex and GitHub Copilot don't tell Deventry about their servers, so their tabs don't have the window: set those up in the agent itself.
 
 ## The MCP page
 

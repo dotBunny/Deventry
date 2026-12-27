@@ -42,10 +42,10 @@ public sealed class ConversationPage : SettingsPage
                 "A click on the line opens a list of the steps, a line each, which scrolls once it's long; each line opens to what the agent thought or what the call did. While it works, the last step stays under the line. Each tab can fold its steps or show them all for itself, from Steps in its menu or the message box's bar.",
                 ["chain", "steps", "thinking", "tools", "fold", "compact", "collapse"], TabOverrideKeys.FoldChains),
             Setting("appearance.expandThinking", "Show thinking expanded", s => s.Appearance.ExpandThinking, (s, v) => s.Appearance.ExpandThinking = v,
-                "Claude's thinking opens by itself, rather than as a line to click.", keywords: ["reasoning"]),
+                "The agent's thinking opens by itself, rather than as a line to click.", keywords: ["reasoning"]),
             Setting("appearance.showSubagents", "Show subagents' work", s => s.Appearance.ShowSubagents, (s, v) => s.Appearance.ShowSubagents = v,
                 "Where each subagent's work shows.",
-                "Under the tab: each has a row of its own under its tab in the sidebar, and selecting it shows its work in the tab, read-only: Claude Code doesn't let you write to a subagent. In the conversation, each is a card that opens to show what it did. The Agents page lists them either way.",
+                "Under the tab: each has a row of its own under its tab in the sidebar, and selecting it shows its work in the tab, read-only: an agent doesn't let you write to its subagents. In the conversation, each is a card that opens to show what it did. The Agents page lists them either way.",
                 ["agents", "sidebar"]),
             Setting("agents.claude-code.showAllHookRuns", "Show every hook run", s => s.Agents.ClaudeCode().ShowAllHookRuns, (s, v) => s.Agents.ClaudeCode().ShowAllHookRuns = v,
                 "Off, only hooks that fail, or print something while they run, get a row.", keywords: ["hooks"]),
@@ -55,19 +55,19 @@ public sealed class ConversationPage : SettingsPage
             Setting("appearance.markYourMessages", "Mark your messages", s => s.Appearance.MarkYourMessages, (s, v) => s.Appearance.MarkYourMessages = v,
                 "A mark in your messages' color beside the scroll bar where each one is, to click to go there.",
                 keywords: ["scroll bar", "ticks", "marks", "you", "prompts", "minimap"]),
-            Setting("appearance.markClaudesAnswers", "Mark Claude's answers", s => s.Appearance.MarkClaudesAnswers, (s, v) => s.Appearance.MarkClaudesAnswers = v,
-                "A mark in Claude's color where each of its answers is: its replies to you, not the ones it carried on after with a tool call.",
+            Setting("appearance.markClaudesAnswers", "Mark the agent's answers", s => s.Appearance.MarkClaudesAnswers, (s, v) => s.Appearance.MarkClaudesAnswers = v,
+                "A mark in the color of the agent's replies where each of its answers is: its replies to you, not the ones it carried on after with a tool call.",
                 keywords: ["scroll bar", "ticks", "marks", "claude", "replies", "responses", "answers", "minimap"]),
         ], description: "Waiting prompts, errors and turns that changed files are always marked.");
-        Section("working", "While Claude works",
+        Section("working", "While the agent works",
         [
             Setting("appearance.funWorkingWords", "Show fun words", s => s.Appearance.FunWorkingWords, (s, v) => s.Appearance.FunWorkingWords = v,
                 "A twinkling line above the message box, such as “Noodling… 42s · 3.1k tokens”.",
                 "Off, it says “Working…”. Verbs added to spinnerVerbs in Claude Code's settings show here too.",
                 ["working line", "spinner", "verbs"]),
-            Setting("appearance.showToolInWorkingLine", "Show what Claude is doing", s => s.Appearance.ShowToolInWorkingLine, (s, v) => s.Appearance.ShowToolInWorkingLine = v,
+            Setting("appearance.showToolInWorkingLine", "Show what the agent is doing", s => s.Appearance.ShowToolInWorkingLine, (s, v) => s.Appearance.ShowToolInWorkingLine = v,
                 "While a tool runs, the line says what it does, such as “Running dotnet test…”.", keywords: ["working line", "tool"]),
-            Setting("general.messagesWhileWorking", "Messages sent while Claude works", s => s.General.MessagesWhileWorking, (s, v) => s.General.MessagesWhileWorking = v,
+            Setting("general.messagesWhileWorking", "Messages sent while the agent works", s => s.General.MessagesWhileWorking, (s, v) => s.General.MessagesWhileWorking = v,
                 more: "A queued message has Send now, to send it into the turn after all, and Cancel. Stop takes queued messages back to the message box.",
                 keywords: ["queue", "steer", "interrupt"]),
         ]);
@@ -78,7 +78,7 @@ public sealed class ConversationPage : SettingsPage
                 "How long your next message can read the conversation from the prompt cache, for much less than reading it all again. It turns amber in the last 3 minutes.",
                 ["cache", "cost"]),
             Setting("agents.claude-code.promptSuggestions", "Suggest my next prompt", s => s.Agents.ClaudeCode().PromptSuggestions, (s, v) => s.Agents.ClaudeCode().PromptSuggestions = v,
-                "After Claude replies, the empty message box shows a guess at what you'll send next.",
+                "In a Claude Code tab, after a reply, the empty message box shows a guess at what you'll send next.",
                 "Tab or → puts it in the box. Each guess is a small extra model call, which counts toward your usage. Prompt suggestions turned off in Claude Code's /config stay off. Applies to tabs started after the change.",
                 ["autocomplete", "suggestion"]),
         ]);
@@ -86,20 +86,20 @@ public sealed class ConversationPage : SettingsPage
         [
             Setting("appearance.showContextOnTabs", "Show context", s => s.Appearance.ShowContextOnTabs, (s, v) => s.Appearance.ShowContextOnTabs = v,
                 "A ring on each tab that fills with its context window.",
-                "It turns amber when Claude Code is about to compact the conversation, and red when it's nearly full.", ["context window", "sidebar", "ring"]),
+                "It turns amber when the agent is about to compact the conversation, and red when it's nearly full.", ["context window", "sidebar", "ring"]),
             Setting("appearance.showTaskProgressOnTabs", "Show task progress", s => s.Appearance.ShowTaskProgressOnTabs, (s, v) => s.Appearance.ShowTaskProgressOnTabs = v,
-                "How many of Claude's tasks are done, such as “3/7”.",
-                "At the right of the row's second line, and the task Claude is working on in place of the model while it works.", ["tasks", "to-do", "sidebar"]),
+                "How many of the agent's tasks are done, such as “3/7”.",
+                "At the right of the row's second line, and the task it is working on in place of the model while it works.", ["tasks", "to-do", "sidebar"]),
             Setting("appearance.showRunningSubagentsOnTabs", "Show running subagents", s => s.Appearance.ShowRunningSubagentsOnTabs, (s, v) => s.Appearance.ShowRunningSubagentsOnTabs = v,
                 "How many of the tab's subagents are running, such as “2 running”.",
-                "At the right of the row's second line, while the turn goes on and after it, for subagents Claude runs in the background. Click it to see them. While it shows, the count of tasks still running after the turn leaves them out.",
+                "At the right of the row's second line, while the turn goes on and after it, for subagents that run in the background. Click it to see them. While it shows, the count of tasks still running after the turn leaves them out.",
                 ["subagents", "agents", "background", "sidebar"]),
         ], description: "What each tab's row in the sidebar shows besides its name. The git branch is on Git.");
     }
 
     public override string IconKey => "IconSettingsConversation";
 
-    public override string Description => "What the conversation and the sidebar show while Claude works.";
+    public override string Description => "What the conversation and the sidebar show while an agent works.";
 
     // ---- Steps and replies ----------------------------------------------------------------------------------------
 

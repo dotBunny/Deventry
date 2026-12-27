@@ -55,7 +55,7 @@ Downloaded packages are kept in the `updates` folder in Deventry's data folder, 
 Deventry was called Claudette before 1.0.0. The first time it starts, it takes over Claudette's tabs, settings, History, session library, saved passwords and API keys, and starting at login.
 
 - **On Windows**, Claudette updates to Deventry as it updates to any version.
-- **On a Mac**, Claudette can't install Deventry: macOS knows them as two different apps, and Claudette says *The disk image holds a different app, not Claudette.* Install Deventry by hand, once: download it from the [Downloads page](../downloads.md), drag `Deventry.app` to Applications, quit Claudette, and drag `Claudette.app` to the Trash. Because it's a new app to macOS, it asks again whether Deventry may send notifications and use the folders Claude reads, and the first time Deventry reads each password or API key Claudette saved, whether it may use it. Choose **Always Allow**. From then on, Deventry updates itself.
+- **On a Mac**, Claudette can't install Deventry: macOS knows them as two different apps, and Claudette says *The disk image holds a different app, not Claudette.* Install Deventry by hand, once: download it from the [Downloads page](../downloads.md), drag `Deventry.app` to Applications, quit Claudette, and drag `Claudette.app` to the Trash. Because it's a new app to macOS, it asks again whether Deventry may send notifications and use the folders the agent reads, and the first time Deventry reads each password or API key Claudette saved, whether it may use it. Choose **Always Allow**. From then on, Deventry updates itself.
 
 ## Upgrading from 0.1.0
 

@@ -21,10 +21,10 @@ They show the tab you're looking at: its changed files, its agents, its tasks. W
 | **Changed files** | Always. | [Changed files](../changes/changed-files.md) |
 | **Agents** | Always. A dot on its icon shows while subagents are active. | [The agent map](../plans/the-agent-map.md) |
 | **Project** | When the folder holds a project Deventry has tools for. A dot on its icon shows while a job runs. | [Project tools](../project-tools/using-project-tools.md) |
-| **Tasks** | Once Claude keeps a task list or a plan. Its icon's tip says how far it's got, such as *2 of 5 done*. | [The Tasks page](../plans/the-tasks-page.md) |
+| **Tasks** | Once the agent keeps a task list or a plan. Its icon's tip says how far it's got, such as *2 of 5 done*. | [The Tasks page](../plans/the-tasks-page.md) |
 | **MCP** | When the session has MCP servers. A warning dot shows on its icon when one needs attention. | [MCP servers](mcp-servers.md) |
 | **Skills** | When the running session can report skills, even if it reports none. | [Skills and plugins](skills-and-plugins.md) |
-| **Media** | Once the conversation has an image, a video or a sound. Its icon's tip counts yours and Claude's. | [Media](../conversation/media.md) |
+| **Media** | Once the conversation has an image, a video or a sound. Its icon's tip counts yours and the agent's. | [Media](../conversation/media.md) |
 | **Tokens** | Once the tab has used tokens. | [A tab's token breakdown](../usage/token-breakdown.md#the-tokens-tool-window) |
 | **Scratch pad** | Always. | [The scratch pad](../conversation/the-scratch-pad.md) |
 | **Processes** | When the process monitor is on for the tab. | [Processes](processes.md) |

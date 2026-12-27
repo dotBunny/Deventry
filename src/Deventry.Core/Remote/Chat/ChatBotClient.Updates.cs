@@ -17,7 +17,7 @@ public abstract partial class ChatBotClient
     [
         new("tabs", "The tabs and what they're doing"),
         new("to", "Pick the tab your messages go to", "tab", "The tab's name, or the start of it"),
-        new("stop", "Stop Claude in a tab", "tab", "The tab's name, or the start of it"),
+        new("stop", "Stop the agent in a tab", "tab", "The tab's name, or the start of it"),
         new("usage", "The plan's usage"),
         new("quiet", "No messages for an hour (/quiet 30, /quiet off)", "minutes", "How many minutes, or off"),
         new("new", "Open a tab in a folder"),
@@ -252,7 +252,7 @@ public abstract partial class ChatBotClient
             return;
         }
         var buttons = Rows(working.Select(t => MakeButton(t.Name, new StopButton(t.Id))), 2);
-        await SendAsync(chat, "Stop Claude in which tab?", buttons, silent: true, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await SendAsync(chat, "Stop the agent in which tab?", buttons, silent: true, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     private async Task StopTabAsync(long chat, string tabId, CancellationToken cancellationToken)
@@ -505,7 +505,7 @@ public abstract partial class ChatBotClient
         _awaiting[chat] = (words, token) => AnswerAsync(chat, null, answer.TabId, answer.PromptId, answer.Option, words, token);
         var ask = answer.Option.Id switch
         {
-            RemotePrompt.OptionIds.DenyWithMessage => "What should Claude do instead? Send it as your next message.",
+            RemotePrompt.OptionIds.DenyWithMessage => "What should it do instead? Send it as your next message.",
             RemotePrompt.OptionIds.KeepPlanning => "What should change in the plan? Send it as your next message.",
             _ => "Send your answer as your next message.",
         };

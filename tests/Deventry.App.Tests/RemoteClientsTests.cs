@@ -179,7 +179,7 @@ public class RemoteClientsTests
 
         // Sent, saying what couldn't go.
         Assert.True(result.Done);
-        Assert.Equal("Not sent: tool.exe: Claude can't read it. Images, text files and PDFs can be sent.", result.Reason);
+        Assert.Equal("Not sent: tool.exe: The agent can't read it. Images, text files and PDFs can be sent.", result.Reason);
         await TabTestHarness.Eventually(() => remote.H.Transport.Sent.Any(m => (string?)m["type"] == "user" && m["message"]?["content"] is JsonArray), "the message");
         var blocks = remote.H.Transport.Sent.Last(m => (string?)m["type"] == "user")["message"]!["content"]!.AsArray();
         Assert.Equal("image", (string?)blocks[0]!["type"]);
@@ -202,7 +202,7 @@ public class RemoteClientsTests
 
         var result = await remote.Desk.SendAsync(remote.Tab.Id, "", [new("tool.exe", [0x4D, 0x5A, 0, 1])], "Telegram", Ct);
 
-        Assert.Equal(RemoteResult.No("tool.exe: Claude can't read it. Images, text files and PDFs can be sent."), result);
+        Assert.Equal(RemoteResult.No("tool.exe: The agent can't read it. Images, text files and PDFs can be sent."), result);
         Assert.DoesNotContain(remote.H.Transport.Sent, m => (string?)m["type"] == "user");
     }
 

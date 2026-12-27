@@ -970,7 +970,7 @@
                                       <MenuItem Header="{Binding StepsDefaultText}" ToggleType="Radio" IsChecked="{Binding StepsByDefault, Mode=OneWay}" Command="{Binding UseDefaultStepsCommand}"
                                                 ToolTip.Tip="Fold the steps as Settings → Conversation → Fold each chain of steps says" />
                                       <MenuItem Header="Folded" ToggleType="Radio" IsChecked="{Binding StepsFolded, Mode=OneWay}" Command="{Binding FoldStepsCommand}"
-                                                ToolTip.Tip="Fold each chain of Claude's steps between two messages into one line, in this tab" />
+                                                ToolTip.Tip="Fold each chain of the agent's steps between two messages into one line, in this tab" />
                                       <MenuItem Header="All" ToggleType="Radio" IsChecked="{Binding StepsAll, Mode=OneWay}" Command="{Binding ShowAllStepsCommand}"
                                                 ToolTip.Tip="Show every step in this tab" />
                                     </MenuItem>
@@ -990,7 +990,7 @@
                                     <MenuItem Header="Thread">
                                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconThread}" /></MenuItem.Icon>
                                       <MenuItem Header="Make this tab a thread" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).MakeThreadCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanMakeThread}"
-                                                ToolTip.Tip="Its Claude can hand work to other tabs in this folder, its sub-threads, and gets their results back" />
+                                                ToolTip.Tip="Its agent can hand work to other tabs in this folder, its sub-threads, and gets their results back" />
                                       <MenuItem Header="New sub-thread" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewSubThreadCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsThread}"
                                                 ToolTip.Tip="{Binding NewSubThreadTip}" />
                                       <MenuItem Header="New sub-thread with" ItemsSource="{Binding SubThreadAgents}" IsVisible="{Binding OffersSubThreadAgents}"
@@ -1495,7 +1495,7 @@
                                 <MenuItem Header="{Binding StepsDefaultText}" ToggleType="Radio" IsChecked="{Binding StepsByDefault, Mode=OneWay}" Command="{Binding UseDefaultStepsCommand}"
                                           ToolTip.Tip="Fold the steps as Settings → Conversation → Fold each chain of steps says" />
                                 <MenuItem Header="Folded" ToggleType="Radio" IsChecked="{Binding StepsFolded, Mode=OneWay}" Command="{Binding FoldStepsCommand}"
-                                          ToolTip.Tip="Fold each chain of Claude's steps between two messages into one line, in this tab" />
+                                          ToolTip.Tip="Fold each chain of the agent's steps between two messages into one line, in this tab" />
                                 <MenuItem Header="All" ToggleType="Radio" IsChecked="{Binding StepsAll, Mode=OneWay}" Command="{Binding ShowAllStepsCommand}"
                                           ToolTip.Tip="Show every step in this tab" />
                               </MenuItem>
@@ -1509,7 +1509,7 @@
                               <MenuItem Header="Thread">
                                 <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconThread}" /></MenuItem.Icon>
                                 <MenuItem Header="Make this tab a thread" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).MakeThreadCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanMakeThread}"
-                                          ToolTip.Tip="Its Claude can hand work to other tabs in this folder, its sub-threads, and gets their results back" />
+                                          ToolTip.Tip="Its agent can hand work to other tabs in this folder, its sub-threads, and gets their results back" />
                                 <MenuItem Header="New sub-thread" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewSubThreadCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsThread}"
                                           ToolTip.Tip="{Binding NewSubThreadTip}" />
                                 <MenuItem Header="New sub-thread with" ItemsSource="{Binding SubThreadAgents}" IsVisible="{Binding OffersSubThreadAgents}"
@@ -1893,8 +1893,8 @@
 
         <!-- No tabs -->
         <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasTabs}">
-          <TextBlock Classes="title" Text="Start a Claude Code session" HorizontalAlignment="Center" />
-          <TextBlock Classes="muted" Text="Pick the folder Claude should work in." HorizontalAlignment="Center" />
+          <TextBlock Classes="title" Text="Start a session" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" Text="Pick the folder an agent should work in." HorizontalAlignment="Center" />
           <Button Classes="accent" Content="New tab" HorizontalAlignment="Center" Command="{Binding NewTabCommand}" />
         </StackPanel>
       </Panel>

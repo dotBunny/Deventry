@@ -29,10 +29,10 @@ None of this page syncs, and a tab can't change it for itself.
 | **After being idle for (minutes)** | Starting and closing | 60 | [Closing and restoring](../tabs/closing-and-restoring.md) |
 | **Confirm before closing a tab where its agent is working** | Starting and closing | On | [Closing and restoring](../tabs/closing-and-restoring.md) |
 | **Keep this computer awake** | Keeping the computer awake | Off | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
-| **When**: **Only while Claude has work to finish** or **Whenever Deventry is running** | Keeping the computer awake | Only while Claude has work to finish | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
+| **When**: **Only while an agent has work to finish** or **Whenever Deventry is running** | Keeping the computer awake | Only while the agent has work to finish | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
 | **Also while tabs are connected to the Claude app** | Keeping the computer awake | On | [The Claude app](../away/the-claude-app.md) |
 | **Also while a remote client is on** | Keeping the computer awake | On | [Remote clients](../away/remote-clients.md#keeping-the-computer-awake) |
-| **Show the agents' service status** | Updates and status | On | [Claude is having problems](../troubleshooting/claude-is-having-problems.md) |
+| **Show the agents' service status** | Updates and status | On | [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md) |
 | **Check for Deventry updates automatically** | Updates and status | On | [Deventry's updates](../updates/deventrys-updates.md) |
 | **Include pre-releases** | Updates and status | Off | [Deventry's updates](../updates/deventrys-updates.md) |
 
@@ -51,11 +51,13 @@ The page starts with a preview that shows your choices as you make them.
 | **Style** | Look | Standard | Yes | [Styles and themes](styles-and-themes.md#style) |
 | **Density** | Look | Comfortable | Yes | [Styles and themes](styles-and-themes.md#density) |
 | **Full-width conversation** | Look | Off | Yes | [Reading the conversation](../conversation/reading-the-conversation.md) |
+| **Use the system's title bar** (Windows and macOS) | Look | Off | Yes | [Styles and themes](styles-and-themes.md#the-title-bar) |
 | **Conversation font** | Text | Deventry's default | Yes | [Styles and themes](styles-and-themes.md#fonts) |
 | **Conversation font size** | Text | 14 (from 9 to 28) | Yes | [Styles and themes](styles-and-themes.md#fonts) |
 | **Code font** | Text | Cascadia Mono, Consolas or Menlo | Yes | [Styles and themes](styles-and-themes.md#fonts) |
 | **Code font size** | Text | 13 (from 8 to 28) | Yes | [Styles and themes](styles-and-themes.md#fonts) |
 | **Zoom** | Accessibility | 100% | No | [Accessibility](accessibility.md#zoom) |
+| **Tab activity** | Accessibility | Colored rows (or Status dots) | Yes | [The sidebar](../tabs/the-sidebar.md#what-the-tab-is-doing) |
 | **Motion** | Accessibility | Follow the system | Yes | [Accessibility](accessibility.md#motion) |
 | **Show Joulene on the composer** | Deventry | On | Yes | [Joulene on the composer](../joulene/joulene-on-the-composer.md) |
 | **Size** | Deventry | Medium (or Small or Large) | Yes | [Joulene on the composer](../joulene/joulene-on-the-composer.md) |
@@ -77,10 +79,10 @@ The page starts with a preview that shows your choices as you make them.
 | **Show subagents' work** | Steps and replies | Under the tab in the sidebar | Yes | No | [Subagents](../conversation/subagents.md#subagents-under-their-tab) |
 | **Show every hook run** | Steps and replies | Off | No | No | [Thinking, notes and hooks](../conversation/thinking-notes-and-hooks.md) |
 | **Mark your messages** | Marks in the scroll bar | On | Yes | No | [Finding your way](../conversation/finding-your-way.md#marks-in-the-scroll-bar) |
-| **Mark Claude's answers** | Marks in the scroll bar | Off | Yes | No | [Finding your way](../conversation/finding-your-way.md#marks-in-the-scroll-bar) |
-| **Show fun words** | While Claude works | On | Yes | No | [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md) |
-| **Show what Claude is doing** | While Claude works | On | Yes | No | [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md) |
-| **Messages sent while Claude works** | While Claude works | Send them into the turn (the other choice queues them) | No | No | [Sending and stopping](../composer/sending-and-stopping.md) |
+| **Mark the agent's answers** | Marks in the scroll bar | Off | Yes | No | [Finding your way](../conversation/finding-your-way.md#marks-in-the-scroll-bar) |
+| **Show fun words** | While the agent works | On | Yes | No | [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md) |
+| **Show what the agent is doing** | While the agent works | On | Yes | No | [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md) |
+| **Messages sent while the agent works** | While the agent works | Send them into the turn (the other choice queues them) | No | No | [Sending and stopping](../composer/sending-and-stopping.md) |
 | **Show when the prompt cache expires** | Message box | On | Yes | No | [The prompt cache](../usage/the-prompt-cache.md) |
 | **Suggest my next prompt** | Message box | Off | No | No | [Prompt suggestions](../composer/prompt-suggestions.md) |
 | **Show context** | Tab rows | On | Yes | No | [Styles and themes](styles-and-themes.md#what-the-tab-rows-show) |
@@ -114,7 +116,7 @@ The notification for a check-in is **Notify me when a check-in is sent**, on the
 
 ## Tabs
 
-What every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What a new tab starts with is its agent's: [Claude Code](#claude-code) and [Codex](#codex) have their own.
+What every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What a new tab starts with is its agent's: [Claude Code](#claude-code), [Codex](#codex) and [GitHub Copilot](#github-copilot) have their own.
 
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
@@ -178,23 +180,7 @@ What every agent's tabs share, then what each agent can do. None of this page sy
 
 The page ends with **What each agent can do**: what a tab offers depends on its agent. Every agent's tab has the conversation, Changed files, permission prompts, its modes and models, History, subagents and being a sub-thread; besides those, a row for each feature, with each agent's icon and ✓ or — beside it, and **Guide**, which opens its page here. A tab's menu and its **Tab settings…** leave out what its agent can't do and end with a line that says so, with **What each agent can do**, which opens Settings here.
 
-| Feature | Claude Code | Codex | GitHub Copilot |
-|---|---|---|---|
-| [Go back to an earlier message, branch and open a copy](../conversation/rewind-and-branch.md) | ✓ | ✓ | — |
-| [Sync its sessions to your other machines](../history/syncing-a-tab.md) | ✓ | ✓ | — |
-| [Be a thread (any agent's tab can be a sub-thread)](../threads/what-threads-are.md) | ✓ | ✓ | — |
-| [Start in a worktree of its own](../tabs/worktree-tabs.md) | ✓ | — | — |
-| [Run under an API key, a cloud provider or a local model](../accounts/index.md) | ✓ | — | — |
-| [Show its plan's limits, and wait for one to reset](../usage/when-a-limit-stops-a-task.md) | ✓ | ✓ | — |
-| [Message other sessions on this computer with @](../threads/reaching-other-sessions.md) | ✓ | — | — |
-| [Name its tab after the first prompt](../tabs/names-marks-and-pins.md) | ✓ | — | — |
-| [Suggest your next prompt](../composer/prompt-suggestions.md) | ✓ | — | — |
-| [Ultracode](../composer/model-effort-and-output-style.md#ultracode) | ✓ | — | — |
-| [Output styles](../composer/model-effort-and-output-style.md#output-style) | ✓ | — | — |
-| [The prompt cache's countdown](../usage/the-prompt-cache.md) | ✓ | — | — |
-| [Connect to the Claude app](../away/the-claude-app.md) | ✓ | — | — |
-| [Use usage credits past a limit](../usage/tabs-that-dont-use-usage-credits.md) | ✓ | — | — |
-| [Claude Docs](../plans/claude-docs.md) | ✓ | — | — |
+[Choosing an agent](../getting-started/choosing-an-agent.md#what-each-agent-can-do) has the same table.
 
 ## Claude Code
 
@@ -217,7 +203,7 @@ Only what a new Claude Code tab starts with syncs. The rest of the page stays on
 | **Effort** | New Claude Code tabs | The model's default | Yes | Yes (**Effort**) | [Model, effort and output style](../composer/model-effort-and-output-style.md) |
 | **Permission mode** | New Claude Code tabs | Claude Code's default, named with the mode it gives | Yes | Yes (**Permission mode**) | [Permission modes](../permissions/permission-modes.md) |
 | **Name each tab's session in Claude Code after the tab** | Sessions | On | No | No | [Names, marks and pins](../tabs/names-marks-and-pins.md) |
-| **Use my login shell's environment** (macOS and Linux only) | Sessions | On | No | No | [Claude can't find a program](../troubleshooting/claude-cant-find-a-program.md) |
+| **Use my login shell's environment** (macOS and Linux only) | Sessions | On | No | No | [Your agent can't find a program](../troubleshooting/your-agent-cant-find-a-program.md) |
 | **Keep copies of files Claude changes, so prompts can be rewound** | Sessions | On | No | No | [Rewind and branch](../conversation/rewind-and-branch.md) |
 | **Give Claude a task list** | Sessions | On | No | No | [The Tasks page](../plans/the-tasks-page.md) |
 | **Summarize subagents' progress** | Sessions | Off | No | No | [The agent map](../plans/the-agent-map.md) |
@@ -285,7 +271,7 @@ None of this page syncs, and a tab can't change it for itself.
 |---|---|---|---|
 | **Open files in** | Opening files | Deventry's editor, at the line named (or the app the OS uses) | [Opening files from the conversation](../project-files/opening-files-from-the-conversation.md) |
 | **Show a file clicked in a conversation** | Opening files | Beside the conversation (or In its place) | [Opening files from the conversation](../project-files/opening-files-from-the-conversation.md) |
-| **Open images in** | Opening files | Deventry's image viewer (or the app the OS uses) | [Images](../conversation/images.md#opening-an-image-claude-names) |
+| **Open images in** | Opening files | Deventry's image viewer (or the app the OS uses) | [Images](../conversation/images.md#opening-an-image-the-agent-names) |
 | **The explorer is on the** | Project Files tab | Left | [The explorer](../project-files/the-explorer.md) |
 | **Wrap long lines** | Project Files tab | Off | [Editing](../project-files/editing.md) |
 | **Indent new lines with** | Project Files tab | 4 spaces (or 2 spaces, 8 spaces or Tabs) | [Editing](../project-files/editing.md) |
@@ -365,7 +351,7 @@ The first page under **Source control**. A tab can't change any of it for itself
 | **Remove worktrees once everything in them is merged** | Worktrees | Off | No | [Worktree tabs](../tabs/worktree-tabs.md) |
 | **Remove worktrees no tab has used for** | Worktrees | Never (or 7, 14, 30 or 90 days), with **Clean up now** | No | [Worktree tabs](../tabs/worktree-tabs.md) |
 | **Path to git**, with **Browse…** | Git | Empty: the first git on your `PATH` | No | [Git](git.md) |
-| **New Files tabs show** | Project Files tab | Claude's changes (or Changes against git HEAD) | No | [Claude's changes in the editor](../project-files/claudes-changes-in-the-editor.md#what-the-changes-are-against) |
+| **New Files tabs show** | Project Files tab | The agent's changes (or Changes against git HEAD) | No | [Agents' changes in the editor](../project-files/agents-changes-in-the-editor.md#what-the-changes-are-against) |
 
 ## Perforce
 
@@ -428,7 +414,7 @@ None of this group syncs, and a tab can't change it for itself. A client's secre
 
 | Setting | Section | Default | Explained in |
 |---|---|---|---|
-| **Remote clients can** | What they can do | Watch, answer, send messages and stop Claude | [Remote clients](../away/remote-clients.md#what-remote-clients-can-do) |
+| **Remote clients can** | What they can do | Watch, answer, send messages and stop the agent | [Remote clients](../away/remote-clients.md#what-remote-clients-can-do) |
 | **Open new tabs** | What they can do | Off | [Remote clients](../away/remote-clients.md#what-remote-clients-can-do) |
 | **A tab needs permission or an answer** | Messages | On | [Remote clients](../away/remote-clients.md#what-the-bot-sends) |
 | **A tab finishes its turn** | Messages | On | [Remote clients](../away/remote-clients.md#what-the-bot-sends) |
@@ -444,9 +430,9 @@ None of this group syncs, and a tab can't change it for itself. A client's secre
 | Setting | Section | Default | Explained in |
 |---|---|---|---|
 | **Use a Telegram bot** | The bot | Off | [Remote clients](../away/remote-clients.md#setting-up-a-telegram-bot) |
-| **Send Claude's thinking** | Thinking | Off | [Remote clients](../away/remote-clients.md#claudes-thinking) |
-| **Send the media Claude makes** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
-| **Send the media Claude reads** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
+| **Send the agent's thinking** | Thinking | Off | [Remote clients](../away/remote-clients.md#claudes-thinking) |
+| **Send the media the agent makes** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
+| **Send the media the agent reads** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
 | **Hold an image or file sent on its own** | Images and files from you | On | [Remote clients](../away/remote-clients.md#sending-images-and-files) |
 
 ### Discord
@@ -454,9 +440,9 @@ None of this group syncs, and a tab can't change it for itself. A client's secre
 | Setting | Section | Default | Explained in |
 |---|---|---|---|
 | **Use a Discord bot** | The bot | Off | [Remote clients](../away/remote-clients.md#setting-up-a-discord-bot) |
-| **Send Claude's thinking** | Thinking | Off | [Remote clients](../away/remote-clients.md#claudes-thinking) |
-| **Send the media Claude makes** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
-| **Send the media Claude reads** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
+| **Send the agent's thinking** | Thinking | Off | [Remote clients](../away/remote-clients.md#claudes-thinking) |
+| **Send the media the agent makes** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
+| **Send the media the agent reads** | Media | Off | [Remote clients](../away/remote-clients.md#media-claude-makes) |
 | **Hold an image or file sent on its own** | Images and files from you | On | [Remote clients](../away/remote-clients.md#sending-images-and-files) |
 
 ## A project's settings

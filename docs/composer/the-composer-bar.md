@@ -24,7 +24,7 @@ Everything here is a button that opens a menu, or acts at once.
 | **Stashed (2) ▾** | Messages you put aside. It shows only while the stash has something. | [Earlier prompts, drafts and the stash](earlier-prompts-drafts-and-the-stash.md) |
 | The model, shown by its name and ▾ | Switches the model. | [Model, effort and output style](model-effort-and-output-style.md) |
 | The effort, such as **High ▾** | Sets the effort. | [Model, effort and output style](model-effort-and-output-style.md) |
-| The permission mode, such as **Manual ▾** | Picks what Claude may do without asking. | [Permission modes](../permissions/permission-modes.md) |
+| The permission mode, such as **Manual ▾** | Picks what the agent may do without asking. | [Permission modes](../permissions/permission-modes.md) |
 
 What only some agents have comes after a short line, and isn't there on the others' tabs, so everything before it, and the counts and **Send** on the right, stay in the same place on every tab. On a Claude Code tab:
 
@@ -40,14 +40,14 @@ Most of these show only when they apply to the tab.
 
 | Item | What it says | More |
 |---|---|---|
-| Processes, such as *3 procs · 42% CPU · 1.1 GB* | What the tab's Claude started and left running. It shows when the process monitor is on and the Processes tool window isn't showing the tab. | [Processes](../tabs/processes.md) |
+| Processes, such as *3 procs · 42% CPU · 1.1 GB* | What the tab's agent started and left running. It shows when the process monitor is on and the Processes tool window isn't showing the tab. | [Processes](../tabs/processes.md) |
 | **Agents (3)** or *2 agents running* | The tab has subagents. It opens the Agents page. | [The agent map](../plans/the-agent-map.md) |
-| *2 running tasks* | Work Claude Code keeps going in the background. It opens a list with **Stop**. | [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md) |
-| **Files (4)** | How many files Claude changed. It opens the Changed files page. | [Changed files](../changes/changed-files.md) |
-| *Context 42%* | How full the context window is. It turns the caution color when Claude Code is about to compact the conversation. Click it for what fills the window and **Compact now**. | [Context and compacting](../usage/context-and-compacting.md) |
+| *2 running tasks* | Work the agent keeps going in the background. It opens a list with **Stop**. | [The working line and running tasks](../conversation/the-working-line-and-running-tasks.md) |
+| **Files (4)** | How many files the agent changed. It opens the Changed files page. | [Changed files](../changes/changed-files.md) |
+| *Context 42%* | How full the context window is. It turns the caution color when the agent is about to compact the conversation. Click it for what fills the window and **Compact now**. | [Context and compacting](../usage/context-and-compacting.md) |
 | The tab's tokens, such as *12.3k tok* | Click for what they were and what they cost, by kind and by model. | [A tab's tokens](../usage/a-tabs-tokens.md) |
 | *⏎ sends* or *Ctrl+⏎ sends* | Which key sends the message. Click it to switch. | [The send key](#the-send-key), below |
-| **Send** | Sends the message. While Claude works it's **Stop**. | [Sending and stopping](sending-and-stopping.md) |
+| **Send** | Sends the message. While the agent works it's **Stop**. | [Sending and stopping](sending-and-stopping.md) |
 
 ## The send key
 
@@ -59,7 +59,7 @@ It's the same choice as Settings → Keyboard → **Send with**, so it applies t
 
 ## The prompt cache
 
-After the output style, a chip such as *Cache 52m* says how long your next message can read the conversation from the prompt cache, which costs much less than Claude reading it all again. In its last three minutes it turns the caution color, then reads *Cache <1m* and *Cache expired*. It shows only between turns, once the conversation has made its first request.
+After the output style, a chip such as *Cache 52m* says how long your next message can read the conversation from the prompt cache, which costs much less than the agent reading it all again. In its last three minutes it turns the caution color, then reads *Cache <1m* and *Cache expired*. It shows only between turns, once the conversation has made its first request.
 
 Settings → Conversation → **Show when the prompt cache expires** turns it off. [The prompt cache](../usage/the-prompt-cache.md) explains it.
 
@@ -68,8 +68,8 @@ Settings → Conversation → **Show when the prompt cache expires** turns it of
 Under the box, left to right:
 
 - The folder the tab works in.
-- The tab's status, such as *Working* or *Needs your input*, and **Restart** when `claude` has stopped.
-- At the right, how Claude's plan and tasks are going, such as *3/7*. Click it to open the Tasks page ([The Tasks page](../plans/the-tasks-page.md)).
+- The tab's status, such as *Working* or *Needs your input*, and **Restart** when its agent has stopped.
+- At the right, how the agent's plan and tasks are going, such as *3/7*. Click it to open the Tasks page ([The Tasks page](../plans/the-tasks-page.md)).
 - Last, **ⓘ**: the tab's info card, with its folder, session, model and more ([The tab info card](../tabs/the-tab-info-card.md)).
 
 ## Settings

@@ -1,9 +1,10 @@
 ---
 title: Usage and accounts
-nav_order: 7
+nav_order: 8
 has_children: true
+summary: "Each agent's limits and how fast you're using them, and the accounts your tabs run on."
 ---
 
 # Usage and accounts
 
-Your plan's limits and how fast you're using them, and the accounts your tabs run on.
+Each agent's limits and how fast you're using them, and the accounts your tabs run on.

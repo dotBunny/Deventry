@@ -2,12 +2,12 @@
 title: The end of a turn
 parent: The conversation
 nav_order: 5
-summary: "The cards that end a turn: the files it changed, its statistics, where the task list stands and the docs Claude wrote."
+summary: "The cards that end a turn: the files it changed, its statistics, where the task list stands and the docs the agent wrote."
 ---
 
 # The end of a turn
 
-When Claude finishes a turn, the conversation ends it with a few short cards: the files the turn changed, its statistics, where Claude's task list stands, and any Claude Docs it wrote. They save you reading back through the tool calls to see what happened.
+When the agent finishes a turn, the conversation ends it with a few short cards: the files the turn changed, its statistics, where the agent's task list stands, and any Claude Docs it wrote. They save you reading back through the tool calls to see what happened.
 
 {% include shot.html name="guide/conversation/turn-end" alt="The end of a turn: a Modified files card with a tile for each changed file, and a Turn card with its duration, tokens and model." %}
 
@@ -22,11 +22,11 @@ A turn that changed many files has a big card. Click anywhere on its header line
 ## Turn
 A **Turn** card, one quiet line, comes next: how long the turn took, tokens in and out, what it cost, the model, how much came from the prompt cache, and how many tool calls every agent made. For example: *1m 04s · 75.2k in · 904 out · $0.12 · Opus 5.5 · 62k from cache · 7 tool calls*. The time the turn ended is at the right.
 
-The card's label has the turn's number, *Turn 9*, as the tab's [token breakdown](../usage/token-breakdown.md) numbers it, and a thin bar after its statistics shows its tokens by kind, beside **Breakdown ›**. When the turn was sent after the [prompt cache](../usage/the-prompt-cache.md) had expired, a warning in the caution color says what reading the whole conversation again cost. **Breakdown ›** opens the breakdown on the turn. A tab Deventry restores after a restart shows its earlier turns without their cards, as Claude Code's transcript doesn't keep them; the tab's [token breakdown](../usage/token-breakdown.md) has them.
+The card's label has the turn's number, *Turn 9*, as the tab's [token breakdown](../usage/token-breakdown.md) numbers it, and a thin bar after its statistics shows its tokens by kind, beside **Breakdown ›**. When the turn was sent after the [prompt cache](../usage/the-prompt-cache.md) had expired, a warning in the caution color says what reading the whole conversation again cost. **Breakdown ›** opens the breakdown on the turn. A tab Deventry restores after a restart shows its earlier turns without their cards, as the agent's own record of the session doesn't keep them; the tab's [token breakdown](../usage/token-breakdown.md) has them.
 
 ## Tasks
 
-After a turn that changed Claude's task list, a **Tasks** card says where the list stands:
+After a turn that changed the agent's task list, a **Tasks** card says where the list stands:
 
 - *✓ All 7 tasks done · 23m*, timed from the first task's start to the turn's end.
 - *4 of 7 tasks left · Next: #4 Run the migration*, with **Continue**. It sends *Carry on with the tasks that are left.* as your next message. Only the latest card offers it, until the next turn starts.

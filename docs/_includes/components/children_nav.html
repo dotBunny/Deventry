@@ -1,5 +1,6 @@
 {%- comment -%}
-  Just the Docs 0.12.0's, with the pages as cards with their summaries (custom.scss, .child-cards).
+  Just the Docs 0.12.0's, with the pages as cards with their summaries (custom.scss, .child-cards), and the agent
+  a page is for on its card when it isn't for all of them.
   Include as: {%- include components/children_nav.html -%}
   Depends on: page, site, nav_breadcrumbs.
   Results in: HTML for the children-navigation component.
@@ -83,7 +84,7 @@
 <ul class="child-cards">
   {% for nav_child in nav_children %}
   <li>
-    <a href="{{ nav_child.url | relative_url }}"><strong>{{ nav_child.title }}</strong>{% if nav_child.summary %}<span>{{ nav_child.summary }}</span>{% endif %}</a>
+    <a href="{{ nav_child.url | relative_url }}"><strong>{{ nav_child.title }}</strong>{% if nav_child.summary %}<span>{{ nav_child.summary }}</span>{% endif %}{% if nav_child.agents and nav_child.agents.size < 3 and nav_child.has_children != true %}<small class="child-agents">{% for agent in nav_child.agents %}{% include icon.html name=agent %}{% include agent-name.html agent=agent %}{% unless forloop.last %} {% endunless %}{% endfor %}</small>{% endif %}</a>
   </li>
   {% endfor %}
 </ul>

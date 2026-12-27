@@ -8,9 +8,9 @@ redirect_from: /privacy-policy.html
 
 # Privacy policy
 
-Last updated · December 22, 2026
+Last updated · December 27, 2026
 
-This policy covers Deventry, the desktop app for Claude Code, however you got it: from the Microsoft Store, from its [Downloads page](downloads.md), or built from its source. It also covers this website. We've kept it short and in plain English.
+This policy covers Deventry, the desktop app for coding agents (Claude Code, Codex and GitHub Copilot), however you got it: from the Microsoft Store, from its [Downloads page](downloads.md), or built from its source. It also covers this website. We've kept it short and in plain English.
 
 **The short version: we don't collect anything.** Deventry has no account, no analytics, no telemetry, no crash reporting and no ads. It doesn't send us anything, and there's no server of ours for it to send to.
 
@@ -26,7 +26,7 @@ Deventry itself reaches a few services, none of them ours, and sends them nothin
 
 - **GitHub**, to check for a new version of Deventry and download it. The check is a plain request, without signing in. A copy from the Microsoft Store doesn't check: the Store updates it. You can turn the check off in Settings → General.
 - **npm** (registry.npmjs.org), to see whether a newer version of Claude Code, Codex or GitHub Copilot is out. It's a plain request for their release tags, without signing in. Where Homebrew or WinGet can check, Deventry asks the package manager instead. Turn off automatic checks for each agent in Settings → Agents → **Updates** → **Don't check**.
-- **Anthropic's status page** (status.claude.com), to show when Claude is having problems. You can turn it off in Settings → General.
+- **Your agents' status pages**, Anthropic's (status.claude.com) and, while you use GitHub Copilot, GitHub's (githubstatus.com), to show when one is having problems. You can turn it off in Settings → General.
 - **An image's own address**, only when you choose **Load image** on a web image in a reply.
 
 Some things leave your computer only if you set them up:
@@ -36,11 +36,17 @@ Some things leave your computer only if you set them up:
 
 Deventry also starts other programs for you, such as `git`, `p4` and diff tools. They talk to whatever they'd talk to from your terminal, such as your git remote or your Perforce server. [What leaves this computer](privacy/what-leaves-this-computer.md) lists every case.
 
-## 03 Claude Code and Anthropic
+## 03 Your agents and their makers
 
-Deventry runs Claude Code, which you install and sign in to yourself. Claude Code sends your prompts, and the files it reads, to Anthropic's models, as it does in a terminal. That's between you and Anthropic, under Anthropic's [privacy policy](https://www.anthropic.com/legal/privacy) and Claude Code's [data usage](https://code.claude.com/docs/en/data-usage) page. Deventry doesn't see that traffic, add to it or change it.
+Deventry runs the coding agents you choose, which you sign in to yourself: Anthropic's Claude Code, OpenAI's Codex and GitHub Copilot. Each sends your prompts, and the files it reads, to its models, as it does in a terminal. That's between you and its maker, under the maker's own terms:
 
-Deventry is made by dotBunny. It isn't made by, or affiliated with, Anthropic.
+- **Claude Code**: Anthropic's [privacy policy](https://www.anthropic.com/legal/privacy) and Claude Code's [data usage](https://code.claude.com/docs/en/data-usage) page.
+- **Codex**: OpenAI's [privacy policy](https://openai.com/policies/privacy-policy/).
+- **GitHub Copilot**: GitHub's [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+Deventry doesn't see that traffic, add to it or change it.
+
+Deventry is made by dotBunny. It isn't made by, or affiliated with, Anthropic, OpenAI or GitHub.
 
 ## 04 The Microsoft Store, GitHub and Discord
 

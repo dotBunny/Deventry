@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Deventry.App.ViewModels;
 
 /// <summary>
-/// The Claude Code account (DESIGN.md §11): the header's account menu and Settings → Claude Code, from
+/// The Claude Code account (DESIGN.md §11): the header's account menu and Settings → Agents → Claude Code, from
 /// <c>claude auth status</c>; the banner across all tabs when a tab finds Claude Code signed out, and the sign-in dialog
 /// it opens; and <b>Sign out</b>.
 /// </summary>
@@ -111,7 +111,7 @@ public sealed partial class AccountViewModel(AppServices services) : ViewModelBa
     [RelayCommand]
     private Task OpenHeaderPlanAsync() => HeaderPlanUrl is { } url ? services.Platform.OpenUrlAsync(url) : Task.CompletedTask;
 
-    /// <summary>Settings → Claude Code's account line.</summary>
+    /// <summary>Settings → Agents → Claude Code's account line.</summary>
     public string SettingsText => IsSignedIn
         ? $"Signed in{(Email is { } email ? $" as {email}" : "")}{(PlanText is { } plan ? $" ({plan})" : "")}{(Organization is { } org ? $", {org}" : "")}."
         : "Not signed in.";

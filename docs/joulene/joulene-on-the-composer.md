@@ -26,11 +26,11 @@ She's on the selected tab's composer, and follows you from tab to tab.
 
 Standing about, she blinks, looks around, walks a few steps, leans on the edge, sits on it with her shoes swinging under her gown, stretches, waves, hops, dances, twirls, yawns, taps her foot, tosses a ball, looks puzzled, blows a heart or sneezes. Sometimes her cave appears beside her in a puff: she walks into it, her eyes look out of the dark, and she comes back out to wave before it goes. Now and then, at most every three minutes, she looks down, loses her footing, falls off behind the box, and climbs back up.
 
-### While Claude works
+### While the agent works
 
-She works too, with what suits the tool Claude is using:
+She works too, with what suits the tool the agent is using:
 
-| Claude is | She |
+| The agent is | She |
 |---|---|
 | Reading or searching files | Looks through a magnifying glass |
 | Editing files | Hammers |
@@ -40,14 +40,14 @@ She works too, with what suits the tool Claude is using:
 | Running subagents | Juggles a ball for each, up to three |
 | In Plan mode | Writes on a clipboard |
 
-A turn that has run for three minutes sends her behind the box to come back with a coffee, which steams beside her until the turn ends. With the context window nearly full she wipes her brow now and then, and while Claude Code compacts the conversation she sweeps the edge with a broom.
+A turn that has run for three minutes sends her behind the box to come back with a coffee, which steams beside her until the turn ends. With the context window nearly full she wipes her brow now and then, and while the agent compacts the conversation she sweeps the edge with a broom.
 
 ### Reacting to the tab
 
 - A prompt waits for you: she waves, straight away and then every 15 seconds.
 - A usage limit holds the task: she dozes by a small hourglass.
 - A turn finishes: she hops. It fails with an error: she's dizzy, with stars round her head. Your own **Stop** doesn't count.
-- Claude's last task is done: confetti bursts out of her. See [The Tasks page](../plans/the-tasks-page.md).
+- The agent's last task is done: confetti bursts out of her. See [The Tasks page](../plans/the-tasks-page.md).
 - Every file the tab changed is reviewed: she stamps the edge, which leaves a green check mark. See [Reviewed files](../changes/reviewed-files.md).
 - Nothing happens for five minutes, or three late at night: she naps, with z's rising. Typing wakes her.
 

@@ -10,7 +10,7 @@ using Deventry.Core.Settings;
 namespace Deventry.App.ViewModels.Settings;
 
 /// <summary>
-/// One account in Settings → Claude Code → Accounts: its name, tag color, key and spend warnings, and a cloud account's settings
+/// One account in Settings → Agents → Claude Code → Accounts: its name, tag color, key and spend warnings, and a cloud account's settings
 /// (DESIGN.md §4, "Accounts").
 /// </summary>
 public sealed partial class AccountEditor : ObservableObject
@@ -294,7 +294,7 @@ public sealed partial class AccountEditor : ObservableObject
     }
 }
 
-/// <summary>One rule in Settings → Claude Code → What an organization has turned off (DESIGN.md §18, "Remote Control").</summary>
+/// <summary>One rule in Settings → Agents → Claude Code → What an organization has turned off (DESIGN.md §18, "Remote Control").</summary>
 public sealed class OrganizationRuleRow(RemoteControlService service, OrganizationRule rule)
 {
     public OrganizationRule Rule { get; } = rule;
@@ -311,7 +311,7 @@ public sealed class OrganizationRuleRow(RemoteControlService service, Organizati
 }
 
 /// <summary>
-/// What Settings → Claude Code → Add an account can add: an Anthropic API key, a cloud provider, or an Ollama or
+/// What Settings → Agents → Claude Code → Add an account can add: an Anthropic API key, a cloud provider, or an Ollama or
 /// llama.cpp server.
 /// </summary>
 public sealed record AccountKindChoice(string Label, CloudProvider? Provider, LocalServerKind? Server = null)

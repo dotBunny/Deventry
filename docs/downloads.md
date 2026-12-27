@@ -1,12 +1,12 @@
 ---
 title: Downloads
-nav_order: 2
-description: Download Deventry for Windows or macOS, or build it on Linux.
+nav_order: 3
+description: Download Deventry for Windows or macOS, or build it on Linux. It runs Claude Code, Codex and GitHub Copilot in one desktop app.
 ---
 
 # Downloads
 
-Deventry comes as an MSIX package for Windows and a `.dmg` for macOS, each for two kinds of processor. On Linux, build it from source: [Installing on Linux](getting-started/installing-on-linux.md) takes a few commands. Deventry is made for [Claude Code](https://code.claude.com/docs) first, with [Codex](codex/index.md) and [GitHub Copilot CLI](copilot/index.md) beside it: install any of them, and Deventry runs it in its tabs.
+Deventry comes as an MSIX package for Windows and a `.dmg` for macOS, each for two kinds of processor. On Linux, build it from source: [Installing on Linux](getting-started/installing-on-linux.md) takes a few commands. You need one agent for it to run, [Claude Code, Codex or GitHub Copilot CLI](getting-started/choosing-an-agent.md): Deventry finds the ones you have, and helps you install one if you have none.
 
 {% comment %}
   GitHub Pages builds this page with the repository's releases (site.github, from jekyll-github-metadata), newest first.
@@ -102,5 +102,5 @@ The packages are on [Deventry's Releases page on GitHub](https://github.com/dotB
 
 ## Next
 
-- [What you need](getting-started/what-you-need.md), [Installing](getting-started/installing.md) and [Installing on Linux](getting-started/installing-on-linux.md).
+- [Choosing an agent](getting-started/choosing-an-agent.md), [What you need](getting-started/what-you-need.md), [Installing](getting-started/installing.md) and [Installing on Linux](getting-started/installing-on-linux.md).
 - Once it's installed, Deventry [updates itself](updates/deventrys-updates.md).

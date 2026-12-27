@@ -2,11 +2,11 @@
 title: Tool calls
 parent: The conversation
 nav_order: 2
-summary: "When Claude reads a file, edits one, runs a command or searches, that is a tool call."
+summary: "When the agent reads a file, edits one, runs a command or searches, that is a tool call."
 ---
 
 # Tool calls
-When Claude reads a file, edits one, runs a command or searches, that is a tool call. Calls that come one after another share a single **Tool calls** card, with a tile for each call.
+When the agent reads a file, edits one, runs a command or searches, that is a tool call. Calls that come one after another share a single **Tool calls** card, with a tile for each call.
 
 {% include shot.html name="guide/conversation/tool-calls" alt="A Tool calls card with tiles for several calls: files read, an edit with its line counts, and a command." %}
 
@@ -31,16 +31,16 @@ A long run of calls takes a lot of room. Click anywhere on a Tool calls card's h
 It works as thinking does. Settings → Conversation → **Show tool calls collapsed** starts new cards folded. Right-click a Tool calls card for **Collapse all tool calls** and **Expand all tool calls**: they fold or open every card in the tab, and start the ones still to come the same way, without changing Settings. The tab remembers which you chose. Opening a call from elsewhere, as find does, opens its card.
 
 ## Folding a chain of steps
-Claude's thinking and tool calls between two messages can still take a lot of room, even with each Tool calls card folded. Settings → Conversation → **Fold each chain of steps** (off by default) folds the whole run of steps, the thinking, Tool calls cards and subagents between two messages, into one: how many steps and how long Claude worked, such as *7 steps · 18m 43s*.
+The agent's thinking and tool calls between two messages can still take a lot of room, even with each Tool calls card folded. Settings → Conversation → **Fold each chain of steps** (off by default) folds the whole run of steps, the thinking, Tool calls cards and subagents between two messages, into one: how many steps and how long the agent worked, such as *7 steps · 18m 43s*.
 
-- **On a task's row.** Steps right after the row where one of Claude's tasks started are that task's work, so the row carries them: *1 step · 2s* after the task's name. Click it and the steps open under the row; click the rest of the row for the Tasks page, as ever. While Claude is still on the task, the step it's on stays under the row.
-- **In Claude's reply.** When Claude's reply comes right after the steps, and they aren't a task's, *7 steps · 18m 43s* sits on the reply's header line, after *Claude*; point at it to see what the steps were (*9 tool calls · 3 thinking*). Click it and the steps open inside the reply's card, under its text. The reply stays where it was on screen while you read, rather than the conversation jumping to its end.
-- **A line of its own** otherwise, such as while Claude is still working, with what the steps were beside it. Click anywhere on it, or its chevron.
+- **On a task's row.** Steps right after the row where one of the agent's tasks started are that task's work, so the row carries them: *1 step · 2s* after the task's name. Click it and the steps open under the row; click the rest of the row for the Tasks page, as ever. While the agent is still on the task, the step it's on stays under the row.
+- **In the agent's reply.** When the agent's reply comes right after the steps, and they aren't a task's, *7 steps · 18m 43s* sits on the reply's header line, after the agent's name; point at it to see what the steps were (*9 tool calls · 3 thinking*). Click it and the steps open inside the reply's card, under its text. The reply stays where it was on screen while you read, rather than the conversation jumping to its end.
+- **A line of its own** otherwise, such as while the agent is still working, with what the steps were beside it. Click anywhere on it, or its chevron.
 - **The list** is the steps, a line each: *Thought for 7s*, *Ran check for UE4SS.pdb*, *Created analyze_dump.py*, *Edited disasm.py*, with how long a call took at the right of its line. A long list scrolls, with a scroll bar of its own.
-- **Open a step** with its chevron. A thinking line opens to what Claude thought, and a call to its detail, as a tile of a Tool calls card opens: the input and the output, and **Open** for the file it worked on.
+- **Open a step** with its chevron. A thinking line opens to what the agent thought, and a call to its detail, as a tile of a Tool calls card opens: the input and the output, and **Open** for the file it worked on.
 - **Fold them again** with another click, and the list is gone.
-- **While Claude is working**, the line says *Working · 6 earlier steps*, and the last step stays under it: the one Claude is on. Once Claude has moved on, the whole run is in the line.
-- A single step, such as a lone *Thinking* row before a reply, folds the same way once Claude has moved on from it. If a step's time isn't known, or the run took under a second, the line counts the steps instead of saying how long they took.
+- **While the agent is working**, the line says *Working · 6 earlier steps*, and the last step stays under it: the one the agent is on. Once the agent has moved on, the whole run is in the line.
+- A single step, such as a lone *Thinking* row before a reply, folds the same way once the agent has moved on from it. If a step's time isn't known, or the run took under a second, the line counts the steps instead of saying how long they took.
 
 Find and **Export conversation…** still reach a folded step, and going to one opens the list at its line.
 
@@ -58,7 +58,7 @@ A tab with its own choice keeps it when the setting changes, and Settings says *
 
 Click a tile to open its detail under the tiles. One tile is open at a time, so opening another closes it, and the × at the detail's right closes it. The detail shows the call in full:
 
-- **Edit and Write.** An inline diff of the change. **Open diff** opens the file in the [diff view](../changes/the-diff-view.md): from before Claude's first change to it in this session to the file as it is now, the way Changed files shows it.
+- **Edit and Write.** An inline diff of the change. **Open diff** opens the file in the [diff view](../changes/the-diff-view.md): from before the agent's first change to it in this session to the file as it is now, the way Changed files shows it.
 - **Bash.** The command, and its output in a monospace font. What git did shows as chips under the tile: *Committed 1a2b3c4 on main*, *Pushed main*, *Rebased onto origin/main*, *Opened PR #42* (a link to the pull request). A command that reached its time limit says so, and that it carries on in the background; one in the background says *Running in the background* or *Moved to the background*.
 - **Read, Grep, Glob and others.** What the tool was given and what it returned.
 - **Open.** For a call that worked on a file, **Open** opens the file in Deventry's editor or the OS's app ([Opening files from the conversation](../project-files/opening-files-from-the-conversation.md)).
@@ -73,8 +73,8 @@ An output over 20,000 characters shows its start, with **Show all (n KB)** to sh
 
 **Call** depends on the tool:
 
-- **Bash.** The command and its output. Claude Code sends a command's output only when it ends, so a running command shows its time, not its output.
-- **Read.** The file as Claude read it, numbered from where it started, in the diff view's colors.
+- **Bash.** The command and its output. A running command shows its time, and its output once it ends.
+- **Read.** The file as the agent read it, numbered from where it started, in the diff view's colors.
 - **Edit and Write.** This call's own change, with **Open diff** for the whole session's.
 - **Grep and Glob.** What they found, file by file, with a Grep's matching lines.
 - **Anything else.** Its arguments and its result.
@@ -89,5 +89,5 @@ Tool calls are one of the in-between steps that **Quieter in-between steps** (Se
 
 ## See also
 
-- [The working line and running tasks](the-working-line-and-running-tasks.md) for what Claude is doing right now.
-- [Changed files](../changes/changed-files.md) for everything Claude has changed since the session started.
+- [The working line and running tasks](the-working-line-and-running-tasks.md) for what the agent is doing right now.
+- [Changed files](../changes/changed-files.md) for everything the agent has changed since the session started.

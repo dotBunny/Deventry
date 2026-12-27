@@ -2,14 +2,14 @@
 title: Images
 parent: The conversation
 nav_order: 11
-summary: "The images Claude's tools hand it, shown under their cards, the images in its replies, and the image files and links it names."
+summary: "The images the agent's tools hand it, shown under their cards, the images in its replies, and the image files and links it names."
 ---
 
 # Images
 
-Claude doesn't make images, but it does see them, and the conversation shows them in two places: under the cards of tools that handed Claude an image, and inside a reply's Markdown. An image file or a link to an image that Claude names opens in Deventry too. Images you attach to your own messages are in [Attachments and large pastes](../composer/attachments-and-large-pastes.md).
+The agent doesn't make images, but it does see them, and the conversation shows them in two places: under the cards of tools that handed the agent an image, and inside a reply's Markdown. An image file or a link to an image that the agent names opens in Deventry too. Images you attach to your own messages are in [Attachments and large pastes](../composer/attachments-and-large-pastes.md).
 
-## Images from Claude's tools
+## Images from the agent's tools
 
 A tool's result can hold images: a Read of an image file (PNG, JPEG, GIF or WebP), a PDF's pages read with `pages`, a notebook's figures, a Bash command whose output is an image, and an MCP tool's image, such as a screenshot from a browser tool. They show under the tool's tile without opening it, each at most 120 pixels high and 320 wide, never larger than it really is. Several images, such as a PDF's pages, wrap onto more lines. A restored tab shows them too.
 
@@ -21,12 +21,12 @@ A whole PDF read without `pages` isn't images: the card says what was read.
 
 Click an image to open it in a window of its own beside the conversation, titled with its name. It opens at its own size, up to 1400 by 900 pixels and 90% of the screen, and from then on any size you drag it to, shrinking to fit but never growing past its own size until you zoom in. `Esc` closes it.
 
-Under the title are the tool, the type and size (*Read · PNG 245 KB*), and, when Claude Code shrank the image before sending it, *scaled down from 3000 × 1000 to send*, since what you see is what Claude saw.
+Under the title are the tool, the type and size (*Read · PNG 245 KB*), and, when the agent shrank the image before sending it, *scaled down from 3000 × 1000 to send*, since what you see is what the agent saw.
 
 - **Copy path**, for an image from a file, puts the file's full path on the clipboard, to paste into a terminal or another app, and says *Copied* for a moment. An image that isn't from a file, such as a screenshot from a tool or a web image, doesn't have it.
 - **Copy image** puts it on the clipboard and says *Copied* for a moment.
-- **Save as…** saves it under its name, with its type's extension. Claude Code may have sent a large PNG on as a JPEG, which then saves as `.jpg`. A save that fails says why under the title.
-- **Open**, for an image file Claude read, opens the file in the app your OS uses for it. A web image has **Open in browser** instead.
+- **Save as…** saves it under its name, with its type's extension. The agent may have sent a large PNG on as a JPEG, which then saves as `.jpg`. A save that fails says why under the title.
+- **Open**, for an image file the agent read, opens the file in the app your OS uses for it. A web image has **Open in browser** instead.
 
 ### Zooming in
 
@@ -47,11 +47,11 @@ An animated GIF or WebP plays in the window, and only there: under a tool's tile
 
 With motion reduced (Settings → Appearance → **Motion**), an animated image opens still on its first frame until you click **Play**.
 
-## Images in Claude's replies
+## Images in the agent's replies
 
-A reply's Markdown can include an image. A reply can be steered by anything Claude read, such as a web page or a file in the project, and an image that loaded by itself could send data out in its web address. So Deventry loads only what can't reach another machine, and asks before the rest.
+A reply's Markdown can include an image. A reply can be steered by anything the agent read, such as a web page or a file in the project, and an image that loaded by itself could send data out in its web address. So Deventry loads only what can't reach another machine, and asks before the rest.
 
-- **Right away.** A file in the tab's folder (the worktree, for a tab in one), as long as nothing on the way down from the folder is a link, which could lead anywhere; and an image embedded in the reply itself. A relative path is read from the folder, so a chart Claude just made shows up.
+- **Right away.** A file in the tab's folder (the worktree, for a tab in one), as long as nothing on the way down from the folder is a link, which could lead anywhere; and an image embedded in the reply itself. A relative path is read from the folder, so a chart the agent just made shows up.
 - **When you click.** An image from the web, or a file anywhere else, shows a placeholder: *Image from example.com, which loads only when you ask.* or *Image at /tmp/chart.png, outside the tab's folder.* Its button is **Load image** for the web and **Show image** for a file. The address is the placeholder's tooltip.
 - **Never.** An image on a network path (`\\server\share\…`, `//server/…`), which would hand your credentials to that server, and any address that isn't a web address or a file. The placeholder says why, with no button.
 
@@ -61,9 +61,11 @@ An address you loaded once loads by itself in that tab from then on, until you c
 
 This applies wherever Markdown shows: replies, plans, the Tasks page, and a subagent's prompt and report.
 
-## Opening an image Claude names
+<a id="opening-an-image-claude-names"></a>
 
-An image file Claude names, and a link to an image on the web, open in the same window as above, rather than in another app. That's a PNG, JPEG, GIF, WebP or BMP of at most 20 MB. Anything else, such as an SVG or a PSD, opens in the app your OS uses for it, as before.
+## Opening an image the agent names
+
+An image file the agent names, and a link to an image on the web, open in the same window as above, rather than in another app. That's a PNG, JPEG, GIF, WebP or BMP of at most 20 MB. Anything else, such as an SVG or a PSD, opens in the app your OS uses for it, as before.
 
 - **A file named in a reply.** Click a link to the file or its name in code, as in [Files and links in replies](files-and-links-in-replies.md). `Ctrl`+click (`Cmd`+click on macOS) opens it [with your OS](files-and-links-in-replies.md#opening-a-link-with-the-os) instead. A file named like an image that isn't one, such as a text file called `notes.png`, opens as any other file does.
 - **Open buttons.** **Open** on a tool card, and **Open** in Changed files, the diff window and a project action's log.
@@ -86,6 +88,6 @@ Find and [Exporting](exporting.md) skip images, since they have no text to find.
 ## See also
 
 - [Tool calls](tool-calls.md) for the tiles the images sit under.
-- [Media](media.md) for every image, video and sound in the conversation, yours and Claude's, in one window.
-- [Files and links in replies](files-and-links-in-replies.md) for clicking a file Claude names.
+- [Media](media.md) for every image, video and sound in the conversation, yours and the agent's, in one window.
+- [Files and links in replies](files-and-links-in-replies.md) for clicking a file the agent names.
 - [Opening files from the conversation](../project-files/opening-files-from-the-conversation.md) for the files that open in Deventry's editor.

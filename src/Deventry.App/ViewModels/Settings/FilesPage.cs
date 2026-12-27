@@ -20,7 +20,7 @@ public sealed partial class FilesPage : SettingsPage
                 keywords: ["beside", "split", "pane"]),
             Setting("editor.openImagesIn", "Open images in", s => s.Editor.OpenImagesIn, (s, v) => s.Editor.OpenImagesIn = v,
                 "PNG, JPEG, GIF, WebP and BMP; other kinds go to the app the OS uses.",
-                "An image file named in Claude's replies, a link to an image on the web, Changed files' Open, the files on Claude's tool cards and the explorer.",
+                "An image file named in an agent's replies, a link to an image on the web, Changed files' Open, the files on its tool cards and the explorer.",
                 ["image viewer", "pictures"]),
         ]);
         Section("projectFiles", "Project Files tab",
@@ -60,7 +60,7 @@ public sealed partial class FilesPage : SettingsPage
 
     public override string IconKey => "IconFiles";
 
-    public override string Description => "Where files open, the Project Files tab, and the tool that shows Claude's changes.";
+    public override string Description => "Where files open, the Project Files tab, and the tool that shows the agents' changes.";
 
     private EditorSettings Editor => Settings.Editor;
 

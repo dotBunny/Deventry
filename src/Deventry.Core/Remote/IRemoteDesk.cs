@@ -51,20 +51,20 @@ public interface IRemoteDesk
 
     /// <summary>
     /// The client of <paramref name="kind"/> sends the images, videos and sounds Claude makes as they show in a tab's Media
-    /// window, as its page in Settings says (<b>Send the media Claude makes</b>, off by default); never while
+    /// window, as its page in Settings says (<b>Send the media the agent makes</b>, off by default); never while
     /// <see cref="Detail"/> is just what happened.
     /// </summary>
     bool SendsImages(string kind);
 
     /// <summary>
-    /// The client of <paramref name="kind"/> sends those Claude reads too (<b>Send the media Claude reads</b>, off by
+    /// The client of <paramref name="kind"/> sends those Claude reads too (<b>Send the media the agent reads</b>, off by
     /// default), such as an image another program wrote; never while <see cref="Detail"/> is just what happened.
     /// </summary>
     bool SendsReadImages(string kind);
 
     /// <summary>
     /// The client of <paramref name="kind"/> sends each block of the agent's thinking as it's done, silently, as its page
-    /// in Settings says (<b>Send Claude's thinking</b>, off by default); never while <see cref="Detail"/> is just what
+    /// in Settings says (<b>Send the agent's thinking</b>, off by default); never while <see cref="Detail"/> is just what
     /// happened.
     /// </summary>
     bool SendsThinking(string kind);

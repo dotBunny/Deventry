@@ -257,7 +257,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         var others = all.Length - sampled.Length;
         ProcessTotalsTip = string.Join("\n",
         [
-            "Processes of every tab, Claude Code included",
+            "Processes of every tab, its agent included",
             .. sampled.Select(t => $"{t.DisplayName}: {t.ProcessMonitor.LatestSummary}"),
             .. others == 0 ? Array.Empty<string>()
                 : [$"Not counted: {(others == 1 ? "1 tab" : $"{others} tabs")} not started, or with the process monitor off"],
@@ -495,7 +495,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     /// Opens a new tab in <paramref name="folder"/> and selects it, which starts its session. Every way to a new tab
     /// comes here (the picker, a group's <c>+</c>, <c>--folder</c>, Open Recent, the jump list, a dropped folder), so
     /// each starts syncing or not as Settings → Sessions says (DESIGN.md §9, "Session library"), and connected to the
-    /// Claude app or not as Settings → Claude Code says (DESIGN.md §18, "Remote Control").
+    /// Claude app or not as Settings → Agents → Claude Code says (DESIGN.md §18, "Remote Control").
     /// </summary>
     /// <param name="opened">Runs on the new tab before it's selected and started, such as making it a sub-thread.</param>
     /// <param name="overrides">The tab's own model, effort and mode, set before it's made, which reads them.</param>
@@ -819,7 +819,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         }
         if (tab.IsWorking && _services.Settings.General.ConfirmCloseWorkingTab)
         {
-            reasons.Add("Claude is still working in it and will be stopped.");
+            reasons.Add($"{tab.AgentShortName} is still working in it and will be stopped.");
         }
         // Processes the tab started, such as dev servers, are stopped with it unless the user keeps them (DESIGN.md §4).
         // Its MCP servers aren't among them: they're Claude Code's, which stops them as it exits. Listing them scans every
@@ -1607,7 +1607,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     {
         if (tabs.Length > 0)
         {
-            closing?.StoppingTabs([.. tabs.Select(t => t.DisplayName)]);
+            closing?.StoppingTabs([.. tabs.Select(t => t.DisplayName)], WorkingAgents.Of(tabs.Select(t => t.Agent)).Name);
         }
         await Task.WhenAll(tabs.Select(async t =>
         {

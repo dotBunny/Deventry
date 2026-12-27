@@ -9,7 +9,7 @@ to crop to, from the control's UI Automation bounds with a margin; it's saved as
 Each shot is taken in every theme at the same moment: Deventry's theme is switched between them (the command channel's
 appearance), so the steps to it run once. It starts Deventry on the demo (fake-claude as Claude Code, so no account and
 no tokens) four times:
-- with no agent ready (Claude Code and Codex signed out, no Ollama account, no Copilot), for the start screen;
+- with no agent ready (every agent signed out, no Ollama account), for the start screen;
 - as the demo is, after visiting every tab so each shows its model and any reviewed icon, for the shots that leave it
   alone: the new tab picker, the sidebar, a tab's info card, the command palette, a Tool calls card, the composer, the
   Changed files, Scratch pad, Media and Project tool windows, a Files tab, the Usage window, the Settings window on General,
@@ -108,7 +108,7 @@ function Shot([string] $name, [scriptblock] $steps) {
 function Show-Tabs {
     Set-Step 'visiting the tabs'
     $tabs = 'Stamina drains twice on clients', 'Inventory loses items on save', 'Move to the Input System', 'UI on the Input System',
-        'Gamepad rumble', 'Pool particle emitters', 'Load older inventory saves', 'Grappling hook'
+        'Gamepad rumble', 'Load older inventory saves', 'Pool particle emitters', 'Slow motion on near misses', 'Grappling hook'
     foreach ($text in $tabs) {
         Invoke-ByText $window $text
         Wait-Settled $window
@@ -168,9 +168,8 @@ function Show-SidePage([string] $tab, [string] $kind, [string] $title) {
 
 Write-Host "standard $($Themes -join ', ')"
 
-# No agent ready: the start screen, with Claude Code's sign-in (DESIGN.md §11, "The start screen"). Claude Code and Codex
-# start signed out, and the demo's Ollama account would open the tabs without a sign-in, so it goes. The demo has no
-# Copilot (DemoOptions.WithoutStandIn), so a copilot on this machine doesn't count.
+# No agent ready: the start screen, with Claude Code's sign-in (DESIGN.md §11, "The start screen"). Every agent starts
+# signed out, and the demo's Ollama account would open the tabs without a sign-in, so it goes.
 function Remove-ReadyAgents {
     $statePath = Join-Path $Work 'home\data\state.json'
     $state = Get-Content $statePath -Raw | ConvertFrom-Json
@@ -179,7 +178,7 @@ function Remove-ReadyAgents {
 }
 
 if (Test-Wanted 'getting-started/sign-in') {
-    Use-Deventry @{ FAKE_CLAUDE_LOGGED_IN = '0'; FAKE_CODEX_LOGGED_IN = '0' } {
+    Use-Deventry @{ FAKE_CLAUDE_LOGGED_IN = '0'; FAKE_CODEX_LOGGED_IN = '0'; FAKE_COPILOT_LOGGED_IN = '0' } {
         Shot 'getting-started/sign-in' {
             param($path)
             Wait-Until { Find-ByText $window 'Choose an agent to start with' -Optional } 'the start screen' 30
@@ -755,6 +754,31 @@ if (Test-Wanted 'codex/codex-tab', 'codex/new-codex-tab', 'codex/settings-codex'
             $settings = Open-Settings
             Select-ListItem $settings 'Codex'
             Wait-Until { Find-ByText $settings 'Logged in using ChatGPT' -Optional } "Codex's sign-in" 20
+            Wait-Settled $settings
+            Save-Window $settings $path
+            Close-Other $settings
+        }
+    }
+}
+
+# GitHub Copilot (DESIGN.md §18, "GitHub Copilot CLI, a third agent"), with fake-copilot as the demo's Copilot: its tab in
+# orbit-game's group, with its month's premium requests in the header, and its page in Settings.
+if (Test-Wanted 'copilot/copilot-tab', 'copilot/settings-copilot') {
+    Use-Deventry @{} {
+        Shot 'copilot/copilot-tab' {
+            param($path)
+            Select-Tab 'Slow motion on near misses'
+            # Started as it's shown, which replays its conversation from Copilot and reads its premium requests into the header.
+            Wait-Until { Find-ByText $window 'Premium requests' -Optional } "Copilot's premium requests" 30
+            Wait-Settled $window
+            Save-Window $window $path
+        }
+
+        Shot 'copilot/settings-copilot' {
+            param($path)
+            $settings = Open-Settings
+            Select-ListItem $settings 'GitHub Copilot'
+            Wait-Until { Find-ByPrefix $settings 'Signed in as orbit-studio' } "Copilot's sign-in" 20
             Wait-Settled $settings
             Save-Window $settings $path
             Close-Other $settings

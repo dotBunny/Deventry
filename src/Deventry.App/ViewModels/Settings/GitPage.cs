@@ -45,14 +45,14 @@ public sealed partial class GitPage : SettingsPage, IDisposable
         [
             Setting("git.path", "Path to git", s => s.Git.Path, (s, v) => s.Git.Path = v,
                 "Empty uses the first git on your PATH, as a terminal does.",
-                "Deventry runs it for Changed files, worktrees, the @ list, what the Files tab dims and a source build's new commits, and for the git difftool. Claude's own git commands, in its Bash tool, run the git Claude Code finds, whatever this says.",
+                "Deventry runs it for Changed files, worktrees, the @ list, what the Files tab dims and a source build's new commits, and for the git difftool. The agents' own git commands run the git each of them finds, whatever this says.",
                 ["git.exe", "executable", "binary", "location", "version"]),
         ], description: "The git Deventry runs to ask about your repositories.");
         Section("projectFiles", "Project Files tab",
         [
             Setting("git.newFilesTabsShow", "New Files tabs show", s => s.Git.NewFilesTabsShow, (s, v) => s.Git.NewFilesTabsShow = v,
                 "What a Files tab marks as changed when it first opens. Each changes its own with its explorer's ⋯ menu.",
-                "Changes against git HEAD also shows what you, commands and closed tabs changed. Outside a git repository, a Files tab shows Claude's changes.",
+                "Changes against git HEAD also shows what you, commands and closed tabs changed. Outside a git repository, a Files tab shows the agents' changes.",
                 ["against git head", "claude's changes", "explorer", "files tab", "diff"]),
         ], description: "What each folder group's tab of its project's files shows of git.");
     }

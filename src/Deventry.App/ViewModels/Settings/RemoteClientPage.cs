@@ -54,16 +54,16 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
         Section(ThinkingSectionKey, "Thinking",
         [
             Setting(ThinkingKey, ThinkingTitle, s => s.RemoteClients.SendsThinking(kind), (s, v) => s.RemoteClients.SetSendThinking(kind, v),
-                "Each block of Claude's thinking goes as soon as Claude finishes it, while the turn is still working, without a sound: what Claude worked out on the way, which can quote your code and the files it read. Not the pieces as they stream in, nor its subagents' thinking. It goes whenever a finished turn's message would, and never while All clients → What they say is Just what happened. One longer than a message comes as a Markdown file.",
+                "Each block of the agent's thinking goes as soon as it's finished, while the turn is still working, without a sound: what the agent worked out on the way, which can quote your code and the files it read. Not the pieces as they stream in, nor its subagents' thinking. It goes whenever a finished turn's message would, and never while All clients → What they say is Just what happened. One longer than a message comes as a Markdown file.",
                 keywords: ["thinking", "thought", "thoughts", "reasoning", "think"]),
         ]);
         Section(ImagesSectionKey, "Media",
         [
             Setting(ImagesKey, ImagesTitle, s => s.RemoteClients.SendsImages(kind), (s, v) => s.RemoteClients.SetSendImages(kind, v),
-                "As they show in the tab's Media window, the images, videos and sounds Claude and its subagents make go without a sound, a few seconds' worth together: a screenshot or another tool's picture, or a file written during the turn, such as a chart a script drew or a clip it recorded. A video or a sound larger than 10 MB is named instead. They go whenever a finished turn's message would, and never while All clients → What they say is Just what happened. Not one Claude only read, which the switch below sends, and not the same file twice.",
+                "As they show in the tab's Media window, the images, videos and sounds the agent and its subagents make go without a sound, a few seconds' worth together: a screenshot or another tool's picture, or a file written during the turn, such as a chart a script drew or a clip it recorded. A video or a sound larger than 10 MB is named instead. They go whenever a finished turn's message would, and never while All clients → What they say is Just what happened. Not one the agent only read, which the switch below sends, and not the same file twice.",
                 keywords: ["image", "images", "screenshot", "picture", "photo", "chart", "media", "video", "sound", "audio", "clip"]),
             Setting(ReadImagesKey, ReadImagesTitle, s => s.RemoteClients.SendsReadImages(kind), (s, v) => s.RemoteClients.SetSendReadImages(kind, v),
-                "What Claude and its subagents read goes too: images, videos and sounds that were there before the turn, which Claude opened or named, such as a render, a test's output or a picture another program wrote. Any media file on this computer Claude reads goes, so it's off unless you turn it on.",
+                "What the agent and its subagents read goes too: images, videos and sounds that were there before the turn, which it opened or named, such as a render, a test's output or a picture another program wrote. Any media file on this computer an agent reads goes, so it's off unless you turn it on.",
                 keywords: ["image", "images", "read", "opened", "picture", "photo", "render", "output", "media", "video", "sound"]),
         ]);
         Section(AttachmentsSectionKey, "Images and files from you",
@@ -165,9 +165,9 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
 
     public string ThinkingKey => $"remoteClients.clients.{Kind}.sendThinking";
 
-    public string ThinkingTitle => "Send Claude's thinking";
+    public string ThinkingTitle => "Send the agent's thinking";
 
-    /// <summary><b>Send Claude's thinking</b>, off by default.</summary>
+    /// <summary><b>Send the agent's thinking</b>, off by default.</summary>
     public bool SendsThinking
     {
         get => Settings.RemoteClients.SendsThinking(Kind);
@@ -181,9 +181,9 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
 
     public string ImagesKey => $"remoteClients.clients.{Kind}.sendImages";
 
-    public string ImagesTitle => "Send the media Claude makes";
+    public string ImagesTitle => "Send the media the agent makes";
 
-    /// <summary><b>Send the media Claude makes</b>, off by default.</summary>
+    /// <summary><b>Send the media the agent makes</b>, off by default.</summary>
     public bool SendsImages
     {
         get => Settings.RemoteClients.SendsImages(Kind);
@@ -209,9 +209,9 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
     /// <summary>The read media's switch's key in <c>settings.json</c>: <c>remoteClients.clients.telegram.sendReadImages</c>.</summary>
     public string ReadImagesKey => $"remoteClients.clients.{Kind}.sendReadImages";
 
-    public string ReadImagesTitle => "Send the media Claude reads";
+    public string ReadImagesTitle => "Send the media the agent reads";
 
-    /// <summary><b>Send the media Claude reads</b>, off by default.</summary>
+    /// <summary><b>Send the media the agent reads</b>, off by default.</summary>
     public bool SendsReadImages
     {
         get => Settings.RemoteClients.SendsReadImages(Kind);
@@ -220,7 +220,7 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
 
     /// <summary>What sending media means, in the caution colors above its switch: it leaves for a service Deventry doesn't control.</summary>
     public string ImagesPrivacy =>
-        $"This sends data to {Type.Name}, a service Deventry doesn't control. The images, videos and sounds go to {Type.Name}'s servers, where they aren't end-to-end encrypted, and stay in the chat as long as {Type.Name} keeps it; Deventry can't take them back. A screenshot or a recording shows whatever was on the screen or the page Claude captured, your code and anything private in it included.";
+        $"This sends data to {Type.Name}, a service Deventry doesn't control. The images, videos and sounds go to {Type.Name}'s servers, where they aren't end-to-end encrypted, and stay in the chat as long as {Type.Name} keeps it; Deventry can't take them back. A screenshot or a recording shows whatever was on the screen or the page the agent captured, your code and anything private in it included.";
 
     public string Privacy => Type.Privacy;
 

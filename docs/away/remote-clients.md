@@ -7,7 +7,7 @@ summary: "Your tabs from your phone, through a Telegram or Discord bot that Deve
 
 # Remote clients
 
-Deventry can talk to you through a bot of your own, in Telegram or Discord, while you're away from the computer. The bot tells you when a tab needs you or finishes, shows what each tab is doing, and lets you answer its prompts with a tap, send it a message by replying, with a screenshot or a file if you like, or stop it. Claude, the tools and the files stay on your computer: the bot only carries what Deventry already shows.
+Deventry can talk to you through a bot of your own, in Telegram or Discord, while you're away from the computer. The bot tells you when a tab needs you or finishes, shows what each tab is doing, and lets you answer its prompts with a tap, send it a message by replying, with a screenshot or a file if you like, or stop it. The agent, the tools and the files stay on your computer: the bot only carries what Deventry already shows.
 
 Deventry talks to the bot itself, so listing your tabs, reading what they're doing and answering prompts cost no tokens. Only a message you send a tab does, as typing it at the desk would.
 
@@ -15,7 +15,7 @@ Each way in is a *remote client*: a Telegram bot, or a Discord bot on your own D
 
 Settings has a group for them, **Remote clients**, at the end of its sidebar: **All clients** for what they all share, then a page for each: **Telegram** and **Discord**.
 
-{% include shot.html name="guide/away/remote-clients" alt="Settings on Remote clients → Telegram, before a bot is set up: The bot, with Use a Telegram bot off and a note in yellow that Telegram can read bot chats; Bot, with No bot yet and Set token…; Paired with, with No account is paired yet and Pair an account… disabled; and below, Thinking, with Send Claude's thinking off and what it sends. The sidebar's last group, Remote clients, has All clients, then Telegram and Discord, each marked Off." %}
+{% include shot.html name="guide/away/remote-clients" alt="Settings on Remote clients → Telegram, before a bot is set up: The bot, with Use a Telegram bot off and a note in yellow that Telegram can read bot chats; Bot, with No bot yet and Set token…; Paired with, with No account is paired yet and Pair an account… disabled; and below, Thinking, with Send the agent's thinking off and what it sends. The sidebar's last group, Remote clients, has All clients, then Telegram and Discord, each marked Off." %}
 
 ## Not the Claude app
 
@@ -49,7 +49,7 @@ You make the bot in Discord's Developer Portal, once, as an app that goes on you
 
 Deventry keeps the token only in your computer's credential store, as it does Telegram's. Under **Bot**, Settings shows the bot's name and whether it's **Connected**. Discord itself shows the bot offline even then: it shows someone's status only to people who share a server with them, and the bot is in none.
 
-{% include shot.html name="guide/away/remote-clients-discord" alt="Settings on Remote clients → Discord, before a bot is set up: The bot, with Use a Discord bot off and a note in yellow that Discord can read direct messages; Bot, with No bot yet, how to make one in the Developer Portal, and Set token…; Paired with, with Pair an account… disabled; and below, Thinking, with Send Claude's thinking off and what it sends." %}
+{% include shot.html name="guide/away/remote-clients-discord" alt="Settings on Remote clients → Discord, before a bot is set up: The bot, with Use a Discord bot off and a note in yellow that Discord can read direct messages; Bot, with No bot yet, how to make one in the Developer Portal, and Set token…; Paired with, with Pair an account… disabled; and below, Thinking, with Send the agent's thinking off and what it sends." %}
 
 ### What the app needs
 
@@ -96,11 +96,11 @@ If you've already written to the bot in its direct messages, send `/pair` there 
 
 Each message starts with the tab's name and its project.
 
-- **A prompt.** *Allow this command?* with the command, *Allow editing Player.cs?*, Claude's question, or *Claude has a plan for you to review.* with the plan as a Markdown file; and the card's own answers as buttons: **Allow**, **Deny** and **Deny with a message…**; a question's options and **Answer in my own words**; a plan's **Approve, auto mode**, **Approve, accept edits**, **Approve, ask before edits** and **Keep planning…**. A button that takes words asks for them, and your next message is the answer; one where the words are optional also offers **Without a message**. A question with several parts comes a part at a time.
-- **Thinking**, if you turn it on: each block of Claude's thinking as it's done, without a sound ([Claude's thinking](#claudes-thinking)).
-- **A finished turn.** How long it took, where Claude's task list stands, the start of the reply, and the files it changed with their lines added and removed, with **Whole reply** and **Changed files**. A reply too long for a message comes as a Markdown file.
-- **Images, videos and sounds**, if you turn them on: those Claude makes, as they show in the tab's Media window, without a sound ([Media Claude makes](#media-claude-makes)).
-- **An error.** Why the tab stopped, *Claude Code stopped unexpectedly (exit code 3).*, with **Start it again**. If Claude Code needs you to sign in, the message says to do that at the desk.
+- **A prompt.** *Allow this command?* with the command, *Allow editing Player.cs?*, the agent's question, or *Codex has a plan for you to review.* with the plan as a Markdown file; and the card's own answers as buttons: **Allow**, **Deny** and **Deny with a message…**; a question's options and **Answer in my own words**; a plan's **Approve, auto mode**, **Approve, accept edits**, **Approve, ask before edits** and **Keep planning…**. A button that takes words asks for them, and your next message is the answer; one where the words are optional also offers **Without a message**. A question with several parts comes a part at a time.
+- **Thinking**, if you turn it on: each block of the agent's thinking as it's done, without a sound ([The agent's thinking](#the-agents-thinking)).
+- **A finished turn.** How long it took, where the agent's task list stands, the start of the reply, and the files it changed with their lines added and removed, with **Whole reply** and **Changed files**. A reply too long for a message comes as a Markdown file.
+- **Images, videos and sounds**, if you turn them on: those the agent makes, as they show in the tab's Media window, without a sound ([Media the agent makes](#media-the-agent-makes)).
+- **An error.** Why the tab stopped, *Claude Code stopped unexpectedly (exit code 3).*, with **Start it again**. If the agent needs you to sign in, the message says to do that at the desk.
 - **Usage.** Usage alerts and your accounts' spend warnings, as the [notifications](notifications.md) say them.
 - **Closing.** *Deventry on DESK is closing.* when you close Deventry, and, without a sound, that it's back when it starts again.
 
@@ -112,26 +112,30 @@ Some cards can only be answered at the desk: an MCP server's form, whether to tr
 
 Buttons belong to the Deventry that sent them. After Deventry restarts, an old button says so and loses its buttons; `/tabs` gives you new ones.
 
-## Claude's thinking
+<a id="claudes-thinking"></a>
 
-A bot can send you Claude's thinking while a turn works, so you can follow how Claude is going about it, and stop it or send it a message if it's going the wrong way, without going back to the desk. It's off for each bot until you turn it on: Settings → Remote clients → **Telegram** or **Discord** → **Thinking** → **Send Claude's thinking**.
+## The agent's thinking
 
-- **What comes.** Each block of thinking as soon as Claude has finished it, not the pieces as they stream in, with the tab's name and how long Claude thought, *Thought for 12s*, as its row in the conversation says, then the thinking itself. Thinking too long for a message (4,096 characters in Telegram, 2,000 in Discord) comes as a Markdown file. Reply to it to send the tab a message, as with any of its messages.
-- **Which.** The tab's own thinking, not its subagents', which would bury it when Claude fans out to several. A model that keeps its thinking to itself sends nothing to show, so nothing comes. A Codex tab's reasoning comes too.
+A bot can send you the agent's thinking while a turn works, so you can follow how the agent is going about it, and stop it or send it a message if it's going the wrong way, without going back to the desk. It's off for each bot until you turn it on: Settings → Remote clients → **Telegram** or **Discord** → **Thinking** → **Send the agent's thinking**.
+
+- **What comes.** Each block of thinking as soon as the agent has finished it, not the pieces as they stream in, with the tab's name and how long the agent thought, *Thought for 12s*, as its row in the conversation says, then the thinking itself. Thinking too long for a message (4,096 characters in Telegram, 2,000 in Discord) comes as a Markdown file. Reply to it to send the tab a message, as with any of its messages.
+- **Which.** The tab's own thinking, not its subagents', which would bury it when the agent fans out to several. A model that keeps its thinking to itself sends nothing to show, so nothing comes. A Codex tab's reasoning comes too.
 - **When.** While the turn is still working: nothing waits for the turn to end. Whether it comes follows the same rules as a finished turn's message ([When messages come](#when-messages-come)), and it always comes without a sound of its own, since the turn's end makes the sound. Never while **What they say** is **Just what happened**, nor for a tab you keep from remote clients.
 
-Claude's thinking can quote your code and the files it read, and the service sees it as it sees Claude's replies ([Privacy](#privacy)).
+The agent's thinking can quote your code and the files it read, and the service sees it as it sees the agent's replies ([Privacy](#privacy)).
 
-## Media Claude makes
+<a id="media-claude-makes"></a>
 
-A bot can send you the images, videos and sounds Claude makes as they show in the tab's [Media](../conversation/media.md) window, so you see the screenshot a browser tool took or the chart a script drew while the turn is still working, without going back to the desk. It's off for each bot until you turn it on: Settings → Remote clients → **Telegram** or **Discord** → **Media** → **Send the media Claude makes**.
+## Media the agent makes
 
-Above the switch, a note in yellow says what turning it on means: the images, videos and sounds go to Telegram's or Discord's servers, which Deventry doesn't control, and stay in the chat; Deventry can't take them back. A screenshot or a recording shows whatever was on the screen or the page Claude captured, your code and anything private in it included.
+A bot can send you the images, videos and sounds the agent makes as they show in the tab's [Media](../conversation/media.md) window, so you see the screenshot a browser tool took or the chart a script drew while the turn is still working, without going back to the desk. It's off for each bot until you turn it on: Settings → Remote clients → **Telegram** or **Discord** → **Media** → **Send the media the agent makes**.
 
-- **Which.** Those Claude and its subagents make: a tool's screenshot or picture, and a file written during the turn, such as a PNG Claude wrote, a chart a command drew or a clip it recorded. Not one Claude only read or named that was already there, unless you turn on the switch under it (below). They're what the tab's Media window gains under **Agent**, less those. A file goes once: read again unchanged, it doesn't come again, but written again, it does.
-- **What Claude reads.** Sometimes the picture you want is one Claude opened to look at: a render, a test's screenshot, or an image another program wrote. Turn on **Send the media Claude reads**, under **Send the media Claude makes**, and those come too, with *read* in the message: *The image Claude read*, *3 images Claude made or read*. It's off until you turn it on, and works on its own, so a bot can send what Claude reads without what it makes. Any image, video or sound on your computer that Claude reads goes, so think about what's in your projects before you turn it on.
-- **When.** As they show in the Media window, while the turn works: what shows within a few seconds comes together, so the two screenshots Claude reads at once come as one album. Whether they come follows the same rules as a finished turn's message ([When messages come](#when-messages-come)), and they come without a sound of their own, since the turn's end makes the sound. What shows while you're at the desk doesn't come later. Never while **What they say** is **Just what happened**, nor for a tab you keep from remote clients.
-- **How they come.** With the tab's name and its project, then what they are: *3 images Claude made*, *The video Claude made*. Images come as a photo, or several as an album in Telegram, or one message in Discord, up to ten at a time; past that, the message says how many more there are, and they're in the tab's Media window. Reply to them to send the tab a message, as with any of its messages.
+Above the switch, a note in yellow says what turning it on means: the images, videos and sounds go to Telegram's or Discord's servers, which Deventry doesn't control, and stay in the chat; Deventry can't take them back. A screenshot or a recording shows whatever was on the screen or the page the agent captured, your code and anything private in it included.
+
+- **Which.** Those the agent and its subagents make: a tool's screenshot or picture, and a file written during the turn, such as a PNG the agent wrote, a chart a command drew or a clip it recorded. Not one the agent only read or named that was already there, unless you turn on the switch under it (below). They're what the tab's Media window gains under **Agent**, less those. A file goes once: read again unchanged, it doesn't come again, but written again, it does.
+- **What the agent reads.** Sometimes the picture you want is one the agent opened to look at: a render, a test's screenshot, or an image another program wrote. Turn on **Send the media the agent reads**, under **Send the media the agent makes**, and those come too, with *read* in the message: *The image Claude read*, *3 images Codex made or read*. It's off until you turn it on, and works on its own, so a bot can send what the agent reads without what it makes. Any image, video or sound on your computer that the agent reads goes, so think about what's in your projects before you turn it on.
+- **When.** As they show in the Media window, while the turn works: what shows within a few seconds comes together, so the two screenshots the agent reads at once come as one album. Whether they come follows the same rules as a finished turn's message ([When messages come](#when-messages-come)), and they come without a sound of their own, since the turn's end makes the sound. What shows while you're at the desk doesn't come later. Never while **What they say** is **Just what happened**, nor for a tab you keep from remote clients.
+- **How they come.** With the tab's name and its project, then what they are: *3 images Claude made*, *The video Codex made*. Images come as a photo, or several as an album in Telegram, or one message in Discord, up to ten at a time; past that, the message says how many more there are, and they're in the tab's Media window. Reply to them to send the tab a message, as with any of its messages.
 - **What kinds.** PNG, JPEG, GIF (its first frame), WebP and BMP images, made smaller if they're more than 4,096 pixels across or 10 MB. Telegram sends a picture too tall or wide for a photo, such as a whole page's screenshot, as a file. Videos and sounds come as their files, which Telegram plays if they're MP4, MP3 or M4A, and Discord plays as it can; one larger than 10 MB is named instead, with where it is: *day.mp4 is 24 MB, too large to send here. It's in the tab's Media window.*
 
 ## Talking to a tab
@@ -142,15 +146,15 @@ Above the switch, a note in yellow says what turning it on means: the images, vi
 
 The bot answers *Sent to Grappling hook.*, and that message then shows what the tab is doing and for how long, updated as it works, with **Stop**. The turn's end comes as a new message, which makes your phone buzz.
 
-Your message reaches Claude as if you'd typed it at the desk: it waits its turn while Claude is working, and its card says *You, from Telegram* (or Discord). What's in the tab's message box at the desk is left alone.
+Your message reaches the agent as if you'd typed it at the desk: it waits its turn while the agent is working, and its card says *You, from Telegram* (or Discord). What's in the tab's message box at the desk is left alone.
 
 ## Sending images and files
 
-Send a tab a screenshot, a log or a PDF with your message, as you'd attach it at the desk: to show Claude what's wrong, from wherever you are. In Telegram, send a photo or a file with a caption; in Discord, attach files to your message. It goes to the tab your message would, and the bot says what went with it: *Sent to Grappling hook, with 2 images.*
+Send a tab a screenshot, a log or a PDF with your message, as you'd attach it at the desk: to show the agent what's wrong, from wherever you are. In Telegram, send a photo or a file with a caption; in Discord, attach files to your message. It goes to the tab your message would, and the bot says what went with it: *Sent to Grappling hook, with 2 images.*
 
-- **Images** (PNG, JPEG, GIF, WebP) go to Claude in the message, and show on its card and in the tab's [Media](../conversation/media.md) window. Telegram makes a photo smaller; send it as a file to keep its full quality.
+- **Images** (PNG, JPEG, GIF, WebP) go to the agent in the message, and show on its card and in the tab's [Media](../conversation/media.md) window. Telegram makes a photo smaller; send it as a file to keep its full quality.
 - **Text files** up to 100 KB go in the message, as a large paste does at the desk.
-- **PDFs and longer text files**, such as a long log, are saved in the project's `.deventry/attachments` folder and named in the message for Claude to read. Git ignores that folder by a file of its own, so your project's `.gitignore` is left alone.
+- **PDFs and longer text files**, such as a long log, are saved in the project's `.deventry/attachments` folder and named in the message for the agent to read. Git ignores that folder by a file of its own, so your project's `.gitignore` is left alone.
 - **Anything else**, such as a program, isn't sent: the bot says so, and the rest goes. A voice message, a sticker or a video isn't taken.
 - Up to 20 files a message, each up to 20 MB.
 
@@ -166,7 +170,7 @@ The bot's commands are in the **/** menu, in Telegram and in Discord. In Discord
 |---|---|
 | `/tabs` | The tabs, by project, with what each is doing; tap one for its card and buttons. |
 | `/to` | Picks the tab your plain messages go to. |
-| `/stop` | Stops Claude in a tab, asking which when several are working. |
+| `/stop` | Stops the agent in a tab, asking which when several are working. |
 | `/usage` | Your plan's usage and when it resets, and your accounts' spend today. |
 | `/quiet` | No messages for an hour; `/quiet 30` for 30 minutes, `/quiet off` to end it. Answers to what you do from your phone still come, silently, and the prompts still waiting when it ends come then. It's the same as the header's **Quiet for an hour**. |
 | `/new` | Opens a tab in a favorite or recent folder, when **Open new tabs** is on. With more than one agent set up, it then asks which, the folder's usual first. |
@@ -211,9 +215,9 @@ A click never turns a client off: do that on its page in Settings.
 
 Settings → Remote clients → All clients → **What they can do** sets it for every remote client:
 
-- **Watch**: the tabs, Claude's replies, changed files and usage, and messages when things happen.
+- **Watch**: the tabs, the agent's replies, changed files and usage, and messages when things happen.
 - **Watch and answer prompts**: and allow or deny, answer a question, approve a plan or keep planning.
-- **Watch, answer, send messages and stop Claude**, the default: and send a tab a message, with images and files, stop it, and start a stopped tab again. Claude can then run what it could at the desk, in the tab's permission mode.
+- **Watch, answer, send messages and stop the agents**, the default: and send a tab a message, with images and files, stop it, and start a stopped tab again. The agent can then run what it could at the desk, in the tab's permission mode.
 
 **Open new tabs**, off by default, lets `/new` open a tab in a favorite or recent folder.
 
@@ -233,9 +237,9 @@ The tab keeps the choice after Deventry restarts, and a copy of the tab has it t
 
 ## Privacy
 
-Telegram can read bot chats, and Discord its direct messages: neither is end-to-end encrypted. So the service sees what the bot sends you: your tabs' and projects' names, Claude's replies, and the commands and files Claude asks about. It sees what you send the bot too, the images and files included. Settings says so beside each switch.
+Telegram can read bot chats, and Discord its direct messages: neither is end-to-end encrypted. So the service sees what the bot sends you: your tabs' and projects' names, the agent's replies, and the commands and files the agent asks about. It sees what you send the bot too, the images and files included. Settings says so beside each switch.
 
-Claude's thinking goes only if you turn on a bot's **Send Claude's thinking** ([Claude's thinking](#claudes-thinking)), and images, videos and sounds only if you turn on its **Send the media Claude makes** or **Send the media Claude reads** ([Media Claude makes](#media-claude-makes)), and the service sees them too. A tab you keep from remote clients sends nothing at all ([Keeping a tab from them](#keeping-a-tab-from-them)).
+The agent's thinking goes only if you turn on a bot's **Send the agent's thinking** ([The agent's thinking](#the-agents-thinking)), and images, videos and sounds only if you turn on its **Send the media the agent makes** or **Send the media the agent reads** ([Media the agent makes](#media-the-agent-makes)), and the service sees them too. A tab you keep from remote clients sends nothing at all ([Keeping a tab from them](#keeping-a-tab-from-them)).
 
 To send less, set All clients → **What they say** to **Just what happened**: messages then say only the tab's name and what happened (*Grappling hook needs you.*), with no reply, command, path or file name. A prompt's message has **Show**, which sends that prompt's details and buttons when you ask. See [What leaves this computer](../privacy/what-leaves-this-computer.md).
 
@@ -251,15 +255,15 @@ All this computer's: none of them sync.
 |---|---|---|
 | **Use a Telegram bot** | Off | Settings → Remote clients → Telegram |
 | **Use a Discord bot** | Off | Settings → Remote clients → Discord |
-| **Send Claude's thinking** | Off | Settings → Remote clients → Telegram or Discord |
-| **Send the media Claude makes** | Off | Settings → Remote clients → Telegram or Discord |
-| **Send the media Claude reads** | Off | Settings → Remote clients → Telegram or Discord |
+| **Send the agent's thinking** | Off | Settings → Remote clients → Telegram or Discord |
+| **Send the media the agent makes** | Off | Settings → Remote clients → Telegram or Discord |
+| **Send the media the agent reads** | Off | Settings → Remote clients → Telegram or Discord |
 | **Hold an image or file sent on its own** | On | Settings → Remote clients → Telegram or Discord |
 | **Keep attachments** | 1 month | Settings → Attachments |
 | **Keep from remote clients** | Off, for each tab | The tab's menu |
-| **Remote clients can** | Watch, answer, send messages and stop Claude | Settings → Remote clients → All clients |
+| **Remote clients can** | Watch, answer, send messages and stop the agents | Settings → Remote clients → All clients |
 | **Open new tabs** | Off | Settings → Remote clients → All clients |
-| A tab needs permission or an answer; finishes its turn; its Claude Code stops with an error; usage alerts | On | Settings → Remote clients → All clients |
+| A tab needs permission or an answer; finishes its turn; its agent stops with an error; usage alerts | On | Settings → Remote clients → All clients |
 | A project action finishes | Off | Settings → Remote clients → All clients |
 | **When** | While I'm away | Settings → Remote clients → All clients |
 | **Count me away after (minutes)** | 5 | Settings → Remote clients → All clients |

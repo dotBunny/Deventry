@@ -11,7 +11,7 @@ Three small things set a tab apart in the sidebar: its name, an icon of your own
 
 ## How a tab is named
 
-A new tab shows its folder's name. After your first message, Claude Code gives the session a short title, the same kind of name it shows as a terminal tab title, and the tab takes it. Claude Code's title never replaces a name you chose.
+A new tab shows its folder's name. In a Claude Code tab, after your first message, Claude Code gives the session a short title, the same kind of name it shows as a terminal tab title, and the tab takes it. That title never replaces a name you chose. Codex and GitHub Copilot don't title theirs, so rename those tabs yourself.
 
 ## Renaming a tab
 
@@ -25,9 +25,9 @@ A copy of a tab ([Duplicate tab](the-tabs-menu.md#duplicate-tab)) doesn't take y
 
 ## The name in Claude Code
 
-Other Claude Code sessions message a session by its name, and `claude --resume <name>` in a terminal finds it. With Settings → Claude Code → **Name each tab's session in Claude Code after the tab** on, the tab's name, yours or the generated one, is the session's name there too. It follows a rename, and it's on by default for a new install. A settings file saved by an earlier version keeps the choice it had.
+This is for Claude Code tabs. Other Claude Code sessions message a session by its name, and `claude --resume <name>` in a terminal finds it. With Settings → Agents → Claude Code → **Name each tab's session in Claude Code after the tab** on, the tab's name, yours or the generated one, is the session's name there too. It follows a rename, and it's on by default for a new install. A settings file saved by an earlier version keeps the choice it had.
 
-Without it, Claude Code names a session after its folder with two characters added (`deventry-3f`), so every tab in a folder looks alike to the others' Claude.
+Without it, Claude Code names a session after its folder with two characters added (`deventry-3f`), so every tab in a folder looks alike to the others' agents.
 
 If another session already has a tab's name, Claude Code adds to it. The [info card](the-tab-info-card.md)'s **Reached as** row shows the name other sessions use. See [Reaching other sessions](../threads/reaching-other-sessions.md).
 
@@ -46,9 +46,9 @@ A mark belongs to the session. It's saved with the tab, so it comes back after a
 
 ## The reviewed icon
 
-While every file Claude changed in the session is ticked as reviewed, the row shows a reviewed icon in the mark's place: a green disc with a check cut out of it. Its tip says so, with the mark it covers (*All changed files reviewed · Marked with a star*).
+While every file the agent changed in the session is ticked as reviewed, the row shows a reviewed icon in the mark's place: a green disc with a check cut out of it. Its tip says so, with the mark it covers (*All changed files reviewed · Marked with a star*).
 
-It isn't a mark, and it isn't in the menu. The tab's own mark stays as it was and shows again as soon as a file isn't reviewed, when Claude changes one or you untick one. On the rail, it shows in the mark's corner. History shows only the mark. See [Reviewed files](../changes/reviewed-files.md).
+It isn't a mark, and it isn't in the menu. The tab's own mark stays as it was and shows again as soon as a file isn't reviewed, when the agent changes one or you untick one. On the rail, it shows in the mark's corner. History shows only the mark. See [Reviewed files](../changes/reviewed-files.md).
 
 ## Pinning a tab
 
@@ -61,7 +61,7 @@ A pinned tab shows a pin icon and sits at the start of its folder group. It come
 
 ## Settings
 
-- Settings → Claude Code → **Name each tab's session in Claude Code after the tab**: on by default for a new install.
+- Settings → Agents → Claude Code → **Name each tab's session in Claude Code after the tab**: on by default for a new install.
 - Settings → General → **Also restore unpinned tabs when Deventry starts**, which decides whether tabs you haven't pinned come back too. See [Closing and restoring](closing-and-restoring.md#unpinned-tabs).
 
 ## See also

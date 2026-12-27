@@ -86,7 +86,7 @@ public class ContextBreakdownTests
 
         var messages = breakdown.Sections[3].Rows;
         Assert.Equal(
-            ["Tool results", "Claude's replies", "Attachments", "Tool calls", "Your messages", "Read", "Bash", "prompt_snapshot"],
+            ["Tool results", "The agent's replies", "Attachments", "Tool calls", "Your messages", "Read", "Bash", "prompt_snapshot"],
             messages.Select(r => r.Name));
         Assert.Equal([null, null, null, null, null, "By tool", null, "Attachments"], messages.Select(r => r.GroupHeading));
         Assert.Equal("calls 1,000 · results 40,000", messages[5].Detail);

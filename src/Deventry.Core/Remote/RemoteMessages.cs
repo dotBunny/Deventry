@@ -54,11 +54,6 @@ public static class RemoteMessages
         };
     }
 
-    /// <summary>"Claude Code stopped unexpectedly (exit code 3)."</summary>
-    public static string StoppedUnexpectedly(int? exitCode) => exitCode is { } code
-        ? $"Claude Code stopped unexpectedly (exit code {code})."
-        : "Claude Code stopped unexpectedly.";
-
     public static string SignInAtDesk => "Claude Code needs you to sign in again. Sign in at the desk.";
 
     // ---- Just what happened -------------------------------------------------------------------------------------

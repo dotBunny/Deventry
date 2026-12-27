@@ -219,7 +219,7 @@ internal sealed class SessionOpener
         return picked;
     }
 
-    /// <param name="remoteControl">Settings → Claude Code → <b>Connect new tabs to the Claude app</b> (DESIGN.md §18).</param>
+    /// <param name="remoteControl">Settings → Agents → Claude Code → <b>Connect new tabs to the Claude app</b> (DESIGN.md §18).</param>
     private TabState NewState(HistoryEntry entry, string folder, string? transcriptPath, bool fork, bool remoteControl)
     {
         var record = entry.Record;

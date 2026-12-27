@@ -11,7 +11,7 @@ The scratch pad is a place for notes beside the conversation: what to check late
 
 {% include shot.html name="guide/conversation/scratch-pad" alt="The Scratch pad tool window, with notes and a command kept from a conversation." %}
 
-Nothing in it goes to Claude unless you paste it into a message.
+Nothing in it goes to the agent unless you paste it into a message.
 
 ## Opening it
 

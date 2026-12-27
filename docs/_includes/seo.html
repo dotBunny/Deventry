@@ -1,0 +1,12 @@
+{%- comment -%}
+  jekyll-seo-tag's tags for a page of the guide. It takes a page's description from its front matter's description, and
+  gives a page without one the site's, which would tell a search engine, or anyone a link is shared with, the same thing
+  about every page. Every page has a summary, for its chapter's card, so that's its description here (GUIDE.md, "Being
+  found").
+{%- endcomment -%}
+{%- capture seo_tags -%}{% seo %}{%- endcapture -%}
+{%- if page.summary and page.description == nil -%}
+  {%- assign seo_summary = page.summary | markdownify | strip_html | strip | escape_once -%}
+  {%- assign seo_tags = seo_tags | replace: site.description, seo_summary -%}
+{%- endif -%}
+{{ seo_tags }}

@@ -226,6 +226,13 @@ public class HeaderAgentsTests
         Assert.Equal("Copilot hasn't said its premium requests this month.", line.NoLimitsText);
         line.LimitsLink!.Command.Execute(null);
         Assert.Equal([CopilotHeaderViewModel.UsageUrl], h.Platform.OpenedUrls);
+        Assert.Null(line.MainLimit);
+
+        // Once it has said its premium requests, they're the line's meter.
+        InlineDispatcher.Run(() => tracker.OnAgentLimits(CopilotAgent.Instance, new UsageSnapshot(
+            [new LimitReading(LimitKind.Monthly, "Premium requests", 29, h.Time.GetUtcNow().AddHours(5), null, true)], h.Time.GetUtcNow(), UsageSource.GetUsage)));
+        Assert.True(line.HasLimits);
+        Assert.Equal(("Premium requests", "29%", "resets in 5h 00m"), (line.MainLimit!.Label, line.MainLimit.PercentText, line.MainLimit.ResetText));
 
         await OpenTabAsync(h, ClaudeCodeAgent.Instance);
 

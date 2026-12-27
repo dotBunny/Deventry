@@ -193,7 +193,7 @@ public sealed record CodeDifference(bool BranchDiffers, bool CommitDiffers, bool
 
     /// <summary>
     /// The warning, for example: <i>This session was last used on DESKTOP-01 on branch `feature/auth` at `a1b2c3d`.
-    /// This folder is on `main`. Claude's earlier file changes may not be here.</i> Empty when nothing differs.
+    /// This folder is on `main`. The agent's earlier file changes may not be here.</i> Empty when nothing differs.
     /// </summary>
     public string Describe(string machine, ProjectIdentity recorded, ProjectIdentity? local)
     {
@@ -234,7 +234,7 @@ public sealed record CodeDifference(bool BranchDiffers, bool CommitDiffers, bool
         {
             sentences.Add($"{machine} had uncommitted changes.");
         }
-        sentences.Add("Claude's earlier file changes may not be here.");
+        sentences.Add("The agent's earlier file changes may not be here.");
         return string.Join(" ", sentences);
     }
 }

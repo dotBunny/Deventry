@@ -38,7 +38,8 @@ public sealed class CodexAgent : IAgentType
 
     public Version? LastTestedVersion => CodexLocator.LastTestedVersion;
 
-    public AgentFeatures Features => AgentFeatures.Threads | AgentFeatures.Copies | AgentFeatures.SessionLibrary | AgentFeatures.PlanLimits;
+    public AgentFeatures Features => AgentFeatures.Threads | AgentFeatures.Copies | AgentFeatures.SessionLibrary | AgentFeatures.PlanLimits
+        | AgentFeatures.ApiKeyAccounts;
 
     // No FolderConfiguration of its own: Codex loads a project's .codex layer (its config.toml's MCP servers, hooks.json,
     // rules) only for a project trusted in its own config.toml, and runs a hook only once it's been reviewed in Codex, by

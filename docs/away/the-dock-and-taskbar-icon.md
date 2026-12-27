@@ -2,7 +2,7 @@
 title: The Dock and taskbar icon
 parent: Away from your desk
 nav_order: 2
-summary: "The icon in the Dock or on the taskbar shows how many tabs need you and whether Claude is working, without bringing the window up, with Deventry's animations or your system's own way."
+summary: "The icon in the Dock or on the taskbar shows how many tabs need you and whether the agent is working, without bringing the window up, with Deventry's animations or your system's own way."
 ---
 
 # The Dock and taskbar icon

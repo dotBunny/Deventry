@@ -7,8 +7,8 @@
 [toggle] More
 [toggle] Watch
 [toggle] Watch and answer prompts
-[toggle on] Watch, answer, send messages and stop Claude
-"A message from your phone is the same as typing it here: Claude can run what it could here, in the tab's permission mode."
+[toggle on] Watch, answer, send messages and stop the agents
+"A message from your phone is the same as typing it here: the agent can run what it could here, in the tab's permission mode."
 "Open new tabs"
 "With /new, in a favorite or recent folder. A folder that asks about trust asks here."
 [toggle] Open new tabs

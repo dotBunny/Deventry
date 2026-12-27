@@ -106,6 +106,8 @@ public sealed partial class TabTokensViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsChoosing { get; private set; }
 
+    public string ChoosingText => $"{_tab.AgentShortName} is choosing its next step…";
+
     /// <summary>How full the main agent's context is: *41.4k of 200k*; with the bar's fill and the auto-compact mark.</summary>
     [ObservableProperty]
     public partial string ContextText { get; private set; } = "";
@@ -248,7 +250,7 @@ public sealed partial class TabTokensViewModel : ObservableObject
             {
                 segments.Add(new("Free", Math.Max(0, limit - used), ContextBreakdown.FreeBrush, "Free"));
                 segments.Add(new("Auto-compact buffer", Math.Min(w - limit, w - used), ContextBreakdown.BufferBrush,
-                    $"Claude Code compacts the conversation by itself at {Formats.Tokens(limit)}"));
+                    $"{_tab.Agent.Name} compacts the conversation by itself at {Formats.Tokens(limit)}"));
             }
             else
             {
@@ -330,7 +332,7 @@ public sealed partial class TabTokensViewModel : ObservableObject
         HasNext = true;
         NextNote = expired
             ? $"The cache expired at {until}: your next message's first call writes this conversation's {Formats.Tokens(tokens)} tokens to it again."
-            : $"Its first call reads this conversation's {Formats.Tokens(tokens)} tokens from the cache until {until}. After that, Claude writes all of it to the cache again.";
+            : $"Its first call reads this conversation's {Formats.Tokens(tokens)} tokens from the cache until {until}. After that, {_tab.AgentShortName} writes all of it to the cache again.";
     }
 
     // ---- The tab ---------------------------------------------------------------------------------------------------

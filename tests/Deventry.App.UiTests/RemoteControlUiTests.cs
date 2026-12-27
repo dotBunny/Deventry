@@ -17,7 +17,7 @@ namespace Deventry.App.UiTests;
 
 /// <summary>
 /// Remote Control rendered (DESIGN.md §18): the switch in the tab's menu and in Tab settings…, the icon on the tab's
-/// row, and the Claude app block in Settings → Claude Code.
+/// row, and the Claude app block in Settings → Agents → Claude Code.
 /// </summary>
 public class RemoteControlUiTests
 {

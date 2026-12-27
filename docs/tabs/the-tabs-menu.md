@@ -29,7 +29,7 @@ In the order the menu has them.
 |---|---|---|
 | **Open beside** | Shows the tab beside the one you're in. Shown for a tab that isn't on screen. | [Split panes](split-panes.md) |
 | **Close pane** | Takes a tab off the screen and leaves it open. Shown for a tab in a pane. | [Split panes](split-panes.md) |
-| **Steps ▸** | Folds each chain of Claude's steps in this tab into one line, or shows them all: **Default** (what Settings does), **Folded** or **All**. | [Tool calls](../conversation/tool-calls.md#one-tab-its-own-way) |
+| **Steps ▸** | Folds each chain of the agent's steps in this tab into one line, or shows them all: **Default** (what Settings does), **Folded** or **All**. | [Tool calls](../conversation/tool-calls.md#one-tab-its-own-way) |
 | **Collapse tab** or **Expand tab** | Folds away the rows under the tab, such as its sub-threads, subagents, editor logs and project runs, or brings them back. Shown while the tab has rows under it. | [Collapsing a tab](the-sidebar.md#collapsing-a-tab) |
 | **Move up**, **Move down** | Move the tab one place in its group. | [Below](#move-up-and-move-down) |
 
@@ -40,8 +40,8 @@ In the order the menu has them.
 | **Thread ▸** | Makes the tab a thread, or a sub-thread of one. See the list below. | [Making a thread](../threads/making-a-thread.md) |
 | **Account ▸** | Moves the tab to another account. Shown once there's an account besides Default. | [Moving a tab to another account](../accounts/moving-a-tab-to-another-account.md) |
 | **Use usage credits** | A check item: once a limit is used up, the tab carries on with your plan's usage credits. Unticked, it stops and waits for the limit to reset. Not on an API-key account. | [Tabs that don't use usage credits](../usage/tabs-that-dont-use-usage-credits.md) |
-| **Check in on long turns** | A check item: when the tab's turn runs long or goes quiet, Deventry asks Claude how it's going. Unticked, the tab gets no check-ins. It's ticked as Settings → Tabs says until you change it. | [Check-ins on long turns](../composer/check-ins-on-long-turns.md#for-one-tab) |
-| **Trust this folder** | Starts Claude Code again with the folder's own settings, MCP servers and `CLAUDE.md`. Shown for a tab that started without them. | [Folder trust](../permissions/folder-trust.md) |
+| **Check in on long turns** | A check item: when the tab's turn runs long or goes quiet, Deventry asks the agent how it's going. Unticked, the tab gets no check-ins. It's ticked as Settings → Tabs says until you change it. | [Check-ins on long turns](../composer/check-ins-on-long-turns.md#for-one-tab) |
+| **Trust this folder** | Starts the agent again with the folder's own configuration, such as its settings, hooks and MCP servers. Shown for a tab that started without them. | [Folder trust](../permissions/folder-trust.md) |
 | **Export conversation…** | Saves the conversation as a Markdown file or a web page. | [Exporting](../conversation/exporting.md) |
 | **Token breakdown…** | Opens the tab's token breakdown in a window of its own: what its tokens went on, turn by turn. | [A tab's token breakdown](../usage/token-breakdown.md) |
 | **Copy session ID** | Copies the session's ID. Shown once the tab has a session. | [Below](#copy-session-id) |
@@ -67,7 +67,7 @@ Under a line at the foot of the menu.
 
 ### What its agent can't do
 
-The menu leaves out what the tab's agent can't do: a Codex tab has no **Connect to the Claude app** or **Use usage credits**, and a GitHub Copilot tab, besides those, no **Duplicate tab**, **Sync to other machines** or **Thread ▸ Make this tab a thread**, and its messages have no **Edit and resend…** or **Branch from here**. Below another line, the menu ends by saying so, such as *Codex can't connect to the Claude app or use usage credits.*, then **What each agent can do**, which opens Settings → Agents → All agents at its table ([What each agent can do](../settings/every-setting.md#what-each-agent-can-do)). A Claude Code tab's menu has neither.
+The menu leaves out what the tab's agent can't do: a Codex tab has no **Connect to the Claude app** or **Use usage credits**, and a GitHub Copilot tab, besides those, no **Duplicate tab**, **Sync to other machines** or **Thread ▸ Make this tab a thread**, and its messages have no **Edit and resend…** or **Branch from here**. Below another line, the menu ends by saying so, such as *Codex can't connect to the Claude app or use usage credits.*, then **What each agent can do**, which opens Settings → Agents → All agents at its table ([What each agent can do](../getting-started/choosing-an-agent.md#what-each-agent-can-do)). A Claude Code tab's menu has neither.
 
 The **Thread ▸** submenu offers whichever of these apply to the tab:
 
@@ -92,7 +92,7 @@ To copy a conversation only up to an earlier message, use **Branch from here**. 
 
 The session's ID is what `claude --resume` takes in a terminal. **Copy session ID** puts it on the clipboard. The same ID is on the [info card](the-tab-info-card.md), under **Session**, with a **Copy** button.
 
-Paste it into another tab's message and that tab's Claude can reach this session too: Deventry tells Claude the name to message it by. See [Reaching other sessions](../threads/reaching-other-sessions.md).
+Paste it into another tab's message and that tab's agent can reach this session too: Deventry tells the agent the name to message it by. See [Reaching other sessions](../threads/reaching-other-sessions.md).
 
 ## Move up and Move down
 

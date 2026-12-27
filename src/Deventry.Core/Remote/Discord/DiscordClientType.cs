@@ -21,7 +21,7 @@ public sealed class DiscordClientType : IRemoteClientType
     public string? SwitchMore => "Not the Claude app's Remote Control, which is Claude Code's own link to one tab at a time.";
 
     public string Privacy =>
-        "Discord can read direct messages: they aren't end-to-end encrypted. It sees what the bot sends: your tabs' and projects' names, Claude's replies, and the commands and files Claude asks about. All clients → What they say can keep the messages to the tab's name and what happened.";
+        "Discord can read direct messages: they aren't end-to-end encrypted. It sees what the bot sends: your tabs' and projects' names, the agents' replies, and the commands and files they ask about. All clients → What they say can keep the messages to the tab's name and what happened.";
 
     public IReadOnlyList<string> Keywords { get; } = ["discord", "bot", "app", "phone", "remote", "pair", "mobile"];
 

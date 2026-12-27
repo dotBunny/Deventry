@@ -21,7 +21,7 @@ public class ClosingUiTests
             new ClosingJoulene(Still: true, Hat: null, PixelsPerCell: 3), TimeSpan.Zero);
         closing.TellingBots(["Telegram"]);
         closing.Advance();
-        closing.StoppingTabs(["Grappling hook", "Stamina", "Inventory"]);
+        closing.StoppingTabs(["Grappling hook", "Stamina", "Inventory"], "Claude");
         closing.TabStopped();
         var view = new ClosingView { DataContext = closing };
         var window = UiText.Show(view, 600, 400);

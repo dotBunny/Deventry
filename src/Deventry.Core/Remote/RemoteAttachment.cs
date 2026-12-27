@@ -81,7 +81,7 @@ public static class RemoteAttachments
                 mentions.Add(Save(attachment, projectFolder, now));
                 continue;
             }
-            refused.Add($"{attachment.Name}: Claude can't read it. Images, text files and PDFs can be sent.");
+            refused.Add($"{attachment.Name}: The agent can't read it. Images, text files and PDFs can be sent.");
         }
         if (mentions.Count > 0)
         {

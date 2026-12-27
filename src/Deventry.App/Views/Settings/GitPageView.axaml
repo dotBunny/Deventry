@@ -49,7 +49,7 @@
       <c:SettingRow Key="git.newFilesTabsShow">
         <c:SettingRow.Details>
           <StackPanel Classes="options">
-            <RadioButton GroupName="NewFilesTabsShow" Content="Claude's changes" IsChecked="{Binding NewFilesTabsShowClaudesChanges}" />
+            <RadioButton GroupName="NewFilesTabsShow" Content="Agents' changes" IsChecked="{Binding NewFilesTabsShowClaudesChanges}" />
             <RadioButton GroupName="NewFilesTabsShow" Content="Changes against git HEAD" IsChecked="{Binding NewFilesTabsShowGitHead}" />
           </StackPanel>
         </c:SettingRow.Details>

@@ -396,7 +396,7 @@ public partial class TabView : UserControl
                 {
                     brush = brushes[kind] = MarkBrush(kind);
                 }
-                marks.Add(new ScrollMark((origin + panel.TopOf(i)) / extent, brush, i, ConversationLandmarks.Describe(items[i])));
+                marks.Add(new ScrollMark((origin + panel.TopOf(i)) / extent, brush, i, ConversationLandmarks.Describe(items[i], _tab.AgentShortName)));
             }
         }
         if (!marks.SequenceEqual(list.Marks.Marks))

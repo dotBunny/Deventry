@@ -1,7 +1,7 @@
 ---
 title: Running from source
 parent: Getting started
-nav_order: 10
+nav_order: 11
 summary: "You can build and run Deventry from a checkout of its repository."
 ---
 
@@ -9,7 +9,7 @@ summary: "You can build and run Deventry from a checkout of its repository."
 
 You can build and run Deventry from a checkout of its [repository](https://github.com/dotBunny/Deventry). It's the way to run it on Linux, where there is no package, and the way to try changes. It works on Windows and macOS too. On Linux, [Installing on Linux](installing-on-linux.md) goes step by step, from installing .NET to a launcher in your app menu.
 
-You need Claude Code installed ([What you need](what-you-need.md)) and the .NET SDK version the repository's `global.json` names. If `dotnet` says it can't find that SDK, install the one `global.json` asks for.
+You need an agent ([What you need](what-you-need.md)) and the .NET SDK version the repository's `global.json` names. If `dotnet` says it can't find that SDK, install the one `global.json` asks for.
 
 ## Running it
 
@@ -87,13 +87,13 @@ The foot of the Settings sidebar shows the version and, for a source build, the 
 Two environment variables keep a development copy out of your real setup:
 
 - `DEVENTRY_HOME` is a folder for Deventry's settings, saved tabs and data. A copy with its own `DEVENTRY_HOME` counts as a separate Deventry, so it runs beside your installed one.
-- `CLAUDE_CONFIG_DIR` points Claude Code at another configuration folder.
+- `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `COPILOT_HOME` point Claude Code, Codex and GitHub Copilot at another configuration folder.
 
 See [Command line and environment](../reference/command-line-and-environment.md).
 
 ## Try it without an account
 
-`tools/Deventry.Demo` makes a demo: three game projects (Unreal in C++, Unity in C#, and Godot), eight tabs including a thread with two sub-threads and one on Codex, past sessions for History, and a usage history, with stand-ins for Claude Code and Codex. It needs no account and spends no tokens.
+`tools/Deventry.Demo` makes a demo: three game projects (Unreal in C++, Unity in C#, and Godot), nine tabs including a thread with two sub-threads, one on Codex and one on GitHub Copilot, past sessions for History, and a usage history, with stand-ins for all three agents. It needs no account and spends no tokens.
 
 ```sh
 dotnet run --project tools/Deventry.Demo -- <empty folder>
@@ -106,6 +106,9 @@ DEVENTRY_HOME=<the folder>/home
 CLAUDE_CONFIG_DIR=<the folder>/claude-config
 FAKE_CLAUDE_USAGE=<the folder>/usage.json
 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+CODEX_HOME=<the folder>/codex-home
+FAKE_CODEX_USAGE=demo
+COPILOT_HOME=<the folder>/copilot-home
 ```
 
 Set those, then run Deventry as above. In PowerShell, set each one like this:

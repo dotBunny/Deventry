@@ -10,13 +10,13 @@
       <c:SettingRow Key="remoteClients.access" IsStacked="True">
         <StackPanel Classes="options">
           <RadioButton GroupName="RemoteAccess" Content="Watch" IsChecked="{Binding AccessWatch}"
-                       ToolTip.Tip="The tabs, Claude's replies, changed files and usage, and messages when things happen" />
+                       ToolTip.Tip="The tabs, the agents' replies, changed files and usage, and messages when things happen" />
           <RadioButton GroupName="RemoteAccess" Content="Watch and answer prompts" IsChecked="{Binding AccessAnswer}"
                        ToolTip.Tip="And allow or deny, answer a question, approve a plan or keep planning" />
-          <RadioButton GroupName="RemoteAccess" Content="Watch, answer, send messages and stop Claude" IsChecked="{Binding AccessFull}"
+          <RadioButton GroupName="RemoteAccess" Content="Watch, answer, send messages and stop the agents" IsChecked="{Binding AccessFull}"
                        ToolTip.Tip="And send a tab a message, stop it, and start a stopped tab again" />
           <TextBlock Classes="small muted" TextWrapping="Wrap" Margin="0,4,0,0"
-                     Text="A message from your phone is the same as typing it here: Claude can run what it could here, in the tab's permission mode." />
+                     Text="A message from your phone is the same as typing it here: the agent can run what it could here, in the tab's permission mode." />
         </StackPanel>
       </c:SettingRow>
       <c:SettingRow Key="remoteClients.openTabs">

@@ -199,7 +199,7 @@ public sealed class ProjectIdentityTests : IDisposable
         var local = recorded with { Branch = "main", Commit = Sha2 };
 
         Assert.Equal(
-            "This session was last used on DESKTOP-01 on branch `feature/auth` at `a1b2c3d`. This folder is on `main`. Claude's earlier file changes may not be here.",
+            "This session was last used on DESKTOP-01 on branch `feature/auth` at `a1b2c3d`. This folder is on `main`. The agent's earlier file changes may not be here.",
             ProjectIdentity.Compare(recorded, false, local).Describe("DESKTOP-01", recorded, local));
     }
 
@@ -210,7 +210,7 @@ public sealed class ProjectIdentityTests : IDisposable
         var local = recorded with { Commit = Sha2 };
 
         Assert.Equal(
-            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder is at `e4f5a6b`. Claude's earlier file changes may not be here.",
+            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder is at `e4f5a6b`. The agent's earlier file changes may not be here.",
             ProjectIdentity.Compare(recorded, false, local).Describe("DESKTOP-01", recorded, local));
     }
 
@@ -220,12 +220,12 @@ public sealed class ProjectIdentityTests : IDisposable
         var recorded = new ProjectIdentity(Origin, "main", Sha1, "");
 
         Assert.Equal(
-            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. DESKTOP-01 had uncommitted changes. Claude's earlier file changes may not be here.",
+            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. DESKTOP-01 had uncommitted changes. The agent's earlier file changes may not be here.",
             ProjectIdentity.Compare(recorded, true, recorded).Describe("DESKTOP-01", recorded, recorded));
 
         var local = recorded with { Branch = "develop" };
         Assert.Equal(
-            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder is on `develop`. DESKTOP-01 had uncommitted changes. Claude's earlier file changes may not be here.",
+            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder is on `develop`. DESKTOP-01 had uncommitted changes. The agent's earlier file changes may not be here.",
             ProjectIdentity.Compare(recorded, true, local).Describe("DESKTOP-01", recorded, local));
     }
 
@@ -236,13 +236,13 @@ public sealed class ProjectIdentityTests : IDisposable
         var detached = recorded with { Branch = null, Commit = Sha2 };
 
         Assert.Equal(
-            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder is on a detached HEAD at `e4f5a6b`. Claude's earlier file changes may not be here.",
+            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder is on a detached HEAD at `e4f5a6b`. The agent's earlier file changes may not be here.",
             ProjectIdentity.Compare(recorded, false, detached).Describe("DESKTOP-01", recorded, detached));
         Assert.Equal(
-            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder isn't in a git repository. Claude's earlier file changes may not be here.",
+            "This session was last used on DESKTOP-01 on branch `main` at `a1b2c3d`. This folder isn't in a git repository. The agent's earlier file changes may not be here.",
             ProjectIdentity.Compare(recorded, false, null).Describe("DESKTOP-01", recorded, null));
         Assert.Equal(
-            "This session was last used on DESKTOP-01 at `a1b2c3d`. This folder is on `main`. Claude's earlier file changes may not be here.",
+            "This session was last used on DESKTOP-01 at `a1b2c3d`. This folder is on `main`. The agent's earlier file changes may not be here.",
             ProjectIdentity.Compare(detached with { Commit = Sha1 }, false, recorded).Describe("DESKTOP-01", detached with { Commit = Sha1 }, recorded));
     }
 

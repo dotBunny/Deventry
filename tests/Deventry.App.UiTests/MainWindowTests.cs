@@ -137,7 +137,7 @@ public class MainWindowTests
 
         Assert.True(totals.IsEffectivelyVisible);
         Assert.Equal("21% CPU · 150 MB", totals.Text);
-        Assert.StartsWith("Processes of every tab, Claude Code included", ToolTip.GetTip(totals) as string, StringComparison.Ordinal);
+        Assert.StartsWith("Processes of every tab, its agent included", ToolTip.GetTip(totals) as string, StringComparison.Ordinal);
         // The agents first at the header's right end, then what's Deventry's own (DESIGN.md §6, "The header's agents").
         Assert.True(account.TranslatePoint(default, window)!.Value.X < totals.TranslatePoint(default, window)!.Value.X);
     }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Deventry.Agents.Codex;
+using Deventry.Agents.Copilot;
 using Deventry.Core.Agents;
 using Deventry.Core.Demo;
 using Deventry.Core.Settings;
@@ -63,6 +64,25 @@ public sealed class DemoHomeTests : IDisposable
         Assert.True(File.Exists(DemoCodex.TurnsFile(home, codex.SessionId!)));
         var listed = Assert.Single(CodexHistory.Scan(home, TestContext.Current.CancellationToken));
         Assert.Equal((DemoCodex.Thread, DemoCodex.Name), (listed.SessionId, listed.Title));
+    }
+
+    [Fact]
+    public async Task With_a_copilot_its_tab_is_last_in_orbit_games_group_and_its_models_are_known()
+    {
+        var now = new DateTimeOffset(2026, 10, 30, 15, 0, 0, TimeSpan.FromHours(-4));
+
+        var written = await DemoHome.WriteAsync(_root, Path.Combine(_root, "projects"), now, new DemoOptions { ClaudePath = "deventry-itself", Agents = [new AgentDemoChoice(CopilotDemo.Instance, "deventry-itself")] }, DemoContent.EmptyFolder);
+
+        Assert.Equal("deventry-itself", new JsonFileStore<AppSettings>(written.Paths.SettingsFile).Load().Agents.Copilot().Path);
+        var state = new JsonFileStore<AppState>(written.Paths.StateFile).Load();
+        Assert.Equal(8, state.Tabs.Count);
+        var copilot = state.Tabs[^1];
+        Assert.Equal((DemoCopilot.TabId, CopilotAgent.KindName, state.Tabs.Single(t => t.Id == "tab-pool").Folder), (copilot.Id, copilot.Agent, copilot.Folder));
+        Assert.Equal((DemoCopilot.Model, DemoCopilot.Tier), (copilot.Overrides.Model, copilot.Overrides.Effort));
+        var home = written.Homes[CopilotAgent.KindName];
+        Assert.Equal(Path.Combine(_root, "copilot-home"), home);
+        Assert.True(File.Exists(DemoCopilot.UpdatesFile(home, copilot.SessionId!)));
+        Assert.Contains(state.Agents.Get<AgentState>(CopilotAgent.KindName).KnownModels, m => m.Value == DemoCopilot.Model && m.IsDefault);
     }
 
     [Theory]

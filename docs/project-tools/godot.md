@@ -42,7 +42,7 @@ On Godot's page in Settings → Project tools, on this machine only. **Open solu
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Recognize Godot projects** | On | Off, Deventry treats a Godot project's folder as a plain folder: no engine actions, editor logs or note to Claude, though its own actions and links still work. |
+| **Recognize Godot projects** | On | Off, Deventry treats a Godot project's folder as a plain folder: no engine actions, editor logs or note to the agent, though its own actions and links still work. |
 | **Tell the agents about Godot projects** | On | Adds a note to the session with the Godot version, whether it's GDScript or C#, how to check the project and its scripts without the editor, how to build the C# code, and not to open the editor unless asked. Applies to tabs started after the change. |
 | **Godot executable** | Empty, so Deventry finds it | The path to Godot, with **Browse…** and **Detect**. |
 

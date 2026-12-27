@@ -2,12 +2,13 @@
 title: Prompt suggestions
 parent: The composer
 nav_order: 9
-summary: "After Claude replies, Claude Code can guess what you'll send next."
+summary: "In a Claude Code tab, after a reply, Claude Code can guess what you'll send next."
+agents: [claude-code]
 ---
 
 # Prompt suggestions
 
-After Claude replies, Claude Code can guess what you'll send next. Deventry shows the guess as gray text in the empty message box, as the terminal does ([Claude Code's prompt suggestions](https://code.claude.com/docs/en/interactive-mode#prompt-suggestions)).
+In a Claude Code tab, after a reply, Claude Code can guess what you'll send next. Deventry shows the guess as gray text in the empty message box, as the terminal does ([Claude Code's prompt suggestions](https://code.claude.com/docs/en/interactive-mode#prompt-suggestions)).
 
 ## Turn them on
 

@@ -19,7 +19,7 @@ Settings → Appearance → **Theme** is **System**, **Light** or **Dark**. **Sy
 
 Settings → Appearance → **Style** is **Standard** (the default), **Claude** or **Codex**. The layout, the tool rows, the diffs and every control are the same in all three. So are the islands: the sidebar, each pane and each tool window are rounded panels with a gap between them, on the window's frame, which the header and the strip of tool window icons sit on. The look changes.
 
-{% include shot.html name="standard" alt="Deventry in the Standard style: eight tabs over three game projects in the sidebar, one of them Codex's, a C++ conversation with tool calls and a code block, the Changed files tool window, the plan's usage in the header and Deventry standing on the message box" %}
+{% include shot.html name="standard" alt="Deventry in the Standard style: nine tabs over three game projects in the sidebar, one of them Codex's, a C++ conversation with tool calls and a code block, the Changed files tool window, the plan's usage in the header and Deventry standing on the message box" %}
 
 **Standard** takes JetBrains Rider as its reference, in its Islands colors: a grey frame with darker panels in dark, white panels on light grey in light, and Rider's blue for selection, the usage meters, checked boxes and the icon of a tool window showing. Its type is Rider's too, Inter for the interface and JetBrains Mono for code, which come with Deventry, so it looks the same on every system. The conversation keeps the dense, calm layout of Claude Code's extension for Visual Studio Code: diffs are inline, in red and green, and code takes Visual Studio Code's Light+ and Dark+ colors. The composer is a rounded box, and Send and Stop are round buttons: an arrow in the accent color, and a square.
 
@@ -29,7 +29,7 @@ Settings → Appearance → **Style** is **Standard** (the default), **Claude** 
 
 - **Colors** from the Claude apps. In light, ivory panels on a warmer frame, white cards and composer, and near-black text. In dark, charcoal panels on a darker frame, and lighter cards. The accent is Claude's orange, including the working line's glyph and verb and the Send button.
 - **Cautions are warm tints of the orange**, not yellow: a waiting prompt, a usage alert, *Needs your input*. Errors, diffs, the charts' model lines and a folder group's own color keep their usual colors.
-- **Claude's replies are set in a serif**, as in the Claude apps. Their typeface isn't available, so Deventry uses the closest installed one: Charter on macOS, Georgia or Cambria on Windows, and Charter, Noto Serif or DejaVu Serif on Linux. A conversation font you pick in Settings wins.
+- **Replies are set in a serif**, as in the Claude apps. Their typeface isn't available, so Deventry uses the closest installed one: Charter on macOS, Georgia or Cambria on Windows, and Charter, Noto Serif or DejaVu Serif on Linux. A conversation font you pick in Settings wins.
 - **A bigger composer**, a big rounded box lifted a little off the page, and rounder corners on the cards, code blocks and the sidebar's rows.
 - **Your system's interface font**, rather than Standard's Inter.
 
@@ -39,7 +39,7 @@ Settings → Appearance → **Style** is **Standard** (the default), **Claude** 
 
 - **Colors** from OpenAI's palette for apps in ChatGPT. In light, white panels on a light grey frame, a lighter grey sidebar, and near-black text. In dark, grey panels on a darker frame, lighter cards, and white text. The accent is OpenAI's blue, including the Send button.
 - **Cautions are tints of OpenAI's orange**, not yellow: a waiting prompt, a usage alert, *Needs your input*. Errors, diffs, the charts' model lines and a folder group's own color keep their usual colors.
-- **Claude's replies are in your system's interface font**, as the ChatGPT and Codex apps set theirs, and inline code is the text's own color on grey. A conversation font you pick in Settings wins.
+- **Replies are in your system's interface font**, as the ChatGPT and Codex apps set theirs, and inline code is the text's own color on grey. A conversation font you pick in Settings wins.
 - **The Claude style's shapes**: the big rounded composer lifted a little off the page, and rounder corners on the cards, code blocks and the sidebar's rows.
 
 All six, side by side:
@@ -59,7 +59,7 @@ Each step in the conversation is a card with a stripe down its left edge in its 
 | Card | Standard | Claude | Codex |
 |---|---|---|---|
 | Your messages | Magenta | Warm grey | Grey |
-| Claude's replies | Blue | Orange | Blue |
+| The agent's replies | Blue | Orange | Blue |
 | The files a turn changed | Green | Blue, which stays apart from the orange with color blindness | Green |
 
 Tool calls, thinking, subagents and notes are neutral in all three, and a turn's statistics are slate. [Reading the conversation](../conversation/reading-the-conversation.md) explains the cards.
@@ -85,13 +85,13 @@ Pick a font from the list of the ones installed, or type a name. Leave a font em
 
 ## What the tab rows show
 
-Settings → Appearance → **Tab activity** decides how a tab's row shows what Claude is doing: **Colored rows**, the default, washes the row in a color for it, a highlight running across it while Claude works; **Status dots** puts an icon at the row's start instead. See [What the tab is doing](../tabs/the-sidebar.md#what-the-tab-is-doing).
+Settings → Appearance → **Tab activity** decides how a tab's row shows what its agent is doing: **Colored rows**, the default, washes the row in a color for it, a highlight running across it while the agent works; **Status dots** puts an icon at the row's start instead. See [What the tab is doing](../tabs/the-sidebar.md#what-the-tab-is-doing).
 
 Four switches decide what else the row carries: three in Settings → Conversation → Tab rows, and the branch's in Settings → Git → Tab rows. [The sidebar](../tabs/the-sidebar.md) explains the rest of the row.
 
-- **Show context** puts a small ring on the row that fills as the tab's context window does. It turns amber when Claude Code is about to compact the conversation, and red when it's nearly full ([Context and compacting](../usage/context-and-compacting.md)).
+- **Show context** puts a small ring on the row that fills as the tab's context window does. It turns amber when the agent is about to compact the conversation, and red when it's nearly full ([Context and compacting](../usage/context-and-compacting.md)).
 - **Show the git branch** shows the branch the tab's folder has checked out, such as `main`, at the right of the row's second line. A tab in a worktree shows the worktree's name instead. It's on the [Git](git.md) page, with the rest of what Deventry does with git.
-- **Show task progress** shows how many of Claude's tasks are done, such as `3/7`, at the right of the second line, and the task Claude is working on in place of the model while it works ([The Tasks page](../plans/the-tasks-page.md)).
+- **Show task progress** shows how many of the agent's tasks are done, such as `3/7`, at the right of the second line, and the task it's working on in place of the model while it works ([The Tasks page](../plans/the-tasks-page.md)).
 - **Show running subagents** shows how many of the tab's subagents are running, such as **2 running**, at the right of the second line, during the turn and after it. Click it to see them. While it shows, the count of tasks still running after the turn leaves them out ([Subagents](../conversation/subagents.md#subagents-that-run-in-the-background)).
 
 **Show running subagents** is off by default, and the other three on.

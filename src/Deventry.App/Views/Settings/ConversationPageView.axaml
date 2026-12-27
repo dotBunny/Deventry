@@ -58,7 +58,7 @@
       <c:SettingRow Key="general.messagesWhileWorking">
         <c:SettingRow.Details>
           <StackPanel Classes="options">
-            <RadioButton GroupName="WhileWorking" Content="Send them into the turn: Claude reads each at its next step" IsChecked="{Binding SteerWhileWorking}" />
+            <RadioButton GroupName="WhileWorking" Content="Send them into the turn: the agent reads each at its next step" IsChecked="{Binding SteerWhileWorking}" />
             <RadioButton GroupName="WhileWorking" Content="Queue them: each is sent as the next turn, once this one ends" IsChecked="{Binding QueueWhileWorking}" />
           </StackPanel>
         </c:SettingRow.Details>

@@ -1,7 +1,8 @@
 # Deventry's user guide (GUIDE.md). GitHub Pages builds it from docs/ on main and publishes it at the domain in CNAME.
 # So only GitHub Pages' own plugins (https://pages.github.com/versions/) and no build scripts of ours.
 title: Deventry
-description: How to use Deventry, the agentic development environment (ADE) for your desktop.
+tagline: Claude Code, Codex and GitHub Copilot in one desktop app
+description: Deventry runs Claude Code, Codex and GitHub Copilot in tabs of one desktop app, for Windows, macOS and Linux.
 url: https://deventry.app
 lang: en
 
@@ -37,7 +38,61 @@ defaults:
         path: /assets/social-card.png
         width: 1280
         height: 640
-        alt: "Deventry: agentic development, in a real desktop window. Every session in a tab, every change in sight."
+        alt: "Deventry: Claude Code, Codex and GitHub Copilot side by side in one desktop app. Every session in a tab, every change in sight."
+  # Which agents a page's feature works with, under its title (_includes/works-with.html). These chapters are for every
+  # agent's tabs; a page that's only for some says which in its own front matter (GUIDE.md, "Which agents a page is for").
+  - scope:
+      path: "tabs"
+    values:
+      agents: &every_agent [claude-code, codex, copilot]
+  - scope:
+      path: "conversation"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "composer"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "permissions"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "history"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "plans"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "threads"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "changes"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "project-files"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "project-tools"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "usage"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "accounts"
+    values:
+      agents: *every_agent
+  - scope:
+      path: "away"
+    values:
+      agents: *every_agent
 
 search_enabled: true
 search:

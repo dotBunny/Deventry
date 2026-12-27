@@ -25,7 +25,7 @@ Turning it off keeps the settings as they are on this machine and stops syncing.
 ## What syncs
 
 - Appearance, except **Zoom**, which suits each machine's screen.
-- Conversation, except **Show every hook run**, **Messages sent while Claude works** and **Suggest my next prompt**.
+- Conversation, except **Show every hook run**, **Messages sent while the agent works** and **Suggest my next prompt**.
 - Notifications.
 - Keyboard: the shortcuts, **Send with** and the quick suffixes.
 - Tabs, except **Subagents** and your favorite folders: what new tabs start with, what they do at a usage limit, check-ins and the process monitor.
@@ -34,7 +34,7 @@ Turning it off keeps the settings as they are on this machine and stops syncing.
 ## What stays on each machine
 
 - Whether Deventry starts at login, and the rest of Settings → General.
-- The path to `claude`, the login shell setting, and the Claude app settings (Settings → Claude Code).
+- The path to `claude`, the login shell setting, and the Claude app settings (Settings → Agents → Claude Code).
 - This page's own settings: the machine's name, the library folder, how long library sessions are kept, and whether new tabs sync.
 - Settings → Files and diffs, Settings → Project tools, and Source control's pages but Git's **Show the git branch**: Git's worktrees, path to git and Files tab choices, and Perforce. Program paths and installed tools differ between machines, and a Perforce server, workspace and stored password belong to the machine.
 - Accounts and their keys.

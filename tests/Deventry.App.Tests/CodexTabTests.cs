@@ -51,6 +51,30 @@ public sealed class CodexTabTests
         Assert.Equal(TabStatus.Idle, tab.Status);
     }
 
+    /// <summary>What every agent's tab says in the same words names the one it runs (DESIGN.md §18, "Codex, a second agent", "Words").</summary>
+    [Fact]
+    public async Task A_codex_tabs_words_name_codex()
+    {
+        await using var h = new TabTestHarness();
+        var tab = await OpenCodexTabAsync(h);
+
+        Assert.Equal("Codex hasn't started any subagents in this tab.", tab.AgentsHeader);
+        Assert.Equal("Codex hasn't answered two check-ins. It may be stuck.", tab.StuckText);
+        Assert.Equal("Codex is choosing its next step…", tab.Tokens.ChoosingText);
+
+        tab.ComposerText = "hello";
+        await tab.SendCommand.ExecuteAsync(null);
+        await TabTestHarness.Eventually(() => tab.IsWorking, "the turn to start");
+        h.Shell.OpenPaletteCommand.Execute(null);
+        Assert.Contains(h.Shell.Palette!.Results, e => e.Label == "Stop Codex");
+        h.Shell.Palette = null;
+
+        h.Transport.Exit(1);
+        await TabTestHarness.Eventually(() => tab.Items.OfType<NoteItem>().Any(n => n.IsError), "the note on its exit");
+        Assert.StartsWith("Codex exited", tab.Items.OfType<NoteItem>().Last(n => n.IsError).Text, StringComparison.Ordinal);
+        Assert.DoesNotContain(tab.Items.OfType<NoteItem>(), n => n.Text.Contains("Claude", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task A_codex_tab_shows_no_prompt_cache_countdown_which_follows_anthropics_lifetimes()
     {

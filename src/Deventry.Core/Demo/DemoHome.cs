@@ -16,9 +16,9 @@ public sealed record DemoOptions
     public required string ClaudePath { get; init; }
 
     /// <summary>
-    /// The other agents in the demo, each with its own folder and tabs (<see cref="IAgentDemo"/>): Codex's, with
-    /// <c>fake-codex</c> for the screenshots and Deventry itself in the app's demo, and GitHub Copilot's past sessions, with
-    /// no stand-in. None for a demo of Claude Code alone.
+    /// The other agents in the demo, each with its own folder and tabs (<see cref="IAgentDemo"/>): Codex's and GitHub
+    /// Copilot's, with <c>fake-codex</c> and <c>fake-copilot</c> for the screenshots and Deventry itself in the app's demo.
+    /// None for a demo of Claude Code alone.
     /// </summary>
     public IReadOnlyList<AgentDemoChoice> Agents { get; init; } = [];
 
@@ -104,7 +104,7 @@ public static class DemoHome
         settings.Agents.UseLoginShellEnvironment = false;
         foreach (var (demo, path) in options.Agents)
         {
-            demo.Type.SettingsIn(settings.Agents).Path = path ?? NotInTheDemo(demo.Type);
+            demo.Type.SettingsIn(settings.Agents).Path = path;
             demo.Type.SettingsIn(settings.Agents).Updates = AgentUpdateMode.Off;
         }
         foreach (var agent in options.WithoutStandIn)
@@ -146,7 +146,7 @@ public static class DemoHome
             SessionMarks = sessionMarks,
             // The studio's API key, which orbit-game's group uses (DESIGN.md §4, "Accounts"). Its key isn't stored: the
             // demo's Claude Code never runs the key helper. And its Amazon Bedrock account, which no tab uses, signing
-            // in with an AWS profile, so Settings → Claude Code → Accounts shows a cloud provider's too, and an Ollama
+            // in with an AWS profile, so Settings → Agents → Claude Code → Accounts shows a cloud provider's too, and an Ollama
             // account, which no tab uses either, since the demo has no Ollama to run its model (DESIGN.md §18).
             Accounts =
             [

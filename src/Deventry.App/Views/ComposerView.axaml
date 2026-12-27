@@ -37,7 +37,7 @@
     <Border Classes="codeblock" IsVisible="{Binding IsPossiblyStuck}">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Classes="warning" TextWrapping="Wrap" VerticalAlignment="Center"
-                   Text="Claude hasn't answered two check-ins. It may be stuck." />
+                   Text="{Binding StuckText}" />
         <Button Grid.Column="1" Content="Stop" Command="{Binding StopCommand}" />
       </Grid>
     </Border>
@@ -562,7 +562,7 @@
               </Button>
   
               <!-- Running tasks (DESIGN.md §5, "Running tasks"): what Claude Code keeps going in the background -->
-              <Button x:Name="TasksChip" Classes="flat" IsVisible="{Binding HasRunningTasks}" ToolTip.Tip="Work Claude Code keeps running in the background"
+              <Button x:Name="TasksChip" Classes="flat" IsVisible="{Binding HasRunningTasks}" ToolTip.Tip="Work the agent keeps running in the background"
                       AutomationProperties.Name="{Binding RunningTasksText}">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <!-- Busy, and so pulsing, only while there are tasks: the hidden chip never gets its template, so the dot
@@ -575,7 +575,7 @@
                     <StackPanel x:Name="TaskList" Classes="tasklist" MinWidth="320" MaxWidth="480">
                       <TextBlock Text="{Binding RunningTasksText}" FontWeight="SemiBold" Margin="6,2,6,0" />
                       <TextBlock Classes="muted small" TextWrapping="Wrap" Margin="6,0,6,4"
-                                 Text="Claude Code keeps these going after the turn, and tells Claude when each one ends." />
+                                 Text="The agent keeps these going after the turn, and is told when each one ends." />
                       <ItemsControl ItemsSource="{Binding Tasks.Listed}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate DataType="conv:RunningTask">
@@ -592,7 +592,7 @@
                                 </Grid>
                               </Button>
                               <Button Grid.Column="1" Classes="flat" Content="Stop" VerticalAlignment="Center" Click="OnFlyoutItemPicked"
-                                      ToolTip.Tip="Stop it through Claude Code, which tells Claude it ended"
+                                      ToolTip.Tip="Stop it through the agent, which is told it ended"
                                       Command="{Binding $parent[UserControl].((vm:TabViewModel)DataContext).StopTaskCommand}" CommandParameter="{Binding}" />
                             </Grid>
                           </DataTemplate>

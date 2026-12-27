@@ -82,7 +82,7 @@ Within one window a meter only goes up. A reading lower than the one shown, for 
 
 ## When there are no meters
 
-A sign-in with no plan limits, such as an API key, has no meters, and the header just says **Deventry**. An agent with no limits to show, such as GitHub Copilot, has a line there instead: its name, who it's signed in as, and a link to where its usage is. If Deventry can't start tracking usage, the header says **Usage unavailable** and why, and your tabs keep working.
+A sign-in with no plan limits, such as an API key, has no meters, and the header just says **Deventry**. While a GitHub Copilot tab is selected, the header has one meter, *Premium requests*: how much of the month's allowance you've used, and when it resets. An agent that can't say its limits has a line there instead: its name, who it's signed in as, and a link to where its usage is. If Deventry can't start tracking usage, the header says **Usage unavailable** and why, and your tabs keep working.
 
 ## Opening the details
 

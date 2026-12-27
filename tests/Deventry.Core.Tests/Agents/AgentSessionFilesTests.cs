@@ -71,9 +71,14 @@ public class AgentSessionFilesTests
         var part = CopilotDemo.Instance.Write(home, [Tab("tab-inventory", "tidepool"), Tab("tab-pool", "orbit-game")], now);
         var history = new CopilotAgentHistory(() => home);
 
-        // No tabs: the demo has no stand-in for Copilot. Its two sessions, newest first, in their projects.
-        Assert.Empty(part.Tabs);
-        var sessions = CopilotHistory.Scan(home, TestContext.Current.CancellationToken);
+        // Its tab, in orbit-game after the others, and its session among them; then its two past ones, newest first, in
+        // their projects.
+        var (tab, before) = Assert.Single(part.Tabs);
+        Assert.Equal((DemoCopilot.TabId, temp.Combine("orbit-game"), DemoCopilot.Session, (string?)null), (tab.Id, tab.Folder, tab.SessionId, before));
+        Assert.Equal(["Auto (Fusion)", "GPT-5.5", "Claude Opus 5.5", "Claude Sonnet 5.5"], part.Offered.Select(m => m.DisplayName));
+        var all = CopilotHistory.Scan(home, TestContext.Current.CancellationToken);
+        Assert.Equal((DemoCopilot.Session, DemoCopilot.Name), (all[0].SessionId, all[0].Title));
+        var sessions = all.Skip(1).ToList();
         Assert.Equal(["Why saves drop the last pickup", "Orbit camera jitters at high speed"], sessions.Select(s => s.Title));
         Assert.Equal([temp.Combine("tidepool"), temp.Combine("orbit-game")], sessions.Select(s => s.Folder));
         Assert.Equal(["main", "main"], sessions.Select(s => s.GitBranch));

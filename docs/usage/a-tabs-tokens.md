@@ -7,14 +7,14 @@ summary: "Each tab counts the tokens it has used, in the composer bar, with what
 
 # A tab's tokens
 
-Each tab counts the tokens it has used. The count sits in the composer bar, at its right, in short form such as `1.2M tok`. It moves while Claude works, and it's saved with the tab, so it survives restarts and resumed sessions.
+Each tab counts the tokens it has used. The count sits in the composer bar, at its right, in short form such as `1.2M tok`. It moves while the agent works, and it's saved with the tab, so it survives restarts and resumed sessions.
 
 ## What the count opens
 
 Click the count (its tip says **Tokens used by this tab**) for a popup of what they were:
 
 - A table with a row for each model the tab used: **Input**, **Output**, **Cache write**, **Cache read** and **Cost**.
-- A summary line: *12 turns · 345,000 tokens · about $1.20 at list price (an estimate, not your bill)*. Claude Code works out the cost at list price, so it's an estimate, not what you're billed.
+- A summary line: *12 turns · 345,000 tokens · about $1.20 at list price (an estimate, not your bill)*. The cost is worked out at the agent's maker's list price, so it's an estimate, not what you're billed.
 - **Tokens** and **Cost**, two bars of the tab's kinds of token: cache read, cache write, fresh input and output. See [What the tokens were](token-breakdown.md#what-the-tokens-were).
 - *This session window* and a number: the tokens this tab has used since the current 5-hour window started. That's the part that counts against the session limit.
 - **Turns, by kind**, a column for each of the tab's last turns, its kinds stacked, with a mark over a turn sent after the cache had expired, one compacted first or one where a subagent worked. Click a column to open the breakdown on that turn.

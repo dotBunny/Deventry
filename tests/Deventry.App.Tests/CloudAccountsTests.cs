@@ -136,7 +136,7 @@ public class CloudAccountsTests
 
         Assert.Equal(0, signInAsked);
         Assert.Contains(InlineDispatcher.Read(() => tab.Items.OfType<NoteItem>().ToArray()),
-            n => n.Text == "Claude Code couldn't sign in to Amazon Bedrock for Studio. Sign in to AWS with \"aws sso login --profile studio-sso\", or check the profile in Settings → Claude Code → Accounts. Or move the tab to another account.");
+            n => n.Text == "Claude Code couldn't sign in to Amazon Bedrock for Studio. Sign in to AWS with \"aws sso login --profile studio-sso\", or check the profile in Settings → Agents → Claude Code → Accounts. Or move the tab to another account.");
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class CloudAccountsTests
         Assert.EndsWith("once: about $0.75 at Anthropic's list price, billed through Amazon Bedrock.", h.Shell.Confirmation!.Message, StringComparison.Ordinal);
     }
 
-    // ---- Settings → Claude Code → Accounts -------------------------------------------------------------------------------------------
+    // ---- Settings → Agents → Claude Code → Accounts -------------------------------------------------------------------------------------------
 
     [Fact]
     public async Task Settings_adds_a_providers_key_only_once_told_what_the_key_is_exposed_to()

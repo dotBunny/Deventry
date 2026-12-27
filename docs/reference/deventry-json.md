@@ -87,7 +87,7 @@ An address can have these placeholders. They're filled in from the selected tab 
 | Placeholder | Filled with | When it can't be filled |
 |---|---|---|
 | `{branch}` | The tab's git branch | The link is greyed out: "No git branch." |
-| `{changelist}` | The Perforce changelist Claude is working in | "No Perforce changelist." |
+| `{changelist}` | The Perforce changelist the agent is working in | "No Perforce changelist." |
 | `{folderName}` | The name of the tab's folder | It's always there |
 
 Any other word in braces makes the link greyed out: "Unknown placeholder …: use {branch}, {changelist} or {folderName}."

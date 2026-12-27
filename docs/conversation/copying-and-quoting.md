@@ -2,18 +2,18 @@
 title: Copying and quoting
 parent: The conversation
 nav_order: 7
-summary: "You can copy a whole message, copy a selection or a piece of code in a reply, quote part of a reply back to Claude, or keep a piece of it on the project's scratch pad."
+summary: "You can copy a whole message, copy a selection or a piece of code in a reply, quote part of a reply back to the agent, or keep a piece of it on the project's scratch pad."
 ---
 
 # Copying and quoting
 
-You can copy a whole message, copy a selection or a piece of code in a reply, quote part of a reply back to Claude, or keep a piece of it on the project's scratch pad.
+You can copy a whole message, copy a selection or a piece of code in a reply, quote part of a reply back to the agent, or keep a piece of it on the project's scratch pad.
 
 ## Copy a message
 
 A message's card has **Copy message** and **Add to scratch pad** buttons on its header line, before the time. They appear while you point at the card or it has the keyboard focus, so `Tab` reaches them too. After **Copy message**, the button says *Copied* for a moment.
 
-- A reply copies as the Markdown Claude wrote.
+- A reply copies as the Markdown the agent wrote.
 - Your own message copies as you sent it, with its quick suffixes after a blank line.
 
 ## Copy selected text
@@ -24,7 +24,7 @@ Select text in the conversation, in a reply across its Markdown too, and right-c
 - **Quote in reply**
 - **Add to scratch pad**
 
-**Quote in reply** puts the selected text at the end of the composer as a Markdown quote, each line starting with `> `, with an empty line under it to write on, and moves the focus there. It is a way to answer one part of what Claude said.
+**Quote in reply** puts the selected text at the end of the composer as a Markdown quote, each line starting with `> `, with an empty line under it to write on, and moves the focus there. It is a way to answer one part of what the agent said.
 
 Right-click a message with nothing selected and the menu is about the whole message:
 
@@ -37,7 +37,7 @@ Elsewhere a control keeps its own menu.
 
 ## Copy inline code
 
-Right-click a piece of code in a reply, such as a command like `/reload`, a file name or a setting, and the menu starts with **Copy “/reload”**, over the message's own entries. It copies just that code, without its backticks, so you can paste a command Claude gave you without selecting it. A long piece of code is cut short in the menu, but copied whole.
+Right-click a piece of code in a reply, such as a command like `/reload`, a file name or a setting, and the menu starts with **Copy “/reload”**, over the message's own entries. It copies just that code, without its backticks, so you can paste a command the agent gave you without selecting it. A long piece of code is cut short in the menu, but copied whole.
 
 ## Code blocks
 

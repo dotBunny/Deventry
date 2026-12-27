@@ -35,7 +35,7 @@
 "What each folder group's tab of its project's files shows of git."
 "New Files tabs show"
 "What a Files tab marks as changed when it first opens. Each changes its own with its explorer's ⋯ menu.  "
-[toggle on] Claude's changes
+[toggle on] Agents' changes
 [toggle] Changes against git HEAD
 [button] Line up
 [button] Page up

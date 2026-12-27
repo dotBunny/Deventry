@@ -19,6 +19,8 @@ public sealed class CodexDemo : IAgentDemo
 
     public string? HomeVariable => "CODEX_HOME";
 
+    public string StandInVariable => StandInCodex.Variable;
+
     public AgentDemoPart Write(string home, IReadOnlyList<TabState> tabs, DateTimeOffset now)
     {
         var tidepool = tabs.Single(t => t.Id == "tab-inventory").Folder;

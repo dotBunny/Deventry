@@ -2,12 +2,12 @@
 title: The agent map
 parent: Plans, tasks and agents
 nav_order: 3
-summary: "When Claude fans work out to several subagents, possibly nested, the conversation shows each as a group (Subagents)."
+summary: "When the agent fans work out to several subagents, possibly nested, the conversation shows each as a group (Subagents)."
 ---
 
 # The agent map
 
-When Claude fans work out to several subagents, possibly nested, the conversation shows each as a group ([Subagents](../conversation/subagents.md)). That's fine for one at a time and hard to follow when several run at once. The agent map is a live list of what a tab's subagents are doing. Subagents are Claude Code's ([its docs](https://code.claude.com/docs/en/sub-agents) describe them).
+When the agent fans work out to several subagents, possibly nested, the conversation shows each as a group ([Subagents](../conversation/subagents.md)). That's fine for one at a time and hard to follow when several run at once. The agent map is a live list of what a tab's subagents are doing. It works with every agent's subagents ([Claude Code's docs](https://code.claude.com/docs/en/sub-agents) describe its own).
 
 {% include shot.html name="agents-standard" alt="The Agents page with the agent map: three Explore subagents, the first selected, with the prompt it was given and its report below." %}
 
@@ -17,7 +17,7 @@ When Claude fans work out to several subagents, possibly nested, the conversatio
 - Click the **Agents** button in the [composer bar](../composer/the-composer-bar.md), which appears once the tab has subagents. It says *2 agents running*, or *Agents (3)* once they've finished.
 - Choose **Show the agent map** in the [command palette](../tabs/the-command-palette.md).
 
-The page's header sums the tree up, for example *2 agents running (1 waiting on you); 2 done*. With none, it says *Claude hasn't started any subagents in this tab.* The tab's info card has an **Agents** row too ([The tab info card](../tabs/the-tab-info-card.md)).
+The page's header sums the tree up, for example *2 agents running (1 waiting on you); 2 done*. With none, it says so: *Claude hasn't started any subagents in this tab.* The tab's info card has an **Agents** row too ([The tab info card](../tabs/the-tab-info-card.md)).
 
 To give a big fan-out more room, choose **Open the agent map in a window** at the top of the page: the tree and the details sit side by side. There's one window per tab, and it closes with the tab.
 
@@ -59,9 +59,9 @@ When a subagent is waiting on a prompt, its row is highlighted and clicking it g
 
 ## Stopping a subagent
 
-A subagent that can be stopped has a **■** at the right of its row, shown while the pointer is over the row or it's selected. The details have **Stop subagent…** too, and so does the right-click menu. Deventry asks first. Claude Code then stops that subagent and any it started, tells Claude it was stopped, and the rest of the turn carries on.
+A subagent that can be stopped has a **■** at the right of its row, shown while the pointer is over the row or it's selected. The details have **Stop subagent…** too, and so does the right-click menu. Deventry asks first. The agent then stops that subagent and any it started, and the rest of the turn carries on.
 
-When Claude Code hasn't given a subagent an ID to stop it by, the button says **Stop turn…** instead and stops the whole turn, like **Stop** does ([Sending and stopping](../composer/sending-and-stopping.md)).
+When the agent hasn't given a subagent an ID to stop it by, the button says **Stop turn…** instead and stops the whole turn, like **Stop** does ([Sending and stopping](../composer/sending-and-stopping.md)).
 
 ## Tabs that come back
 
@@ -69,12 +69,12 @@ After a restart, the map shows the finished tree, with no live status, clock or 
 
 ## Settings
 
-- Settings → Claude Code → **Summarize subagents' progress** (off by default). Claude Code writes a line about how far each subagent has got, shown in place of its latest tool call while it runs. Each summary is a small extra model call, which counts toward your usage. It applies to tabs started after the change.
+- Settings → Agents → Claude Code → **Summarize subagents' progress** (off by default). Claude Code writes a line about how far each subagent has got, shown in place of its latest tool call while it runs. Each summary is a small extra model call, which counts toward your usage. It applies to tabs started after the change.
 
 ## Notes
 
 - Claude Code limits how deep subagents nest, three layers by default, so the tree may be shallower than you expect. That limit is Claude Code's own configuration.
-- Agent teams, which Claude Code only runs in its interactive mode, aren't something a tab can have. A subagent Claude names runs as an ordinary one and shows here like any other.
+- Agent teams, which Claude Code only runs in its interactive mode, aren't something a tab can have. A subagent the agent names runs as an ordinary one and shows here like any other.
 
 ## See also
 

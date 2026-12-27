@@ -24,7 +24,7 @@ public sealed partial class TabViewModel
         }
         if (Status == TabStatus.Error && !IsWaitingForSignIn)
         {
-            return ErrorMessage is { Length: > 0 } error ? error : "Claude Code stopped with an error.";
+            return ErrorMessage is { Length: > 0 } error ? error : $"{Agent.Name} stopped with an error.";
         }
         if (await CheckLibraryBeforeSendingAsync())
         {

@@ -8,8 +8,8 @@ namespace Deventry.Agents.Copilot;
 
 /// <summary>
 /// GitHub Copilot in the demo (DESIGN.md §11, "Demo mode"): its own folder, as <c>COPILOT_HOME</c>, so History never
-/// lists the user's own sessions, with two past sessions in it for History. No tabs: the demo has no stand-in for Copilot,
-/// so its path names a file that isn't there.
+/// lists the user's own sessions, with one tab's conversation in orbit-game (<see cref="DemoCopilot"/>), two past sessions
+/// for History, and the models it offers.
 /// </summary>
 public sealed class CopilotDemo : IAgentDemo
 {
@@ -22,6 +22,8 @@ public sealed class CopilotDemo : IAgentDemo
     public IAgentType Type => CopilotAgent.Instance;
 
     public string? HomeVariable => "COPILOT_HOME";
+
+    public string StandInVariable => StandInCopilot.Variable;
 
     public AgentDemoPart Write(string home, IReadOnlyList<TabState> tabs, DateTimeOffset now)
     {
@@ -41,11 +43,11 @@ public sealed class CopilotDemo : IAgentDemo
             ("The orbit camera jitters once the ship goes fast. Find where it comes from.",
                 "The camera follows in `_process` while the ship moves in `_physics_process`, so at speed they're a frame apart. Following in `_physics_process` keeps them in step."),
         ]);
-        return new AgentDemoPart([], []);
+        return new AgentDemoPart([(DemoCopilot.Write(home, orbit, now), null)], DemoCopilot.Offered);
     }
 
     /// <summary>A past session as Copilot keeps one: its events, and its name, folder and branch in <c>workspace.yaml</c>.</summary>
-    private static void WriteSession(string home, string id, string folder, string branch, string name, DateTimeOffset at,
+    internal static void WriteSession(string home, string id, string folder, string branch, string name, DateTimeOffset at,
         IReadOnlyList<(string Prompt, string Reply)> turns)
     {
         var session = Path.Combine(home, "session-state", id);

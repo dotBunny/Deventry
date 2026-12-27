@@ -71,7 +71,7 @@ public sealed partial class TabsPage : SettingsPage
             Setting("checkIns.quietTimeMinutes", "After no output for (minutes)", s => s.CheckIns.QuietTimeMinutes, (s, v) => s.CheckIns.QuietTimeMinutes = v,
                 "0 turns this off.", keywords: ["check-in", "quiet"]),
             Setting("checkIns.message", "Message", s => s.CheckIns.Message, (s, v) => s.CheckIns.Message = v,
-                "What Deventry sends Claude.", keywords: ["check-in message"]),
+                "What Deventry sends the agent.", keywords: ["check-in message"]),
             Setting("checkIns.notify", "Notify me when a check-in is sent", s => s.CheckIns.Notify, (s, v) => s.CheckIns.Notify = v,
                 keywords: ["check-in", "notification"]),
         ]);

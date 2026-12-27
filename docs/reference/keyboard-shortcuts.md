@@ -36,7 +36,7 @@ On macOS, **File → New Tab**, **History…** and **Close Tab**, and **Settings
 
 | Command | Windows and Linux | macOS | More |
 |---|---|---|---|
-| Stop Claude | `Esc` | `Esc` | [Sending and stopping](../composer/sending-and-stopping.md) |
+| Stop the agent | `Esc` | `Esc` | [Sending and stopping](../composer/sending-and-stopping.md) |
 | Stash the message | `Ctrl+S` | `Cmd+S` | [Earlier prompts, drafts and the stash](../composer/earlier-prompts-drafts-and-the-stash.md) |
 | Quick suffixes menu | `Ctrl+Shift+S` | `Cmd+Shift+S` | [Quick suffixes](../composer/quick-suffixes.md) |
 
@@ -110,7 +110,7 @@ These aren't in the list of rebindable shortcuts.
 | The command palette | `Up`, `Down`, `Enter`, `Esc` | Choose, run and close. |
 | A link in the conversation | `Ctrl/Cmd` and a click | Opens it with your OS rather than in Deventry ([Files and links in replies](../conversation/files-and-links-in-replies.md#opening-a-link-with-the-os)). |
 | Find in the conversation | `Enter`, `Shift+Enter`, `Esc` | Next match, previous match, close the bar. |
-| History | `Esc` | Closes it. `Enter` in the search box also searches Claude's replies. |
+| History | `Esc` | Closes it. `Enter` in the search box also searches the agent's replies. |
 | A tab's name, while renaming | `Enter`, `Esc` | Saves, or cancels. |
 | A window of its own (an image, a tool call) | `Esc` | Closes it. |
 | The image window | `+`, `-`, `0` | Zooms in, zooms out, and fits the whole image again ([Images](../conversation/images.md#zooming-in)). |

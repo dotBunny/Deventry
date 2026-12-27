@@ -77,7 +77,7 @@
           <TextBlock Classes="muted small" Text="{Binding Tool.TimeTip}" IsVisible="{Binding Tool.HasTime}" VerticalAlignment="Center" />
         </StackPanel>
         <Button Grid.Column="1" Content="Open diff" Command="{Binding OpenDiffCommand}" IsVisible="{Binding CanOpenDiff}"
-                ToolTip.Tip="The file in the diff view, from before Claude's first change in this session to now" />
+                ToolTip.Tip="The file in the diff view, from before the agent's first change in this session to now" />
       </Grid>
     </Border>
 
@@ -91,7 +91,7 @@
             </Border>
             <TextBlock DockPanel.Dock="Top" Classes="muted small" Text="{Binding Tool.ResultSummary}" IsVisible="{Binding Tool.HasResultSummary}" Margin="0,0,0,6" />
             <TextBlock DockPanel.Dock="Top" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding !Tool.IsComplete}"
-                       Text="Claude Code sends a command's output when it ends. It shows here then." />
+                       Text="The agent sends a command's output when it ends. It shows here then." />
             <ScrollViewer HorizontalScrollBarVisibility="Auto">
               <SelectableTextBlock Classes="mono small" Text="{Binding Tool.Output}" />
             </ScrollViewer>

@@ -7,7 +7,7 @@
 "Deventry talks to the bot itself, so reading tabs and answering prompts cost no tokens. Only a message you send a tab does, as typing it here would.  "
 [button] Reset Use a Telegram bot to its default
 [toggle on] Use a Telegram bot
-"Telegram can read bot chats: they aren't end-to-end encrypted. It sees what the bot sends: your tabs' and projects' names, Claude's replies, and the commands and files Claude asks about. All clients → What they say can keep the messages to the tab's name and what happened."
+"Telegram can read bot chats: they aren't end-to-end encrypted. It sees what the bot sends: your tabs' and projects' names, the agents' replies, and the commands and files they ask about. All clients → What they say can keep the messages to the tab's name and what happened."
 "Bot"
 "Make one with @BotFather in Telegram: send it /newbot, pick a name, and paste the token it gives you here."
 "@deventry_bot"
@@ -22,18 +22,18 @@
 [button] Pair an account…
 "Thinking"
 [button] Reset to defaults
-"Send Claude's thinking"
-"Each block of Claude's thinking goes as soon as Claude finishes it, while the turn is still working, without a sound: what Claude worked out on the way, which can quote your code and the files it read. Not the pieces as they stream in, nor its subagents' thinking. It goes whenever a finished turn's message would, and never while All clients → What they say is Just what happened. One longer than a message comes as a Markdown file."
-[toggle] Send Claude's thinking
+"Send the agent's thinking"
+"Each block of the agent's thinking goes as soon as it's finished, while the turn is still working, without a sound: what the agent worked out on the way, which can quote your code and the files it read. Not the pieces as they stream in, nor its subagents' thinking. It goes whenever a finished turn's message would, and never while All clients → What they say is Just what happened. One longer than a message comes as a Markdown file."
+[toggle] Send the agent's thinking
 "Media"
 [button] Reset to defaults
-"Send the media Claude makes"
-"As they show in the tab's Media window, the images, videos and sounds Claude and its subagents make go without a sound, a few seconds' worth together: a screenshot or another tool's picture, or a file written during the turn, such as a chart a script drew or a clip it recorded. A video or a sound larger than 10 MB is named instead. They go whenever a finished turn's message would, and never while All clients → What they say is Just what happened. Not one Claude only read, which the switch below sends, and not the same file twice."
-"This sends data to Telegram, a service Deventry doesn't control. The images, videos and sounds go to Telegram's servers, where they aren't end-to-end encrypted, and stay in the chat as long as Telegram keeps it; Deventry can't take them back. A screenshot or a recording shows whatever was on the screen or the page Claude captured, your code and anything private in it included."
-[toggle] Send the media Claude makes
-"Send the media Claude reads"
-"What Claude and its subagents read goes too: images, videos and sounds that were there before the turn, which Claude opened or named, such as a render, a test's output or a picture another program wrote. Any media file on this computer Claude reads goes, so it's off unless you turn it on."
-[toggle] Send the media Claude reads
+"Send the media the agent makes"
+"As they show in the tab's Media window, the images, videos and sounds the agent and its subagents make go without a sound, a few seconds' worth together: a screenshot or another tool's picture, or a file written during the turn, such as a chart a script drew or a clip it recorded. A video or a sound larger than 10 MB is named instead. They go whenever a finished turn's message would, and never while All clients → What they say is Just what happened. Not one the agent only read, which the switch below sends, and not the same file twice."
+"This sends data to Telegram, a service Deventry doesn't control. The images, videos and sounds go to Telegram's servers, where they aren't end-to-end encrypted, and stay in the chat as long as Telegram keeps it; Deventry can't take them back. A screenshot or a recording shows whatever was on the screen or the page the agent captured, your code and anything private in it included."
+[toggle] Send the media the agent makes
+"Send the media the agent reads"
+"What the agent and its subagents read goes too: images, videos and sounds that were there before the turn, which it opened or named, such as a render, a test's output or a picture another program wrote. Any media file on this computer an agent reads goes, so it's off unless you turn it on."
+[toggle] Send the media the agent reads
 "Images and files from you"
 [button] Reset to defaults
 "You can send a tab images, text files and PDFs with a message, as you'd attach them at the desk."

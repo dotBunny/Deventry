@@ -2,12 +2,12 @@
 title: Closing and restoring
 parent: Tabs and sessions
 nav_order: 14
-summary: "Closing a tab stops its Claude Code, and Deventry asks first when something would be lost."
+summary: "Closing a tab stops its agent, and Deventry asks first when something would be lost."
 ---
 
 # Closing and restoring
 
-Closing a tab stops its Claude Code, and Deventry asks first when something would be lost. When Deventry starts again, pinned tabs come back and resume their sessions, and so do the others unless you turned that off.
+Closing a tab stops its agent, and Deventry asks first when something would be lost. When Deventry starts again, pinned tabs come back and resume their sessions, and so do the others unless you turned that off.
 
 ## Closing a tab
 
@@ -15,7 +15,7 @@ Click the **×** on the tab's row, press `Ctrl/Cmd+W`, or choose **Close** in th
 
 - *This tab is pinned; closing it also unpins it.*
 - *Claude is still working in it and will be stopped.* This one is asked only while Settings → General → **Confirm before closing a tab where its agent is working** is on, which it is by default.
-- *It started 2 processes that are still running: …*, naming up to five. The tab's MCP servers aren't among them, though Claude Code runs them as programs too: they're Claude Code's own, and it stops them as it closes.
+- *It started 2 processes that are still running: …*, naming up to five. The tab's MCP servers aren't among them, though the agent runs them as programs too: they're its own, and it stops them as it closes.
 
 Choose **Close** to go ahead, or **Cancel**. When there are processes running, the choices are **Close and stop them** and **Close, leave running**. Deventry lets `claude` finish its transcript first, then ends whatever it left behind, unless you chose to leave it running. See [Processes](processes.md).
 
@@ -59,24 +59,28 @@ If a restored tab's folder no longer exists, for example a deleted clone, the ta
 - **Choose folder…**, for a folder that moved or another clone of the same project. The tab moves to the chosen folder's group and its session carries on there.
 - **Unpin and close**, or **Close tab** for a tab that isn't pinned.
 
-## A session Claude Code deleted
+<a id="a-session-claude-code-deleted"></a>
 
-Claude Code deletes local transcripts after 30 days by default, so a pinned tab you haven't used in a while could lose its. If the tab syncs, or once did, Deventry resumes from its [session library](../history/the-session-library.md) copy, which that cleanup doesn't touch.
+## A session that's gone
+
+Claude Code deletes local transcripts after 30 days by default, so a pinned tab you haven't used in a while could lose its. Another agent's session can go too, deleted where the agent keeps it. If the tab syncs, or once did, Deventry resumes from its [session library](../history/the-session-library.md) copy, which that cleanup doesn't touch.
 
 If neither copy exists, the tab says so (*The earlier conversation couldn't be found here or in the session library*) and waits. It never starts a new session by itself. Choose **Start a new session** to start one in the same folder, keeping the tab's name, pinned state, settings and suffixes, or **Unpin and close** (**Close tab**) to close it.
 
-## When Claude Code stops
+<a id="when-claude-code-stops"></a>
 
-If a tab's `claude` stops, its row and the status line under the composer say so, with the reason when there is one, and the status line has a **Restart** button. **Restart Claude Code** in the [command palette](the-command-palette.md) does the same. See [A tab that won't start](../troubleshooting/a-tab-that-wont-start.md) for the reasons a tab gives.
+## When the agent stops
+
+If a tab's agent stops, its row and the status line under the composer say so, with the reason when there is one, and the status line has a **Restart** button. **Restart** and the agent's name, such as **Restart Codex**, in the [command palette](the-command-palette.md) does the same. See [A tab that won't start](../troubleshooting/a-tab-that-wont-start.md) for the reasons a tab gives.
 
 ## Quitting Deventry
 
-Closing the Deventry window interrupts running turns and stops each tab's `claude` and everything it started. When Deventry restarts itself into a new build or version, it keeps every tab and draft: see [Deventry's updates](../updates/deventrys-updates.md).
+Closing the Deventry window interrupts running turns and stops each tab's agent and everything it started. When Deventry restarts itself into a new build or version, it keeps every tab and draft: see [Deventry's updates](../updates/deventrys-updates.md).
 
 ## Settings
 
 - Settings → General → **Also restore unpinned tabs when Deventry starts**: see above.
-- Settings → General → **Unload idle tabs to save memory** (off by default): a tab left idle for **After being idle for (minutes)**, 60 by default, stops its `claude`, giving back the few hundred MB it holds. The tab stays as it is, with its conversation, and your next message starts it again on the same session. A tab isn't unloaded while Claude works or waits for you, while tasks or subagents run in it, while a program Claude started in it is still running, such as a dev server, or while it's connected to the Claude app.
+- Settings → General → **Unload idle tabs to save memory** (off by default): a tab left idle for **After being idle for (minutes)**, 60 by default, stops its agent, giving back the few hundred MB it holds. The tab stays as it is, with its conversation, and your next message starts it again on the same session. A tab isn't unloaded while the agent works or waits for you, while tasks or subagents run in it, while a program the agent started in it is still running, such as a dev server, or while it's connected to the Claude app.
 - Settings → General → **Confirm before closing a tab where its agent is working**: on by default.
 
 ## Shortcuts

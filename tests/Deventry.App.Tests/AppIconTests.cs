@@ -87,7 +87,7 @@ public class AppIconTests
         var chevrons = AppIconAnimations.Chevrons.Frames;
         Assert.Same(chevrons[0].Png, h.Notifier.Frame);
         Assert.Same(chevrons[0].OnDark, h.Notifier.FrameOnDark);
-        Assert.Equal("Claude is working", h.Notifier.FrameDescription);
+        Assert.Equal("An agent is working", h.Notifier.FrameDescription);
         h.Time.Advance(chevrons[0].Duration);
         Assert.Same(chevrons[1].Png, h.Notifier.Frame);
         foreach (var frame in chevrons.Skip(1))

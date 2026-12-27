@@ -119,6 +119,9 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
         : [.. reading.Limits.Select(l => new AgentLimitLine(l.Label, Math.Clamp(l.Percent, 0, 100), Percent(l.Percent), ResetText(l.ResetsAt),
             Level(l.Percent) == UsageLevel.Warning, Level(l.Percent) == UsageLevel.Critical))];
 
+    /// <summary>Its bar's limit in words, for the header's left side while an agent of its own line is selected; null without one.</summary>
+    public AgentLimitLine? MainLimit => (Session ?? Week) is { } main ? Limits.FirstOrDefault(l => l.Label == main.Label) : null;
+
     /// <summary>A line under its limits: what's left of the week, and more for an agent that knows more.</summary>
     public virtual string? LimitsNote => Week is { } week ? $"{Percent(Math.Max(0, 100 - week.Percent))} of the week left." : null;
 

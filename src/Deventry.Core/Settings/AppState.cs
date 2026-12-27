@@ -324,7 +324,7 @@ public sealed class AppState : IJsonOnDeserialized
 
     /// <summary>
     /// What accounts' organizations have turned off, which Deventry stopped trying (DESIGN.md §18, "Remote Control";
-    /// Settings → Claude Code → Accounts lists them with a way to remove each). Per machine: it doesn't sync.
+    /// Settings → Agents → Claude Code → Accounts lists them with a way to remove each). Per machine: it doesn't sync.
     /// </summary>
     public List<OrganizationRule> OrganizationRules { get; set; } = [];
 
@@ -439,7 +439,7 @@ public sealed class TabState
 
     /// <summary>
     /// Connect this tab to the Claude app with Remote Control whenever its session runs, so it reconnects by itself after
-    /// a restart (DESIGN.md §18, "Remote Control"). Off unless the tab opted in: new tabs take Settings → Claude Code →
+    /// a restart (DESIGN.md §18, "Remote Control"). Off unless the tab opted in: new tabs take Settings → Agents → Claude Code →
     /// Connect new tabs to the Claude app. The tab's own state, like <see cref="SyncToLibrary"/>, not an override.
     /// </summary>
     public bool RemoteControl { get; set; }
@@ -662,7 +662,7 @@ public sealed class TabOverrides
     /// </summary>
     public bool? UseUsageCredits { get; set; }
 
-    /// <summary>Whether Claude may use subagents in this tab (DESIGN.md §5, "Subagents"), or null for Settings → Claude Code.</summary>
+    /// <summary>Whether Claude may use subagents in this tab (DESIGN.md §5, "Subagents"), or null for Settings → Agents → Claude Code.</summary>
     public SubagentUse? Subagents { get; set; }
 
     /// <summary>

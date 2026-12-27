@@ -34,6 +34,11 @@ internal sealed class Program
         {
             return Demo.StandInCodexLaunch.Run(args);
         }
+        // And its copilot (DESIGN.md §18, "GitHub Copilot CLI, a third agent").
+        if (Demo.StandInCopilotLaunch.IsStandIn)
+        {
+            return Demo.StandInCopilotLaunch.Run(args);
+        }
         // The demo's claude, which Deventry stands in for (DESIGN.md §11, "Demo mode"): the same, before anything else.
         if (Demo.StandInClaudeLaunch.IsStandIn)
         {

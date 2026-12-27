@@ -3,11 +3,13 @@ title: Sub-threads waiting on you
 parent: Threads
 nav_order: 4
 summary: "A sub-thread is a whole tab, so it stops for your permission, questions and plans like any other."
+agents: [claude-code, codex]
+agents_note: "A thread is a Claude Code or Codex tab. Its sub-threads can be any agent's."
 ---
 
 # Sub-threads waiting on you
 
-A sub-thread is a whole tab, so it stops for your permission, questions and plans like any other. Deventry never answers those for you, and the thread's Claude never hears of them. They'd be easy to miss while you're watching the thread, so the thread shows them in a strip over its composer.
+A sub-thread is a whole tab, so it stops for your permission, questions and plans like any other. Deventry never answers those for you, and the thread's agent never hears of them. They'd be easy to miss while you're watching the thread, so the thread shows them in a strip over its composer.
 
 ## The strip
 

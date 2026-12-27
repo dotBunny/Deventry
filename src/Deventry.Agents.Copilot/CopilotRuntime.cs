@@ -19,7 +19,10 @@ public sealed class CopilotRuntime : IAgentRuntime, IAgentInstallation, IAgentSi
         Models = new AgentModelCatalog(CopilotAgent.KindName, context, CopilotModels.Merge);
         History = new CopilotAgentHistory(() => Home);
         Skills = new CopilotSkills(context, () => Home);
-        Find = path => Locator.LocateAsync(path);
+        // A demo's Copilot is Deventry standing in for it, at the path the demo gave (DESIGN.md §11, "Demo mode").
+        Find = path => context.IsDemo && path is not null
+            ? Task.FromResult(new CopilotLocateResult(new CopilotInstall(path, Version.Parse(StandInCopilot.Version)), null, null, path))
+            : Locator.LocateAsync(path);
         // No session of this Deventry's is running yet: the instructions' folders a Deventry that ended without closing
         // its tabs left go now.
         CopilotInstructions.DeleteAll(context.Paths.DataDirectory);
@@ -32,7 +35,7 @@ public sealed class CopilotRuntime : IAgentRuntime, IAgentInstallation, IAgentSi
     public event Action? Changed;
 
     IAgentSessionFactory? IAgentRuntime.Sessions => Sessions is { } sessions
-        ? new CopilotSessionStarter(sessions, () => _context.Settings().Copilot().Host, _context.Paths.DataDirectory, () => Home)
+        ? new CopilotSessionStarter(sessions, () => _context.Settings().Copilot().Host, _context.Paths.DataDirectory, () => Home, Variables)
         : null;
 
     public IAgentInstallation Installation => this;
@@ -79,6 +82,14 @@ public sealed class CopilotRuntime : IAgentRuntime, IAgentInstallation, IAgentSi
     /// selected (DESIGN.md §18, "The header follows the selected tab's agent"). Null until it has said, or signed out.
     /// </summary>
     public AccountInfo? Account { get; private set; }
+
+    /// <summary>
+    /// What every <c>copilot</c> Deventry starts, for a tab or for its sign-in, has in its environment: in a demo, the
+    /// variable that has Deventry stand in for Copilot (DESIGN.md §11, "Demo mode").
+    /// </summary>
+    public IReadOnlyDictionary<string, string?> Variables => _context.IsDemo
+        ? new Dictionary<string, string?> { [StandInCopilot.Variable] = "1" }
+        : new Dictionary<string, string?>();
 
     /// <summary>Copilot is signed in, as far as it last said; null until it has.</summary>
     public bool? SignedIn { get; private set; }
@@ -128,7 +139,7 @@ public sealed class CopilotRuntime : IAgentRuntime, IAgentInstallation, IAgentSi
         Install = install;
         Sessions = new CopilotSessionFactory(install.Path, _context.Launcher, _context.Time, _context.Loggers, _context.Environment,
             (query, token) => _context.SkillCatalogs.ReadAsync(Skills, query with { Version = install.Version }, token));
-        Auth = new CopilotAuth(install.Path, _context.Launcher, _context.Time, () => _context.Settings().Copilot().Host, _context.Environment);
+        Auth = new CopilotAuth(install.Path, _context.Launcher, _context.Time, () => _context.Settings().Copilot().Host, _context.Environment, Variables);
     }
 
     /// <summary>For tests: Copilot tabs' sessions come from <paramref name="factory"/> instead of a real <c>copilot</c>.</summary>

@@ -16,7 +16,7 @@ Deventry keeps your usage on this machine, in a small database, so the trendline
 - **Each turn's model calls**: each call's model, its tokens of each kind and the agent that made it, the main conversation or a subagent of a kind; the name of each tool used between calls, how much its result added and whether it failed; and when the conversation was compacted or cleared. They feed each tab's [token breakdown](token-breakdown.md) and the Usage window's **Where the tokens went**.
 - **Tab names**: the last name each tab had, so its rows still have a name once the tab is closed.
 
-It never keeps your prompts, replies or code. Those stay in Claude Code's own transcripts. The file stays small even with **Forever**: roughly tens of megabytes a year of heavy use.
+It never keeps your prompts, replies or code. Those stay in your agents' own files. The file stays small even with **Forever**: roughly tens of megabytes a year of heavy use.
 
 ## How long it's kept
 
@@ -28,7 +28,7 @@ Settings → Usage → **Keep usage history** sets it: **1 day**, **1 week**, **
 2. Optionally tick **Also reset per-tab token totals**. Otherwise each tab keeps its own running totals, which are saved with the tab: see [A tab's tokens](a-tabs-tokens.md).
 3. Click **Clear**, or **Cancel**.
 
-It deletes every stored reading, turn record and tab name. The header's meters fill in again at the next update from Claude Code. It only clears this machine's history: usage you've shared through the session library stays, and so does what your other machines imported. To clear those too, see [Sharing usage across machines](sharing-usage-across-machines.md).
+It deletes every stored reading, turn record and tab name. The header's meters fill in again at the next update from the agent. It only clears this machine's history: usage you've shared through the session library stays, and so does what your other machines imported. To clear those too, see [Sharing usage across machines](sharing-usage-across-machines.md).
 
 ## Settings
 

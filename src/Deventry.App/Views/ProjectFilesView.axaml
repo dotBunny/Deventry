@@ -65,8 +65,8 @@
                     <MenuItem Header="Show hidden files" ToggleType="CheckBox" IsChecked="{Binding ShowsHiddenFiles, Mode=OneWay}" Command="{Binding ToggleShowHiddenFilesCommand}"
                               ToolTip.Tip="Dotfiles and what the system hides, dimmed, in every Files tab" />
                     <Separator IsVisible="{Binding IsGitRepository}" />
-                    <MenuItem Header="Claude's changes" ToggleType="Radio" IsChecked="{Binding AgainstClaudeChanges}" IsVisible="{Binding IsGitRepository}"
-                              ToolTip.Tip="Mark what the project's open tabs changed, against before Claude's first change" />
+                    <MenuItem Header="Agents' changes" ToggleType="Radio" IsChecked="{Binding AgainstClaudeChanges}" IsVisible="{Binding IsGitRepository}"
+                              ToolTip.Tip="Mark what the project's open tabs changed, against before their agents' first change" />
                     <MenuItem Header="Against git HEAD" ToggleType="Radio" IsChecked="{Binding AgainstGitHead}" IsVisible="{Binding IsGitRepository}"
                               ToolTip.Tip="Mark every change since the last commit: yours, commands' and closed tabs' too" />
                     <Separator />

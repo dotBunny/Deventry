@@ -19,7 +19,7 @@ The file is written under a temporary name and then renamed, so a failed export 
 
 ## What's in it
 
-- Your prompts and Claude's replies in full, with their times. A reply's Markdown is kept as written. In the web page it is shown as text, so nothing in it runs.
+- Your prompts and the agent's replies in full, with their times. A reply's Markdown is kept as written. In the web page it is shown as text, so nothing in it runs.
 - Each tool call as one line with its result's summary, and a Bash command with the start of its output (the first 4,000 characters).
 - A call that made or changed a Claude Doc has the doc's link instead.
 - A subagent as one line with its report.

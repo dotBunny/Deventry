@@ -1,0 +1,29 @@
+---
+layout: null
+permalink: /llms.txt
+---
+# Deventry
+
+> {{ site.description }} Every session is a tab, every change is ready to review, and your usage is on screen the whole time. Free and open source (MIT), made by dotBunny.
+
+Deventry runs the real `claude`, `codex` and `copilot` programs, signed in with the user's own account. Any one of them is enough. Claude Code can also run on an API key, Amazon Bedrock, Google Cloud, Microsoft Foundry, or a local model through Ollama or llama.cpp.
+
+- [Choosing an agent]({{ site.url }}/getting-started/choosing-an-agent/): {{ site.pages | where: "url", "/getting-started/choosing-an-agent/" | map: "summary" | first }}
+- [All features]({{ site.url }}/guide/features/): {{ site.pages | where: "url", "/guide/features/" | map: "description" | first }}
+- [Downloads]({{ site.url }}/downloads/): {{ site.pages | where: "url", "/downloads/" | map: "description" | first }}
+- [Source and issues](https://github.com/{{ site.repository }})
+- [Changelog](https://github.com/{{ site.repository }}/blob/main/CHANGELOG.md)
+{% assign chapters = site.html_pages | where: "has_children", true | sort: "url" -%}
+{% for chapter in chapters -%}
+{%- assign prefix = chapter.url -%}
+{%- if prefix contains "/guide/" %}{% continue %}{% endif %}
+## {{ chapter.title }}
+
+{{ chapter.summary }}
+
+{% assign pages = site.html_pages | where: "parent", chapter.title | sort: "nav_order" -%}
+{% for item in pages -%}
+{%- if item.summary -%}- [{{ item.title }}]({{ site.url }}{{ item.url }}): {{ item.summary }}
+{% endif -%}
+{%- endfor -%}
+{%- endfor %}

@@ -56,7 +56,7 @@ For the selected tab:
 - **Go to the first message** and **Go to the latest message**, which jump through the conversation. See [Finding your way](../conversation/finding-your-way.md).
 - **Close this pane** and **Close the other panes**, with tabs [side by side](split-panes.md)
 - **Show the thread with its sub-threads**, on a thread or one of its sub-threads
-- **Stop Claude**, while Claude works
+- **Stop Claude**, **Stop Codex** or **Stop Copilot**, while the agent works
 - The project's main action, named for it (such as *Build*), with the project's name beside it
 - **Stash the message**, while something's typed in the composer
 - **Show changed files**, **Show the agent map**, **Show tasks**, **Show processes**, **Show MCP servers** (when the session has some), **Show skills** (when the session can [report skills](skills-and-plugins.md)), **Show media** (when the conversation has any) and **Show scratch pad**
@@ -66,7 +66,7 @@ For the selected tab:
 - **Collapse tab** (or **Expand tab**), while the tab has rows under it. See [Collapsing a tab](the-sidebar.md#collapsing-a-tab).
 - **New tab in a worktree**, for a folder in a git repository
 - The thread commands that apply: **Make this tab a thread**, **New sub-thread**, **New Codex sub-thread** and the like for each other agent, **New sub-thread in a worktree**, **Ask before sending to sub-threads** (or **Stop asking before sending to sub-threads**), **Stop being a thread**, **Assign to thread:** and a thread's name, **Go to thread** and **Detach from thread**
-- **Restart Claude Code**, when it has stopped
+- **Restart Claude Code**, or the tab's own agent, when it has stopped
 - **Close tab**
 
 ## Filtering

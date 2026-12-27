@@ -3,6 +3,7 @@ title: Moving a tab to another account
 parent: Accounts
 nav_order: 6
 summary: "You can move a tab that's open to another account and carry on with the same conversation."
+agents: [claude-code, codex]
 ---
 
 # Moving a tab to another account
@@ -15,11 +16,11 @@ You can move a tab that's open to another account and carry on with the same con
 2. Choose **Account ▸**, then the account to move to. The tab's current one is ticked. The menu shows once you have an account besides Default.
 3. Read the question, such as *Move "Grappling hook" to Studio?*, and click **Move**.
 
-Deventry starts the tab's Claude Code again under the account, resuming the session, and adds a note to the conversation: *Started Claude Code again under Studio.* A tab with no conversation yet moves without asking.
+Deventry starts the tab's agent again under the account, resuming the session, and adds a note to the conversation, such as *Started Claude Code again under Studio.* A tab with no conversation yet moves without asking.
 
-If Claude is working, the move waits for the turn to end, as a change to a tab's extra folders does. The conversation says *Moves to Studio once this turn ends, when Claude Code starts again.*
+If the agent is working, the move waits for the turn to end, as a change to a tab's extra folders does. The conversation says *Moves to Studio once this turn ends, when Claude Code starts again.*
 
-Moving copies nothing: tabs on any account share Claude Code's settings, transcripts and History, so the conversation is already there.
+Moving a Claude Code tab copies nothing: tabs on any account share Claude Code's settings, transcripts and History, so the conversation is already there. A Codex tab's conversation goes on in the account's own folder: see [Codex accounts](../codex/codex-accounts.md#choosing-one).
 
 ## What it costs
 
@@ -48,7 +49,7 @@ Moving a tab with **Account ▸** has asked already, so it doesn't ask again. De
 
 ## Settings
 
-Settings → Claude Code → Accounts → **Warn before continuing a session under another account**, on by default, asks before a conversation carries on under another account.
+Settings → Agents → Claude Code → Accounts → **Warn before continuing a session under another account**, on by default, asks before a conversation carries on under another account.
 
 ## See also
 

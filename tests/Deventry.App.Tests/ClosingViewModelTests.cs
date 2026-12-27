@@ -44,13 +44,13 @@ public class ClosingViewModelTests
         Assert.Equal("Telling Telegram and Discord that Deventry is closing", closing.Step);
         closing.Advance();
 
-        closing.StoppingTabs(["Grappling hook", "Stamina", "Inventory"]);
-        Assert.Equal("Stopping Claude in 3 tabs", closing.Step);
+        closing.StoppingTabs(["Grappling hook", "Stamina", "Inventory"], "the agents");
+        Assert.Equal("Stopping the agents in 3 tabs", closing.Step);
         closing.TabStopped();
-        Assert.Equal("Stopping Claude in 3 tabs (1 of 3 done)", closing.Step);
+        Assert.Equal("Stopping the agents in 3 tabs (1 of 3 done)", closing.Step);
         closing.TabStopped();
         closing.TabStopped();
-        Assert.Equal(("Stopping Claude in 3 tabs (3 of 3 done)", 4), (closing.Step, closing.Done));
+        Assert.Equal(("Stopping the agents in 3 tabs (3 of 3 done)", 4), (closing.Step, closing.Done));
         Assert.Equal([4L, 1L], closing.Bar.Select(s => s.Tokens));
 
         closing.Saving(restart: false);
@@ -65,7 +65,7 @@ public class ClosingViewModelTests
     {
         using var closing = Closing(steps: 3, showAfter: TimeSpan.Zero);
 
-        closing.StoppingTabs(["Grappling hook"]);
+        closing.StoppingTabs(["Grappling hook"], "Claude");
         Assert.Equal("Stopping Claude in Grappling hook", closing.Step);
         closing.TabStopped();
         Assert.Equal("Stopping Claude in Grappling hook", closing.Step);

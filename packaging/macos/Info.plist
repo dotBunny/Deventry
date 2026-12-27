@@ -29,24 +29,24 @@
   <key>NSPrincipalClass</key>
   <string>NSApplication</string>
   <!--
-    Claude Code runs as Deventry's child, so macOS asks about Deventry when it reads a project in one of these places.
+    The agents run as Deventry's children, so macOS asks about Deventry when it reads a project in one of these places.
   -->
   <key>NSDocumentsFolderUsageDescription</key>
-  <string>Claude Code, running in Deventry, reads and edits the projects you open.</string>
+  <string>The agents running in Deventry, such as Claude Code or Codex, read and edit the projects you open.</string>
   <key>NSDesktopFolderUsageDescription</key>
-  <string>Claude Code, running in Deventry, reads and edits the projects you open.</string>
+  <string>The agents running in Deventry, such as Claude Code or Codex, read and edit the projects you open.</string>
   <key>NSDownloadsFolderUsageDescription</key>
-  <string>Claude Code, running in Deventry, reads and edits the projects you open.</string>
+  <string>The agents running in Deventry, such as Claude Code or Codex, read and edit the projects you open.</string>
   <key>NSRemovableVolumesUsageDescription</key>
-  <string>Claude Code, running in Deventry, reads and edits the projects you open.</string>
+  <string>The agents running in Deventry, such as Claude Code or Codex, read and edit the projects you open.</string>
   <key>NSNetworkVolumesUsageDescription</key>
-  <string>Claude Code, running in Deventry, reads and edits the projects you open.</string>
+  <string>The agents running in Deventry, such as Claude Code or Codex, read and edit the projects you open.</string>
   <!--
-    Shut down when Claude is done (DESIGN.md §9) tells System Events to shut down, which macOS asks about once. AppleScript
-    that Claude Code runs, as Deventry's child, is asked about as Deventry's too.
+    Shut down when the agents are done (DESIGN.md §9) tells System Events to shut down, which macOS asks about once. AppleScript
+    that an agent runs, as Deventry's child, is asked about as Deventry's too.
   -->
   <key>NSAppleEventsUsageDescription</key>
-  <string>Deventry shuts this Mac down when Claude is done, when you ask it to from the cup in its header.</string>
+  <string>Deventry shuts this Mac down when the agents are done, when you ask it to from the cup in its header.</string>
   <key>ITSAppUsesNonExemptEncryption</key>
   <false/>
 </dict>

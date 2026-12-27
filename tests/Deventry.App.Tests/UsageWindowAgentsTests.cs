@@ -104,6 +104,25 @@ public class UsageWindowAgentsTests
     }
 
     [Fact]
+    public async Task An_agent_with_a_month_alone_has_it_on_its_card()
+    {
+        await using var s = Start();
+        await OpenTabAsync(s, CopilotAgent.Instance);
+        InlineDispatcher.Run(() => s.Tracker.OnAgentLimits(CopilotAgent.Instance, new UsageSnapshot(
+            [new LimitReading(LimitKind.Monthly, "Premium requests", 29, s.H.Time.GetUtcNow().AddDays(4), null, true)], s.H.Time.GetUtcNow(), UsageSource.GetUsage)));
+
+        using var panel = s.Panel();
+        panel.SelectedAgent = panel.AgentChoices[0];
+
+        var copilot = panel.Cards.Single(c => c.Agent == CopilotAgent.Instance);
+        var month = Assert.Single(copilot.Limits);
+        Assert.Equal(("Month", "29%"), (month.Label, month.PercentText));
+        Assert.StartsWith("Premium requests, resets ", month.ResetText);
+        Assert.Null(copilot.NoLimitsText);
+        Assert.False(copilot.HasChart);
+    }
+
+    [Fact]
     public async Task With_one_agent_in_use_the_window_is_its_with_no_list()
     {
         await using var s = Start();

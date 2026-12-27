@@ -573,7 +573,7 @@
           <!-- Deny with a message -->
           <StackPanel Spacing="6" IsVisible="{Binding IsWritingDenyMessage}">
             <TextBox Text="{Binding DenyMessage}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44"
-                     PlaceholderText="Tell Claude what to do instead (optional)" />
+                     PlaceholderText="{Binding AgentName, StringFormat='Tell {0} what to do instead (optional)'}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Classes="accent" Content="Deny" Command="{Binding SendDenyMessageCommand}" />
               <Button Classes="flat" Content="Cancel" Command="{Binding CancelDenyWithMessageCommand}" VerticalAlignment="Center" />
@@ -814,7 +814,7 @@
           <TextBlock Classes="small" Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" />
           <Button Classes="flat" Padding="6,0" VerticalAlignment="Center" IsVisible="{Binding IsContinueOffered}"
                   Command="{Binding $parent[UserControl].((vm:TabViewModel)DataContext).ContinueTasksCommand}" CommandParameter="{Binding}"
-                  ToolTip.Tip="Ask Claude to carry on with the tasks that are left">
+                  ToolTip.Tip="Ask the agent to carry on with the tasks that are left">
             <TextBlock Classes="small" Foreground="{DynamicResource AccentStatusBrush}" Text="Continue" />
           </Button>
         </WrapPanel>
@@ -1049,7 +1049,7 @@
                          Classes.ok="{Binding ViewedAgent.IsDone, FallbackValue=False}" Classes.failed="{Binding ViewedAgent.IsFailed, FallbackValue=False}"
                          Text="{Binding ViewedAgent.StatusGlyph, FallbackValue=''}" VerticalAlignment="Center" ToolTip.Tip="{Binding ViewedAgent.StatusText, FallbackValue=''}" />
               <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding ViewedAgent.Title, FallbackValue=''}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              <Border Grid.Column="3" Classes="agenttype" VerticalAlignment="Center" ToolTip.Tip="A subagent: Claude handed it this part of the work">
+              <Border Grid.Column="3" Classes="agenttype" VerticalAlignment="Center" ToolTip.Tip="A subagent: the agent handed it this part of the work">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <Path Classes="agentrowicon" Data="{StaticResource IconToolAgent}" Margin="0" />
                   <TextBlock Classes="small" Text="{Binding ViewedAgent.AgentType, FallbackValue=''}" />
@@ -1057,7 +1057,7 @@
               </Border>
             </Grid>
             <TextBlock Classes="muted small" Text="{Binding ViewedAgent.Meta, FallbackValue=''}" TextWrapping="Wrap"
-                       ToolTip.Tip="Tokens as Claude Code reports them: the subagent's latest request, not a running total" />
+                       ToolTip.Tip="Tokens as the agent reports them: the subagent's latest request, not a running total" />
             <Button Classes="flat row" Padding="0,2" HorizontalAlignment="Left" Command="{Binding ToggleViewedPromptCommand}"
                     IsVisible="{Binding ViewedAgent.HasPrompt, FallbackValue=False}">
               <StackPanel Orientation="Horizontal" Spacing="4">
@@ -1105,7 +1105,7 @@
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
             </ItemsControl>
-            <controls:Card x:Name="AgentReport" Classes="agentreport" Label="Handed back to Claude" IsVisible="{Binding ViewedAgent.HasResult, FallbackValue=False}">
+            <controls:Card x:Name="AgentReport" Classes="agentreport" Label="{Binding AgentShortName, StringFormat='Handed back to {0}'}" IsVisible="{Binding ViewedAgent.HasResult, FallbackValue=False}">
               <md:MarkdownRenderer MarkdownBuilder="{Binding ViewedAgent.ResultMarkdown, FallbackValue={x:Null}}" LinkCommand="{Binding OpenLinkCommand}" />
             </controls:Card>
           </StackPanel>
@@ -1162,7 +1162,7 @@
                   <TextBox Text="{Binding Password}" PasswordChar="•" PlaceholderText="Password" AutomationProperties.Name="Perforce password"
                            AttachedToVisualTree="OnPerforcePasswordAttached" />
                   <CheckBox Content="{Binding SaveText}" IsChecked="{Binding Save}" IsVisible="{Binding OfferToSave}" />
-                  <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Claude never sees it: it goes straight to p4 login." />
+                  <TextBlock Classes="muted small" TextWrapping="Wrap" Text="The agent never sees it: it goes straight to p4 login." />
                   <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                     <Button Content="Cancel" Command="{Binding CancelCommand}" />
                     <Button Classes="accent" Content="Log in" Command="{Binding LogInCommand}" IsDefault="True" />
@@ -1186,8 +1186,8 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <TextBlock Classes="muted small" Text="{Binding ViewedAgentNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
           <WrapPanel Grid.Column="1" ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center">
-            <Button Content="Message it through Claude" Command="{Binding MessageViewedAgentCommand}" IsVisible="{Binding ViewedAgent.CanBeMessaged, FallbackValue=False}"
-                    ToolTip.Tip="Back to the conversation, with the subagent named in the message box: Claude passes on what you write" />
+            <Button Content="{Binding MessageViewedAgentText}" Command="{Binding MessageViewedAgentCommand}" IsVisible="{Binding ViewedAgent.CanBeMessaged, FallbackValue=False}"
+                    ToolTip.Tip="{Binding MessageViewedAgentTip}" />
             <Button Content="{Binding ViewedAgent.StopText, StringFormat='{}{0}…', FallbackValue=''}" Command="{Binding StopAgentCommand}" CommandParameter="{Binding ViewedAgent}"
                     IsVisible="{Binding ViewedAgent.CanStop, FallbackValue=False}" />
             <Button Classes="accent" Content="Back to the conversation" Command="{Binding ShowConversationCommand}" />

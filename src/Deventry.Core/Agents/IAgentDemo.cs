@@ -14,6 +14,9 @@ public interface IAgentDemo
     /// <summary>The variable its CLI reads its folder from, which the demo's Deventry is started with: <c>CODEX_HOME</c>. Null: none.</summary>
     string? HomeVariable { get; }
 
+    /// <summary>The variable its CLI is started with in the app's demo, which has Deventry stand in for it. Only that CLI gets it.</summary>
+    string StandInVariable { get; }
+
     /// <summary>Writes its part of the demo in its folder (<paramref name="home"/>), beside the demo's <paramref name="tabs"/>.</summary>
     AgentDemoPart Write(string home, IReadOnlyList<TabState> tabs, DateTimeOffset now);
 }
@@ -22,8 +25,6 @@ public interface IAgentDemo
 public sealed record AgentDemoPart(IReadOnlyList<(TabState Tab, string? Before)> Tabs, IReadOnlyList<ModelInfo> Offered);
 
 /// <summary>
-/// An agent in a demo, and what its tabs run as it: a fake CLI for the screenshots, Deventry itself in the app's demo. A
-/// null <paramref name="Path"/> is an agent with no stand-in (GitHub Copilot's): its folder and past sessions are the
-/// demo's, and its path names a file that isn't there, so the demo never runs the user's own.
+/// An agent in a demo, and what its tabs run as it: a fake CLI for the screenshots, Deventry itself in the app's demo.
 /// </summary>
-public sealed record AgentDemoChoice(IAgentDemo Demo, string? Path);
+public sealed record AgentDemoChoice(IAgentDemo Demo, string Path);

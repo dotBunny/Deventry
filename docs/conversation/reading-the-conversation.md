@@ -2,12 +2,12 @@
 title: Reading the conversation
 parent: The conversation
 nav_order: 1
-summary: "A tab's conversation is drawn from what Claude Code sends, not from terminal text."
+summary: "A tab's conversation is drawn from what the agent sends, not from terminal text."
 ---
 
 # Reading the conversation
 
-A tab's conversation is drawn from what Claude Code sends, not from terminal text. Replies arrive as formatted Markdown with colored code blocks, and they stream in as Claude writes them.
+A tab's conversation is drawn from what the agent sends, not from terminal text. Replies arrive as formatted Markdown with colored code blocks, and they stream in as the agent writes them.
 
 {% include shot.html name="standard" alt="The main window: a conversation in cards, with a Tool calls card, and the Changed files tool window." %}
 
@@ -19,12 +19,12 @@ A card's header line has an icon, the kind in the card's color, a few muted word
 | Card | What it is | Standard | Claude style | Codex style |
 |---|---|---|---|---|
 | **You** | Your message, or one naming what sent it: *Automatic check-in*, *From the thread Plan* | Magenta | Warm gray | Gray |
-| **Claude** | A reply | Blue | Claude's orange | OpenAI's blue |
+| **Claude**, **Codex** or **Copilot** | The agent's reply, with its icon | Blue | Claude's orange | OpenAI's blue |
 | **Tool calls** | A run of tool calls as tiles ([Tool calls](tool-calls.md)) | Neutral | Neutral | Neutral |
-| **Thinking**, **Hook**, **Note** | Claude's thinking, hook runs and notices ([Thinking, notes and hooks](thinking-notes-and-hooks.md)) | Neutral | Neutral | Neutral |
-| A subagent, named by its type | A helper Claude started ([Subagents](subagents.md)) | Neutral | Neutral | Neutral |
+| **Thinking**, **Hook**, **Note** | The agent's thinking, hook runs and notices ([Thinking, notes and hooks](thinking-notes-and-hooks.md)) | Neutral | Neutral | Neutral |
+| A subagent, named by its type | A helper the agent started ([Subagents](subagents.md)) | Neutral | Neutral | Neutral |
 | **Modified files** | The files a turn changed | Green | Blue | Green |
-| **Turn**, **Tasks** | A turn's statistics, and where Claude's task list stands ([The end of a turn](the-end-of-a-turn.md)) | Slate | Warm slate | Slate |
+| **Turn**, **Tasks** | A turn's statistics, and where the agent's task list stands ([The end of a turn](the-end-of-a-turn.md)) | Slate | Warm slate | Slate |
 | **Permission**, **Question**, **Plan**, **Input requested** | Waiting for you | The caution colors | Warm tints of the accent | Tints of OpenAI's orange |
 | **Error**, **Warning** | Something went wrong, or nearly | Red, amber | Red, amber | Red, amber |
 
@@ -34,21 +34,21 @@ The Claude and Codex styles are Settings → Appearance → **Style**. [Styles a
 
 A message's time is on its card, at the right of the header line. It is short: *14:05* today, *Mon 14:05* in the week before, otherwise the date and time. Hover it for the full date.
 
-A message in a restored tab shows the time Claude Code recorded for it. A message with no recorded time shows none, rather than the time it was restored.
+A message in a restored tab shows the time the agent recorded for it. A message with no recorded time shows none, rather than the time it was restored.
 
 ## Following new output
 
 The conversation scrolls to follow new output. Scroll up, with the wheel, the scroll bar, the keys or a swipe, and it stops following, so it never pulls you back down while you read. A **Jump to latest** button appears at the bottom right. Click it, or press `Ctrl/Cmd+F4`, to go to the end and follow again.
 
 ## Quieter in-between steps
-The steps on the way to an answer are less important than the answer. With **Quieter in-between steps** on, tool calls, thinking, subagents, hook runs that didn't fail, notes, answered prompts, a turn's statistics, and a reply Claude carried on after (one followed by a tool call in the same turn) lose their card's tint and outline and keep the stripe. Pointing at one, or moving the keyboard focus onto it, brings them back. In the Standard style their text is a little softer too.
+The steps on the way to an answer are less important than the answer. With **Quieter in-between steps** on, tool calls, thinking, subagents, hook runs that didn't fail, notes, answered prompts, a turn's statistics, and a reply the agent carried on after (one followed by a tool call in the same turn) lose their card's tint and outline and keep the stripe. Pointing at one, or moving the keyboard focus onto it, brings them back. In the Standard style their text is a little softer too.
 
-Your messages, Claude's answers, changed files, errors and prompts waiting for you always keep their full look.
+Your messages, the agent's answers, changed files, errors and prompts waiting for you always keep their full look.
 
 ## Indent your messages
 Every card starts at the same edge until you choose otherwise. Two settings in Settings → Conversation move some of them in, and each works without the other:
 
-- **Indent your messages** starts your messages' cards far in from the left, with Claude's replies at the left edge, so you can tell whose turn a card is from its place alone, as you can in a chat, without reading its label.
+- **Indent your messages** starts your messages' cards far in from the left, with the agent's replies at the left edge, so you can tell whose turn a card is from its place alone, as you can in a chat, without reading its label.
 - **Indent the agent's steps** starts the agent's thinking, tool calls and subagents a little in from its replies, so the replies stand out.
 
 Every card still ends at the same right edge.

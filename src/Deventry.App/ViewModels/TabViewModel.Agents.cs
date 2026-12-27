@@ -56,7 +56,7 @@ public sealed partial class TabViewModel
     }
 
     /// <summary>The top of the Agents page.</summary>
-    public string AgentsHeader => Agents.Summary ?? "Claude hasn't started any subagents in this tab.";
+    public string AgentsHeader => Agents.Summary ?? $"{AgentShortName} hasn't started any subagents in this tab.";
 
     /// <summary>The node whose prompt and result show below the tree.</summary>
     [ObservableProperty]
@@ -122,7 +122,7 @@ public sealed partial class TabViewModel
         {
             _shell.Confirm(
                 $"Stop \"{node.Title}\"?",
-                "Claude Code stops this subagent, and any subagents it started, and tells Claude it was stopped. The rest of the turn carries on.",
+                $"This stops the subagent, and any subagents it started, and {AgentShortName} is told. The rest of the turn carries on.",
                 "Stop subagent",
                 async () =>
                 {
@@ -142,7 +142,7 @@ public sealed partial class TabViewModel
         {
             _shell.Confirm(
                 "Stop the whole turn?",
-                "Claude Code hasn't given this subagent an ID to stop it by, so Deventry can only stop the whole turn, like the Stop button.",
+                $"{Agent.Name} hasn't given this subagent an ID to stop it by, so Deventry can only stop the whole turn, like the Stop button.",
                 "Stop turn",
                 StopAsync);
         }

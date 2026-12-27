@@ -129,19 +129,19 @@ public sealed class RemoteClientTypeSettings
     public bool Enabled { get; set; }
 
     /// <summary>
-    /// <b>Send the media Claude makes</b>: the images, videos and sounds Claude makes, as they show in the tab's Media
+    /// <b>Send the media the agent makes</b>: the images, videos and sounds Claude makes, as they show in the tab's Media
     /// window. Off by default; named for the images it first sent alone.
     /// </summary>
     public bool SendImages { get; set; }
 
     /// <summary>
-    /// <b>Send the media Claude reads</b>: those Claude opened too, such as an image another program wrote. Off by default;
+    /// <b>Send the media the agent reads</b>: those Claude opened too, such as an image another program wrote. Off by default;
     /// named for the images it first sent alone.
     /// </summary>
     public bool SendReadImages { get; set; }
 
     /// <summary>
-    /// <b>Send Claude's thinking</b>: each block of the agent's thinking in a turn, as it's done, silently. Off by default.
+    /// <b>Send the agent's thinking</b>: each block of the agent's thinking in a turn, as it's done, silently. Off by default.
     /// </summary>
     public bool SendThinking { get; set; }
 
