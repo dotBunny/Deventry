@@ -13,7 +13,7 @@ Everything Deventry does, by what you'd want to do, each with the page that expl
 
 | To | See | Only for |
 |---|---|---|
-| Run Claude Code, Codex or GitHub Copilot, or all three | [Choosing an agent](../getting-started/choosing-an-agent.md) |  |
+| Run Claude Code, Codex or GitHub Copilot, or several of them | [Choosing an agent](../getting-started/choosing-an-agent.md) |  |
 | Pick a tab's model, how hard it thinks, or how it answers | [Model, effort and output style](../composer/model-effort-and-output-style.md) |  |
 | Run a client's project on their API key | [Accounts](../accounts/index.md) | CC, Codex |
 | Use Amazon Bedrock, Google Cloud or Microsoft Foundry | [Cloud provider accounts](../accounts/cloud-provider-accounts.md) | CC |

@@ -2,7 +2,7 @@
 title: What you need
 parent: Getting started
 nav_order: 2
-summary: "A computer with Windows, macOS or Linux, one of the three agents Deventry runs, and your account with it."
+summary: "A computer with Windows, macOS or Linux, one of the agents Deventry runs, and your account with it."
 ---
 
 # What you need

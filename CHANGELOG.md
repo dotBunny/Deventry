@@ -24,7 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Extra arguments keep quoted text together**, so `--add-dir "C:\My Projects\shared"` passes one folder. Claude Code's are now **Extra arguments when a tab starts claude**, which is where they always went: Deventry's background `claude` and signing in never got them.
 - **The update notification is now An agent's update is ready**, for every agent, and names it: *Codex 0.180.0 is ready*. Its switch in Settings → Notifications keeps your choice.
 - **More of Deventry speaks of your agent, not only Claude.** What works the same with Claude Code, Codex and GitHub Copilot no longer names Claude: **Mark the agent's answers**, **Messages sent while the agent works**, **Send the media the agent makes**, the Files tab's **Agents' changes** and **Revert agents' changes**, and the empty window's **Start a session**, among others. Where a tab's own agent is meant, such as **Stop Codex** in the command palette, it's that agent's name. Your settings stay as they were.
-- **The guide names every agent.** Each page about a session's features says which agents it works with, [Choosing an agent](https://deventry.app/getting-started/choosing-an-agent/) compares the three, and [All features](https://deventry.app/guide/features/) lists what Deventry does by what you want to do.
+- **The guide names every agent.** Each page about a session's features says which agents it works with, [Choosing an agent](https://deventry.app/getting-started/choosing-an-agent/) compares them, and [All features](https://deventry.app/guide/features/) lists what Deventry does by what you want to do.
 
 ### Fixed
 

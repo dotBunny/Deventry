@@ -2,7 +2,7 @@
 title: Trying the demo
 parent: Getting started
 nav_order: 7
-summary: "Look around Deventry on made-up projects, with stand-ins for all three agents, without an account."
+summary: "Look around Deventry on made-up projects, with a stand-in for each agent, without an account."
 ---
 
 # Trying the demo

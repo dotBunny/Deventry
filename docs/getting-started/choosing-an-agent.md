@@ -7,7 +7,7 @@ summary: "Claude Code, Codex or GitHub Copilot: which models each one gives you,
 
 # Choosing an agent
 
-Deventry is a window for the coding agent you use, not an agent of its own. It runs three: Anthropic's **Claude Code**, OpenAI's **Codex** and **GitHub Copilot** (its CLI). You need one of them, whichever you have a plan for, and you can add the others whenever you like. Tabs on different agents sit side by side, in the same project if you want.
+Deventry is a window for the coding agent you use, not an agent of its own. It runs Anthropic's **Claude Code**, OpenAI's **Codex** and **GitHub Copilot** (its CLI). You need one of them, whichever you have a plan for, and you can add the others whenever you like. Tabs on different agents sit side by side, in the same project if you want.
 
 Deventry itself is free and has no account. You pay your agent's maker what you pay already, and Deventry shows you how much of it you've used.
 
@@ -24,7 +24,7 @@ Deventry itself is free and has no account. You pay your agent's maker what you 
 | A computer that can run a model of its own | **Claude Code**, with an [Ollama or llama.cpp account](../accounts/ollama-and-llama-cpp-accounts.md) | Yours, for nothing |
 | None of these yet | [The demo](trying-the-demo.md) | None: made-up projects, to see what Deventry is like |
 
-When Deventry opens with no agent ready, its [start screen](the-first-launch.md#the-start-screen) has all three to choose from. It can install Claude Code or Codex for you, gives you the command that installs Copilot CLI, and signs you in to any of them.
+When Deventry opens with no agent ready, its [start screen](the-first-launch.md#the-start-screen) has each of them to choose from. It can install Claude Code or Codex for you, gives you the command that installs Copilot CLI, and signs you in to any of them.
 
 ## What works with every agent
 

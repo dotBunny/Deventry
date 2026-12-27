@@ -39,7 +39,7 @@ The tab opens in the same folder, named after the first with the agent's name, s
 ## Settings
 
 - Settings → Agents → All agents → **Offer to continue in the other agent**: off by default.
-- The warning levels in Settings → Usage, and Settings → Tabs → **Continue tasks when a usage limit resets**, apply to both agents.
+- The warning levels in Settings → Usage, and Settings → Tabs → **Continue tasks when a usage limit resets**, apply to Codex as they do to Claude Code.
 
 ## See also
 

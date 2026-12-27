@@ -7,7 +7,7 @@ summary: "The agent can hand part of its work to a subagent: a helper that runs 
 
 # Subagents
 
-The agent can hand part of its work to a subagent: a helper that runs inside the same session with its own instructions and its own tool calls, and hands a report back. The agent decides when to start one. All three agents have them; [Claude Code's subagents documentation](https://code.claude.com/docs/en/sub-agents) explains its own. This page is about how they look in the conversation. The [agent map](../plans/the-agent-map.md) shows all of a tab's subagents at once.
+The agent can hand part of its work to a subagent: a helper that runs inside the same session with its own instructions and its own tool calls, and hands a report back. The agent decides when to start one. Every agent has them; [Claude Code's subagents documentation](https://code.claude.com/docs/en/sub-agents) explains its own. This page is about how they look in the conversation. The [agent map](../plans/the-agent-map.md) shows all of a tab's subagents at once.
 
 ## A subagent's card
 
