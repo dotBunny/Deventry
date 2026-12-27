@@ -1,9 +1,10 @@
 ---
 title: Make it yours
-nav_order: 8
+nav_order: 9
 has_children: true
+summary: "Settings, notifications, working from your phone, and Joulene, the mascot."
 ---
 
 # Make it yours
 
-Settings, notifications and the Claude app, and Joulene, the mascot.
+Settings, notifications, working from your phone, and Joulene, the mascot.

@@ -236,6 +236,39 @@ body::before {
   filter: brightness(1.08);
 }
 
+// Which agents a page's feature works with, under its title (works-with.html).
+.main-content .works-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  align-items: center;
+  margin: 0.4rem 0 1.4rem;
+  font-size: 0.85rem;
+  color: $search-result-preview-color;
+
+  .works-with-label {
+    font-weight: 600;
+  }
+
+  .works-with-agent {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.15rem 0.7rem 0.15rem 0.55rem;
+    color: $body-heading-color;
+    background: $table-background-color;
+    border: 1px solid $border-color;
+    border-radius: 999px;
+  }
+
+  .icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    color: $link-color;
+  }
+}
+
 // A section's chapters and a chapter's pages, as cards (children_nav.html).
 .main-content .child-cards {
   display: grid;
@@ -282,6 +315,24 @@ body::before {
     font-size: 0.88rem;
     line-height: 1.45;
     color: $search-result-preview-color;
+  }
+
+  // The agents a page is for, when it isn't for all of them.
+  .child-agents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.35rem;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 0.3rem;
+    font-size: 0.78rem;
+    color: $search-result-preview-color;
+
+    .icon {
+      width: 0.95em;
+      height: 0.95em;
+      color: $link-color;
+    }
   }
 }
 

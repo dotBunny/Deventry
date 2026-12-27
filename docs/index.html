@@ -1,7 +1,7 @@
 ---
 layout: landing
 title: Deventry
-description: An agentic development environment (ADE) for your desktop, made for Anthropic's Claude Code and light on tokens by default. Every session in its own tab, every change ready to review, and your plan's usage on screen the whole time.
+description: Claude Code, Codex and GitHub Copilot in one desktop app for Windows, macOS and Linux. Every session in its own tab, every change ready to review, and your usage on screen the whole time. Light on tokens by default.
 nav_exclude: true
 search_exclude: true
 ---
@@ -23,15 +23,26 @@ search_exclude: true
   {%- if asset.name contains "-x64.msix" -%}{%- assign windows = asset -%}{%- endif -%}
   {%- if asset.name contains "-arm64.dmg" -%}{%- assign mac = asset -%}{%- endif -%}
 {%- endfor -%}
+{%- comment -%}
+  What's new: the bold start of each of the latest release's first changes, which its notes take from CHANGELOG.md, where
+  every entry starts with one ("- **Give your agent a video.** …"). With no release to read, the strip isn't there.
+{%- endcomment -%}
+{%- assign news = "" | split: "" -%}
+{%- assign entries = latest.body | split: "- **" -%}
+{%- for entry in entries offset: 1 limit: 6 -%}
+  {%- assign lead = entry | split: "**" | first | strip -%}
+  {%- assign end = lead | slice: -1, 1 -%}
+  {%- if end == "." -%}{%- assign lead = lead | append: "|" | remove: ".|" -%}{%- assign news = news | push: lead -%}{%- endif -%}
+{%- endfor -%}
 
 <section class="hero">
   <div class="hero-mark" aria-hidden="true">
     <img class="hero-sprite" src="{{ '/assets/deventry.svg' | relative_url }}" alt="" width="120" height="120">
     <img class="hero-wordmark" src="{{ '/assets/wordmark.svg' | relative_url }}" alt="" width="540" height="80">
   </div>
-  <p class="kicker">Agentic development, in a real desktop window</p>
+  <p class="kicker">Claude Code, Codex and Copilot, in a real desktop window</p>
   <h1 class="hero-title">Every session in a tab.<br><span class="gradient-text">Every change in sight.</span></h1>
-  <p class="hero-lead">Deventry is an agentic development environment, an ADE, for your desktop. It runs Anthropic's Claude Code, the real <code>claude</code> with your settings, <code>CLAUDE.md</code>, MCP servers and hooks, as a native app: a tab for each session, every change ready to review, and your plan's usage on screen the whole time. Out of the box, it spends as few of your tokens as it can.</p>
+  <p class="hero-lead">Deventry is an agentic development environment, an ADE, for your desktop. It runs the coding agents you already use, with your own sign-ins and settings, as one native app: a tab for each session, every change ready to review, and your usage on screen the whole time. Out of the box, it spends as few of your tokens as it can.</p>
 
   <div class="get" id="download">
     <div class="get-card">
@@ -42,17 +53,18 @@ search_exclude: true
         <a class="pill pill-outline get-wide" href="{{ '/getting-started/installing-on-linux/' | relative_url }}">{% include icon.html name="terminal" %}<span>Linux <small>build from source</small></span></a>
       </div>
     </div>
-    <p class="get-note">Made for <a href="https://code.claude.com/docs/en/setup">Claude Code</a> first, with <a href="{{ '/codex/' | relative_url }}">Codex</a> and <a href="{{ '/copilot/' | relative_url }}">GitHub Copilot</a> beside it · Windows 10 and 11, macOS 12 or later, Linux on x64 · <a href="{{ '/downloads/' | relative_url }}">Every package</a></p>
+    <p class="get-note">Any one of <a href="{{ '/getting-started/choosing-an-agent/' | relative_url }}">Claude Code, Codex or GitHub Copilot</a> is enough · Windows 10 and 11, macOS 12 or later, Linux on x64 · <a href="{{ '/downloads/' | relative_url }}">Every package</a></p>
   </div>
 
   <div class="hero-actions">
     <a class="pill pill-outline" href="{{ '/getting-started/' | relative_url }}">{% include icon.html name="book" %}<span>Get started</span></a>
     <a class="pill pill-outline" href="#tour"><span>Take the tour</span>{% include icon.html name="arrow-down" %}</a>
+    <a class="pill pill-outline" href="{{ '/getting-started/trying-the-demo/' | relative_url }}"><span>Try it without an account</span></a>
     <a class="text-link" href="https://github.com/dotBunny/Deventry">{% include icon.html name="github" %} View on GitHub</a>
   </div>
 
   <ul class="trust">
-    <li>{% include icon.html name="terminal" %} Runs the real <code>claude</code></li>
+    <li><a href="#your-agent">{% include icon.html name="terminal" %} <span>Runs the real <code>claude</code>, <code>codex</code> and <code>copilot</code></span></a></li>
     <li><a href="#lean">{% include icon.html name="gauge" %} <strong>Light on tokens</strong> by default</a></li>
     <li>{% include icon.html name="shield" %} <strong>No analytics</strong></li>
     <li>{% include icon.html name="code" %} MIT licensed</li>
@@ -63,25 +75,98 @@ search_exclude: true
 
 <div class="hero-shot" data-reveal>
   <div class="frame frame-hero">
-    {% include picture.html name="standard" alt="Deventry's window: eight tabs over three game projects in the sidebar, one of them Codex's, a C++ conversation with tool calls and a code block, the Changed files page in the side panel, the plan's usage in the header, and Joulene standing on the message box" width=2224 height=1382 eager=true %}
+    {% include picture.html name="standard" alt="Deventry's window: nine tabs over three game projects in the sidebar, one on Codex and one on GitHub Copilot, a C++ conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene standing on the message box" width=2224 height=1382 eager=true %}
   </div>
 </div>
+
+{% if news.size > 0 %}
+<aside class="news" aria-label="What's new" data-reveal>
+  <p class="news-head">{% include icon.html name="sparkles" %} New in {{ latest.tag_name | remove_first: "v" }}</p>
+  <ul>
+    {% for item in news %}<li>{{ item | remove: "`" | escape }}</li>
+    {% endfor %}
+  </ul>
+  <a class="more" href="{{ latest.html_url }}">Everything in {{ latest.tag_name | remove_first: "v" }} {% include icon.html name="arrow-right" %}</a>
+</aside>
+{% endif %}
+
+<section class="band agents" id="your-agent" aria-labelledby="your-agent-title">
+  <div class="section-head" data-reveal>
+    <p class="kicker">{% include icon.html name="terminal" %} Choose your agent</p>
+    <h2 id="your-agent-title">Claude, GPT or your own model.<br><span class="gradient-text">One window for all of them.</span></h2>
+    <p>Deventry doesn't come with a model or sell you one. It runs the agent you have, signed in as you, and any one of these is enough to start. Add the others when you want them: each folder remembers which one it uses.</p>
+  </div>
+
+  <div class="engines">
+    <article class="engine" data-reveal>
+      <div class="engine-head">
+        {% include icon.html name="claude-code" %}
+        <div>
+          <h3>Claude Code</h3>
+          <p>Anthropic's agent, on Claude's models</p>
+        </div>
+      </div>
+      <ul>
+        <li>On your Claude plan, an API key, or <a href="{{ '/accounts/cloud-provider-accounts/' | relative_url }}">Amazon Bedrock, Google Cloud or Microsoft Foundry</a></li>
+        <li>Or on a model your own computer serves, with <a href="{{ '/accounts/ollama-and-llama-cpp-accounts/' | relative_url }}">Ollama or llama.cpp</a>, for nothing</li>
+        <li>Your settings, <code>CLAUDE.md</code>, MCP servers and hooks, as in your terminal</li>
+      </ul>
+      <a class="more" href="{{ '/getting-started/how-deventry-uses-claude-code/' | relative_url }}">Claude Code in Deventry {% include icon.html name="arrow-right" %}</a>
+    </article>
+    <article class="engine" data-reveal>
+      <div class="engine-head">
+        {% include icon.html name="codex" %}
+        <div>
+          <h3>Codex</h3>
+          <p>OpenAI's agent, on its GPT models</p>
+        </div>
+      </div>
+      <ul>
+        <li>On your ChatGPT plan, a second ChatGPT sign-in or an <a href="{{ '/codex/codex-accounts/' | relative_url }}">OpenAI API key</a></li>
+        <li>Its session and weekly limits in the header, with where you'll land</li>
+        <li>Its plans, subagents, threads and rewinding, in the same cards</li>
+      </ul>
+      <a class="more" href="{{ '/codex/' | relative_url }}">Codex in Deventry {% include icon.html name="arrow-right" %}</a>
+    </article>
+    <article class="engine" data-reveal>
+      <div class="engine-head">
+        {% include icon.html name="copilot" %}
+        <div>
+          <h3>GitHub Copilot</h3>
+          <p>GitHub's agent, on your plan's models</p>
+        </div>
+      </div>
+      <ul>
+        <li>On your GitHub account, or your company's on GitHub Enterprise Cloud</li>
+        <li>Pick a model, Claude's and GPT's among them, or let <strong>Auto</strong> pick one for each turn</li>
+        <li>This month's premium requests in the header, with when they reset</li>
+      </ul>
+      <a class="more" href="{{ '/copilot/' | relative_url }}">GitHub Copilot in Deventry {% include icon.html name="arrow-right" %}</a>
+    </article>
+  </div>
+
+  <div class="cards cards-3">
+    <a class="card tool" href="{{ '/threads/' | relative_url }}" data-reveal><span class="card-head">{% include icon.html name="users" %}<strong>Mix them in a project</strong></span><span>Tabs on different agents share a folder, and a thread can hand its work to any of them.</span></a>
+    <a class="card tool" href="{{ '/codex/codex-and-usage/#continuing-in-the-other-agent' | relative_url }}" data-reveal><span class="card-head">{% include icon.html name="repeat" %}<strong>Switch at a limit</strong></span><span>When one agent runs out, carry the work on in the one with the most room left.</span></a>
+    <a class="card tool" href="{{ '/getting-started/choosing-an-agent/' | relative_url }}" data-reveal><span class="card-head">{% include icon.html name="list" %}<strong>What each one can do</strong></span><span>Claude Code has the most to offer in Deventry. See what works in the others, feature by feature.</span></a>
+  </div>
+</section>
 
 <section class="band lean" id="lean" aria-labelledby="lean-title">
   <div class="section-head" data-reveal>
     <p class="kicker">{% include icon.html name="gauge" %} Light on tokens</p>
     <h2 id="lean-title">Your tokens go to your work.<br><span class="gradient-text">Not to the window.</span></h2>
-    <p>Deventry asks Claude for very little on its own: a short title for each new session, and a check-in on a turn that runs long or goes quiet. Whatever else would spend tokens waits for you to turn it on, and keeping an eye on your usage spends none. A tab's <a href="{{ '/usage/token-breakdown/' | relative_url }}">token breakdown</a> shows where its tokens went, turn by turn, and what cost more than it needed to.</p>
+    <p>Deventry asks your agent for very little on its own: a check-in on a turn that runs long or goes quiet, and in Claude Code, a short title for each new session. Whatever else would spend tokens waits for you to turn it on, and keeping an eye on your usage spends none. A tab's <a href="{{ '/usage/token-breakdown/' | relative_url }}">token breakdown</a> shows where its tokens went, turn by turn, and what cost more than it needed to.</p>
   </div>
   <div class="cards cards-3">
-    <a class="card" href="{{ '/composer/prompt-suggestions/' | relative_url }}" data-reveal>{% include icon.html name="sparkles" %}<strong>Extras wait for you</strong><span>Prompt suggestions and subagents' progress summaries each take a model call of their own, so they're off until you turn them on.</span></a>
-    <a class="card" href="{{ '/usage/tabs-that-dont-use-usage-credits/' | relative_url }}" data-reveal>{% include icon.html name="coins" %}<strong>Credits kept for later</strong><span>Once a limit's used up, tabs wait for the reset rather than spend your usage credits, unless you say a tab may.</span></a>
-    <a class="card" href="{{ '/usage/the-prompt-cache/' | relative_url }}" data-reveal>{% include icon.html name="timer" %}<strong>The cache, counted down</strong><span>A chip shows how long the prompt cache has left, so you know when your next message reads the conversation for a fraction of the cost.</span></a>
+    <a class="card" href="{{ '/composer/prompt-suggestions/' | relative_url }}" data-reveal>{% include icon.html name="sparkles" %}<strong>Extras wait for you</strong><span>Claude Code's prompt suggestions and subagents' progress summaries each take a model call of their own, so they're off until you turn them on.</span></a>
+    <a class="card" href="{{ '/usage/tabs-that-dont-use-usage-credits/' | relative_url }}" data-reveal>{% include icon.html name="coins" %}<strong>Credits kept for later</strong><span>Once a limit's used up, tabs wait for the reset rather than spend your Claude usage credits, unless you say a tab may.</span></a>
+    <a class="card" href="{{ '/usage/the-prompt-cache/' | relative_url }}" data-reveal>{% include icon.html name="timer" %}<strong>The cache, counted down</strong><span>In a Claude Code tab, a chip shows how long the prompt cache has left, so you know when your next message reads the conversation for a fraction of the cost.</span></a>
     <a class="card" href="{{ '/composer/check-ins-on-long-turns/' | relative_url }}" data-reveal>{% include icon.html name="activity" %}<strong>No turn left burning</strong><span>A turn that runs long or goes quiet gets a check-in, so a stuck tab doesn't burn your usage without anyone noticing.</span></a>
     <a class="card" href="{{ '/usage/context-and-compacting/' | relative_url }}" data-reveal>{% include icon.html name="chart-pie" %}<strong>Context at a glance</strong><span>A ring on each tab's row shows how full its context is, counted without spending a token, with what fills it a click away.</span></a>
-    <a class="card" href="{{ '/conversation/subagents/#discouraging-or-turning-off-subagents' | relative_url }}" data-reveal>{% include icon.html name="users" %}<strong>Subagents your way</strong><span>Let Claude decide, discourage subagents, or turn them off, for every tab or just one.</span></a>
+    <a class="card" href="{{ '/conversation/subagents/#discouraging-or-turning-off-subagents' | relative_url }}" data-reveal>{% include icon.html name="users" %}<strong>Subagents your way</strong><span>Let the agent decide, discourage subagents, or turn them off, for every tab or just one.</span></a>
   </div>
-  <p class="band-more" data-reveal><a class="more" href="{{ '/getting-started/how-deventry-uses-claude-code/#what-deventry-asks-claude-code-for-on-its-own' | relative_url }}">What Deventry asks Claude Code for {% include icon.html name="arrow-right" %}</a></p>
+  <p class="band-more" data-reveal><a class="more" href="{{ '/getting-started/how-deventry-uses-claude-code/#what-deventry-asks-claude-code-for-on-its-own' | relative_url }}">What Deventry asks for on its own {% include icon.html name="arrow-right" %}</a></p>
 </section>
 
 <section class="band gamedev" id="game-dev" aria-labelledby="gamedev-title">
@@ -149,7 +234,7 @@ search_exclude: true
 <section class="tour" id="tour" aria-labelledby="tour-title">
   <div class="section-head" data-reveal>
     <p class="kicker">See it in action</p>
-    <h2 id="tour-title">Everything Claude does,<br>where you can see it.</h2>
+    <h2 id="tour-title">Everything your agent does,<br>where you can see it.</h2>
     <p>From the first message to the last diff. Scroll through a day with Deventry.</p>
   </div>
 
@@ -178,7 +263,7 @@ search_exclude: true
         <a class="more" href="{{ '/tabs/' | relative_url }}">Tabs and sessions {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot is-tall">
-        <div class="frame">{% include picture.html name="guide/tabs/sidebar" alt="The sidebar: three project groups and eight tabs, each with its agent's icon, its status, model and effort, git branch and context ring, a thread with its two sub-threads, and the Studio account's tag" width=480 height=870 %}</div>
+        <div class="frame">{% include picture.html name="guide/tabs/sidebar" alt="The sidebar: three project groups and nine tabs, each with its agent's icon, its status, model and effort, git branch and context ring, a thread with its two sub-threads, and the Studio account's tag" width=480 height=870 %}</div>
       </div>
     </section>
 
@@ -186,7 +271,7 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>02</span> Plans, tasks and threads</p>
         <h3>Big jobs.<br>Shared out.</h3>
-        <p>Follow Claude's plan as it writes it, with every version, and watch each task get done: who's on it, how long it took and what it changed. Make a tab a thread, and its Claude hands work to the other tabs in its project, with one report back.</p>
+        <p>Follow the plan as your agent writes it, with every version, and watch each task get done: who's on it, how long it took and what it changed. Make a tab a thread, and it hands work to the other tabs in its project, whichever agents they run, with one report back.</p>
         <a class="more" href="{{ '/threads/' | relative_url }}">Threads {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
@@ -198,7 +283,7 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>03</span> The agent map</p>
         <h3>See every agent<br>at work.</h3>
-        <p>The agent map draws Claude's subagents as a tree while they fan out, nested as they nest, with what each is doing right now. Select one for what it was asked and what it returned, or stop it.</p>
+        <p>The agent map draws a tab's subagents as a tree while they fan out, nested as they nest, with what each is doing right now. Select one for what it was asked and what it returned, or stop it.</p>
         <a class="more" href="{{ '/plans/the-agent-map/' | relative_url }}">The agent map {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
@@ -210,7 +295,7 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>04</span> Usage and limits</p>
         <h3>Know your plan.<br>Before it runs out.</h3>
-        <p>Live meters for the session and the week, a projection of where you'll land, and alerts before you hit a limit. If you do hit one mid-task, the tab waits for the reset and carries on by itself. See what each tab's tokens went on, call by call, and what your next message will cost.</p>
+        <p>Live meters for each agent's limits, a projection of where you'll land, and alerts before you hit one. If you do hit one mid-task, the tab waits for the reset and carries on by itself, or you carry on in another agent. See what each tab's tokens went on, call by call, and what your next message will cost.</p>
         <a class="more" href="{{ '/usage/' | relative_url }}">Usage and limits {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
@@ -222,11 +307,11 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>05</span> Reviewing changes</p>
         <h3>Every change.<br>Reviewed.</h3>
-        <p>Every file the session touched, with a real diff view, <strong>Revert</strong> for a hunk or the whole file, and ticks that stick until Claude edits the file again. Or send the diff to Beyond Compare, VS Code or your own tool.</p>
+        <p>Every file the session touched, with a real diff view, <strong>Revert</strong> for a hunk or the whole file, and ticks that stick until the agent edits the file again. Or send the diff to Beyond Compare, VS Code or your own tool.</p>
         <a class="more" href="{{ '/changes/' | relative_url }}">Reviewing changes {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="diff-standard" alt="The diff view of StarfallCharacter.cpp: the include, the air control change and the grappling hook's component Claude added" width=1482 height=696 %}</div>
+        <div class="frame">{% include picture.html name="diff-standard" alt="The diff view of StarfallCharacter.cpp: the include, the air control change and the grappling hook's component the agent added" width=1482 height=696 %}</div>
       </div>
     </section>
 
@@ -234,11 +319,11 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>06</span> Project files</p>
         <h3>The code,<br>beside the conversation.</h3>
-        <p>A project's files in a tab of their own, with an explorer and an editor. Claude's changes are marked in the gutter, with a peek at what was there. Click a file Claude names, and it opens at the line.</p>
+        <p>A project's files in a tab of their own, with an explorer and an editor. Your agents' changes are marked in the gutter, with a peek at what was there. Click a file one names, and it opens at the line.</p>
         <a class="more" href="{{ '/project-files/' | relative_url }}">Project files {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="guide/project-files/files-tab" alt="A project's Files tab: the explorer with the files Claude changed marked, and StarfallCharacter.cpp open in the editor with Claude's changes in the gutter" width=2224 height=1382 %}</div>
+        <div class="frame">{% include picture.html name="guide/project-files/files-tab" alt="A project's Files tab: the explorer with the files an agent changed marked, and StarfallCharacter.cpp open in the editor with its changes in the gutter" width=2224 height=1382 %}</div>
       </div>
     </section>
 
@@ -246,11 +331,11 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>07</span> Media</p>
         <h3>Every screenshot.<br>One click away.</h3>
-        <p>The Media window gathers every image, video and sound in a tab's conversation: the screenshots you attach, the images Claude reads, and the charts and captures it makes or names. Click one to open it, or go back to where it came up in the conversation.</p>
+        <p>The Media window gathers every image, video and sound in a tab's conversation: the screenshots you attach, the images the agent reads, and the charts and captures it makes or names. Click one to open it, or go back to where it came up in the conversation.</p>
         <a class="more" href="{{ '/conversation/media/' | relative_url }}">Media {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot is-panel">
-        <div class="frame">{% include picture.html name="guide/conversation/media" alt="The Media window: an attached screenshot of a game and a capture under User, and a sound and two frame-time charts Claude read under Agent" width=630 height=459 %}</div>
+        <div class="frame">{% include picture.html name="guide/conversation/media" alt="The Media window: an attached screenshot of a game and a capture under User, and a sound and two frame-time charts the agent read under Agent" width=630 height=459 %}</div>
       </div>
     </section>
 
@@ -270,7 +355,7 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>09</span> Accounts</p>
         <h3>Your plan for yours.<br>Their key for theirs.</h3>
-        <p>Run a client's projects on their API key and everything else on your own plan. The key stays in your OS's credential store, and the header shows what it's spending today, this week and this month. Or run a tab on a model your own computer serves, through <a href="{{ '/accounts/ollama-and-llama-cpp-accounts/' | relative_url }}">Ollama or llama.cpp</a>, for nothing and without a Claude account.</p>
+        <p>Run a client's projects on their API key, Anthropic's or OpenAI's, and everything else on your own plan. The key stays in your OS's credential store, and you see what it's spending. Or go through <a href="{{ '/accounts/cloud-provider-accounts/' | relative_url }}">your cloud provider</a>, or a model your own computer serves, with <a href="{{ '/accounts/ollama-and-llama-cpp-accounts/' | relative_url }}">Ollama or llama.cpp</a>.</p>
         <a class="more" href="{{ '/accounts/' | relative_url }}">Accounts {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
@@ -282,7 +367,7 @@ search_exclude: true
       <div class="story-copy">
         <p class="kicker"><span>10</span> History and syncing</p>
         <h3>Pick up<br>anywhere.</h3>
-        <p>Search every past session, Claude's replies too. Carry a conversation to your other computer through a folder Dropbox, Google Drive or OneDrive keeps in sync, or keep it going from your phone with the Claude app.</p>
+        <p>Search every agent's past sessions, their replies too. Carry a conversation to your other computer through a folder Dropbox, Google Drive or OneDrive keeps in sync. Or answer a tab from your phone, with a <a href="{{ '/away/remote-clients/' | relative_url }}">Telegram or Discord bot</a> of your own, or the <a href="{{ '/away/the-claude-app/' | relative_url }}">Claude app</a>.</p>
         <a class="more" href="{{ '/history/' | relative_url }}">History and syncing {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
@@ -331,7 +416,7 @@ search_exclude: true
   <div class="mascot-copy" data-reveal>
     <p class="kicker">Meet Joulene</p>
     <h2 id="mascot-title">She keeps you<br>company.</h2>
-    <p>Joulene stands on the message box while you work. She reads along with a magnifying glass, hammers while Claude edits, juggles a ball for each subagent, waves when Claude needs you, and throws confetti when the task list is done.</p>
+    <p>Joulene stands on the message box while you work. She reads along with a magnifying glass, hammers while your agent edits, juggles a ball for each subagent, waves when it needs you, and throws confetti when the task list is done.</p>
     <p>Poke her and drag her about, and play her at tic-tac-toe while a usage limit resets. She stands still if you reduce motion, and Settings can turn her off.</p>
     <a class="more" href="{{ '/joulene/' | relative_url }}">Joulene on the composer {% include icon.html name="arrow-right" %}</a>
   </div>
@@ -350,16 +435,24 @@ search_exclude: true
     <h2 id="more-title">Made for the way you work.</h2>
   </div>
   <div class="cards">
-    <a class="card" href="{{ '/settings/every-setting/#what-each-agent-can-do' | relative_url }}" data-reveal>{% include icon.html name="code" %}<strong>Codex and Copilot too</strong><span>OpenAI's Codex and GitHub Copilot CLI in tabs beside Claude Code, each with its own usage in the header.</span></a>
+    <a class="card" href="{{ '/away/remote-clients/' | relative_url }}" data-reveal>{% include icon.html name="message" %}<strong>Telegram and Discord</strong><span>A bot of your own tells you when a tab needs you, and takes your answer.</span></a>
+    <a class="card" href="{{ '/project-tools/tickets/' | relative_url }}" data-reveal>{% include icon.html name="ticket" %}<strong>Tickets</strong><span>Start a tab on a GitHub, Jira or YouTrack ticket, with the ticket in its first message.</span></a>
     <a class="card" href="{{ '/tabs/worktree-tabs/' | relative_url }}" data-reveal>{% include icon.html name="branch" %}<strong>Worktree tabs</strong><span>Parallel tabs in one repository, each on its own branch.</span></a>
     <a class="card" href="{{ '/tabs/split-panes/' | relative_url }}" data-reveal>{% include icon.html name="columns" %}<strong>Split panes</strong><span>Up to three tabs side by side, each with its own composer.</span></a>
-    <a class="card" href="{{ '/away/the-claude-app/' | relative_url }}" data-reveal>{% include icon.html name="phone" %}<strong>The Claude app</strong><span>Keep a conversation going from your phone.</span></a>
-    <a class="card" href="{{ '/tabs/the-command-palette/' | relative_url }}" data-reveal>{% include icon.html name="command" %}<strong>Command palette</strong><span>Everything Deventry can do, a few keystrokes away.</span></a>
-    <a class="card" href="{{ '/conversation/the-scratch-pad/' | relative_url }}" data-reveal>{% include icon.html name="note" %}<strong>Scratch pad</strong><span>A pad per project for commands, notes and snippets.</span></a>
+    <a class="card" href="{{ '/away/timed-messages/' | relative_url }}" data-reveal>{% include icon.html name="clock" %}<strong>Timed messages</strong><span>Start a tab on its job at 3 in the morning, once or every weekday.</span></a>
+    <a class="card" href="{{ '/tabs/skills-and-plugins/' | relative_url }}" data-reveal>{% include icon.html name="puzzle" %}<strong>Skills and plugins</strong><span>See each agent's skills, and add your own to every tab.</span></a>
+    <a class="card" href="{{ '/composer/videos/' | relative_url }}" data-reveal>{% include icon.html name="film" %}<strong>Videos, as frames</strong><span>Drop in a screen recording, and your agent gets the moments that matter.</span></a>
     <a class="card" href="{{ '/conversation/rewind-and-branch/' | relative_url }}" data-reveal>{% include icon.html name="rewind" %}<strong>Rewind and branch</strong><span>Edit an earlier message, branch a new tab from it, or put the files back.</span></a>
+    <a class="card" href="{{ '/tabs/the-command-palette/' | relative_url }}" data-reveal>{% include icon.html name="command" %}<strong>Command palette</strong><span>Everything Deventry can do, a few keystrokes away.</span></a>
+    <a class="card" href="{{ '/project-files/finding-in-files/' | relative_url }}" data-reveal>{% include icon.html name="search" %}<strong>Find in files</strong><span>Search and replace across the project, and keep the results open.</span></a>
+    <a class="card" href="{{ '/conversation/the-scratch-pad/' | relative_url }}" data-reveal>{% include icon.html name="note" %}<strong>Scratch pad</strong><span>A pad per project for commands, notes and snippets.</span></a>
     <a class="card" href="{{ '/away/notifications/' | relative_url }}" data-reveal>{% include icon.html name="bell" %}<strong>Notifications</strong><span>Know when a tab needs you, wherever you are.</span></a>
+    <a class="card" href="{{ '/history/settings-sync/' | relative_url }}" data-reveal>{% include icon.html name="cloud" %}<strong>Settings sync</strong><span>Your settings, on each of your computers.</span></a>
+    <a class="card" href="{{ '/away/keeping-the-computer-awake/' | relative_url }}" data-reveal>{% include icon.html name="timer" %}<strong>Awake, then asleep</strong><span>Keep the computer awake while tabs work, and shut it down when they finish.</span></a>
+    <a class="card" href="{{ '/away/the-claude-app/' | relative_url }}" data-reveal>{% include icon.html name="phone" %}<strong>The Claude app</strong><span>Keep a Claude Code conversation going from your phone.</span></a>
     <a class="card" href="{{ '/settings/accessibility/' | relative_url }}" data-reveal>{% include icon.html name="eye" %}<strong>Accessibility</strong><span>Zoom, reduced motion and screen readers.</span></a>
   </div>
+  <p class="band-more" data-reveal><a class="more" href="{{ '/guide/features/' | relative_url }}">Every feature, by what you want to do {% include icon.html name="arrow-right" %}</a></p>
 </section>
 
 <section class="band platforms-band" id="platforms" aria-labelledby="platforms-title">
@@ -380,7 +473,7 @@ search_exclude: true
       </div>
       <ul>
         <li>A signed MSIX that installs in a click and keeps itself up to date</li>
-        <li>Claude Code's settings and sign-in shared with the <code>claude</code> in your terminal</li>
+        <li>Your agents' settings and sign-ins, shared with the ones in your terminal</li>
         <li>Toasts, a badge and a flash on the taskbar, and your folders in its jump list</li>
       </ul>
       <a class="more" href="{{ '/getting-started/installing/#on-windows' | relative_url }}">Installing on Windows {% include icon.html name="arrow-right" %}</a>
@@ -409,7 +502,7 @@ search_exclude: true
         </div>
       </div>
       <ul>
-        <li>Tested with every change, the only system where the tests drive the real Claude Code</li>
+        <li>Built and tested with every change, with the real Claude Code in the tests</li>
         <li>New commits on <code>main</code> pulled, built and restarted into, with your tabs kept</li>
         <li>Notifications, the Secret Service for keys and <code>systemd-inhibit</code> to stay awake</li>
       </ul>
@@ -419,15 +512,13 @@ search_exclude: true
 
   <figure class="terminal" data-reveal>
     <figcaption class="terminal-title">{% include icon.html name="terminal" %} Deventry on Linux, from nothing</figcaption>
-<pre><code><span class="comment"># Claude Code</span>
-<span class="cmd">curl -fsSL https://claude.ai/install.sh | bash</span>
-<span class="comment"># Deventry's source, and the .NET SDK it names</span>
+<pre><code><span class="comment"># Deventry's source, and the .NET SDK it names</span>
 <span class="cmd">git clone https://github.com/dotBunny/Deventry.git ~/Deventry &amp;&amp; cd ~/Deventry</span>
 <span class="cmd">curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --jsonfile global.json --install-dir ~/.dotnet</span>
 <span class="cmd">export PATH="$HOME/.dotnet:$PATH"</span>
 <span class="comment"># Build it and run it</span>
 <span class="cmd">dotnet run --project src/Deventry.App -c Release</span></code></pre>
-    <p class="terminal-foot">Then keep .NET on your <code>PATH</code> and put Deventry in your app menu: <a href="{{ '/getting-started/installing-on-linux/' | relative_url }}">Installing on Linux</a> takes you through it.</p>
+    <p class="terminal-foot">Add an agent if you have none yet: Deventry can install Claude Code or Codex for you when it opens. Then keep .NET on your <code>PATH</code> and put Deventry in your app menu: <a href="{{ '/getting-started/installing-on-linux/' | relative_url }}">Installing on Linux</a> takes you through it.</p>
   </figure>
 
   <p class="band-more" data-reveal><a class="more" href="{{ '/reference/windows-macos-and-linux/' | relative_url }}">What differs on each system {% include icon.html name="arrow-right" %}</a></p>
@@ -436,7 +527,7 @@ search_exclude: true
 <section class="closing" data-reveal aria-labelledby="closing-title">
   <img class="closing-sprite" src="{{ '/assets/joulene.svg' | relative_url }}" alt="" width="64" height="64">
   <h2 id="closing-title">Your next session starts here.</h2>
-  <p>Install Claude Code. Download Deventry. Open a folder.</p>
+  <p>Download Deventry. Choose your agent. Open a folder.</p>
   <div class="hero-actions">
     <a class="pill pill-light" href="#download">{% include icon.html name="download" %}<span>Download Deventry</span></a>
     <a class="pill pill-outline-light" href="{{ '/guide/' | relative_url }}">{% include icon.html name="book" %}<span>Read the docs</span></a>

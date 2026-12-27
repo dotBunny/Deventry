@@ -1,0 +1,13 @@
+{%- comment -%}
+  Which agents a page's feature works with, under its title (GUIDE.md, "Which agents a page is for"): the page's agents,
+  from its front matter or, for most chapters, _config.yml's defaults, which name all three. agents_note says what's
+  different in one of them, in a few words. The same as the app's Settings → All agents → What each agent can do.
+{%- endcomment -%}
+{%- assign all_agents = "claude-code,codex,copilot" | split: "," -%}
+<div class="works-with"><span class="works-with-label">Works with</span>
+{%- for agent in all_agents -%}
+  {%- if page.agents contains agent -%}<span class="works-with-agent">{% include icon.html name=agent %}{% include agent-name.html agent=agent %}</span>{%- endif -%}
+{%- endfor -%}
+{%- if page.agents_note -%}<span class="works-with-note">{{ page.agents_note }}</span>{%- endif -%}
+{%- if page.agents.size < all_agents.size or page.agents_note -%}<a class="works-with-more" href="{{ '/getting-started/choosing-an-agent/#what-each-agent-can-do' | relative_url }}">What each agent can do</a>{%- endif -%}
+</div>
