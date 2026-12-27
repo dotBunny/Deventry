@@ -1,6 +1,5 @@
 using System.Collections;
 using Deventry.Agents.ClaudeCode;
-using Deventry.Agents.Codex;
 using Deventry.App.Services;
 using Deventry.Core;
 using Deventry.Core.Agents;
@@ -36,10 +35,10 @@ public static class DemoLaunch
 
     /// <summary>
     /// What a Deventry passes on to another that it shouldn't: where its own data is, and the screenshot scripts' ways
-    /// of driving it.
+    /// of driving it. Each other agent's folder and stand-in are its demo's to name (<see cref="IAgentDemo"/>).
     /// </summary>
     private static readonly string[] NotPassedOn =
-        ["DEVENTRY_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "COPILOT_HOME", "DEVENTRY_AUTOMATION_PIPE", "DEVENTRY_UNFOCUSED", StandInClaude.Variable, StandInCodex.Variable, DemoMode.Variable];
+        ["DEVENTRY_HOME", "CLAUDE_CONFIG_DIR", "DEVENTRY_AUTOMATION_PIPE", "DEVENTRY_UNFOCUSED", StandInClaude.Variable, DemoMode.Variable];
 
     /// <summary>Writes a demo under <paramref name="temporary"/> and starts <paramref name="app"/> on it; returns its folder.</summary>
     public static async Task<string> StartAsync(AppServices services, string app, string temporary)
@@ -60,10 +59,11 @@ public static class DemoLaunch
         };
         // Off the UI thread: it writes a few hundred files.
         var written = await Task.Run(() => DemoHome.WriteAsync(folder, Path.Combine(folder, "projects"), now, options, DemoContent.EmptyFolder)).ConfigureAwait(false);
+        var notPassedOn = NotPassedOn.Concat(demos.SelectMany(d => new[] { d.Demo.HomeVariable, d.Demo.StandInVariable })).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (DictionaryEntry variable in Environment.GetEnvironmentVariables())
         {
-            if (variable.Key is string name && variable.Value is string value && !NotPassedOn.Contains(name, StringComparer.OrdinalIgnoreCase))
+            if (variable.Key is string name && variable.Value is string value && !notPassedOn.Contains(name))
             {
                 environment[name] = value;
             }

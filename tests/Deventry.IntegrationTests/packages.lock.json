@@ -246,6 +246,12 @@
       "fake-codex": {
         "type": "Project"
       },
+      "fake-copilot": {
+        "type": "Project",
+        "dependencies": {
+          "Deventry.Agents.Copilot": "[1.3.0, )"
+        }
+      },
       "Microsoft.Data.Sqlite": {
         "type": "CentralTransitive",
         "requested": "[10.0.14, )",

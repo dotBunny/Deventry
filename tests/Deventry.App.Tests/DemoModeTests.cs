@@ -1,4 +1,6 @@
 using Deventry.Agents.ClaudeCode;
+using Deventry.Agents.Codex;
+using Deventry.Agents.Copilot;
 using Deventry.App.Demo;
 using Deventry.App.Tests.Support;
 using Deventry.App.ViewModels;
@@ -35,10 +37,14 @@ public class DemoModeTests
         Assert.Equal(Path.Combine(folder, "claude-config"), environment["CLAUDE_CONFIG_DIR"]);
         Assert.Equal("1", environment["DEVENTRY_RUN_IN_PLACE"]);
         // Not the stand-in itself: only the demo's claude is.
-        Assert.False(environment.ContainsKey(StandInClaude.Variable));
+        Assert.DoesNotContain(environment.Keys, k => k is StandInClaude.Variable or StandInCodex.Variable or StandInCopilot.Variable);
         // Its claude is the Deventry it started, and the stand-in has the demo's plan usage to answer with.
         var settings = new JsonFileStore<AppSettings>(AppPaths.Under(Path.Combine(folder, "home")).SettingsFile).Load();
-        Assert.Equal(spec.FileName, settings.Agents.ClaudeCode().Path);
+        Assert.Equal((spec.FileName, spec.FileName, spec.FileName), (settings.Agents.ClaudeCode().Path, settings.Agents.Codex().Path, settings.Agents.Copilot().Path));
+        Assert.Equal(Path.Combine(folder, "copilot-home"), environment["COPILOT_HOME"]);
+        // A tab of each agent's.
+        var tabs = new JsonFileStore<AppState>(AppPaths.Under(Path.Combine(folder, "home")).StateFile).Load().Tabs;
+        Assert.Equal([null, CodexAgent.KindName, CopilotAgent.KindName], tabs.Select(t => t.Agent).Distinct());
         Assert.True(File.Exists(Path.Combine(folder, "claude-config", StandInClaude.UsageFile)));
         Assert.True(File.Exists(AppPaths.Under(Path.Combine(folder, "home")).UsageDatabase));
         Assert.Equal((false, false), (starter.IsStarting, starter.IsProblem));
@@ -77,12 +83,14 @@ public class DemoModeTests
         await using (var h = new TabTestHarness())
         {
             Assert.DoesNotContain(StandInClaude.Variable, h.Services.ClaudeVariables.Keys);
+            Assert.Empty(h.Services.Agents.Copilot().Variables);
             Assert.False(new MainWindowViewModel(h.Services).IsDemo);
             Assert.False(new MainWindowViewModel(h.Services).ShowsDemoBanner);
         }
 
         await using var demo = new TabTestHarness(demo: new DemoMode(Path.Combine(Path.GetTempPath(), "deventry-demo-test")));
         Assert.Equal("1", demo.Services.ClaudeVariables[StandInClaude.Variable]);
+        Assert.Equal("1", demo.Services.Agents.Copilot().Variables[StandInCopilot.Variable]);
         // There's no demo of the demo.
         Assert.False(new DemoStarter(demo.Services).IsOffered);
         var main = new MainWindowViewModel(demo.Services);

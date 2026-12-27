@@ -16,9 +16,9 @@ public sealed record DemoOptions
     public required string ClaudePath { get; init; }
 
     /// <summary>
-    /// The other agents in the demo, each with its own folder and tabs (<see cref="IAgentDemo"/>): Codex's, with
-    /// <c>fake-codex</c> for the screenshots and Deventry itself in the app's demo, and GitHub Copilot's past sessions, with
-    /// no stand-in. None for a demo of Claude Code alone.
+    /// The other agents in the demo, each with its own folder and tabs (<see cref="IAgentDemo"/>): Codex's and GitHub
+    /// Copilot's, with <c>fake-codex</c> and <c>fake-copilot</c> for the screenshots and Deventry itself in the app's demo.
+    /// None for a demo of Claude Code alone.
     /// </summary>
     public IReadOnlyList<AgentDemoChoice> Agents { get; init; } = [];
 
@@ -104,7 +104,7 @@ public static class DemoHome
         settings.Agents.UseLoginShellEnvironment = false;
         foreach (var (demo, path) in options.Agents)
         {
-            demo.Type.SettingsIn(settings.Agents).Path = path ?? NotInTheDemo(demo.Type);
+            demo.Type.SettingsIn(settings.Agents).Path = path;
             demo.Type.SettingsIn(settings.Agents).Updates = AgentUpdateMode.Off;
         }
         foreach (var agent in options.WithoutStandIn)

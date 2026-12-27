@@ -29,8 +29,8 @@ public sealed class CopilotUi : IAgentUi
     /// <summary>Its headless endpoint's account, once Copilot is found.</summary>
     public Task CheckSignInAsync(AppServices services) => services.Agents.Copilot().CheckSignInAsync(services.Paths.DataDirectory);
 
-    /// <summary>Its past sessions for History, with no stand-in: the demo never runs the user's copilot.</summary>
-    public AgentDemoChoice? Demo(string app) => new(CopilotDemo.Instance, null);
+    /// <summary>Its tab in orbit-game, which Deventry answers as Copilot (<c>StandInCopilotLaunch</c>), and its past sessions.</summary>
+    public AgentDemoChoice? Demo(string app) => new(CopilotDemo.Instance, app);
 
     public AgentSetupViewModel CreateSetup(MainWindowViewModel window) => new CopilotSetupViewModel(window.Services);
 

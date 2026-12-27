@@ -35,12 +35,14 @@ public sealed record CopilotAccountStatus(bool SignedIn, IReadOnlyList<ModelInfo
 /// credentials. Adapted from GitHub Copilot CLI support by Nick Helish (pull request #152).
 /// </summary>
 /// <param name="host">The GitHub host Settings names, or null for github.com, read as each command starts.</param>
+/// <param name="variables">What each command has in its environment besides (<see cref="CopilotRuntime.Variables"/>).</param>
 public sealed class CopilotAuth(
     string copilotPath,
     IProcessLauncher launcher,
     TimeProvider timeProvider,
     Func<string?> host,
-    UserEnvironment? userEnvironment = null)
+    UserEnvironment? userEnvironment = null,
+    IReadOnlyDictionary<string, string?>? variables = null)
 {
     public static readonly TimeSpan SignInTimeout = TimeSpan.FromMinutes(10);
 
@@ -152,7 +154,7 @@ public sealed class CopilotAuth(
     private async Task<ProcessStartSpec> CommandAsync(string[] args, CancellationToken cancellationToken)
     {
         var environment = userEnvironment is null ? null : await userEnvironment.GetAsync(cancellationToken).ConfigureAwait(false);
-        var overrides = new Dictionary<string, string?> { [CopilotArguments.NoAutoUpdate] = "false" };
+        var overrides = new Dictionary<string, string?>(variables ?? new Dictionary<string, string?>()) { [CopilotArguments.NoAutoUpdate] = "false" };
         CopilotHost.Apply(overrides, host());
         return new ProcessStartSpec(copilotPath, args) { Environment = ClaudeEnvironment.From(environment, overrides) };
     }
