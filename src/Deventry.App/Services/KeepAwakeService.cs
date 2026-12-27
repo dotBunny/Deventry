@@ -310,7 +310,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Settings → General, or Settings → Claude Code's <b>Keep this computer awake while tabs are connected</b>, may have changed.</summary>
+    /// <summary>Settings → General, or Settings → Agents → Claude Code's <b>Keep this computer awake while tabs are connected</b>, may have changed.</summary>
     public void OnSettingsChanged() => Update();
 
     /// <summary>

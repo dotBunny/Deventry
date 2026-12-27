@@ -495,7 +495,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     /// Opens a new tab in <paramref name="folder"/> and selects it, which starts its session. Every way to a new tab
     /// comes here (the picker, a group's <c>+</c>, <c>--folder</c>, Open Recent, the jump list, a dropped folder), so
     /// each starts syncing or not as Settings → Sessions says (DESIGN.md §9, "Session library"), and connected to the
-    /// Claude app or not as Settings → Claude Code says (DESIGN.md §18, "Remote Control").
+    /// Claude app or not as Settings → Agents → Claude Code says (DESIGN.md §18, "Remote Control").
     /// </summary>
     /// <param name="opened">Runs on the new tab before it's selected and started, such as making it a sub-thread.</param>
     /// <param name="overrides">The tab's own model, effort and mode, set before it's made, which reads them.</param>

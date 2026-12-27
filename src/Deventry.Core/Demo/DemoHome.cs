@@ -146,7 +146,7 @@ public static class DemoHome
             SessionMarks = sessionMarks,
             // The studio's API key, which orbit-game's group uses (DESIGN.md §4, "Accounts"). Its key isn't stored: the
             // demo's Claude Code never runs the key helper. And its Amazon Bedrock account, which no tab uses, signing
-            // in with an AWS profile, so Settings → Claude Code → Accounts shows a cloud provider's too, and an Ollama
+            // in with an AWS profile, so Settings → Agents → Claude Code → Accounts shows a cloud provider's too, and an Ollama
             // account, which no tab uses either, since the demo has no Ollama to run its model (DESIGN.md §18).
             Accounts =
             [

@@ -142,7 +142,7 @@ public sealed partial class TabViewModel
 {
     // ---- Whether Claude may use them -------------------------------------------------------------------------------
 
-    /// <summary>The tab's own setting, else Settings → Claude Code's.</summary>
+    /// <summary>The tab's own setting, else Settings → Agents → Claude Code's.</summary>
     public SubagentUse SubagentUse => State.Overrides.Subagents ?? _services.Settings.Agents.Subagents;
 
     /// <summary>
@@ -267,6 +267,13 @@ public sealed partial class TabViewModel
     /// <summary>What the tab shows: the subagent's cards, or the conversation's.</summary>
     public ObservableCollection<ConversationItem> ShownItems => ViewedItems ?? Items;
 
+    /// <summary>The button that has the tab's agent pass the user's message on to the subagent.</summary>
+    public string MessageViewedAgentText => $"Message it through {AgentShortName}";
+
+    /// <summary>What <see cref="MessageViewedAgentText"/> does, for its tooltip.</summary>
+    public string MessageViewedAgentTip =>
+        $"Back to the conversation, with the subagent named in the message box: {AgentShortName} passes on what you write";
+
     /// <summary>What the bar under a subagent's work says, in place of the composer.</summary>
     public string ViewedAgentNote => ViewedAgent is { } node && node.CanBeMessaged
         ? $"A subagent's work, read-only. {Agent.Name} doesn't let you write to a subagent, but {AgentShortName} can pass it a message."
@@ -344,7 +351,7 @@ public sealed partial class TabViewModel
     }
 
     /// <summary>
-    /// <b>Message it through Claude</b>: back to the conversation, with the subagent named in the composer, so the user's
+    /// <b>Message it through Claude</b>, or the tab's own agent: back to the conversation, with the subagent named in the composer, so the user's
     /// message tells Claude to pass it on with <c>SendMessage</c> (DESIGN.md §5, "Autocomplete").
     /// </summary>
     [RelayCommand]

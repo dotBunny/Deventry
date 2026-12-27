@@ -9,7 +9,7 @@ using Deventry.App.Views;
 
 namespace Deventry.App.UiTests;
 
-/// <summary>Accounts besides the Default one, rendered: the sidebar's tags and Settings → Claude Code → Accounts (DESIGN.md §4, "Accounts").</summary>
+/// <summary>Accounts besides the Default one, rendered: the sidebar's tags and Settings → Agents → Claude Code → Accounts (DESIGN.md §4, "Accounts").</summary>
 public class AccountsUiTests
 {
     [AvaloniaFact]

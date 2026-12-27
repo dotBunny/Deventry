@@ -66,7 +66,7 @@ public sealed class AppSettings : IJsonOnDeserialized
     /// <summary>Settings → Git (DESIGN.md §14): the git Deventry runs, and what the Project Files tab shows of git. Per machine.</summary>
     public GitSettings Git { get; set; } = new();
 
-    /// <summary>Settings → Claude Code → Accounts (DESIGN.md §4, "Accounts"): what's asked before a session moves to another account.</summary>
+    /// <summary>Settings → Agents → Claude Code → Accounts (DESIGN.md §4, "Accounts"): what's asked before a session moves to another account.</summary>
     public AccountSettings Accounts { get; set; } = new();
 
     /// <summary>Settings → Attachments (DESIGN.md §18, "Videos as frames"): making videos into frames. Per machine.</summary>
@@ -115,7 +115,7 @@ public sealed class AttachmentSettings
     public Media.VideoFrameOptions ToOptions() => new(FrameEverySeconds, MostFrames, LargestSide, SkipSimilarFrames);
 }
 
-/// <summary>Settings → Claude Code → Accounts (DESIGN.md §4, "Continuing under another account").</summary>
+/// <summary>Settings → Agents → Claude Code → Accounts (DESIGN.md §4, "Continuing under another account").</summary>
 public sealed class AccountSettings
 {
     /// <summary>

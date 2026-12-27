@@ -202,7 +202,7 @@ public sealed partial class TabViewModel
         }
         catch (Exception)
         {
-            // Claude Code may not keep checkpoints (Settings → Claude Code, or an older version): go back without them.
+            // Claude Code may not keep checkpoints (Settings → Agents → Claude Code, or an older version): go back without them.
             return null;
         }
     }

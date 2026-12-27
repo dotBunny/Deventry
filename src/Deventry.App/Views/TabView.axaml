@@ -1186,8 +1186,8 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <TextBlock Classes="muted small" Text="{Binding ViewedAgentNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
           <WrapPanel Grid.Column="1" ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center">
-            <Button Content="Message it through Claude" Command="{Binding MessageViewedAgentCommand}" IsVisible="{Binding ViewedAgent.CanBeMessaged, FallbackValue=False}"
-                    ToolTip.Tip="Back to the conversation, with the subagent named in the message box: Claude passes on what you write" />
+            <Button Content="{Binding MessageViewedAgentText}" Command="{Binding MessageViewedAgentCommand}" IsVisible="{Binding ViewedAgent.CanBeMessaged, FallbackValue=False}"
+                    ToolTip.Tip="{Binding MessageViewedAgentTip}" />
             <Button Content="{Binding ViewedAgent.StopText, StringFormat='{}{0}…', FallbackValue=''}" Command="{Binding StopAgentCommand}" CommandParameter="{Binding ViewedAgent}"
                     IsVisible="{Binding ViewedAgent.CanStop, FallbackValue=False}" />
             <Button Classes="accent" Content="Back to the conversation" Command="{Binding ShowConversationCommand}" />

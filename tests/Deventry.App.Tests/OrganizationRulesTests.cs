@@ -12,7 +12,7 @@ namespace Deventry.App.Tests;
 
 /// <summary>
 /// What an account's organization has turned off, kept as a rule so Deventry stops trying (DESIGN.md §18, "Remote
-/// Control"), and listed in Settings → Claude Code → Accounts with a way to remove it.
+/// Control"), and listed in Settings → Agents → Claude Code → Accounts with a way to remove it.
 /// </summary>
 public class OrganizationRulesTests
 {

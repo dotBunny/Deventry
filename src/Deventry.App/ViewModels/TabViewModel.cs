@@ -749,7 +749,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     public partial string? PermissionMode { get; set; }
 
     /// <summary>
-    /// The mode the tab starts in (DESIGN.md §7, "Starting mode"): chosen in Tab settings or Settings → Claude Code, else what
+    /// The mode the tab starts in (DESIGN.md §7, "Starting mode"): chosen in Tab settings or Settings → Agents → Claude Code, else what
     /// Claude Code's settings files give. Shown until its claude reports one, as its model and effort are.
     /// </summary>
     [ObservableProperty]
@@ -1224,7 +1224,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         ProjectTools.OnSettingsChanged();
         OnPropertyChanged(nameof(MarksYourMessages));
         OnPropertyChanged(nameof(MarksClaudesAnswers));
-        // Settings → Claude Code's Permission mode is the one a tab without its own starts in.
+        // Settings → Agents → Claude Code's Permission mode is the one a tab without its own starts in.
         ShowStartingMode();
         OnGamesSettingsChanged();
         OnSubagentDisplayChanged();

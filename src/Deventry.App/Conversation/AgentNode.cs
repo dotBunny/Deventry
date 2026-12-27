@@ -204,7 +204,7 @@ public sealed partial class AgentNode : ObservableObject
     public partial string? Activity { get; private set; }
 
     /// <summary>
-    /// Claude Code's one-line summary of how far it has got (<c>task_progress.summary</c>), with Settings → Claude Code →
+    /// Claude Code's one-line summary of how far it has got (<c>task_progress.summary</c>), with Settings → Agents → Claude Code →
     /// <b>Summarize subagents' progress</b> on: shown in place of its latest tool call while it runs.
     /// </summary>
     [ObservableProperty]
@@ -409,7 +409,7 @@ public sealed partial class AgentNode : ObservableObject
     internal void OnTaskProgress(JsonObject raw)
     {
         ApplyUsage(raw.GetObject("usage"), duration: false);
-        // Claude Code's one-line summary of its progress, with Settings → Claude Code → Subagent progress summaries on.
+        // Claude Code's one-line summary of its progress, with Settings → Agents → Claude Code → Subagent progress summaries on.
         if (raw.GetString("summary") is { Length: > 0 } summary)
         {
             ProgressSummary = summary.Trim();

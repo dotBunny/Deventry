@@ -10,7 +10,7 @@ namespace Deventry.Core.Processes;
 /// <summary>
 /// The environment Deventry starts the user's processes with: <c>claude</c>, and git, <c>p4</c>, diff tools and
 /// Homebrew, and the <c>PATH</c> they're found on (DESIGN.md §13, "Login shell environment"). On macOS and Linux, when
-/// Deventry wasn't started from a terminal and Settings → Claude Code allows it, the login shell's environment is
+/// Deventry wasn't started from a terminal and Settings → Agents → Claude Code allows it, the login shell's environment is
 /// read once in the background and merged in, as a terminal would have it. Otherwise it's Deventry's own.
 /// </summary>
 /// <remarks>Safe to use from any thread.</remarks>
@@ -34,7 +34,7 @@ public sealed class UserEnvironment
     private volatile Merged? _merged;
 
     /// <param name="loginShell">Reads the login shell. Null never reads one: tests, and the default.</param>
-    /// <param name="isEnabled">Settings → Claude Code → <b>Use my login shell's environment</b>, read each time it matters.</param>
+    /// <param name="isEnabled">Settings → Agents → Claude Code → <b>Use my login shell's environment</b>, read each time it matters.</param>
     /// <param name="ownEnvironment">Deventry's own environment. By default, this process's.</param>
     public UserEnvironment(ILoginShell? loginShell, Func<bool> isEnabled, ILogger? logger = null, IReadOnlyDictionary<string, string>? ownEnvironment = null)
     {
