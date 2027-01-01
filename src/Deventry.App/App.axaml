@@ -60,14 +60,11 @@
       <Setter Property="FontFamily" Value="{DynamicResource ReplyFont}" />
       <Setter Property="ClipToBounds" Value="False" />
     </Style>
-    <!-- Syntax colors for the theme: LiveMarkdown's default is DarkPlus, in light mode too. Set through
-         views:CodeBlockTheme, which re-highlights a block that's already shown without losing its code. -->
+    <!-- Syntax colors for the theme: LiveMarkdown's default is DarkPlus, in light mode too. The block's code takes its font
+         from it. -->
     <Style Selector="md|CodeBlock">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
-      <Setter Property="views:CodeBlockTheme.Theme" Value="{DynamicResource CodeColorTheme}" />
-    </Style>
-    <Style Selector="md|CodeBlock md|MarkdownTextBlock">
-      <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
+      <Setter Property="ColorTheme" Value="{DynamicResource CodeColorTheme}" />
     </Style>
     <!-- Inline code: LiveMarkdown's own is dark in light mode too; these follow the theme, as VS Code's do. -->
     <Style Selector="md|CodeInline">
@@ -79,7 +76,7 @@
     </Style>
     <!-- Code blocks (DESIGN.md §5): LiveMarkdown's own parts, in Deventry's look. A header line has the language, Wrap
          and Copy; Copy goes through the tab (Views/CodeBlockCopy), which puts the code on the clipboard and gives the
-         block the "copied" class for a moment. -->
+         block the "copied" class for a moment. The code is the block's Content, which the template only places. -->
     <Style Selector="md|CodeBlock">
       <Setter Property="Template">
         <ControlTemplate>
@@ -106,8 +103,7 @@
               </DockPanel>
               <ScrollViewer x:Name="PART_ScrollViewer" HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
                             VerticalScrollBarVisibility="Disabled">
-                <md:MarkdownTextBlock x:Name="PART_CodeTextBlock" Margin="10,2,10,8" FontFamily="{TemplateBinding FontFamily}"
-                                      TextWrapping="{TemplateBinding TextWrapping}" />
+                <ContentPresenter x:Name="PART_ContentPresenter" Margin="10,2,10,8" Content="{TemplateBinding Content}" />
               </ScrollViewer>
             </DockPanel>
           </Border>
@@ -160,7 +156,7 @@
     <Style Selector="md|CodeBlock.copied /template/ TextBlock#CopyLabel">
       <Setter Property="Text" Value="Copied" />
     </Style>
-    <Style Selector="controls|AppearanceScope.compact md|CodeBlock /template/ md|MarkdownTextBlock#PART_CodeTextBlock">
+    <Style Selector="controls|AppearanceScope.compact md|CodeBlock /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Margin" Value="10,0,10,5" />
     </Style>
     <Style Selector=":is(Button).codetool">

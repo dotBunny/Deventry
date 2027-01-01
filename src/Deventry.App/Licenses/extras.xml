@@ -19,4 +19,5 @@
            url="https://godotengine.org/press/"
            note="The icon of Godot projects: Godot's monochrome icon from its press kit, redrawn as a single shape; and its small horizontal logo, as it is, for Settings → Godot's title. Godot and its logo are trademarks of the Godot Foundation." />
   <package id="Avalonia.Angle.Windows.Natives" license="BSD-3-Clause" />
+  <package id="SQLite" license="Public domain" />
 </extras>

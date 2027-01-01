@@ -139,7 +139,7 @@ Planned, not started. Tried on a branch on 2026-10-11 against .NET 11 RC1 (SDK `
   - Every `packages.lock.json` changes; restore and commit them.
   - `LSMinimumSystemVersion` becomes 14.0.
   - What names .NET 10: the table above and §10's Windows toasts (`net10.0`), CLAUDE.md (the stack, the SDK pin, Platform's "plain `net10.0`"), the README, the comment in `.claude/hooks/session-start.sh`, and the `bin\Debug\net10.0` paths in `tools/Deventry.Demo/screenshots.ps1`.
-  - `Microsoft.Data.Sqlite` stays on 10.0.x, which runs on .NET 11. Its 11.0 packages move to SQLitePCLRaw 3, which packages the native library differently (`SourceGear.sqlite3`): a change of its own, checked against the `.dmg`'s signing.
+  - `Microsoft.Data.Sqlite` is on 11.0.x already, which runs on .NET 10 too. It moved to SQLitePCLRaw 3, whose native library comes from a package of its own (`SQLite`), under the same file names and in the same places, for the same lowest macOS and glibc as before, so `build-dmg.sh` signs it as it did. A signed `.dmg` with it hasn't been built yet.
 - **Checked on Windows** (RC1): the build has no warnings at `AnalysisLevel=latest` with C# 15. Every test that runs on Windows passes, as on .NET 10 (`Category!=Live`, the RealCli tests included). The self-contained publish works for win-x64, win-arm64, osx-x64 and osx-arm64, about 6 MB larger. The published app starts, opens a tab running `claude`, and closes with its processes ended.
 - **Afterwards,** as changes of their own: `ProcessStartInfo.InheritedHandles` would keep one tab's processes from inheriting another's pipes, and `StartDetached` suits restarting into a new build and the macOS update helper.
 

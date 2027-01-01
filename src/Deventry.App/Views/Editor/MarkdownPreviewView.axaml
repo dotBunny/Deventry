@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Deventry.App.ViewModels"
+             xmlns:conv="using:Deventry.App.Conversation"
              xmlns:editor="using:Deventry.App.Views.Editor"
              xmlns:md="clr-namespace:LiveMarkdown.Avalonia;assembly=LiveMarkdown.Avalonia"
              x:Class="Deventry.App.Views.Editor.MarkdownPreviewView"
@@ -44,8 +45,10 @@
     <Panel>
       <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !Markdown.IsTooLarge}">
         <Border x:Name="Page" Classes="markdownpage">
-          <!-- A paragraph's lines wrapped in the file are joined, as VS Code and GitHub show it (Views/SoftBreakInlineNode) -->
-          <md:MarkdownRenderer x:Name="Renderer" Classes="joinsoftbreaks" UpdateProducer="{Binding Markdown}" LinkCommand="{Binding OpenLinkCommand}" />
+          <!-- A paragraph's lines wrapped in the file are joined, as VS Code and GitHub show it (Views/SoftBreakInlineNode).
+               With no file, or one that isn't Markdown, it shows nothing: LiveMarkdown takes no null here. -->
+          <md:MarkdownRenderer x:Name="Renderer" Classes="joinsoftbreaks" LinkCommand="{Binding OpenLinkCommand}"
+                               UpdateProducer="{Binding Markdown, FallbackValue={x:Static conv:KeptMarkdown.None}, TargetNullValue={x:Static conv:KeptMarkdown.None}}" />
         </Border>
       </ScrollViewer>
       <!-- The matches, over the text -->
