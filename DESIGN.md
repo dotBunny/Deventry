@@ -5486,7 +5486,7 @@ Looked into on 2026-12-03, at the user's request, from `@github/copilot` 1.0.120
 
 ### Google Antigravity CLI, a fourth agent
 
-Looked into, spiked and designed on 2027-01-01, for 1.3; built on the branch `antigravity`. Google's agent is its Antigravity CLI, `agy`, over the Agent Client Protocol (`agy acp`), as GitHub Copilot's is, so the two share their session in Core. Gemini CLI no longer serves consumer plans, so it isn't planned. Claude Code stays the default; nothing changes for someone who never adds Antigravity.
+Looked into, spiked and designed on 2027-01-01, and built the same day, for 1.3. Google's agent is its Antigravity CLI, `agy`, over the Agent Client Protocol (`agy acp`), as GitHub Copilot's is, so the two share their session in Core. Gemini CLI no longer serves consumer plans, so it isn't planned. Claude Code stays the default; nothing changes for someone who never adds Antigravity.
 
 #### What people see: Antigravity
 
