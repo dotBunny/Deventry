@@ -93,7 +93,7 @@ The **Tokens** tool window keeps the parts of the breakdown that help while you 
 - **Latest turns**: the last six, newest first, each with its prompt, a bar of its cost by kind and the cost, a dot when it was sent after the cache had expired. Click one to open the breakdown on it.
 - **Findings**: the costliest two, each with **Go to turn ›**, and **Open breakdown** for the rest.
 
-A GitHub Copilot tab's window counts its tokens alone, with no cost: Copilot bills premium requests, not tokens, and its first line says so. In place of **Cost**, its **Premium requests** tile says how much of the month's allowance you've used, or *billed in premium requests* while Copilot hasn't said, and its latest turns' bars are of their tokens.
+A GitHub Copilot tab's window counts its tokens alone, with no cost: Copilot bills premium requests, not tokens, and its first line says so. In place of **Cost**, its **Premium requests** tile says how much of the month's allowance you've used, or *billed in premium requests* while Copilot hasn't said, and its latest turns' bars are of their tokens. A Google Antigravity tab's has no cost either, as Deventry doesn't have its prices.
 
 ## On each turn's card
 

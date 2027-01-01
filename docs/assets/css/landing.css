@@ -234,6 +234,7 @@ h1, h2, h3 { color: var(--heading); line-height: 1.12; margin: 0; }
    on have cards of the same kind, further down. */
 .band.gamedev { padding-top: 7rem; padding-bottom: 0; }
 .engines, .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.engines-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .engine, .platform {
   position: relative;
   display: flex;
@@ -282,6 +283,9 @@ h1, h2, h3 { color: var(--heading); line-height: 1.12; margin: 0; }
 .tour { max-width: var(--width); margin: 0 auto; padding: 7rem 1.5rem 3rem; }
 .section-head { max-width: 46rem; margin: 0 auto 2.6rem; text-align: center; }
 .section-head h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; }
+/* The agents' models, on one line. */
+.agents .section-head { max-width: 58rem; }
+.agents .section-head p:not(.kicker) { max-width: 46rem; margin-inline: auto; }
 .section-head p:not(.kicker) { margin: 1rem 0 0; font-size: 1.12rem; color: var(--muted); }
 
 .story-index {

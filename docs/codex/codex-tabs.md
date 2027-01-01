@@ -9,13 +9,13 @@ summary: "Opening a Codex tab, its modes, and how plans, subagents, threads and 
 
 A Codex tab is a tab like any other, running Codex. A tab keeps its agent: a conversation can't move from one to the other, though [Codex's usage](codex-and-usage.md#continuing-in-the-other-agent) covers handing the work over.
 
-{% include shot.html name="guide/codex/codex-tab" alt="A Codex tab, Load older inventory saves, in tidepool's group: Codex's replies headed Codex with its icon, a Read file, a Search and a Create file tile, and the composer saying Message Codex with GPT-5.5-Codex, Medium and Auto under it. The tab's row has Codex's icon, the other rows Claude Code's, and the header shows Codex's session and weekly usage, and the account Codex is signed in to with its Pro plan." %}
+{% include shot.html name="guide/codex/codex-tab" alt="A Codex tab, Load older inventory saves, in tidepool's group: Codex's replies headed Codex with its icon, a Read file, a Search and a Create file tile, and the composer saying Message Codex with GPT-5.5-Codex, Medium and Auto under it. The tab's row has Codex's icon, and the header shows Codex's session and weekly usage, and the account Codex is signed in to with its Pro plan." %}
 
 ## Opening one
 
 Once Codex is [added](adding-codex.md), right-click a folder group's header and choose **New Codex tab here**. **New Claude Code tab here** is beside it.
 
-{% include shot.html name="guide/codex/new-codex-tab" alt="A folder group's menu, its Tabs section listing New tab here, New Claude Code tab here, New Codex tab here, New tab in a worktree and Add a timed message." %}
+{% include shot.html name="guide/codex/new-codex-tab" alt="A folder group's menu, its Tabs section listing New tab here, New Claude Code tab here, New Codex tab here, New GitHub Copilot tab here, New Google Antigravity tab here, New tab in a worktree and Add a timed message." %}
 
 A folder remembers the agent its last new tab used: after a Codex tab, the group's next **New tab** opens Codex too, until you open a Claude Code tab there. A folder that has had none starts the agent Deventry opened with, Claude Code when it's ready.
 

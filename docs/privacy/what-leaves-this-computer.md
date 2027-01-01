@@ -9,7 +9,7 @@ summary: "Deventry has no sign-in of its own and sends no analytics."
 
 Deventry has no sign-in of its own and sends no analytics. A few things in it can reach beyond your computer, and each is listed here with what it sends, when, and how to turn it off.
 
-What an agent sends is the agent's. Each tab runs the real `claude`, `codex` or `copilot`, which sends your prompts and the files it reads to the model, as it does in a terminal, and has its own update checks and settings for telemetry. Deventry doesn't see or change that. Its maker's docs cover it, such as Anthropic's [data usage](https://code.claude.com/docs/en/data-usage) page for Claude Code.
+What an agent sends is the agent's. Each tab runs the real `claude`, `codex`, `copilot` or `agy`, which sends your prompts and the files it reads to the model, as it does in a terminal, and has its own update checks and settings for telemetry. Deventry doesn't see or change that. Its maker's docs cover it, such as Anthropic's [data usage](https://code.claude.com/docs/en/data-usage) page for Claude Code.
 
 ## What Deventry itself sends
 
@@ -17,7 +17,7 @@ What an agent sends is the agent's. Each tab runs the real `claude`, `codex` or 
 |---|---|---|---|
 | The update check | GitHub, for Deventry's releases | At launch and every 6 hours. It sends nothing but the request, and doesn't sign in. | Settings → General → **Check for Deventry updates automatically** |
 | Downloading an update | GitHub | Only when you choose to download. | Don't download |
-| Your agents' update checks | npm (registry.npmjs.org), for Claude Code's, Codex's and GitHub Copilot's release tags | At launch, every 4 hours and when you choose **Check now**. Where Homebrew or WinGet can check, Deventry asks it instead. Requests to npm include Deventry's name and version and don't sign in. | For automatic checks: Settings → Agents → Claude Code, Codex or GitHub Copilot → **Updates** → **Don't check** |
+| Your agents' update checks | npm (registry.npmjs.org), for Claude Code's, Codex's and GitHub Copilot's release tags, and antigravity.google, for Google Antigravity's newest version | At launch, every 4 hours and when you choose **Check now**. Where Homebrew or WinGet can check, Deventry asks it instead. Each request includes Deventry's name and version and doesn't sign in. An agent Deventry hasn't found isn't checked. | For automatic checks: Settings → Agents → the agent → **Updates** → **Don't check** |
 | Claude's status | status.claude.com | At launch, then every 5 minutes, and sooner when a tab's request fails on Anthropic's side. A plain request, with Deventry's name and version. | Settings → General → **Show the agents' service status** |
 | GitHub Copilot's status | githubstatus.com | Every 5 minutes while you're signed in to Copilot or have a Copilot tab open. A plain request, with Deventry's name and version. | Settings → General → **Show the agents' service status** |
 | A web image in a reply | The image's own address | Only when you click **Load image**. | Don't click it |

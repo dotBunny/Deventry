@@ -2,13 +2,13 @@
 
 > This was made for our own usage, it's not meant for everyone and is opinionated. The core pillar is to minimize token usage by default.
 
-**An agentic development environment (ADE) for your desktop**, formerly Claudette. Deventry runs the coding agents you already use, Anthropic's [Claude Code](https://deventry.app/getting-started/how-deventry-uses-claude-code/), OpenAI's [Codex](https://deventry.app/codex/) and [GitHub Copilot CLI](https://deventry.app/copilot/), in a real desktop window: every session in its own tab, every change ready to review, and your usage on screen the whole time. Any one of them is enough, and tabs on different agents sit side by side. It's light on tokens out of the box: it asks your agent for little on its own, and whatever else would spend them waits for you to turn it on.
+**An agentic development environment (ADE) for your desktop**, formerly Claudette. Deventry runs the coding agents you already use, Anthropic's [Claude Code](https://deventry.app/getting-started/how-deventry-uses-claude-code/), OpenAI's [Codex](https://deventry.app/codex/), [GitHub Copilot CLI](https://deventry.app/copilot/) and [Google Antigravity CLI](https://deventry.app/antigravity/), in a real desktop window: every session in its own tab, every change ready to review, and your usage on screen the whole time. Any one of them is enough, and tabs on different agents sit side by side. It's light on tokens out of the box: it asks your agent for little on its own, and whatever else would spend them waits for you to turn it on.
 
-It isn't a reimplementation. Each tab runs the real `claude`, `codex` or `copilot`, with your own sign-in, settings, instructions and MCP servers, and Deventry draws it as proper native UI instead of a terminal. It runs on Windows, macOS and Linux (from source for now), and every change is built and tested on all three. Built with .NET 10 and Avalonia.
+It isn't a reimplementation. Each tab runs the real `claude`, `codex`, `copilot` or `agy`, with your own sign-in, settings, instructions and MCP servers, and Deventry draws it as proper native UI instead of a terminal. It runs on Windows, macOS and Linux (from source for now), and every change is built and tested on all three. Built with .NET 10 and Avalonia.
 
 **[deventry.app](https://deventry.app)** · [Download](https://deventry.app/downloads/) · [The user guide](https://deventry.app/guide/) · [Changelog](CHANGELOG.md)
 
-![Deventry: nine tabs over three game projects, one on Codex and one on GitHub Copilot, a C++ conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene, the mascot, standing on the message box](docs/screenshots/standard-dark.png)
+![Deventry: ten tabs over three game projects, one each on Codex, GitHub Copilot and Google Antigravity, a C++ conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene, the mascot, standing on the message box](docs/screenshots/standard-dark.png)
 
 ## What it does
 
@@ -21,6 +21,7 @@ The [website](https://deventry.app) has the tour, and [the guide](https://devent
 | **[Claude Code](https://deventry.app/getting-started/how-deventry-uses-claude-code/)** | Claude's models, or one your own computer serves with [Ollama or llama.cpp](https://deventry.app/accounts/ollama-and-llama-cpp-accounts/) | Your Claude plan, an API key, or [Amazon Bedrock, Google Cloud or Microsoft Foundry](https://deventry.app/accounts/cloud-provider-accounts/) |
 | **[Codex](https://deventry.app/codex/)** | OpenAI's GPT models | Your ChatGPT plan, or an OpenAI API key |
 | **[GitHub Copilot](https://deventry.app/copilot/)** | The models your Copilot plan has, or Auto, which picks one for each turn | Your GitHub account |
+| **[Google Antigravity](https://deventry.app/antigravity/)** | Google's Gemini models, and the others your plan has | Your Google account, or a Gemini API key |
 
 Each folder remembers its agent, a thread can hand work to tabs on any of them, and a tab stopped at one agent's limit can offer to carry on in another. Claude Code has the most features in Deventry so far: [what each agent can do →](https://deventry.app/getting-started/choosing-an-agent/)
 
@@ -91,7 +92,7 @@ Joulene, the app's pixel mascot, stands on the message box while you work: she h
 
 ## Getting started
 
-You need one agent: Claude Code, Codex or GitHub Copilot CLI. Deventry finds the ones you have on your `PATH`; with none, its start screen installs Claude Code or Codex for you, or gives you Copilot's command, and signs you in. The guide's [Getting started](https://deventry.app/getting-started/) takes you through it.
+You need one agent: Claude Code, Codex, GitHub Copilot CLI or Google Antigravity CLI. Deventry finds the ones you have on your `PATH`; with none, its start screen installs Claude Code or Codex for you, or gives you Copilot's or Antigravity's command, and signs you in. The guide's [Getting started](https://deventry.app/getting-started/) takes you through it.
 
 - **Windows:** the MSIX from the [Downloads page](https://deventry.app/downloads/).
 - **macOS:** the `.dmg` from the [Downloads page](https://deventry.app/downloads/).
@@ -108,7 +109,7 @@ You need one agent: Claude Code, Codex or GitHub Copilot CLI. Deventry finds the
 
 ### Try it without an account
 
-`tools/Deventry.Demo` builds a demo, the one in these screenshots: three game projects (Unreal in C++, Unity in C#, and Godot), nine tabs including a thread with two sub-threads, two on a studio's API key, one on Codex and one on GitHub Copilot, past sessions for History, and a usage history, with stand-ins for all three agents. It needs no account and spends no tokens. An installed Deventry has it too: **Try the demo**, on its start screen.
+`tools/Deventry.Demo` builds a demo, the one in these screenshots: three game projects (Unreal in C++, Unity in C#, and Godot), ten tabs including a thread with two sub-threads, two on a studio's API key, and one each on Codex, GitHub Copilot and Google Antigravity, past sessions for History, and a usage history, with stand-ins for the agents. It needs no account and spends no tokens. An installed Deventry has it too: **Try the demo**, on its start screen.
 
 ```sh
 dotnet run --project tools/Deventry.Demo -- <empty folder>

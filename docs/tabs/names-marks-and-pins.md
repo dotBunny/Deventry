@@ -11,7 +11,7 @@ Three small things set a tab apart in the sidebar: its name, an icon of your own
 
 ## How a tab is named
 
-A new tab shows its folder's name. In a Claude Code tab, after your first message, Claude Code gives the session a short title, the same kind of name it shows as a terminal tab title, and the tab takes it. That title never replaces a name you chose. Codex and GitHub Copilot don't title theirs, so rename those tabs yourself.
+A new tab shows its folder's name. In a Claude Code tab, after your first message, Claude Code gives the session a short title, the same kind of name it shows as a terminal tab title, and the tab takes it. That title never replaces a name you chose. The other agents don't title theirs, so rename those tabs yourself.
 
 ## Renaming a tab
 

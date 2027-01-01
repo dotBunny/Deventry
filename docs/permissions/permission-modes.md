@@ -15,15 +15,15 @@ The mode is on the left of the [composer bar](../composer/the-composer-bar.md), 
 
 Each agent's modes, from the most careful to the least:
 
-| | Claude Code | Codex | GitHub Copilot |
-|---|---|---|---|
-| Plans, and changes nothing | **Plan** | **Plan** | **Plan** |
-| Asks before edits and commands | **Manual** | **Read only** | **Agent** |
-| Edits files, asks before commands | **Accept edits** | — | — |
-| Works in the project without asking | **Auto** | **Auto** | — |
-| Never asks | **Bypass permissions** | **Full access** | **Autopilot** |
+| | Claude Code | Codex | GitHub Copilot | Google Antigravity |
+|---|---|---|---|---|
+| Plans, and changes nothing | **Plan** | **Plan** | **Plan** | **Plan** |
+| Asks before edits and commands | **Manual** | **Read only** | **Agent** | **Ask** |
+| Edits files, asks before commands | **Accept edits** | — | — | **Accept edits** |
+| Works in the project without asking | **Auto** | **Auto** | — | — |
+| Never asks | **Bypass permissions** | **Full access** | **Autopilot** | — |
 
-The last row's asks you to confirm first, and keeps a red warning over the composer while it's on. [Codex's modes](../codex/codex-tabs.md#modes) and [GitHub Copilot's](../copilot/index.md#copilot-tabs) are described on their own pages. The rest of this page is about [Claude Code's](https://code.claude.com/docs/en/permissions).
+The last row's asks you to confirm first, and keeps a red warning over the composer while it's on. [Codex's modes](../codex/codex-tabs.md#modes), [GitHub Copilot's](../copilot/index.md#copilot-tabs) and [Google Antigravity's](../antigravity/index.md#antigravity-tabs) are described on their own pages. The rest of this page is about [Claude Code's](https://code.claude.com/docs/en/permissions).
 
 ## Claude Code's modes
 

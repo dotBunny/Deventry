@@ -54,7 +54,7 @@ Settings → Advanced:
 - **Log protocol traffic**: off by default.
 - **Open log folder** and **Open data folder**.
 - **Copy diagnostics** and **Refresh**, under **Diagnostics**.
-- **Extra arguments when a tab starts claude**, and Codex's and GitHub Copilot's, on each agent's page in Settings → Agents, which are added after Deventry's own to the program each tab starts, for tabs started after the change. A wrong one can stop tabs starting: clear it when you troubleshoot.
+- **Extra arguments when a tab starts claude**, and the other agents', on each agent's page in Settings → Agents, which are added after Deventry's own to the program each tab starts, for tabs started after the change. A wrong one can stop tabs starting: clear it when you troubleshoot.
 
 ## See also
 

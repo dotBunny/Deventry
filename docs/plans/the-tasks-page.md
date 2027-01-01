@@ -7,7 +7,7 @@ summary: "When the agent keeps a task list, writes a plan, or Claude writes a do
 
 # The Tasks page
 
-When the agent keeps a task list, writes a plan, or Claude writes a doc on claude.ai, a **Tasks** tool window comes, and the tab shows how far the work has got, such as *2 of 5*. The page shows the plan, each task with who has it and what it did, and the docs. The task list and Plan mode are the agent's own; this is what Deventry shows of them. A Codex or GitHub Copilot tab's to-do list is here too.
+When the agent keeps a task list, writes a plan, or Claude writes a doc on claude.ai, a **Tasks** tool window comes, and the tab shows how far the work has got, such as *2 of 5*. The page shows the plan, each task with who has it and what it did, and the docs. The task list and Plan mode are the agent's own; this is what Deventry shows of them. Every agent's to-do list is here, not only Claude's.
 
 {% include shot.html name="tasks-standard" alt="The Tasks page of a thread: the plan in its second version with its changes from the first, seven tasks with two done and who has each, the thread's sub-threads under it in the sidebar, and SendMessage calls in the conversation." %}
 

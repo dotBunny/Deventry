@@ -3,12 +3,12 @@ title: An agent missing or too old
 redirect_from: /troubleshooting/claude-code-missing-or-too-old/
 parent: Troubleshooting
 nav_order: 1
-summary: "What to do when Deventry can't find or use Claude Code, Codex or GitHub Copilot, or an install or update fails."
+summary: "What to do when Deventry can't find or use Claude Code, Codex, GitHub Copilot or Google Antigravity, or an install or update fails."
 ---
 
 # An agent missing or too old
 
-Deventry runs the agents you have installed, so it can't start a tab on one that's missing, too old or won't answer. The agent's page in Settings → Agents says so, and when no other agent is ready, so does the start screen. [The first launch](../getting-started/the-first-launch.md) describes that screen; this page is for fixing what it says, an agent at a time: [Claude Code](#claude-code), [Codex](#codex) and [GitHub Copilot](#github-copilot).
+Deventry runs the agents you have installed, so it can't start a tab on one that's missing, too old or won't answer. The agent's page in Settings → Agents says so, and when no other agent is ready, so does the start screen. [The first launch](../getting-started/the-first-launch.md) describes that screen; this page is for fixing what it says, an agent at a time: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot) and [Google Antigravity](#google-antigravity).
 
 For any of them:
 
@@ -98,6 +98,22 @@ The start screen and Settings → Agents → **GitHub Copilot** say what Deventr
 - **It's GitHub CLI you have.** `gh`, and its `gh copilot`, is another program. Deventry needs Copilot's own `copilot`.
 - **Running `copilot --version` failed, or its version couldn't be read.** Run `copilot --version` in a terminal. If that fails too, reinstall it.
 - **A tab says *This version of GitHub Copilot CLI can't load an earlier conversation*.** Update Copilot: [Your agents' updates](../updates/agents-updates.md#github-copilot).
+
+## Google Antigravity
+
+{% include unreleased.html %}
+
+The start screen and Settings → Agents → **Google Antigravity** say what Deventry found:
+
+- **Google Antigravity CLI isn't installed.** Deventry doesn't install it for you. Copy the command the start screen shows for your system, run it in a terminal, then choose **Look again** there, or **Check now** in Settings:
+
+  | System | The command |
+  |---|---|
+  | Windows | `irm https://antigravity.google/cli/install.ps1 \| iex`, in PowerShell |
+  | macOS and Linux | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` |
+- **It's the Antigravity editor you have.** That's another program. Deventry needs the CLI, `agy`.
+- **Google Antigravity CLI *version* is too old.** Deventry needs 1.5.28 or later: an earlier one lets a second `agy` take over a conversation that's running. Run `agy update` in a terminal, then choose **Look again** or **Check now**.
+- **Running `agy --version` failed, or its version couldn't be read.** Run `agy --version` in a terminal. If that fails too, reinstall it.
 
 ## See also
 

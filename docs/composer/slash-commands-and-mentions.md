@@ -11,7 +11,7 @@ Type `/` or `@` in the message box and a list opens above it: `/` for the agent'
 
 ## Slash commands
 
-`/` at the very start of a message lists the commands the session accepts, under the heading **Commands**. A Claude Code tab has Claude Code's built-in ones, your own, the project's, plugins' and MCP servers', and a GitHub Copilot tab the ones Copilot offers Deventry. Codex doesn't offer its commands to Deventry, so a Codex tab has none. Only the start counts, because that's the only place an agent runs a command.
+`/` at the very start of a message lists the commands the session accepts, under the heading **Commands**. A Claude Code tab has Claude Code's built-in ones, your own, the project's, plugins' and MCP servers', and a GitHub Copilot or Google Antigravity tab the ones its agent offers Deventry. Codex doesn't offer its commands to Deventry, so a Codex tab has none. Only the start counts, because that's the only place an agent runs a command.
 
 - Each entry shows the command's name, what it takes, such as an argument hint, and a description.
 - Typing narrows the list, ignoring case. Names that start with what you typed come first, then aliases (`/reset` finds `/clear`), then names that contain it and, from three letters, descriptions.
@@ -30,7 +30,7 @@ What the commands do is the agent's own affair: for Claude Code's, see [its comm
 - Picking a file inserts `@path/to/file `, relative to the working folder. Picking a folder inserts `@folder/` and lists what's inside. A path with spaces is quoted: `@"docs/my notes.md"`.
 - A word that matches nothing says *No matching files*, and an empty folder *No files in this folder*.
 
-When you send the message, Claude Code reads each mentioned file at once and gives Claude its content, with no permission prompt. A folder becomes a listing, and an image file becomes an image. Absolute paths outside the folder work too. A path that doesn't exist stays as text. Codex and GitHub Copilot get the path in your message and read the file themselves. See [Claude Code's common workflows](https://code.claude.com/docs/en/common-workflows).
+When you send the message, Claude Code reads each mentioned file at once and gives Claude its content, with no permission prompt. A folder becomes a listing, and an image file becomes an image. Absolute paths outside the folder work too. A path that doesn't exist stays as text. The other agents get the path in your message and read the file themselves. See [Claude Code's common workflows](https://code.claude.com/docs/en/common-workflows).
 
 ## Typing a path
 

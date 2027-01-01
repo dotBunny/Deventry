@@ -34,7 +34,7 @@ Once you answer, the card stays in the conversation and says what happened, such
 
 **Always allow…** isn't offered when Claude Code says the rule would grant more than this one request does. For the rules themselves, see [Claude Code's permissions docs](https://code.claude.com/docs/en/permissions).
 
-In a Codex or GitHub Copilot tab, a card has **Allow** and **Deny**: neither offers Deventry a rule to save. What you write with **Deny with a message…** reaches only Claude Code, so tell another agent why in your next message.
+In another agent's tab, a card has **Allow** and **Deny**: none of them offers Deventry a rule to save. Google Antigravity's has **Allow all edits this session** too, for a file edit in its **Ask** mode, and denying one of its commands ends its turn. What you write with **Deny with a message…** reaches only Claude Code, so tell another agent why in your next message.
 
 ## Answering from the keyboard
 

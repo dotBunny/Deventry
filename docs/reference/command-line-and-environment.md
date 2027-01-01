@@ -63,7 +63,7 @@ A tab on an [API-key account](../accounts/api-key-accounts.md) starts without `A
 
 To say how long the prompt cache lasts, Deventry reads `CLAUDE_CODE_PROMPT_CACHE_TTL`, `ENABLE_PROMPT_CACHING_1H`, `FORCE_PROMPT_CACHING_5M`, `DISABLE_PROMPT_CACHING` and the per-model `DISABLE_PROMPT_CACHING_…` variables, both from the environment and from the `env` of Claude Code's settings files. See [The prompt cache](../usage/the-prompt-cache.md).
 
-## Codex's and GitHub Copilot's variables
+## The other agents' variables
 
 They get your environment as it is, so what you set for them in a terminal holds here. These change what Deventry shows:
 
@@ -72,6 +72,9 @@ They get your environment as it is, so what you set for them in a terminal holds
 | `CODEX_HOME` | Passes through, and Deventry reads that folder for Codex's past sessions and skills. A tab on a [Codex account](../codex/codex-accounts.md) gets its account's folder instead. |
 | `COPILOT_HOME` | Passes through, and Deventry reads that folder for Copilot's past sessions. |
 | `GH_TOKEN` | Passes through. A GitHub Copilot signed in with it, or through GitHub CLI, is signed out there rather than in Deventry. |
+| `GEMINI_API_KEY` | Passes through. Google Antigravity is signed in while it's set, whatever **Sign out…** does. |
+
+Google Antigravity has no variable for its folder. Deventry starts it with `AGY_CLI_DISABLE_AUTO_UPDATE`, so a tab doesn't change under you: see [Your agents' updates](../updates/agents-updates.md).
 
 ## What project actions get
 
