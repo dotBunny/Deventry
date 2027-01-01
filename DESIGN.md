@@ -3264,7 +3264,7 @@ Deventry has to keep working when Claude Code adds things it doesn't know about 
     - **Each agent's updates ([§12](#each-agents-updates)).** ✅ Built 2026-12-21, asked for by the user after Opus 5.6 didn't show in the model list: Claude Code 2.1.301 hadn't updated itself in two months of running only in Deventry. First the check: npm's release tags for what's out, where `claude update` can't say. Then the contract, `IAgentUpdater`, for Claude Code, Codex and GitHub Copilot CLI, a badge and a Settings section for each, and **Updates** on each agent's page: **Tell me when there's one**, **Install them automatically** or **Don't check**.
       - **Still to verify:** automatic installation with each real agent, Codex's own `codex update`, the Homebrew and WinGet routes, and whether the feeds always match the installers ([§12](#each-agents-updates)).
 
-    - **Google Antigravity CLI, a fourth agent ([§18](#google-antigravity-cli-a-fourth-agent)).** For 1.3. Spiked 2027-01-01 against `agy` 1.6.7; not designed or built.
+    - **Google Antigravity CLI, a fourth agent ([§18](#google-antigravity-cli-a-fourth-agent)).** For 1.3. Spiked and designed 2027-01-01 against `agy` 1.6.7; being built.
 
 ## 18. Future Features
 
@@ -5470,7 +5470,44 @@ Looked into on 2026-12-03, at the user's request, from `@github/copilot` 1.0.120
 
 ### Google Antigravity CLI, a fourth agent
 
-Not designed yet: looked into and spiked on 2027-01-01, for 1.3. Google's agent is its Antigravity CLI, `agy`, over the Agent Client Protocol (`agy acp`), as GitHub Copilot's is. Gemini CLI no longer serves consumer plans, so it isn't planned.
+Looked into, spiked and designed on 2027-01-01, for 1.3; being built on the branch `antigravity`. Google's agent is its Antigravity CLI, `agy`, over the Agent Client Protocol (`agy acp`), as GitHub Copilot's is, so the two share their session in Core. Gemini CLI no longer serves consumer plans, so it isn't planned. Claude Code stays the default; nothing changes for someone who never adds Antigravity.
+
+#### What people see: Antigravity
+
+- **A tab's agent.** Once `agy` is found, a folder group's menu has **New Google Antigravity tab here**. The menu lists whichever agents are found, rather than having an entry written for each.
+- **Settings → Agents → Google Antigravity**, laid out as every agent's page ([§14](#each-agents-page)): the version and its updates, or the command to install it (Deventry doesn't run it); **Path to agy**; **Sign in** (`agy login`, in the browser) and **Sign out…**, which asks first, since it signs `agy` out on this computer, in a terminal too; the model, effort and mode of a new tab; and **Extra arguments when a tab starts agy**. It needs 1.5.28 or later, since an earlier one lets a second `agy` take over a conversation that's running.
+- **Modes**, in its words: **Ask** (`default`), **Accept edits** and **Plan**. There's no mode that asks nothing, so a folder's bypass mode becomes Accept edits. **Auto** is added once it's been seen (*To check*).
+- **A message sent while it works** goes into the turn. While a permission or a question waits for an answer, `agy` refuses one, so Deventry keeps it until that's answered. The card shows as queued, and can be taken back.
+- **Questions** are question cards, and **a plan** is a plan card. Approving it leaves Plan for the mode the card says and sends *Implement the plan.*; sending it back sends the feedback, in Plan still.
+- **The to-do list** is pinned, from its `update_steps` calls.
+- **Subagents** have their calls in their group. Settings → Agents → All agents → **Subagents** at **Don't allow** refuses to start one.
+- **Edit and resend**, **Branch from here** and **Open a copy** work, by forking the session at a reply. A turn that ended without a reply, such as one whose command was denied, can't be a point to go back to, and the tab says so.
+- **Perforce**: files are checked out before it edits them, as for Claude Code.
+- **Folder trust** lists the project's own hooks and MCP servers, which `agy` runs without asking.
+- **History** lists its conversations, with **Delete…**. They stay on this machine, as Copilot's do.
+- **Work that ends after its turn**, such as a server it started, shows what the agent says about it.
+- **What an Antigravity tab doesn't do**: be a thread (step 5), show its plan's limits (step 6), sync to other machines, take the tab's name (ACP has no rename, [#2660](https://github.com/google-antigravity/antigravity-cli/issues/2660)), and all of what only Claude Code has. It can be another agent's sub-thread.
+
+#### How it's built: Antigravity
+
+- **`Deventry.Core/Acp/`** has what ACP agents share, from Copilot's session: `AcpRpc`, the JSON-RPC requests, and `AcpSession`, a tab's session, which `CopilotSession` and `AntigravitySession` derive from. An agent says what's its own: what it can do as a client, its config options' ids, its tools, its subagents, and how a turn failed.
+- **Messages during a turn** are `AcpSession`'s: one the agent can't take yet waits in the session, and goes once it can. That fixes Copilot's, which failed (its *To fix*).
+- **A turn has no time limit.** Copilot's had one of 30 minutes, after which a longer turn was shown as failed while it went on.
+- **`Deventry.Agents.Antigravity`** starts one `agy acp` for each tab, with `AGY_CLI_DISABLE_AUTO_UPDATE`, and no flag or setting that changes what the user chose in `agy`, its telemetry included.
+- **A folder of Deventry's for each session** (`antigravity-sessions/` in the data folder), given with `--add-dir`, has its notes in `AGENTS.md` and its hook in `.agents/hooks.json`. It goes with the session, and any a crashed Deventry left go as it next starts. The notes are Deventry's own words about the tab, never a harness's prompt.
+- **The hook** is Deventry with `--antigravity-hook`, answered over a pipe the tab's environment names. Codex's pipe moves to Core (`AgentHookPipe`), and both use it. It's asked only about the tools the tab has a reason to hold: edits, for Perforce, and to keep the agent out of Deventry's own folder; commands, when something gates them; and starting subagents, when they're not allowed. With no answer from the tab it refuses, since `agy` runs a call whose hook failed.
+- **Loading** sets the model, effort and mode again after `session/load`, which loses them.
+- **The plan's answer, and questions**, are cards `AntigravitySession` makes, as `CodexSession` does.
+- **Updates** come from Google's release feed (`https://antigravity.google/api/releases.json`), and install with `agy update`.
+
+#### Steps: Antigravity
+
+1. `Deventry.Core/Acp/`, with Copilot on it.
+2. `Deventry.Agents.Antigravity`, its fake `agy` and its tests, and `compat/antigravity-surface.yaml`.
+3. The App half, and the menu's agents as a list.
+4. The demo's Antigravity tab, the guide's page and pictures, and the changelog.
+5. Threads: Deventry's `send_message` as an MCP server over stdio, given to `session/new`.
+6. Its plan's limits, from `agy usage --json`, read when the user opens its details, never on a timer.
 
 #### What Google allows
 
@@ -5488,7 +5525,7 @@ On 2027-01-01, against `agy` 1.6.7 on Windows 11, run from a throwaway folder wi
 What Deventry needs, and has:
 
 - **Deventry's own folder, added to the session, carries its hook and its notes.** With `--add-dir <folder>`, or `additionalDirectories` on `session/new`, that folder's `.agents/hooks.json` ran and its `AGENTS.md` reached the system prompt, for that process alone and with nothing written in the user's configuration. The hook gets the process's environment, so it can find its tab's pipe, as Codex's does. It held the edit for as long as it took (2 s), its `deny` stopped it, and it ran beside the user's own hooks and the project's. A hook that crashes lets the edit through, so Deventry's has to answer with a denial when it can't decide.
-- **Notes can also go in `_meta.antigravity.systemPrompt.append`**, which `initialize` says it has (`agentCapabilities._meta.antigravity.systemPrompt.append`). They end the system prompt and are kept when the session is loaded again.
+- **Notes can also go in `_meta.antigravity.systemPrompt.append`**, which only its changelog mentions, and which `initialize` says it has. They end the system prompt and are kept when the session is loaded again. Deventry uses the folder's `AGENTS.md`, which is documented.
 - **Deventry's own tool** works as an MCP server over stdio given to `session/new`. Its call comes as `call_mcp_tool`, or under its own name (`mcp_deventry_send_message`) with `_meta.antigravity.eagerMcpServers`, and asks for permission. The server's environment is saved in the conversation's database, so no secret goes in it.
 - **Edits** ask first, with a diff of the part that changes, and end with the whole file before and after. Every tool call names its tool (`name`) and its arguments.
 - **Subagents** can be followed. Their tool calls and permission requests come on the tab's session with the subagent's conversation id before the call's (`<id>:call-6`), and the hook is told both that id and the tab's (`rootConversationId`). The call that starts one ends at once and doesn't name it; `brain/<session>/.system_generated/subagents/<id>.json` does, with its role. A hook can refuse to start them.
@@ -5515,10 +5552,6 @@ What's different, and needs its own handling:
 - **Subagents' tokens** aren't in the turn's `usage`. Their transcripts have them, per call.
 - **`_meta.agy.disabledTools`**, which Google's changelog lists, did nothing.
 - **Paths** in a finished call start with a slash on Windows (`/C:/…`).
-
-#### To decide
-
-- **Notes**: the added folder's `AGENTS.md`, which is documented, is proposed over `systemPrompt.append`, which only the changelog mentions.
 
 #### To check
 
