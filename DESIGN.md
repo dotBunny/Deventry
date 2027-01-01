@@ -5580,7 +5580,7 @@ What's different, and needs its own handling:
 
 #### To check
 
-- With a real account: signing in, its models and a real model's turns, the usage limits (`agy usage --json`) and what the 429 refuses. The spike saw none of these. Of the limits: whether one that's used up still says a fraction of 0, since one that says none is left out, and what a Team or Workspace plan says, which the issues have as no limits at all.
+- With a real account: signing in, its models and a real model's turns, the usage limits (`agy usage --json`) and what the 429 refuses. The spike saw none of these. Of the limits: what a Team or Workspace plan says, which the issues have as no limits at all. (A limit with no fraction is one `agy` doesn't know, its changelog says, and not one that's used up, so it's left out.)
 - macOS and Linux.
 - **Auto** mode, which wasn't offered here. Google's docs say it's what `agy` starts in for a personal account where its terminal sandbox runs (Windows 11, macOS, most Linux): edits go ahead, commands run in the sandbox, and one that has to leave it asks only when it can't be undone. Deventry sets its own mode as each tab starts, so a tab starts in Ask all the same. Whether ACP offers Auto is to be seen.
 
