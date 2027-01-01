@@ -36,6 +36,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Clicks near the ends of wide rows could do nothing.** A row, tab or section header shrank a little while pressed, away from a pointer near its left or right end, so the click was lost. They now keep their size.
 - **A message sent while a GitHub Copilot tab worked failed.** It now waits until Copilot's turn ends, and goes then. Until it does, you can take it back from its card.
 - **A long GitHub Copilot turn showed as failed after 30 minutes** while Copilot went on with it. A turn now takes as long as it takes.
+- **Quotes and notes were hard to read in the light theme.** A quote in a reply, or in a Markdown file's preview, had a dark gray background. Notes and warnings written as `> [!NOTE]` are now in boxes too, with a color for each kind.
+- **A tab in the background could say Unread while it waited for you.** When its turn ended with a card still to answer, it now keeps saying that it needs you.
 
 ## [1.2.0] - 2026-12-20
 

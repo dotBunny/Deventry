@@ -61,6 +61,21 @@ public sealed class MarkdownPreviewUiTests
 
     private static ScrollViewer Scroller(Window window) => Preview(window).GetVisualDescendants().OfType<ScrollViewer>().First();
 
+    /// <summary>LiveMarkdown's own background for both is near black, in the light theme too.</summary>
+    [AvaloniaFact]
+    public async Task A_quote_and_a_note_are_on_the_themes_own_background()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        var (file, window) = await ShowAsync(h, "NOTES.md", "> Quoted text.\n\n> [!NOTE]\n> Noted text.\n");
+        file.IsPreviewMode = true;
+        await UiText.SettleUntilAsync(window, () => Block(window, "Noted") is not null && Block(window, "Quoted") is not null, "the preview");
+
+        var boxes = Preview(window).GetVisualDescendants().OfType<MarkdownContentControl>().Where(c => c is MarkdownQuote or MarkdownAlert).ToList();
+
+        Assert.Equal(2, boxes.Count);
+        Assert.All(boxes, box => Assert.Same(window.FindResource(window.ActualThemeVariant, "SubtleBrush"), box.Background));
+    }
+
     [AvaloniaFact]
     public async Task A_markdown_files_bar_offers_Edit_Preview_and_Edit_and_preview_and_Preview_shows_it_rendered()
     {

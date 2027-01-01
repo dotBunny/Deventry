@@ -74,6 +74,10 @@
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="3,0" />
     </Style>
+    <!-- A quote, and a note or a warning (> [!NOTE]): LiveMarkdown's own background is near black in light mode too. -->
+    <Style Selector="md|MarkdownQuote, md|MarkdownAlert">
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    </Style>
     <!-- Code blocks (DESIGN.md §5): LiveMarkdown's own parts, in Deventry's look. A header line has the language, Wrap
          and Copy; Copy goes through the tab (Views/CodeBlockCopy), which puts the code on the clipboard and gives the
          block the "copied" class for a moment. The code is the block's Content, which the template only places. -->
