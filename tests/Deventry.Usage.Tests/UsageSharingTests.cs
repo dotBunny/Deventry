@@ -12,7 +12,7 @@ public class UsageSharingTests
     {
         UsageSample[] samples =
         [
-            new(At, 62, At.AddHours(2), 38, At.AddDays(3), [new ModelSample("Fable", 20, At.AddDays(3))]),
+            new(At, 62, At.AddHours(2), 38, At.AddDays(3), [new ModelSample("Fable", 20, At.AddDays(3)), new ModelSample("Claude/GPT", 5, At.AddHours(2), IsSession: true)]),
             new(At.AddMinutes(5), 64, At.AddHours(2), null, null, []),
         ];
 

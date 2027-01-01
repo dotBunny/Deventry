@@ -33,6 +33,39 @@ public static class DemoAntigravity
     /// <summary>The account the demo's Antigravity says it's signed in to.</summary>
     public const string SignedInAs = "Signed in as " + Core.Demo.DemoHome.Email;
 
+    /// <summary>
+    /// The demo plan's limits, as <c>agy usage --json</c> says them: how much is left of each. Their windows end at times
+    /// counted from a fixed one, so asking again says the same windows.
+    /// </summary>
+    internal static JsonObject Usage(DateTimeOffset now) => new()
+    {
+        ["status"] = "SUCCESS",
+        ["command"] = new JsonObject
+        {
+            ["name"] = "usage",
+            ["data"] = new JsonObject
+            {
+                ["groups"] = new JsonArray(
+                    Group("Gemini Models", Bucket("gemini-5h", "5h", 0.78, now), Bucket("gemini-weekly", "weekly", 0.69, now)),
+                    Group("Claude and GPT models", Bucket("3p-5h", "5h", 0.95, now), Bucket("3p-weekly", "weekly", 0.86, now))),
+            },
+        },
+    };
+
+    private static JsonObject Group(string name, params JsonNode[] buckets) => new() { ["name"] = name, ["buckets"] = new JsonArray(buckets) };
+
+    private static JsonNode Bucket(string id, string window, double left, DateTimeOffset now)
+    {
+        var length = window == "5h" ? TimeSpan.FromHours(5) : TimeSpan.FromDays(7);
+        return new JsonObject
+        {
+            ["id"] = id,
+            ["window"] = window,
+            ["remaining_fraction"] = left,
+            ["reset_time"] = new DateTimeOffset(((now.UtcTicks / length.Ticks) + 1) * length.Ticks, TimeSpan.Zero).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture),
+        };
+    }
+
     /// <summary>The demo's models, by their own ids, with the levels each has.</summary>
     internal static IReadOnlyList<(string Id, string Name, string[] Levels)> Models { get; } =
     [

@@ -1322,12 +1322,17 @@ public sealed class UsageStore : IDisposable
         var array = new JsonArray();
         foreach (var model in models)
         {
-            array.Add(new JsonObject
+            var entry = new JsonObject
             {
                 ["label"] = model.Label,
                 ["percent"] = model.Percent,
                 ["resetsAt"] = model.ResetsAt?.ToUnixTimeMilliseconds(),
-            });
+            };
+            if (model.Kind == LimitKind.SessionModel)
+            {
+                entry["session"] = true;
+            }
+            array.Add(entry);
         }
         return array.ToJsonString();
     }
@@ -1342,7 +1347,8 @@ public sealed class UsageStore : IDisposable
                     .Select(m => new ModelSample(
                         m.GetString("label")!,
                         m.GetDouble("percent")!.Value,
-                        m.GetDouble("resetsAt") is { } resetsAt ? DateTimeOffset.FromUnixTimeMilliseconds((long)resetsAt) : null))]
+                        m.GetDouble("resetsAt") is { } resetsAt ? DateTimeOffset.FromUnixTimeMilliseconds((long)resetsAt) : null,
+                        m.GetBool("session") == true))]
                 : [];
         }
         catch (Exception)
@@ -1359,7 +1365,7 @@ public sealed class UsageStore : IDisposable
             snapshot.Session?.ResetsAt?.ToUnixTimeMilliseconds(),
             snapshot.WeeklyAll?.Percent,
             snapshot.WeeklyAll?.ResetsAt?.ToUnixTimeMilliseconds(),
-            ModelsToJson(snapshot.WeeklyModels));
+            ModelsToJson(snapshot.ModelLimits));
 
         public static SampleValues From(UsageSample sample) => From(sample.ToSnapshot());
     }

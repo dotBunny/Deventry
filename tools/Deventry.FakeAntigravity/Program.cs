@@ -2,6 +2,7 @@
 //
 //   fake-agy acp              a tab's session, over the Agent Client Protocol
 //   fake-agy login --status   whether it's signed in
+//   fake-agy usage --json     its plan's limits
 //   fake-agy --version
 //
 // It's the app's own demo's stand-in (StandInAntigravity, in src/Deventry.Agents.Antigravity), which reads and keeps its

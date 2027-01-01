@@ -39,7 +39,7 @@ items:
   - id: "AGY_CLI_DISABLE_AUTO_UPDATE=true"
     kind: env
     status: undocumented
-    usedIn: src/Deventry.Agents.Antigravity/AntigravitySessionFactory.cs, src/Deventry.Agents.Antigravity/AntigravityAuth.cs, src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySessionFactory.cs, src/Deventry.Agents.Antigravity/AntigravityCommand.cs, src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
     test: AntigravityInstallTests
     fallback: "In agy's changelog alone. Without it agy updates itself in the background, as in a terminal: Settings' choice of Off or Tell me stops holding, and nothing else breaks."
   - id: "agy --version"
@@ -56,6 +56,19 @@ items:
     docs: https://antigravity.google/docs/install
     test: AntigravityInstallTests
     fallback: "Another exit code is neither signed in nor out: the header says nothing of the account, and tabs still start. What it prints is shown as it is, and an address in it is taken as the account's."
+  - id: "agy usage --json"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityUsage.cs
+    docs: https://antigravity.google/docs/cli/commands/usage
+    test: AntigravityUsageTests
+    fallback: "The details say what agy printed as its error, or that /usage in agy shows the limits. Run only when the user opens them or asks again: Google allows that, and not polling."
+  - id: "agy usage --json: command.data.groups[].{name,buckets[].{id,window,remaining_fraction,reset_time,disabled}}, error"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityUsage.cs
+    test: AntigravityUsageTests
+    fallback: "From answers in Google's public issues, not seen from a real account. groups at the top level reads too. A bucket with no fraction, or a window besides 5h and weekly, is left out; with no Gemini one left, the details say the account gives no limits."
   - id: "agy update"
     kind: command
     status: documented

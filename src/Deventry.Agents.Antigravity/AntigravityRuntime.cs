@@ -70,6 +70,9 @@ public sealed class AntigravityRuntime : IAgentRuntime, IAgentInstallation, IAge
     /// <summary>Antigravity's own sign-in, once it's found.</summary>
     public AntigravityAuth? Auth { get; private set; }
 
+    /// <summary>Its plan's limits, once it's found.</summary>
+    private AntigravityUsage? Usage { get; set; }
+
     /// <summary>Antigravity CLI's own folder (<see cref="AntigravityLocator.DataFolderFor"/>), which History reads. Null reads none: tests.</summary>
     public string? Home { get; set; }
 
@@ -105,6 +108,7 @@ public sealed class AntigravityRuntime : IAgentRuntime, IAgentInstallation, IAge
                 Install = null;
                 Sessions = null;
                 Auth = null;
+                Usage = null;
                 SignedIn = null;
                 Account = null;
             }
@@ -129,6 +133,7 @@ public sealed class AntigravityRuntime : IAgentRuntime, IAgentInstallation, IAge
         Install = install;
         Sessions = new AntigravitySessionFactory(install.Path, _context.Launcher, _context.Time, _context.Loggers, _context.Environment);
         Auth = new AntigravityAuth(install.Path, _context.Launcher, _context.Time, _context.Environment, Variables);
+        Usage = new AntigravityUsage(install.Path, _context.Paths.UtilityDirectory, _context.Launcher, _context.Time, _context.Environment, Variables);
     }
 
     /// <summary>For tests: Antigravity tabs' sessions come from <paramref name="factory"/> instead of a real <c>agy</c>.</summary>
@@ -150,7 +155,7 @@ public sealed class AntigravityRuntime : IAgentRuntime, IAgentInstallation, IAge
         {
             status = await auth.GetStatusAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex) when (AntigravityAuth.IsRunFailure(ex))
+        catch (Exception ex) when (AntigravityCommand.IsRunFailure(ex))
         {
             return null;
         }
@@ -162,6 +167,25 @@ public sealed class AntigravityRuntime : IAgentRuntime, IAgentInstallation, IAge
             }
         });
         return status;
+    }
+
+    /// <summary>
+    /// Asks Antigravity for its plan's limits (<see cref="AntigravityUsage"/>). Only when the user asks for them: Google
+    /// allows that, and not a program that asks by itself on a timer. When it can't say them, the sign-in may be why, so
+    /// that's asked about again. Null when Antigravity isn't found.
+    /// </summary>
+    public async Task<AntigravityLimits?> ReadLimitsAsync(CancellationToken cancellationToken = default)
+    {
+        if (Usage is not { } usage)
+        {
+            return null;
+        }
+        var limits = await usage.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (limits.Reading is null)
+        {
+            await CheckSignInAsync(cancellationToken).ConfigureAwait(false);
+        }
+        return limits;
     }
 
     /// <summary>Antigravity signed out: the header follows, on the UI thread.</summary>

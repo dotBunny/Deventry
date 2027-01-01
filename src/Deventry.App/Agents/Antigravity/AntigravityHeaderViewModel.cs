@@ -1,14 +1,36 @@
+using CommunityToolkit.Mvvm.Input;
 using Deventry.Agents.Antigravity;
+using Deventry.Usage;
 
 namespace Deventry.App.ViewModels;
 
 /// <summary>
 /// Google Antigravity in the header's agents (DESIGN.md §6, "The header's agents"): who <c>agy</c> says it's signed in as,
-/// and, as Deventry doesn't read its plan's limits yet, where to see them. It signs in, from its details, with its panel
-/// from the start screen.
+/// and its plan's limits, which it's asked for when the user opens its details and when they say <b>Read again</b> there,
+/// never on a timer: Google allows the one and not the other (DESIGN.md §18, "Google Antigravity CLI, a fourth agent", step
+/// 6). It signs in, from its details, with its panel from the start screen.
 /// </summary>
-public sealed class AntigravityHeaderViewModel(MainWindowViewModel window) : AgentHeaderViewModel(window, AntigravityAgent.Instance)
+public sealed class AntigravityHeaderViewModel : AgentHeaderViewModel
 {
+    /// <summary>Opening its details again within this time shows the limits just read, rather than asking for them again.</summary>
+    internal static readonly TimeSpan ReadAgainAfter = TimeSpan.FromMinutes(1);
+
+    private readonly AsyncRelayCommand _readAgain;
+    private bool _isReading;
+    private string? _problem;
+    private DateTimeOffset? _readAt;
+
+    /// <summary>Who it was signed in as when it last said, and since when: an earlier account's limits aren't this one's.</summary>
+    private string? _who;
+    private DateTimeOffset? _since;
+
+    public AntigravityHeaderViewModel(MainWindowViewModel window) : base(window, AntigravityAgent.Instance)
+    {
+        _readAgain = new AsyncRelayCommand(ReadLimitsAsync);
+        _who = Who;
+        Runtime.Changed += OnAntigravityChanged;
+    }
+
     private AntigravityRuntime Antigravity => (AntigravityRuntime)Runtime;
 
     public override bool? SignedIn => Antigravity.Install is null ? null : Antigravity.SignedIn;
@@ -22,11 +44,107 @@ public sealed class AntigravityHeaderViewModel(MainWindowViewModel window) : Age
     /// <summary>How it's signed in, in its own words, when that isn't an account with an address: through an API key, say.</summary>
     public override string? AccountDetail => Antigravity.Account is { Email: null, TokenSource: { } how } ? how : null;
 
-    public override string NoLimitsText => "Deventry doesn't show Antigravity's limits yet: /usage in agy does.";
+    // ---- Its limits ------------------------------------------------------------------------------------------------
+
+    /// <summary>As it last said them, but for another account it was signed in to since this window opened.</summary>
+    public override UsageSnapshot? Reading => base.Reading is { } reading && (_since is not { } since || reading.AsOf >= since) ? reading : null;
+
+    /// <summary>Its session and week are the Gemini models'; the others' limits are beside them.</summary>
+    public override string LabelOf(LimitReading limit) => limit.Kind switch
+    {
+        LimitKind.Session => "Gemini session",
+        LimitKind.WeeklyAll => "Gemini week",
+        LimitKind.SessionModel => $"{limit.Label} session",
+        LimitKind.WeeklyModel => $"{limit.Label} week",
+        _ => limit.Label,
+    };
+
+    public override bool IsReadOnRequest => true;
+
+    public override string NoLimitsText => _isReading ? "Reading Antigravity's limits…"
+        : _problem ?? (NeedsSignIn ? "Antigravity says its limits once it's signed in." : "Deventry reads Antigravity's limits when you open its details in the header.");
+
+    /// <summary>Why they couldn't be read again, under the ones it said before.</summary>
+    public override string? LimitsNote => HasLimits ? _problem : null;
+
+    public override AgentHeaderAction? LimitsLink => SignedIn == true ? new(_isReading ? "Reading…" : "Read again", _readAgain) : null;
+
+    /// <summary>None: reading them is its details' to do, and a click on the header's left side opens the Usage window.</summary>
+    public override AgentHeaderAction? LineLink => null;
+
+    public override void OnDetailsOpened()
+    {
+        base.OnDetailsOpened();
+        if (SignedIn == true && !(Services.Time.GetUtcNow() - _readAt < ReadAgainAfter))
+        {
+            _readAgain.Execute(null);
+        }
+    }
+
+    private async Task ReadLimitsAsync()
+    {
+        var who = _who;
+        _isReading = true;
+        _problem = null;
+        Refresh();
+        try
+        {
+            var limits = await Antigravity.ReadLimitsAsync();
+            if (who != _who)
+            {
+                // Signed in as someone else meanwhile: these are the other account's.
+                return;
+            }
+            _readAt = Services.Time.GetUtcNow();
+            _problem = limits?.Problem;
+            if (limits?.Reading is { } reading)
+            {
+                Services.Usage?.OnAgentLimits(Agent, reading);
+            }
+        }
+        finally
+        {
+            _isReading = false;
+            Refresh();
+        }
+    }
+
+    private string? Who => SignedIn == true ? Antigravity.Account?.Email ?? Antigravity.Account?.TokenSource ?? "" : null;
+
+    /// <summary>Signed out, or in as someone else: what it said before was about another account's plan.</summary>
+    private void OnAntigravityChanged()
+    {
+        if (SignedIn is null || Who == _who)
+        {
+            // It hasn't said, after another agy was found, or it's the same account.
+            return;
+        }
+        if (_who is not null)
+        {
+            _since = Services.Time.GetUtcNow();
+            _readAt = null;
+            _problem = null;
+        }
+        _who = Who;
+        Refresh();
+        if (_who is not null && HasSignInPanel)
+        {
+            // Signed in from its details, which are open.
+            _readAgain.Execute(null);
+        }
+    }
+
+    // ---- What its details do ---------------------------------------------------------------------------------------
 
     public override IReadOnlyList<AgentHeaderAction> Actions =>
     [
         .. UsageWindowAction is { } usage ? [usage] : Array.Empty<AgentHeaderAction>(),
         .. Window.Shell is { } shell ? [new AgentHeaderAction("Settings", shell.OpenSettingCommand, $"{Agent.Name}#accounts")] : Array.Empty<AgentHeaderAction>(),
     ];
+
+    public override void Dispose()
+    {
+        Runtime.Changed -= OnAntigravityChanged;
+        base.Dispose();
+    }
 }

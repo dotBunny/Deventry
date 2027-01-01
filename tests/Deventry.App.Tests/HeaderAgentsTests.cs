@@ -240,7 +240,7 @@ public class HeaderAgentsTests
 
         // Antigravity has nowhere of its own to send a click: the Usage window, on it.
         var antigravity = Assert.IsType<AntigravityHeaderViewModel>(main.HeaderLine);
-        Assert.Null(antigravity.LimitsLink);
+        Assert.Null(antigravity.LineLink);
         Assert.Equal((main.Usage.OpenPanelCommand, AntigravityAgent.Instance), (antigravity.LineCommand, antigravity.LineParameter));
 
         await OpenTabAsync(h, ClaudeCodeAgent.Instance);

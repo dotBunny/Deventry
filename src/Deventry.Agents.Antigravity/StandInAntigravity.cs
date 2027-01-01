@@ -12,8 +12,8 @@ public sealed record StandInReply(string Text, TimeSpan? Pause = null);
 /// Deventry standing in for its demo's <c>agy</c> (DESIGN.md §11, "Demo mode"; §18, "Google Antigravity CLI, a fourth
 /// agent"), as <c>StandInCopilot</c> stands in for Copilot: it speaks the Agent Client Protocol (<c>agy acp</c>), replays a
 /// session's conversation from its folder (<see cref="DemoAntigravity.UpdatesFile"/>), carries one on as a copy, answers
-/// each message with the next of a few example turns, and says it's signed in (<c>agy login --status</c>). It reads no
-/// project and runs nothing. The screenshots' <c>fake-agy</c> is it too, with replies of its own.
+/// each message with the next of a few example turns, and says it's signed in (<c>agy login --status</c>) and what its plan's
+/// limits are (<c>agy usage --json</c>). It reads no project and runs nothing. The screenshots' <c>fake-agy</c> is it too, with replies of its own.
 /// </summary>
 public sealed class StandInAntigravity
 {
@@ -79,6 +79,7 @@ public sealed class StandInAntigravity
         {
             ["--version"] => (Version, 0),
             ["login", "--status"] => _signedIn ? (DemoAntigravity.SignedInAs, 0) : ("Not signed in.", 1),
+            _ when _signedIn && args.SequenceEqual(AntigravityArguments.Usage) => (DemoAntigravity.Usage(_time.GetUtcNow()).ToJsonString(), 0),
             ["login", ..] => ("This is Deventry's demo: its Antigravity is always signed in.", 0),
             _ => ($"Deventry's demo stands in for agy acp, not agy {string.Join(' ', args)}.", 2),
         };

@@ -10,6 +10,7 @@ using Deventry.App.ViewModels.Settings;
 using Deventry.Core.Agents;
 using Deventry.Core.Settings;
 using Deventry.Core.Threads;
+using Deventry.Usage;
 
 namespace Deventry.App.Tests;
 
@@ -441,6 +442,13 @@ public sealed class AntigravityTabTests
                     process.WriteOutput(_said ?? "Not signed in.");
                     process.Exit(_said is null ? 1 : 0);
                     break;
+                case ["usage", "--json"]:
+                    Interlocked.Increment(ref _asked);
+                    var (output, error) = Usage;
+                    process.WriteOutput(output);
+                    process.WriteError(error);
+                    process.Exit(error.Length == 0 ? 0 : 1);
+                    break;
                 case ["login"]:
                     _said = "Signed in as you@example.com";
                     process.Exit(0);
@@ -450,6 +458,36 @@ public sealed class AntigravityTabTests
                     process.Exit(0);
                     break;
             }
+        };
+
+        private int _asked;
+
+        /// <summary>How many times it was asked for its limits.</summary>
+        public int Asked => Volatile.Read(ref _asked);
+
+        /// <summary>What it says of its limits: its answer, and what it prints as an error, when it can't.</summary>
+        public (string Output, string Error) Usage { get; set; } = (Limits(0.58, 0.88, "2026-09-28T20:00:00Z"), "");
+
+        public static string Limits(double session, double week, string resets) => new JsonObject
+        {
+            ["status"] = "SUCCESS",
+            ["command"] = new JsonObject
+            {
+                ["data"] = new JsonObject
+                {
+                    ["groups"] = new JsonArray(
+                        Group("Gemini Models", "gemini", session, week, resets),
+                        Group("Claude and GPT models", "3p", 0.95, 0.4, resets)),
+                },
+            },
+        }.ToJsonString();
+
+        private static JsonObject Group(string name, string id, double session, double week, string resets) => new()
+        {
+            ["name"] = name,
+            ["buckets"] = new JsonArray(
+                new JsonObject { ["id"] = $"{id}-5h", ["window"] = "5h", ["remaining_fraction"] = session, ["reset_time"] = resets },
+                new JsonObject { ["id"] = $"{id}-weekly", ["window"] = "weekly", ["remaining_fraction"] = week }),
         };
 
         public FakeLauncher Launcher { get; } = new();
@@ -566,12 +604,164 @@ public sealed class AntigravityTabTests
 
         await TabTestHarness.Eventually(() => header.SignedIn == true, "the header to know");
         Assert.Equal(("you@example.com", "you@example.com", null, null), (header.AccountName, header.LineText, header.AccountDetail, header.PlanText));
-        Assert.Equal("Deventry doesn't show Antigravity's limits yet: /usage in agy does.", header.NoLimitsText);
+        Assert.Equal("Deventry reads Antigravity's limits when you open its details in the header.", header.NoLimitsText);
 
         // A key has no address: how it's signed in goes under it.
         agy.Said = "Signed in via Gemini API key (GEMINI_API_KEY).";
         await InlineDispatcher.RunAsync(() => h.Services.Agents.Antigravity().CheckSignInAsync());
         await TabTestHarness.Eventually(() => header.AccountName is null, "the header to follow");
         Assert.Equal(("Signed in", agy.Said), (header.LineText, header.AccountDetail));
+    }
+
+    /// <summary>The header over an Antigravity that's signed in, and the tracker that keeps what it says.</summary>
+    private sealed class Limits(FakeAgy agy, TabTestHarness h, UsageTracker tracker, MainWindowViewModel main) : IAsyncDisposable
+    {
+        public FakeAgy Agy => agy;
+
+        public TabTestHarness H => h;
+
+        public UsageTracker Tracker => tracker;
+
+        public MainWindowViewModel Main => main;
+
+        public AntigravityHeaderViewModel Header { get; } = (AntigravityHeaderViewModel)main.HeaderAgents!.For(AntigravityAgent.Instance);
+
+        public static async Task<Limits> StartAsync(FakeAgy agy)
+        {
+            var h = agy.Harness();
+            var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+            h.Services.UseUsageTracker(tracker);
+            var main = new MainWindowViewModel(h.Services);
+            main.UseShell(h.Shell);
+            main.Usage = new UsageViewModel(h.Services, tracker);
+            var limits = new Limits(agy, h, tracker, main);
+            await InlineDispatcher.RunAsync(() => h.Services.Agents.Antigravity().LocateAntigravityAsync());
+            await limits.CheckAsync();
+            return limits;
+        }
+
+        /// <summary>Asks it again whether it's signed in.</summary>
+        public Task CheckAsync() => InlineDispatcher.RunAsync(() => H.Services.Agents.Antigravity().CheckSignInAsync());
+
+        /// <summary>Opens its details, and waits until it has been asked <paramref name="asked"/> times and answered.</summary>
+        public async Task OpenAsync(int asked)
+        {
+            InlineDispatcher.Run(Header.OnDetailsOpened);
+            await ReadAsync(asked);
+        }
+
+        public Task ReadAsync(int asked) =>
+            TabTestHarness.Eventually(() => Agy.Asked == asked && Header.LimitsLink is not { Text: "Reading…" }, "the limits to be read");
+
+        public async ValueTask DisposeAsync()
+        {
+            Main.HeaderAgents!.Dispose();
+            await Tracker.DisposeAsync();
+            await H.DisposeAsync();
+        }
+    }
+
+    private static string In(TabTestHarness h, TimeSpan time) => h.Time.GetUtcNow().Add(time).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+
+    [Fact]
+    public async Task Its_limits_are_read_when_its_details_open_or_the_user_asks_and_never_by_themselves()
+    {
+        var agy = new FakeAgy();
+        await using var s = await Limits.StartAsync(agy);
+        agy.Usage = (FakeAgy.Limits(0.58, 0.88, In(s.H, TimeSpan.FromHours(2))), "");
+        Assert.Equal((0, false), (agy.Asked, s.Header.HasLimits));
+
+        await s.OpenAsync(1);
+
+        // Its session and week are the Gemini models', and the details say so; the others' are beside them.
+        Assert.Equal([("Gemini session", "42%", "resets in 2h 00m"), ("Gemini week", "12%", null), ("Claude/GPT session", "5%", "resets in 2h 00m"), ("Claude/GPT week", "60%", null)],
+            s.Header.Limits.Select(l => (l.Label, l.PercentText, l.ResetText)));
+        Assert.Equal(("42%", "W 12%", "Gemini session", true), (s.Header.BarText, s.Header.WeekText, s.Header.MainLimit!.Label, s.Header.ShowsAsOf));
+        Assert.StartsWith("as Antigravity said", s.Header.AsOfText, StringComparison.Ordinal);
+        Assert.Null(s.Header.LimitsNote);
+
+        // Opened again straight away, they're the ones just read. Read again asks.
+        InlineDispatcher.Run(s.Header.OnDetailsOpened);
+        Assert.Equal(1, agy.Asked);
+        Assert.Equal("Read again", s.Header.LimitsLink!.Text);
+        InlineDispatcher.Run(() => s.Header.LimitsLink.Command.Execute(null));
+        await s.ReadAsync(2);
+
+        // Nothing asks by itself, however long it's been: the limits say when they were said, and that one has reset.
+        s.H.Time.Advance(TimeSpan.FromHours(3));
+        InlineDispatcher.Run(s.Header.Refresh);
+        Assert.Equal((2, true, "has reset since"), (agy.Asked, s.Header.IsStale, s.Header.Limits[0].ResetText));
+
+        await s.OpenAsync(3);
+        Assert.False(s.Header.IsStale);
+    }
+
+    [Fact]
+    public async Task When_it_cant_say_its_limits_its_details_say_why_and_keep_the_ones_it_said()
+    {
+        const string Error = "error: usage is not available with a Gemini API key";
+        var agy = new FakeAgy { Usage = ("", Error) };
+        await using var s = await Limits.StartAsync(agy);
+
+        await s.OpenAsync(1);
+        Assert.Equal((false, "Antigravity says: usage is not available with a Gemini API key", null), (s.Header.HasLimits, s.Header.NoLimitsText, s.Header.LimitsNote));
+
+        agy.Usage = (FakeAgy.Limits(0.5, 0.5, In(s.H, TimeSpan.FromHours(2))), "");
+        InlineDispatcher.Run(() => s.Header.LimitsLink!.Command.Execute(null));
+        await s.ReadAsync(2);
+        Assert.Equal((true, null), (s.Header.HasLimits, s.Header.LimitsNote));
+
+        agy.Usage = ("", Error);
+        InlineDispatcher.Run(() => s.Header.LimitsLink!.Command.Execute(null));
+        await s.ReadAsync(3);
+        Assert.Equal((true, "Antigravity says: usage is not available with a Gemini API key"), (s.Header.HasLimits, s.Header.LimitsNote));
+    }
+
+    [Fact]
+    public async Task Signed_out_its_not_asked_and_another_accounts_limits_dont_show_as_this_ones()
+    {
+        var agy = new FakeAgy();
+        await using var s = await Limits.StartAsync(agy);
+        agy.Usage = (FakeAgy.Limits(0.5, 0.5, In(s.H, TimeSpan.FromHours(2))), "");
+        await s.OpenAsync(1);
+        Assert.True(s.Header.HasLimits);
+
+        s.H.Time.Advance(TimeSpan.FromMinutes(5));
+        agy.Said = null;
+        await s.CheckAsync();
+        await TabTestHarness.Eventually(() => s.Header.NeedsSignIn, "the header to know it's signed out");
+        InlineDispatcher.Run(s.Header.OnDetailsOpened);
+        Assert.Equal((1, false, "Antigravity says its limits once it's signed in.", null), (agy.Asked, s.Header.HasLimits, s.Header.NoLimitsText, s.Header.LimitsLink));
+
+        // Signed in from its details, which are open: they're read for the account it's signed in to now.
+        agy.Said = "Signed in as someone.else@example.com";
+        await s.CheckAsync();
+        await s.ReadAsync(2);
+        Assert.Equal((true, "someone.else@example.com"), (s.Header.HasLimits, s.Header.AccountName));
+    }
+
+    [Fact]
+    public async Task The_usage_window_names_its_limits_and_says_when_it_said_them()
+    {
+        var agy = new FakeAgy();
+        await using var s = await Limits.StartAsync(agy);
+        using var panel = new UsagePanelViewModel(s.H.Services, s.Tracker, s.Main.Usage!, _ => null, headerOf: a => s.Main.HeaderAgents?.For(a));
+        panel.Show(AntigravityAgent.Instance);
+        Assert.Equal((false, "Deventry reads Antigravity's limits when you open its details in the header.", null), (panel.HasSession, panel.NoLimitsText, panel.LimitsAsOf));
+
+        agy.Usage = (FakeAgy.Limits(0.58, 0.88, In(s.H, TimeSpan.FromHours(2))), "");
+        await s.OpenAsync(1);
+
+        Assert.EndsWith("Gemini session (5-hour window)", panel.SessionTitle, StringComparison.Ordinal);
+        Assert.Equal((true, "42%", "resets in 2h 00m"), (panel.HasSession, panel.SessionPercentText, panel.SessionResetText));
+        Assert.Equal([("Claude/GPT session", "5%", "resets in 2h 00m")], panel.SessionLimits.Select(l => (l.Label, l.PercentText, l.ResetText)));
+        Assert.Equal([("Gemini week", "12%"), ("Claude/GPT week", "60%")], panel.WeekLimits.Select(l => (l.Label, l.PercentText)));
+        Assert.StartsWith("As Antigravity said", panel.LimitsAsOf, StringComparison.Ordinal);
+
+        panel.SelectedAgent = new UsageAgentChoice(null);
+
+        var card = panel.Cards.Single(c => c.Agent == AntigravityAgent.Instance);
+        Assert.Equal([("Session", "42%", "Gemini session, resets in 2h 00m"), ("Week", "12%", "Gemini week")], card.Limits.Select(l => (l.Label, l.PercentText, l.ResetText)));
+        Assert.Equal((0, null), (panel.SessionLimits.Count, panel.LimitsAsOf));
     }
 }

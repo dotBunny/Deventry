@@ -32,6 +32,9 @@ public static class AntigravityArguments
     /// <summary>Another folder besides the one it works in, whose notes and hooks it reads too.</summary>
     public const string AddFolder = "--add-dir";
 
+    /// <summary>Its plan's limits, as JSON (<see cref="AntigravityUsage"/>).</summary>
+    public static IReadOnlyList<string> Usage { get; } = ["usage", "--json"];
+
     /// <summary>What every <c>agy</c> Deventry starts has in its environment: no update of its own while Deventry runs it.</summary>
     public const string NoAutoUpdate = "AGY_CLI_DISABLE_AUTO_UPDATE";
 }

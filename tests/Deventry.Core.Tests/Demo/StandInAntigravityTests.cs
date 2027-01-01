@@ -88,6 +88,27 @@ public sealed class StandInAntigravityTests : IDisposable
         Assert.Equal(expected, Encoding.UTF8.GetString(output.ToArray()).Trim());
     }
 
+    /// <summary>Its limits are in Antigravity's own form, and the same windows each time it's asked.</summary>
+    [Fact]
+    public async Task It_says_its_plans_limits()
+    {
+        var now = new DateTimeOffset(2026, 12, 4, 9, 0, 0, TimeSpan.Zero);
+
+        var (first, later) = (await AskAsync(now), await AskAsync(now.AddMinutes(20)));
+
+        Assert.Equal([("Session", 22), ("Weekly", 31), ("Claude/GPT", 5), ("Claude/GPT", 14)], first.Limits.Select(l => (l.Label, l.Percent)));
+        Assert.All(first.Limits, l => Assert.True(l.ResetsAt > now));
+        Assert.Equal(first.Limits, later.Limits);
+
+        async Task<Usage.UsageSnapshot> AskAsync(DateTimeOffset at)
+        {
+            var output = new MemoryStream();
+            var standIn = new StandInAntigravity(new MemoryStream(), output, new Microsoft.Extensions.Time.Testing.FakeTimeProvider(at), Home, _root.Path);
+            Assert.Equal(0, await standIn.RunAsync([.. AntigravityArguments.Usage]));
+            return AntigravityUsage.From(Core.Json.JsonTree.ParseObject(Encoding.UTF8.GetString(output.ToArray()))!, at)!;
+        }
+    }
+
     [Fact]
     public async Task The_demo_tab_loads_its_conversation_and_gets_an_example_turn_that_is_kept()
     {

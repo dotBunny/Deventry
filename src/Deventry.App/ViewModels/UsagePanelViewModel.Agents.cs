@@ -163,6 +163,14 @@ public sealed partial class UsagePanelViewModel
 
     public bool HasWeek => IsOneAgent && WeekLimits.Count > 0;
 
+    /// <summary>The 5-hour limits some of the agent's models have to themselves, beside its session's.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<UsageLimitLine> SessionLimits { get; private set; } = [];
+
+    /// <summary>When the agent said its limits, for one that's only asked when the user opens its details in the header; null for the others.</summary>
+    [ObservableProperty]
+    public partial string? LimitsAsOf { get; private set; }
+
     public double WarnPercent => _services.Settings.Usage.WarnPercent;
 
     public double CriticalPercent => _services.Settings.Usage.CriticalPercent;
@@ -204,17 +212,23 @@ public sealed partial class UsagePanelViewModel
             HasSession = false;
             NoLimitsText = null;
             WeekLimits = [];
+            SessionLimits = [];
+            LimitsAsOf = null;
             CostNote = "Costs are estimates at each maker's list price, not your bill: a plan's usage counts against its limits instead.";
             return;
         }
         Cards = [];
-        SessionTitle = several ? $"{agent.Name}: this session (5-hour window)" : "This session (5-hour window)";
         CostNote = agent.Pricing is { } pricing
             ? $"Costs are {agent.Name}'s tokens at {pricing.Source}: estimates, not your bill. A plan's usage counts against its limits instead."
             : agent.BillsBy is null ? $"Deventry doesn't have {agent.Name}'s prices, so it has no costs here."
             : $"{agent.Name} doesn't price its usage by the token, so it has no costs here.";
         var reading = _tracker.ReadingOf(agent);
-        WeekLimits = reading is null ? [] : [.. reading.Limits.Where(l => l.Kind != LimitKind.Session).Select(l => Line(l, now))];
+        // Named as the agent's details name it, when its session is some of its models' alone.
+        var sessionName = reading?.Session is { } named && NameOf(agent, named) is var name && name != named.Label ? name : "this session";
+        SessionTitle = $"{(several ? $"{agent.Name}: {sessionName}" : Formats.Capitalize(sessionName))} (5-hour window)";
+        WeekLimits = reading is null ? [] : [.. reading.Limits.Where(l => l.Kind is not (LimitKind.Session or LimitKind.SessionModel)).Select(l => Line(agent, l, now))];
+        SessionLimits = reading is null ? [] : [.. reading.Limits.Where(l => l.Kind == LimitKind.SessionModel).Select(l => Line(agent, l, now))];
+        LimitsAsOf = reading is not null && _headerOf?.Invoke(agent) is { IsReadOnRequest: true, AsOfText: { } said } ? Formats.Capitalize(said) : null;
         if (reading?.Session is not { } session)
         {
             HasSession = false;
@@ -228,7 +242,9 @@ public sealed partial class UsagePanelViewModel
         HasSession = true;
         NoLimitsText = null;
         SessionPercentText = $"{session.Percent:0}%";
-        SessionResetText = session.ResetsAt is { } resets && resets > now ? $"resets in {BurnRate.FormatCountdown(resets - now)}" : null;
+        SessionResetText = session.ResetsAt is not { } resets ? null
+            : resets > now ? $"resets in {BurnRate.FormatCountdown(resets - now)}"
+            : LimitsAsOf is null ? null : "has reset since";
         ProjectionText = projection.Describe();
         IsProjectionWarning = projection.HitsLimitBeforeReset;
         WindowEnd = session.ResetsAt;
@@ -256,7 +272,8 @@ public sealed partial class UsagePanelViewModel
 
     private UsageAgentCard CardOf(IAgentType agent, DateTimeOffset now)
     {
-        var plan = _headerOf?.Invoke(agent)?.PlanText;
+        var header = _headerOf?.Invoke(agent);
+        var plan = header?.PlanText;
         if (_tracker.ReadingOf(agent) is not { } reading || (reading.Session ?? reading.WeeklyAll ?? reading.Monthly) is null)
         {
             return new UsageAgentCard(agent, plan, [], NoLimitsOf(agent), [], [], null, null, PickCardCommand);
@@ -264,17 +281,16 @@ public sealed partial class UsagePanelViewModel
         var limits = new List<UsageLimitLine>();
         if (reading.Session is { } session)
         {
-            limits.Add(Line(session, now) with { Label = "Session" });
+            limits.Add(Short(session, "Session"));
         }
         if (reading.WeeklyAll is { } week)
         {
-            limits.Add(Line(week, now) with { Label = "Week" });
+            limits.Add(Short(week, "Week"));
         }
         if (limits.Count == 0 && reading.Monthly is { } month)
         {
             // What it's an allowance of, such as GitHub Copilot's premium requests, is in its tip: the bars' names are short.
-            var line = Line(month, now);
-            limits.Add(line with { Label = "Month", ResetText = line.ResetText is { } resets ? $"{month.Label}, {resets}" : month.Label });
+            limits.Add(Named(Line(agent, month, now), "Month"));
         }
         IReadOnlyList<ChartPoint> points = [];
         IReadOnlyList<ChartPoint> projected = [];
@@ -286,20 +302,31 @@ public sealed partial class UsagePanelViewModel
                 BurnRate.Project(history, current.Percent, current.ResetsAt, now, TimeSpan.FromMinutes(_services.Settings.Usage.BurnRateWindowMinutes)), current.ResetsAt, now);
         }
         return new UsageAgentCard(agent, plan, limits, null, points, projected, reading.Session?.ResetsAt - BurnRate.SessionLength, reading.Session?.ResetsAt, PickCardCommand);
+
+        UsageLimitLine Short(LimitReading limit, string name) =>
+            NameOf(agent, limit) == limit.Label ? Line(agent, limit, now) with { Label = name } : Named(Line(agent, limit, now), name);
+
+        static UsageLimitLine Named(UsageLimitLine line, string name) =>
+            line with { Label = name, ResetText = line.ResetText is { } resets ? $"{line.Label}, {resets}" : line.Label };
     }
+
+    /// <summary>What the agent's details in the header call the limit: <i>Gemini week</i>.</summary>
+    private string NameOf(IAgentType agent, LimitReading limit) => _headerOf?.Invoke(agent)?.LabelOf(limit) ?? limit.Label;
 
     /// <summary>What the agent's details in the header say while it has no limits to show.</summary>
     private string NoLimitsOf(IAgentType agent) =>
         _headerOf?.Invoke(agent)?.NoLimitsText ?? $"{agent.Name} hasn't said its limits yet: it says them as its tabs work.";
 
-    private UsageLimitLine Line(LimitReading reading, DateTimeOffset now)
+    private UsageLimitLine Line(IAgentType agent, LimitReading reading, DateTimeOffset now)
     {
+        var name = NameOf(agent, reading);
         var usage = _services.Settings.Usage;
         var level = BurnRate.Level(reading.Percent, usage.WarnPercent, usage.CriticalPercent);
         var reset = reading.ResetsAt is not { } resets ? null
-            : reading.Kind == LimitKind.Session ? $"resets in {BurnRate.FormatCountdown(resets - now)}"
+            : resets <= now && _headerOf?.Invoke(agent)?.IsReadOnRequest == true ? "has reset since"
+            : reading.Kind is LimitKind.Session or LimitKind.SessionModel ? $"resets in {BurnRate.FormatCountdown(resets - now)}"
             : $"resets {resets.ToLocalTime():ddd} {resets.ToLocalTime():t}";
-        return new UsageLimitLine(reading.Kind == LimitKind.WeeklyAll ? "Weekly" : reading.Label, Math.Clamp(reading.Percent, 0, 100),
+        return new UsageLimitLine(reading.Kind == LimitKind.WeeklyAll && name == reading.Label ? "Weekly" : name, Math.Clamp(reading.Percent, 0, 100),
             $"{reading.Percent:0}%", reset, level == UsageLevel.Warning, level == UsageLevel.Critical);
     }
 

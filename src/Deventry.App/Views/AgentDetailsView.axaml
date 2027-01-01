@@ -60,7 +60,7 @@
           </Button>
           <TextBlock Classes="muted small" Text="Limits" VerticalAlignment="Center" />
         </DockPanel>
-        <ItemsControl ItemsSource="{Binding Limits}" Classes.stale="{Binding IsStale}" IsVisible="{Binding HasLimits}">
+        <ItemsControl ItemsSource="{Binding Limits}" Classes.stale="{Binding IsStale}" IsVisible="{Binding HasLimits}" Grid.IsSharedSizeScope="True">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Spacing="6" />
@@ -68,7 +68,14 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:AgentLimitLine">
-              <Grid ColumnDefinitions="64,*,40,130" ColumnSpacing="8">
+              <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                  <!-- As wide as the longest of their names -->
+                  <ColumnDefinition Width="Auto" MinWidth="64" MaxWidth="130" SharedSizeGroup="LimitName" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="40" />
+                  <ColumnDefinition Width="130" />
+                </Grid.ColumnDefinitions>
                 <TextBlock Classes="muted small" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <ProgressBar Grid.Column="1" Classes="agentmeter" Value="{Binding Percent}" Classes.warning="{Binding IsWarning}" Classes.critical="{Binding IsCritical}" />
                 <TextBlock Grid.Column="2" Classes="small agentnumber" Text="{Binding PercentText}" Classes.warning="{Binding IsWarning}" Classes.critical="{Binding IsCritical}" />
@@ -80,7 +87,7 @@
         <TextBlock Classes="muted small" Text="{Binding NoLimitsText}" TextWrapping="Wrap" IsVisible="{Binding !HasLimits}" />
         <TextBlock Classes="muted small" Text="{Binding LimitsNote, FallbackValue=''}" TextWrapping="Wrap"
                    IsVisible="{Binding LimitsNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <TextBlock Classes="muted small" Text="{Binding AsOfText, FallbackValue=''}" TextWrapping="Wrap" IsVisible="{Binding IsStale}" />
+        <TextBlock Classes="muted small" Text="{Binding AsOfText, FallbackValue=''}" TextWrapping="Wrap" IsVisible="{Binding ShowsAsOf}" />
       </StackPanel>
     </Border>
 

@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using Deventry.Core.Claude;
 using Deventry.Core.Processes;
 using Deventry.Core.Sessions;
 
@@ -33,19 +32,19 @@ public sealed class AntigravityAuth(
 {
     public static readonly TimeSpan SignInTimeout = TimeSpan.FromMinutes(10);
 
-    private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(30);
+    private readonly AntigravityCommand _command = new(agyPath, launcher, timeProvider, userEnvironment, variables);
 
     /// <summary>Antigravity's own sign-in in the browser, which ends once the user has signed in or the time runs out.</summary>
     public async Task<AntigravitySignInResult> SignInAsync(CancellationToken cancellationToken = default)
     {
         try
         {
-            var result = await RunAsync(["login"], SignInTimeout, cancellationToken).ConfigureAwait(false);
+            var result = await _command.RunAsync(["login"], SignInTimeout, cancellationToken).ConfigureAwait(false);
             // Its output can have the sign-in's address: never shown or logged, even when it fails.
             return result.ExitCode == 0 ? new(true, "Signed in")
                 : new(false, $"Antigravity couldn't sign in (exit {result.ExitCode}). Try again, or run agy login in a terminal.");
         }
-        catch (Exception ex) when (IsRunFailure(ex))
+        catch (Exception ex) when (AntigravityCommand.IsRunFailure(ex))
         {
             return new(false, $"Couldn't run Antigravity's sign-in: {ex.Message}");
         }
@@ -55,7 +54,7 @@ public sealed class AntigravityAuth(
     /// <exception cref="InvalidDataException">It didn't say.</exception>
     public async Task<AntigravityAccountStatus> GetStatusAsync(CancellationToken cancellationToken = default)
     {
-        var result = await RunAsync(["login", "--status"], CommandTimeout, cancellationToken).ConfigureAwait(false);
+        var result = await _command.RunAsync(["login", "--status"], AntigravityCommand.Timeout, cancellationToken).ConfigureAwait(false);
         var text = (result.StandardOutput.Trim() is { Length: > 0 } said ? said : result.StandardError.Trim()).ReplaceLineEndings("\n").Split('\n')[0];
         return result.ExitCode is 0 or 1
             ? new AntigravityAccountStatus(result.ExitCode == 0, text)
@@ -67,23 +66,12 @@ public sealed class AntigravityAuth(
     {
         try
         {
-            var result = await RunAsync(["logout"], CommandTimeout, cancellationToken).ConfigureAwait(false);
+            var result = await _command.RunAsync(["logout"], AntigravityCommand.Timeout, cancellationToken).ConfigureAwait(false);
             return result.ExitCode == 0 ? new(true, "Signed out") : new(false, $"Antigravity couldn't sign out (exit {result.ExitCode}).");
         }
-        catch (Exception ex) when (IsRunFailure(ex))
+        catch (Exception ex) when (AntigravityCommand.IsRunFailure(ex))
         {
             return new(false, $"Couldn't run Antigravity's sign-out: {ex.Message}");
         }
-    }
-
-    internal static bool IsRunFailure(Exception ex) =>
-        ex is TimeoutException or System.ComponentModel.Win32Exception or InvalidOperationException or IOException or InvalidDataException;
-
-    private async Task<ProcessResult> RunAsync(string[] args, TimeSpan timeout, CancellationToken cancellationToken)
-    {
-        var environment = userEnvironment is null ? null : await userEnvironment.GetAsync(cancellationToken).ConfigureAwait(false);
-        var overrides = new Dictionary<string, string?>(variables ?? new Dictionary<string, string?>()) { [AntigravityArguments.NoAutoUpdate] = "true" };
-        var spec = new ProcessStartSpec(agyPath, args) { Environment = ClaudeEnvironment.From(environment, overrides) };
-        return await ProcessRunner.RunAsync(launcher, spec, timeout, timeProvider, cancellationToken).ConfigureAwait(false);
     }
 }
