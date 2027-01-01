@@ -38,6 +38,18 @@ public class AppBuildTests
     public void The_description_says_how_it_was_installed(AppInstallKind kind, string? commit, string expected) =>
         Assert.Equal(expected, new AppBuild(Version, kind, commit).Description);
 
+    [Theory]
+    [InlineData(AppInstallKind.SourceBuild, "Debug", "Dev build")]
+    [InlineData(AppInstallKind.SourceBuild, "Release", "Release build")]
+    // As it was written for the build: dotnet build -c release.
+    [InlineData(AppInstallKind.SourceBuild, "release", "Release build")]
+    [InlineData(AppInstallKind.SourceBuild, "Profiling", "Profiling build")]
+    [InlineData(AppInstallKind.SourceBuild, null, null)]
+    [InlineData(AppInstallKind.Msix, "Release", null)]
+    [InlineData(AppInstallKind.Other, "Debug", null)]
+    public void Only_a_source_build_is_tagged_with_which_build_it_is(AppInstallKind kind, string? configuration, string? tag) =>
+        Assert.Equal(tag, new AppBuild(Version, kind, "842169b") { Configuration = configuration }.SourceBuildTag);
+
     [Fact]
     public void The_details_are_versions_one_per_line()
     {

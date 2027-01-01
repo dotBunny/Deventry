@@ -8,7 +8,13 @@
        licenses of what it's built with, each license and notices under its row on request -->
   <StackPanel Spacing="32">
     <c:SettingsSection Key="deventry">
-      <c:SettingRow Key="about.version" />
+      <c:SettingRow Key="about.version">
+        <!-- Which build of a checkout this is; an installed Deventry has none -->
+        <Border Classes="settingchip" IsVisible="{Binding BuildTag, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                ToolTip.Tip="{Binding BuildTagTip}">
+          <TextBlock Text="{Binding BuildTag}" />
+        </Border>
+      </c:SettingRow>
       <c:SettingRow Key="about.links">
         <WrapPanel ItemSpacing="12">
           <Button Classes="settingslink" Content="Website" Command="{Binding OpenWebsiteCommand}" ToolTip.Tip="{x:Static settings:AboutPage.WebsiteUrl}" />

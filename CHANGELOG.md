@@ -16,6 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Extra arguments for Codex and GitHub Copilot.** In Settings → Agents → **Codex** and **GitHub Copilot**, under **Sessions**, **Extra arguments when a tab starts codex** and **Extra arguments when a tab starts copilot** add arguments to the program each of their tabs starts, as Claude Code's page does for `claude`. See [Extra arguments](https://deventry.app/settings/advanced/#extra-arguments).
 - **GitHub Copilot and Google Antigravity tabs in the demo.** **Try the demo** now has a tab on each, beside its Claude Code and Codex ones, which answers what you send it, and Copilot's month's premium requests in the header. See [Trying the demo](https://deventry.app/getting-started/trying-the-demo/).
 
+- **About Deventry says which build you're running from source.** Beside the version, **Dev build** or **Release build** tells a Debug build of your checkout from a Release one.
+
 ### Changed
 
 - **Every agent's Settings page is laid out the same.** Claude Code's, Codex's and GitHub Copilot's pages start with the agent Deventry found, its version, how it was installed and its updates, with its path, and where it was found, under it, then its accounts, what its new tabs start with, and its sessions. After changing a path with **Browse…**, choose **Check now** to find the program and check it for updates. This replaces **Look again** and lets you switch copies of Claude Code without restarting Deventry. Claude Code's **Starting a session** is now **Sessions**.

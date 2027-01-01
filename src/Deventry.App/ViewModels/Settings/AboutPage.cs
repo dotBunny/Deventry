@@ -85,6 +85,11 @@ public sealed partial class AboutPage : SettingsPage
 
     public override string Description => "Which Deventry this is, whose names it uses, and what it's built with.";
 
+    /// <summary>"Dev build" or "Release build" beside the version, for a Deventry built from a checkout; null for an installed one.</summary>
+    public string? BuildTag => Services.Build.SourceBuildTag;
+
+    public string? BuildTagTip => BuildTag is null ? null : $"Built from source, in {Services.Build.Configuration}.";
+
     /// <summary>The contributors' rows, in <see cref="ContributorList"/>'s order.</summary>
     public IReadOnlyList<ContributorRow> Contributors { get; }
 

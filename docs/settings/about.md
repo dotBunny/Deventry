@@ -9,7 +9,7 @@ summary: "About Deventry says which Deventry you have, where it is on the web, w
 
 About Deventry is a window of its own. It says which Deventry you have and where to find it on the web, who has contributed to it, whose names and logos it uses, and the open-source libraries, font and artwork it's built with, each with its license. It opens over the window you opened it from, and `Esc` closes it.
 
-{% include shot.html name="guide/settings/about" alt="About Deventry, its own window: Deventry's logo and name, the version, On the web with Website, Source code, Changelog and Privacy policy, Deventry's MIT License, and the Contributors, Steklorez and Nick Helish, each with what they brought and links to their GitHub profile and pull requests" %}
+{% include shot.html name="guide/settings/about" alt="About Deventry, its own window: Deventry's logo and name, the version, tagged Dev build as this one was built from source, On the web with Website, Source code, Changelog and Privacy policy, Deventry's MIT License, and the Contributors, Steklorez and Nick Helish, each with what they brought and links to their GitHub profile and pull requests" %}
 
 ## Opening it
 
@@ -22,7 +22,7 @@ It opens in front of whichever Deventry window is in front, which waits until yo
 
 ## Deventry
 
-- **The version**, the same as at the foot of the Settings window's sidebar, where a click copies the versions for a bug report ([The version and Help](the-settings-window.md#the-version-and-help)).
+- **The version**, the same as at the foot of the Settings window's sidebar, where a click copies the versions for a bug report ([The version and Help](the-settings-window.md#the-version-and-help)). If you [run Deventry from source](../getting-started/running-from-source.md), a tag beside it says which build it is: **Dev build** for one built in Debug, as `dotnet run` builds it, or **Release build** for one the run scripts built.
 - **On the web**: **Website**, **Source code**, **Changelog** and **Privacy policy** open in your browser.
 - **MIT License**: Deventry is free and open source, made by dotBunny. **License** shows the license's text under it.
 

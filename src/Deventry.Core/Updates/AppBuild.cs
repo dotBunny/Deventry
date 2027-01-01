@@ -19,6 +19,19 @@ public sealed record AppBuild(AppVersion Version, AppInstallKind Kind, string? C
         ? $"Deventry {Version} · {commit}"
         : $"Deventry {Version}";
 
+    /// <summary>
+    /// Which build of a checkout this is, as About tags it: "Dev build" for one built in Debug, as <c>dotnet build</c> and
+    /// <c>dotnet run</c> do, and "Release build" for one in Release, as the run scripts do. Null for an installed Deventry,
+    /// which is always a release, and when the build didn't record its configuration.
+    /// </summary>
+    public string? SourceBuildTag => (Kind, Configuration) switch
+    {
+        (not AppInstallKind.SourceBuild, _) or (_, null or "") => null,
+        (_, { } configuration) when configuration.Equals("Debug", StringComparison.OrdinalIgnoreCase) => "Dev build",
+        (_, { } configuration) when configuration.Equals("Release", StringComparison.OrdinalIgnoreCase) => "Release build",
+        (_, { } configuration) => $"{configuration} build",
+    };
+
     /// <summary>"0.1.0 (MSIX)", "0.1.0 (source build 842169b)".</summary>
     public string Description => Kind switch
     {
