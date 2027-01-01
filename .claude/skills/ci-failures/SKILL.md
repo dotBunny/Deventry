@@ -24,6 +24,9 @@ a fixed delay (CLAUDE.md, "Tests").
 
 ## 2. Rule out what isn't a flake
 
+- A job with no `runner_name` and no steps never got a machine (*The job was not acquired by Runner of type hosted*),
+  which is GitHub's shortage and no test's failure. `ci-retry.yml` re-runs it up to three times, when nothing else in the
+  run failed and no newer push has replaced it. A run with no jobs at all never started.
 - `git log` the test and the code it covers since the failing commit: a later commit may already have fixed it.
 - A test failing on all three systems at once is rarely a flake: a stale snapshot (the artifact has its
   `*.received.txt`) or a real regression. Fix it as one.
