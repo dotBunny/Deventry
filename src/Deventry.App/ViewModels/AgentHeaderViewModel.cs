@@ -178,6 +178,17 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
     /// <summary>A link beside its limits: its plan's usage on its maker's site; null without one.</summary>
     public virtual AgentHeaderAction? LimitsLink => null;
 
+    /// <summary>What a click on the header's left side does: <see cref="LimitsLink"/>'s, or the Usage window on this agent without one.</summary>
+    private AgentHeaderAction? LineAction => LimitsLink ?? UsageWindowAction;
+
+    /// <summary>
+    /// <see cref="LineAction"/>'s command and its parameter, which the button binds to: a null before the end of a binding's
+    /// path is an error, and Avalonia disables a button whose command's binding has one.
+    /// </summary>
+    public ICommand? LineCommand => LineAction?.Command;
+
+    public object? LineParameter => LineAction?.Parameter;
+
     /// <summary>The other accounts its tabs run under, read as its details open.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<AgentOtherAccount> OtherAccounts { get; protected set; } = [];

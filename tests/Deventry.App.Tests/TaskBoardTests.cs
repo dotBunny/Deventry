@@ -290,6 +290,27 @@ public class TaskBoardTests
     }
 
     [Fact]
+    public void Tasks_replayed_with_no_times_have_none_rather_than_the_restores()
+    {
+        // As an ACP agent hands its conversation back: nothing says when any of it happened.
+        var items = new System.Collections.ObjectModel.ObservableCollection<ConversationItem>();
+        var builder = new ConversationBuilder(items, _list) { Time = _time };
+        builder.Replay(Assistant(Wire.Tool(null, "w1", "TodoWrite", Json("""{"todos":[{"content":"A","status":"in_progress"},{"content":"B","status":"pending"}]}"""))), null);
+        builder.Replay(Assistant(Wire.Tool(null, "w2", "TodoWrite", Json("""{"todos":[{"content":"A","status":"completed"},{"content":"B","status":"in_progress"}]}"""))), null);
+
+        Assert.Equal([null, null], _list.Items.Select(i => i.TimeText));
+        Assert.All(items.OfType<TaskStartItem>(), row => Assert.Null(row.TimeText));
+
+        // Carried on live, the same list says nothing new about B, and its end is dated.
+        _time.Advance(TimeSpan.FromMinutes(5));
+        builder.Apply(Assistant(Wire.Tool(null, "w3", "TodoWrite", Json("""{"todos":[{"content":"A","status":"completed"},{"content":"B","status":"in_progress"}]}"""))));
+        Assert.Equal([null, null], _list.Items.Select(i => i.TimeText));
+        builder.Apply(Assistant(Wire.Tool(null, "w4", "TodoWrite", Json("""{"todos":[{"content":"A","status":"completed"},{"content":"B","status":"completed"}]}"""))));
+        Assert.Null(_list.Items[0].TimeText);
+        Assert.StartsWith("Done ", _list.Items[1].TimeText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_plan_sent_back_to_planning_is_kept_as_a_version_and_a_subagents_plan_isnt_one()
     {
         var builder = new ConversationBuilder([], _list) { Time = _time };

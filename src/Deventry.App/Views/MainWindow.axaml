@@ -249,7 +249,8 @@
                  signed in as, its month's allowance once it has said it, and where its usage is, its App half's to say
                  (IAgentUi.HeaderUsage) -->
             <Button x:Name="HeaderAgentLine" Grid.Column="1" Classes="header" HorizontalAlignment="Left" IsVisible="{Binding ShowsHeaderLine}"
-                    Command="{Binding HeaderLine.LimitsLink.Command, FallbackValue={x:Null}}" ToolTip.Tip="{Binding HeaderLine.Tooltip, FallbackValue={x:Null}}"
+                    Command="{Binding HeaderLine.LineCommand, FallbackValue={x:Null}}" CommandParameter="{Binding HeaderLine.LineParameter, FallbackValue={x:Null}}"
+                    ToolTip.Tip="{Binding HeaderLine.Tooltip, FallbackValue={x:Null}}"
                     AutomationProperties.Name="{Binding HeaderLine.AccessibleName, FallbackValue={x:Null}}">
               <StackPanel Spacing="1">
                 <StackPanel Orientation="Horizontal" Spacing="8">
