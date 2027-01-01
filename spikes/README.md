@@ -28,6 +28,7 @@ They aren't part of the app or the build, and aren't maintained like production 
 | `auth-login-probe.mjs` | Runs `claude auth login` with no terminal attached, against a signed-out throwaway config, and prints what it outputs. Stops it after 10 seconds. |
 | `dump-statusline.cjs` | A status line command that records its input. Used to check whether status lines run in headless mode (they don't). |
 | `scenarios/*.json` | The scenarios. Each has a `description` field. |
+| `antigravity/*.mjs` | Antigravity CLI over ACP, against a fake Gemini API. See [Antigravity](#antigravity). |
 | `discord/user-install.mjs` | Whether a Discord app on your own account, in no server, could be a remote client. See [Discord](#discord-an-app-on-your-account). |
 
 ## Running
@@ -123,3 +124,12 @@ Requests with no tools that mention "title" get `{"title": "Mock session title"}
 - `waitFor` matches message fields by dotted path.
 - `"$last"` with `lastOf` waits for the reply to the most recent control request of that subtype.
 - Placeholders: `${SPIKES}`, `${ROOT}`, `${WORK}` (a git repo), `${CFG}` (the mock scenarios' config folder), `${AUTHCFG}` (a signed-out config folder), `${LIB}`, `${LOGS}` and `${MOCK_URL}`.
+
+## Antigravity
+
+`antigravity/` (2027-01-01, Antigravity CLI 1.6.7, Windows) checks what Deventry would need from `agy acp`. The findings are in DESIGN.md §18, "Google Antigravity CLI, a fourth agent". It uses no account, no tokens and no internet: `agy` runs with a home folder of its own, on a made-up API key, against `mock-gemini.mjs`, a fake Gemini API, and `deny-proxy.mjs` refuses and logs everything else.
+
+1. Get `agy.exe` without installing it, as the installer changes your `PATH`: take `url` and `sha512` from the manifest [Google's install script](https://antigravity.google/cli/install.ps1) reads, download it and check it. Put it in `<temp>/deventry-agy-spike/bin/`, or set `AGY` to its path.
+2. Run a scenario, such as `node spikes/antigravity/06-hooks.mjs`. `04-turns.mjs` takes `a` (stopping) or `b` (work in the background). Each prints what it found, and keeps the messages in both directions in `<temp>/deventry-agy-spike/runs/<number>/logs/`. `SPIKE_ROOT` uses another folder.
+
+The prompts script the fake model: `CALL <tool> <json>` (a line for each call), `SAY`, `THINK`, `SLOW <words>` and `FAIL <status>`.
