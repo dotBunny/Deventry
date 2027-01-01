@@ -39,11 +39,11 @@ public class AppBuildTests
         Assert.Equal(expected, new AppBuild(Version, kind, commit).Description);
 
     [Theory]
-    [InlineData(AppInstallKind.SourceBuild, "Debug", "Dev build")]
-    [InlineData(AppInstallKind.SourceBuild, "Release", "Release build")]
+    [InlineData(AppInstallKind.SourceBuild, "Debug", "Debug")]
+    [InlineData(AppInstallKind.SourceBuild, "Release", "Release")]
     // As it was written for the build: dotnet build -c release.
-    [InlineData(AppInstallKind.SourceBuild, "release", "Release build")]
-    [InlineData(AppInstallKind.SourceBuild, "Profiling", "Profiling build")]
+    [InlineData(AppInstallKind.SourceBuild, "release", "Release")]
+    [InlineData(AppInstallKind.SourceBuild, "Profiling", "Profiling")]
     [InlineData(AppInstallKind.SourceBuild, null, null)]
     [InlineData(AppInstallKind.Msix, "Release", null)]
     [InlineData(AppInstallKind.Other, "Debug", null)]

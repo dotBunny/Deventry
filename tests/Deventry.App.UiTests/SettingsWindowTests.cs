@@ -728,10 +728,10 @@ public class SettingsWindowTests
         window.Close();
     }
 
-    /// <summary>A Deventry built from a checkout says in About whether it's a dev or a release build; an installed one has no tag.</summary>
+    /// <summary>A Deventry built from a checkout says in About whether it's a Debug or a Release build; an installed one has no tag.</summary>
     [AvaloniaTheory]
-    [InlineData(true, "Debug", "Dev build")]
-    [InlineData(true, "Release", "Release build")]
+    [InlineData(true, "Debug", "Debug")]
+    [InlineData(true, "Release", "Release")]
     [InlineData(false, "Release", null)]
     public async Task Abouts_version_is_tagged_with_which_build_of_a_checkout_it_is(bool isSourceBuild, string configuration, string? tag)
     {
