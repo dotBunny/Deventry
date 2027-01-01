@@ -16,12 +16,13 @@ using Deventry.App.Services;
 using Deventry.App.Tests.Support;
 using Deventry.App.ViewModels;
 using Deventry.App.Views;
+using Deventry.Core.Privacy;
 
 namespace Deventry.App.UiTests;
 
 /// <summary>
-/// Private text (DESIGN.md §14, "Private text"): a path that has the user's name in it shows as bullets until its Show,
-/// blue and in the look of More, is pressed, so a shared screen doesn't give it away.
+/// Private text (DESIGN.md §14, "Private text"): in Privacy mode, a path that has the user's name in it shows as bullets
+/// until its Show, blue and in the look of More, is pressed, so a shared screen doesn't give it away. Out of it, it's text.
 /// </summary>
 public class PrivateTextUiTests
 {
@@ -30,6 +31,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void Text_shows_as_bullets_until_Show_is_pressed_and_Hide_brings_them_back()
     {
+        using var privacy = new PrivacyOn();
         var text = new PrivateText { Prefix = "Found at ", Value = PrivatePath, Subject = "where Copilot was found" };
         var window = UiText.Show(new StackPanel { Children = { text } });
         var show = ShowOf(text);
@@ -59,6 +61,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void The_width_of_the_text_follows_what_it_shows_and_Show_stays_after_it()
     {
+        using var privacy = new PrivacyOn();
         var text = new PrivateText { Prefix = "Found at ", Value = PrivatePath, Subject = "where Copilot was found", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
         var window = UiText.Show(new StackPanel { Children = { text } });
         var show = ShowOf(text);
@@ -76,6 +79,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void Text_with_no_value_shows_nothing_and_has_no_Show()
     {
+        using var privacy = new PrivacyOn();
         var text = new PrivateText { Prefix = "Found at ", Subject = "where Copilot was found" };
         var window = UiText.Show(new StackPanel { Children = { text } });
 
@@ -97,6 +101,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void Text_is_hidden_again_each_time_it_is_drawn()
     {
+        using var privacy = new PrivacyOn();
         var text = new PrivateText { Prefix = "Found at ", Value = PrivatePath };
         var content = new StackPanel { Children = { text } };
         var window = UiText.Show(content);
@@ -117,6 +122,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void The_text_takes_the_style_it_is_given_as_any_text_does()
     {
+        using var privacy = new PrivacyOn();
         var hidden = new PrivateText { Classes = { "muted", "small", "mono" }, Prefix = "Found at ", Value = PrivatePath };
         var plain = new TextBlock { Classes = { "muted", "small", "mono" }, Text = "Found at" };
         var other = new TextBlock { Text = "Found at" };
@@ -134,6 +140,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void Show_is_blue_and_looks_as_More_does()
     {
+        using var privacy = new PrivacyOn();
         var more = new ToggleButton { Classes = { "morelink" } };
         var text = new PrivateText { Prefix = "Found at ", Value = PrivatePath };
         var box = new PrivateTextBox { Text = PrivatePath };
@@ -168,6 +175,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void A_box_shows_bullets_and_cant_be_copied_from_until_Show_is_pressed()
     {
+        using var privacy = new PrivacyOn();
         var box = new PrivateTextBox { Text = PrivatePath, Classes = { "mono" }, Width = 400 };
         AutomationProperties.SetName(box, "Path to Copilot");
         var window = UiText.Show(new StackPanel { Children = { box } });
@@ -201,6 +209,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public void A_box_offers_Show_only_while_it_has_text_and_is_hidden_again_each_time_it_is_drawn()
     {
+        using var privacy = new PrivacyOn();
         var box = new PrivateTextBox { PlaceholderText = "Found automatically", Width = 400 };
         var content = new StackPanel { Children = { box } };
         var window = UiText.Show(content);
@@ -229,6 +238,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public async Task An_agents_page_hides_the_paths_it_shows_until_Show_is_pressed()
     {
+        using var privacy = new PrivacyOn();
         await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
         var configured = Path.Combine(h.Root, "Users", "someone", "configured", "copilot");
         var found = Path.Combine(h.Root, "Users", "someone", "found", "copilot");
@@ -271,6 +281,7 @@ public class PrivateTextUiTests
     [AvaloniaFact]
     public async Task The_Git_and_ffmpeg_pages_hide_their_paths_and_where_they_were_found()
     {
+        using var privacy = new PrivacyOn();
         var launcher = new FakeLauncher
         {
             OnStart = (_, process) =>
@@ -307,6 +318,92 @@ public class PrivateTextUiTests
         Assert.DoesNotContain(FakeFfmpeg.FfmpegPath.Replace('\\', '/'), UiText.Describe(Page()), StringComparison.Ordinal);
         window.Close();
     }
+
+    [AvaloniaFact]
+    public void Out_of_Privacy_mode_its_a_text_and_a_box_like_any_other_with_no_Show()
+    {
+        var text = new PrivateText { Prefix = "Found at ", Value = PrivatePath, Subject = "where Copilot was found" };
+        var box = new PrivateTextBox { Classes = { "mono" }, Width = 400 };
+        var window = UiText.Show(new StackPanel { Children = { text, box } });
+        Assert.Equal("Found at " + PrivatePath, Shown(text));
+        Assert.Empty(text.GetVisualDescendants().OfType<ToggleButton>());
+
+        // Typed into, it shows what's typed.
+        box.Focus();
+        window.KeyTextInput(PrivatePath);
+        UiText.Settle(window);
+        Assert.Equal(PrivatePath, box.Text);
+        Assert.Equal('\0', box.PasswordChar);
+        Assert.False(ShowOf(box).IsEffectivelyVisible);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Turning_Privacy_mode_on_hides_what_shows_and_off_brings_it_back_and_a_Show_doesnt_outlast_it()
+    {
+        var text = new PrivateText { Prefix = "Found at ", Value = PrivatePath };
+        var box = new PrivateTextBox { Text = PrivatePath, Classes = { "mono" }, Width = 400 };
+        // The same path in words of Deventry's own, which has no Show.
+        var error = new TextBlock { Text = $"'{PrivatePath}' doesn't exist." };
+        var window = UiText.Show(new StackPanel { Children = { text, box, error } });
+
+        using (new PrivacyOn())
+        {
+            UiText.Settle(window);
+            Assert.Equal("Found at " + PrivateText.Mask, Shown(text));
+            Assert.Equal(PrivateText.Mask[0], box.PasswordChar);
+            Assert.DoesNotContain("someone", Laid(error), StringComparison.Ordinal);
+
+            Click(window, ShowOf(text));
+            Click(window, ShowOf(box));
+            // Shown, it's shown whole: what hides paths wherever they're drawn leaves this one.
+            Assert.Contains(PrivatePath, Laid(text), StringComparison.Ordinal);
+            Assert.Equal('\0', box.PasswordChar);
+            Assert.Contains(PrivatePath, string.Concat(box.GetVisualDescendants().OfType<TextPresenter>().Single().TextLayout.TextLines
+                .SelectMany(l => l.TextRuns).Select(r => r.Text.ToString())), StringComparison.Ordinal);
+        }
+
+        UiText.Settle(window);
+        Assert.False(text.IsRevealed);
+        Assert.False(box.IsRevealed);
+        Assert.Equal("Found at " + PrivatePath, Shown(text));
+        Assert.Equal('\0', box.PasswordChar);
+        Assert.Contains(PrivatePath, Laid(error), StringComparison.Ordinal);
+
+        using (new PrivacyOn())
+        {
+            UiText.Settle(window);
+            Assert.Equal("Found at " + PrivateText.Mask, Shown(text));
+            Assert.Equal(PrivateText.Mask[0], box.PasswordChar);
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Show_is_in_the_interfaces_font_beside_a_path_in_the_monospace_one()
+    {
+        using var privacy = new PrivacyOn();
+        var text = new PrivateText { Classes = { "mono" }, Prefix = "Found at ", Value = PrivatePath };
+        var box = new PrivateTextBox { Classes = { "mono" }, Text = PrivatePath };
+        var more = new ToggleButton { Classes = { "morelink" } };
+        var window = UiText.Show(new StackPanel { Children = { text, box, more } });
+
+        Assert.NotEqual(more.FontFamily, text.FontFamily);
+        Assert.Equal(more.FontFamily, ShowOf(text).FontFamily);
+        Assert.Equal(more.FontFamily, ShowOf(box).FontFamily);
+        window.Close();
+    }
+
+    /// <summary>Privacy mode on until it's disposed.</summary>
+    private sealed class PrivacyOn : IDisposable
+    {
+        public PrivacyOn() => PrivacyText.Show(new PrivacyFilter());
+
+        public void Dispose() => PrivacyText.Show(null);
+    }
+
+    /// <summary>A text's words as they were laid out.</summary>
+    private static string Laid(TextBlock text) => string.Concat(text.TextLayout.TextLines.SelectMany(l => l.TextRuns).Select(r => r.Text.ToString()));
 
     private static string Shown(PrivateText text) => string.Concat(text.Inlines!.OfType<Run>().Select(r => r.Text).Take(1));
 

@@ -117,7 +117,7 @@ public static class UiText
     {
         // Hidden, what the user sees is bullets, not the text behind them. Listed as the one mask, so a snapshot doesn't
         // depend on how long the path is on the machine that runs it.
-        PrivateTextBox { IsRevealed: false, Text.Length: > 0 } => $"[field] {Quote(PrivateText.Mask)}",
+        PrivateTextBox { PasswordChar: not '\0', Text.Length: > 0 } => $"[field] {Quote(PrivateText.Mask)}",
         TextBox box => $"[field] {Quote(box.Text is { Length: > 0 } text ? text : box.PlaceholderText)}",
         ComboBox combo => $"[choice] {Quote(combo.SelectionBoxItem?.ToString())}",
         CheckBox check => $"[{(check.IsChecked == true ? "x" : " ")}] {Label(check)}",

@@ -126,6 +126,8 @@ public partial class App : Application
             ApplyAppearance();
             _services.SettingsChanged += (_, _) => ApplyAppearance();
             UseReducedMotion(desktop, _services);
+            // Before the first window is laid out, so nothing private shows for a moment (DESIGN.md §3, "Privacy mode").
+            PrivacyText.Use(_services.Privacy);
             var args = desktop.Args ?? [];
             _mainViewModel = new MainWindowViewModel(_services, LaunchArguments.Folder(args));
             UseRestarts(window, args);

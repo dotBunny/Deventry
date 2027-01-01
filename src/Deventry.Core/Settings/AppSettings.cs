@@ -438,6 +438,12 @@ public sealed class GeneralSettings
     public string? DefaultAgent { get; set; }
 
     /// <summary>
+    /// <b>Privacy mode</b> (DESIGN.md §3, "Privacy mode"), for sharing the screen: paths' folders, email addresses and the
+    /// user's names show as dots, everywhere Deventry shows text. Off by default.
+    /// </summary>
+    public bool PrivacyMode { get; set; }
+
+    /// <summary>
     /// Name each tab's session in Claude Code after the tab, its generated name or the user's (DESIGN.md §13, "Session
     /// naming"): other sessions message it by that name, and <c>claude --resume &lt;name&gt;</c> finds it.
     /// </summary>

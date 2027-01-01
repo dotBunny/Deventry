@@ -184,12 +184,13 @@ public class MainWindowTests
         var items = entries.Except(sections).ToList();
         Assert.Equal(["Help", "Deventry"], sections.Select(s => s.Header as string));
         Assert.All(sections, s => Assert.False(s.IsEnabled));
-        Assert.Equal(["User Guide", "Ask on Discord", "Report an issue", "About Deventry"], items.Select(i => i.Header as string));
+        Assert.Equal(["User Guide", "Ask on Discord", "Report an issue", "Privacy mode", "About Deventry"], items.Select(i => i.Header as string));
         Assert.All(items, i => Assert.IsType<Avalonia.Controls.Shapes.Path>(i.Icon));
         menu.Flyout!.ShowAt(menu);
         await UiText.SettleUntilAsync(window, () => items[0].Command is not null && items[0].IsEffectivelyVisible, "the open menu");
         Assert.Same(h.Shell.OpenGuideCommand, items[0].Command);
-        Assert.Same(h.Shell.OpenAboutCommand, items[3].Command);
+        Assert.Same(h.Services.Privacy.ToggleCommand, items[3].Command);
+        Assert.Same(h.Shell.OpenAboutCommand, items[4].Command);
         // The line between them runs from edge to edge.
         var presenter = items[0].GetVisualAncestors().OfType<MenuFlyoutPresenter>().First();
         var line = presenter.GetVisualDescendants().OfType<Separator>().Single();

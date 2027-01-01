@@ -11,8 +11,7 @@
 "Empty uses the first ffmpeg on your PATH, or one where WinGet, Homebrew or a package manager put it.  "
 [field] "Found by itself"
 [button] Browse…
-"ffmpeg 7.1-fake at ••••••••"
-  [toggle] Show where ffmpeg was found: Show
+"ffmpeg 7.1-fake at {ffmpeg}"
 [button] Look again
 [button] Get ffmpeg
 "One frame every"

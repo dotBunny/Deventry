@@ -87,6 +87,8 @@ public sealed partial class ShellViewModel
         {
             Command("Reset zoom", ResetZoom, KeyboardShortcuts.ResetZoom, $"{zoom}%");
         }
+        // DESIGN.md §3, "Privacy mode".
+        Command(_services.Privacy.IsOn ? "Turn off Privacy mode" : "Turn on Privacy mode", _services.Privacy.Toggle, KeyboardShortcuts.PrivacyMode);
         if (AllTabs.Any(t => t.NeedsInput && !ReferenceEquals(t, SelectedTab)))
         {
             Command("Go to the next tab waiting for you", SelectNextNeedingInput, KeyboardShortcuts.NextTabNeedingInput);

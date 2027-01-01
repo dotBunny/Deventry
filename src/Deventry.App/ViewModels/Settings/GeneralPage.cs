@@ -48,6 +48,13 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
                 s => s.RemoteClients.KeepAwake, (s, v) => s.RemoteClients.KeepAwake = v,
                 "A sleeping computer can't answer your bots. The screen can still turn off.", keywords: ["telegram", "discord", "bot", "phone"]),
         ]);
+        Section("privacy", "Privacy",
+        [
+            Setting("general.privacyMode", "Privacy mode", s => s.General.PrivacyMode, (s, v) => s.General.PrivacyMode = v,
+                "For sharing your screen: hides paths, email addresses and your names, in conversations as everywhere else.",
+                "A path keeps its last name, so you can still tell which file is meant. Only what's drawn changes: turning it off brings everything back, and what you copy is always the real text. In Settings, a path's Show shows that one. Pictures, the system's own menus and file dialogs, and what you send to your agent aren't changed. The header's menu and a shortcut (Settings → Keyboard) turn it on and off too.",
+                ["hide paths", "screen sharing", "streaming", "stream", "record", "redact", "email", "username", "home folder"]),
+        ]);
         Section("updates", "Updates and status",
         [
             Setting("general.showServiceStatus", "Show the agents' service status", s => s.General.ShowServiceStatus, (s, v) => s.General.ShowServiceStatus = v,
@@ -62,11 +69,12 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         ]);
         _ = RefreshStartAtLoginAsync();
         Services.KeepAwake.PropertyChanged += OnKeepAwakeChanged;
+        Services.Privacy.PropertyChanged += OnPrivacyChanged;
     }
 
     public override string IconKey => "IconSettings";
 
-    public override string Description => "Starting Deventry, keeping the computer awake, and updates.";
+    public override string Description => "Starting Deventry, keeping the computer awake, privacy, and updates.";
 
     // ---- Starting at login (DESIGN.md §9, "Starting at login") ----------------------------------------------------
 
@@ -176,6 +184,13 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         set => Set(value, v => Settings.General.ShowServiceStatus = v);
     }
 
+    /// <summary><b>Privacy mode</b>: the same switch as in the header's menu (DESIGN.md §3, "Privacy mode").</summary>
+    public bool PrivacyMode
+    {
+        get => Settings.General.PrivacyMode;
+        set => Set(value, v => Settings.General.PrivacyMode = v);
+    }
+
     // ---- Keeping the computer awake (DESIGN.md §9, "Keeping the computer awake") ----------------------------------
 
     /// <summary><b>Keep this computer awake</b>: the same switch as the header's cup.</summary>
@@ -248,7 +263,13 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         OnPropertyChanged(nameof(KeepAwakeWhileDeventryRuns));
     }
 
-    public void Dispose() => Services.KeepAwake.PropertyChanged -= OnKeepAwakeChanged;
+    private void OnPrivacyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => OnPropertyChanged(nameof(PrivacyMode));
+
+    public void Dispose()
+    {
+        Services.KeepAwake.PropertyChanged -= OnKeepAwakeChanged;
+        Services.Privacy.PropertyChanged -= OnPrivacyChanged;
+    }
 
     // ---- Deventry's own updates (DESIGN.md §2, "Updating Deventry") ---------------------------------------------
 

@@ -9,7 +9,7 @@
     <c:SettingsSection Key="library">
       <c:SettingRow Key="sessions.libraryFolder" Description="{Binding LibrarySizeText}" IsStacked="True">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-          <TextBox Classes="mono" Text="{Binding LibraryFolder, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="Session library folder" />
+          <c:PrivateTextBox Classes="mono" Text="{Binding LibraryFolder, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="Session library folder" />
           <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseLibraryFolderCommand}" ToolTip.Tip="Use another folder from now on" />
           <Button Grid.Column="2" Content="Move library…" Command="{Binding MoveLibraryCommand}" ToolTip.Tip="Copy the existing sessions to another folder and use it" />
         </Grid>

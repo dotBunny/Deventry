@@ -70,6 +70,13 @@
       </c:SettingRow>
     </c:SettingsSection>
 
+    <!-- Privacy mode (DESIGN.md §3): the same switch as the header menu's -->
+    <c:SettingsSection Key="privacy">
+      <c:SettingRow Key="general.privacyMode">
+        <ToggleSwitch IsChecked="{Binding PrivacyMode}" />
+      </c:SettingRow>
+    </c:SettingsSection>
+
     <!-- Claude's service status (DESIGN.md §18) and Deventry's own updates (DESIGN.md §2, "Updating Deventry") -->
     <c:SettingsSection Key="updates">
       <c:SettingRow Key="general.showServiceStatus">

@@ -196,6 +196,7 @@ public sealed class AppServices : IAsyncDisposable
         };
         Agents = new AgentRuntimes(AgentsService.AllTypes, agentContext);
         SkillCatalogs = agentContext.SkillCatalogs;
+        Privacy = new PrivacyService(this);
         Agents.ClaudeCode().Locate = path => Locator.LocateAsync(path);
         Agents.ClaudeCode().Variables = () => ClaudeVariables;
         // Settings → Git → Path to Git, read as each run starts (DESIGN.md §14).
@@ -247,6 +248,7 @@ public sealed class AppServices : IAsyncDisposable
             }
             Notifications.OnSettingsChanged();
             KeepAwake.OnSettingsChanged();
+            Privacy.OnSettingsChanged();
             RemoteClients.OnSettingsChanged();
             foreach (var status in ServiceStatuses)
             {
@@ -439,6 +441,9 @@ public sealed class AppServices : IAsyncDisposable
     /// this computer awake</b>, which the header's cup turns on and off, and tabs connected to the Claude app.
     /// </summary>
     public KeepAwakeService KeepAwake { get; }
+
+    /// <summary>Privacy mode: what's hidden while the user shares their screen (DESIGN.md §3, "Privacy mode").</summary>
+    public PrivacyService Privacy { get; }
 
     /// <summary>Shutting down or sleeping once Claude is done: the header cup's menu (DESIGN.md §9, "When Claude is done").</summary>
     public WhenDoneService WhenDone { get; }
@@ -1008,6 +1013,7 @@ public sealed class AppServices : IAsyncDisposable
         TimedMessages.Dispose();
         WhenDone.Dispose();
         KeepAwake.Dispose();
+        Privacy.Dispose();
         foreach (var status in ServiceStatuses)
         {
             status.Dispose();

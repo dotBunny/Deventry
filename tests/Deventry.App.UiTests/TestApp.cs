@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Headless;
+using Deventry.App.Services;
 using Deventry.App.UiTests;
 
 [assembly: AvaloniaTestApplication(typeof(TestApp))]
@@ -15,7 +16,7 @@ namespace Deventry.App.UiTests;
 public static class TestApp
 {
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions()).WithPrivacy();
 
     [ModuleInitializer]
     public static void Initialize()

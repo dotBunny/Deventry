@@ -95,7 +95,7 @@
     <StackPanel Spacing="8" IsVisible="{Binding StartServer}">
       <c:SettingRow Title="{Binding ServerPathTitle}" Padding="8,4" IsEnabled="{Binding CanStartServer}">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBox Text="{Binding ServerPath}" PlaceholderText="{Binding ServerPathPlaceholder}" AutomationProperties.Name="{Binding ServerPathTitle}" />
+          <c:PrivateTextBox Text="{Binding ServerPath}" PlaceholderText="{Binding ServerPathPlaceholder}" AutomationProperties.Name="{Binding ServerPathTitle}" />
           <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseServerCommand}" />
         </Grid>
       </c:SettingRow>

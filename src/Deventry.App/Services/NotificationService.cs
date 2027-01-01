@@ -99,7 +99,8 @@ public sealed class NotificationService : IDisposable
         }
         var id = Id(kind, tabId ?? key);
         _shown[id] = new NotificationTarget(kind, tabId, tabId is null ? key : null);
-        _notifier.Show(new OsNotification(id, title, body));
+        // The OS draws it, over whatever screen is shared (DESIGN.md §3, "Privacy mode").
+        _notifier.Show(new OsNotification(id, _services.Privacy.Hide(title), _services.Privacy.Hide(body)));
         return true;
     }
 

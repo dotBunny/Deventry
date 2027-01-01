@@ -238,7 +238,7 @@
   </Style>
 
   <!-- More, after a row's line: a link that shows the rest, and Less once it does. Show is the same link for text kept
-       private, such as a path with the user's name in it (controls:PrivateText), and Hide once it shows. -->
+       private by Privacy mode, such as a path with the user's name in it (controls:PrivateText), and Hide once it shows. -->
   <Style Selector="ToggleButton.morelink, ToggleButton.showlink">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
@@ -257,6 +257,8 @@
   </Style>
   <Style Selector="ToggleButton.showlink">
     <Setter Property="Content" Value="Show" />
+    <!-- A word of the interface's, beside a path in the monospace font too -->
+    <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
   </Style>
   <Style Selector="ToggleButton.showlink:checked">
     <Setter Property="Content" Value="Hide" />

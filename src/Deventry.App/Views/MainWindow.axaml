@@ -162,8 +162,8 @@
       <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
     </Style>
-    <!-- The menu and Settings (DESIGN.md §3): squares as big as the strip's icons -->
-    <Style Selector="Button#SettingsButton, Button#MainMenu">
+    <!-- The menu, Privacy mode's eye and Settings (DESIGN.md §3): squares as big as the strip's icons -->
+    <Style Selector="Button#SettingsButton, Button#MainMenu, Button#PrivacyButton">
       <Setter Property="Width" Value="30" />
       <Setter Property="Height" Value="30" />
       <Setter Property="Padding" Value="0" />
@@ -234,11 +234,22 @@
                     </MenuItem>
                     <Separator />
                     <MenuItem Classes="menusection" Header="Deventry" IsEnabled="False" />
+                    <!-- The item ticks itself as it's clicked, then runs the command, so the binding stays one-way -->
+                    <MenuItem Header="Privacy mode" ToggleType="CheckBox" IsChecked="{Binding Privacy.IsOn, Mode=OneWay}" Command="{Binding Privacy.ToggleCommand}"
+                              ToolTip.Tip="{Binding Shell.Tips.PrivacyMode, FallbackValue={x:Null}}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPrivacy}" /></MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="About Deventry" Command="{Binding Shell.OpenAboutCommand, FallbackValue={x:Null}}">
                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconInfo}" /></MenuItem.Icon>
                     </MenuItem>
                   </MenuFlyout>
                 </Button.Flyout>
+              </Button>
+              <!-- Privacy mode is on (DESIGN.md §3, "Privacy mode"): said where a shared screen's owner sees it, and a click turns it off -->
+              <Button Name="PrivacyButton" Classes="flat" VerticalAlignment="Center" IsVisible="{Binding Privacy.IsOn}" Command="{Binding Privacy.ToggleCommand}"
+                      ToolTip.Tip="{Binding Shell.Tips.TurnOffPrivacyMode, FallbackValue=Turn off Privacy mode}" AutomationProperties.Name="Turn off Privacy mode">
+                <Path Data="{StaticResource IconPrivacy}" Stroke="{DynamicResource AccentStatusBrush}" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round"
+                      Stretch="Uniform" MaxWidth="15" MaxHeight="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Button>
             </StackPanel>
 

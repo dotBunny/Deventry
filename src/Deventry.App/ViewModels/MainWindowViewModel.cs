@@ -103,6 +103,9 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>The header's remote clients icon, beside the cup (DESIGN.md §18, "Remote clients").</summary>
     public RemoteClientsIndicatorViewModel RemoteClients { get; } = new(services);
 
+    /// <summary>The header's <b>Privacy mode</b>, in its menu and beside it while it's on (DESIGN.md §3, "Privacy mode").</summary>
+    public PrivacyService Privacy { get; } = services.Privacy;
+
     /// <summary>The header's cup: whether the computer is kept awake, and the switch for it (DESIGN.md §9, "Keeping the computer awake").</summary>
     public KeepAwakeService KeepAwake { get; } = services.KeepAwake;
 
@@ -330,21 +333,21 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         else if (chosen is not null)
         {
             await chosen.CheckAsync();
+            ready = chosen.IsReady ? chosen : null;
         }
         if (ready is null)
-            ready = chosen.IsReady ? chosen : null;
         {
             await Task.WhenAll(agents.Skip(1).Where(a => a != chosen).Select(a => a.CheckAsync()));
             ready = agents.FirstOrDefault(a => a.IsReady);
-        }
-        else
-        {
             if (ready is null)
             {
                 CurrentPage = new StartViewModel(services, agents, OpenAsync);
                 return;
             }
             agents.ForEach(a => a.Dispose());
+        }
+        else
+        {
             // Their panels first, which would each ask whether an agent found now is signed in.
             agents.ForEach(a => a.Dispose());
             await LocateDefaultAgentAsync(unasked);
