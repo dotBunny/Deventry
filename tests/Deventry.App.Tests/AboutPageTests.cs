@@ -78,7 +78,8 @@ public class AboutPageTests
         Assert.Contains("Perforce's permission", about.FindSetting("about.trademark.perforce")!.Description, StringComparison.Ordinal);
         // ChatGPT and Codex are named for the Codex style, which follows their apps' look (DESIGN.md §3, "Visual style").
         Assert.StartsWith("Trademarks of OpenAI.", about.FindSetting("about.trademark.openai")!.Description, StringComparison.Ordinal);
-        Assert.Contains("isn't sponsored by, affiliated with or endorsed by Anthropic, OpenAI", about.FindGroup("trademarks")!.Description, StringComparison.Ordinal);
+        // Every agent's maker is named in what none of them does.
+        Assert.Contains("isn't sponsored by, affiliated with or endorsed by Anthropic, OpenAI, GitHub, Google or the makers", about.FindGroup("trademarks")!.Description, StringComparison.Ordinal);
         // Who has contributed, each found by their row's key, and the page's sections in order.
         Assert.Equal(["deventry", "contributors", "trademarks", "licenses"], about.Groups.Select(g => g.Key));
         Assert.Equal(AboutPage.ContributorList.Select(c => c.Key), about.Contributors.Select(r => r.Key));

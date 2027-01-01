@@ -72,7 +72,7 @@ public sealed partial class AboutPage : SettingsPage
             "The people outside dotBunny whose work is in Deventry, and what each brought. Thank you.");
         Trademarks = [.. TrademarkNotices.Select(t => Info(t.Key, t.Names, t.Notice, keywords: ["trademark", "logo"]))];
         Section("trademarks", "Trademarks", Trademarks,
-            "Deventry is made by dotBunny. It isn't sponsored by, affiliated with or endorsed by Anthropic, OpenAI, GitHub or the makers of the engines and "
+            "Deventry is made by dotBunny. It isn't sponsored by, affiliated with or endorsed by Anthropic, OpenAI, GitHub, Google or the makers of the engines and "
             + "tools it works with, and names them only to say what it works with or whose look a style follows. Other names are trademarks of their owners.");
         Section("licenses", "Open-source licenses", [],
             "What Deventry is built with that others made, with their licenses and the third-party notices they carry.");
