@@ -19,7 +19,7 @@ A card's header line has an icon, the kind in the card's color, a few muted word
 | Card | What it is | Standard | Claude style | Codex style |
 |---|---|---|---|---|
 | **You** | Your message, or one naming what sent it: *Automatic check-in*, *From the thread Plan* | Magenta | Warm gray | Gray |
-| **Claude**, **Codex** or **Copilot** | The agent's reply, with its icon | Blue | Claude's orange | OpenAI's blue |
+| **Claude**, **Codex**, **Copilot** or **Antigravity** | The agent's reply, with its icon | Blue | Claude's orange | OpenAI's blue |
 | **Tool calls** | A run of tool calls as tiles ([Tool calls](tool-calls.md)) | Neutral | Neutral | Neutral |
 | **Thinking**, **Hook**, **Note** | The agent's thinking, hook runs and notices ([Thinking, notes and hooks](thinking-notes-and-hooks.md)) | Neutral | Neutral | Neutral |
 | A subagent, named by its type | A helper the agent started ([Subagents](subagents.md)) | Neutral | Neutral | Neutral |

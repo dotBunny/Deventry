@@ -6,11 +6,11 @@
 //   home/           for DEVENTRY_HOME: settings with fake-claude as Claude Code and the theme and style asked for
 //                   (--still reduces motion, so Joulene on the composer stands still for screenshots, and --quiet
 //                   turns the OS's notifications off, which a Deventry kept behind other windows would send),
-//                   nine tabs over three game projects (Unreal in C++, Unity in C#, Godot): the first with a long
+//                   ten tabs over three game projects (Unreal in C++, Unity in C#, Godot): the first with a long
 //                   conversation and changed files, one with every file reviewed, one with images, a video and a
 //                   sound for its Media window, and a thread with two sub-threads, a plan, a task list part-way done
-//                   and three subagents, one on Codex and one on GitHub Copilot; an API-key account, Studio, which
-//                   orbit-game's group and one starfall tab run on; the older projects as recent folders; and a usage
+//                   and three subagents, one on Codex, one on GitHub Copilot and one on Google Antigravity; an API-key
+//                   account, Studio, which orbit-game's group and one starfall tab run on; the older projects as recent folders; and a usage
 //                   history that ends now, with the plan's usage and a month of Studio's spend
 //   claude-config/  for CLAUDE_CONFIG_DIR: the tabs' transcripts, with the subagents' beside them, and past sessions
 //                   for History: more in each project, one in a worktree of starfall, and four older projects
@@ -19,9 +19,12 @@
 //   copilot-home/   for COPILOT_HOME: the GitHub Copilot tab's session in orbit-game, which fake-copilot replays, and
 //                   two past ones for History, in tidepool and orbit-game; fake-copilot, as Copilot, says who it's
 //                   signed in as and the premium requests used
+//   antigravity-home/ for DEVENTRY_ANTIGRAVITY_HOME, Deventry's own variable: the Google Antigravity tab's conversation in
+//                   starfall, which fake-agy replays, and a past one for History
 //   usage.json      for FAKE_CLAUDE_USAGE: the plan usage fake-claude reports, where the history ends
 //   projects/       three git repositories, with Claude's changes in their working trees, the older projects' empty
-//                   folders, and fake-codex in .codex and fake-copilot in .copilot, as the demo's Codex and Copilot.
+//                   folders, and fake-codex in .codex, fake-copilot in .copilot and fake-agy in .antigravity, as the
+//                   demo's Codex, Copilot and Antigravity.
 //                   --projects puts them elsewhere: the conversation shows their paths, so a short one such as C:\Demo
 //                   reads better.
 // then prints the environment to run Deventry with. A folder it would replace must be empty or one it made.
@@ -32,6 +35,7 @@
 // Saved/Logs/<Name>.log and waits, for the guide's picture of an editor's log (StandInEditor.cs).
 //
 // tools/Deventry.Demo/screenshots.ps1 takes the README's screenshots with it, on Windows.
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
 using Deventry.Core.Agents;
@@ -108,16 +112,17 @@ catch (IOException ex)
 
 // The usage history ends now, so the header's projection reads best soon after.
 var now = DateTimeOffset.Now;
-// The demo's Codex and Copilot, copied in beside the projects: Settings shows where they are, which a picture of it then
+// The demo's Codex, Copilot and Antigravity, copied in beside the projects: Settings shows where they are, which a picture of it then
 // says nothing about this checkout.
 var codex = CopyIn("fake-codex", ".codex");
 var copilot = CopyIn("fake-copilot", ".copilot", withLibraries: true);
+var antigravity = CopyIn("fake-agy", ".antigravity", withLibraries: true);
 var usage = Path.Combine(folder, "usage.json");
 var written = await DemoHome.WriteAsync(folder, projects, now, new DemoOptions
 {
     ClaudePath = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "fake-claude.exe" : "fake-claude"),
-    // Never the codex or copilot of whoever takes the screenshots, nor their sessions.
-    Agents = [new AgentDemoChoice(CodexDemo.Instance, codex), new AgentDemoChoice(CopilotDemo.Instance, copilot)],
+    // Never the codex, copilot or agy of whoever takes the screenshots, nor their sessions.
+    Agents = [new AgentDemoChoice(CodexDemo.Instance, codex), new AgentDemoChoice(CopilotDemo.Instance, copilot), new AgentDemoChoice(AntigravityDemo.Instance, antigravity)],
     Theme = theme,
     Style = style,
     Still = still,
@@ -139,6 +144,7 @@ Console.WriteLine($"""
       CODEX_HOME={written.Homes[CodexAgent.KindName]}
       FAKE_CODEX_USAGE=demo
       COPILOT_HOME={written.Homes[CopilotAgent.KindName]}
+      {AntigravityDemo.Home}={written.Homes[AntigravityAgent.KindName]}
     """);
 return 0;
 

@@ -45,7 +45,7 @@ If the `/` or `@` list is open, `Esc` closes the list and doesn't stop the agent
 
 Settings → Conversation → **Messages sent while the agent works** chooses what happens to a message you send mid-turn.
 
-**Send them into the turn: the agent reads each at its next step** is the default. The agent reads the message at its next tool call, or after the reply it's writing. Until it does, the message's card says *Queued: sent when Claude can take it*, with **Cancel**. GitHub Copilot takes one message at a time and can't read one mid-turn, so choose the other way if you use it.
+**Send them into the turn: the agent reads each at its next step** is the default. The agent reads the message at its next tool call, or after the reply it's writing. Until it does, the message's card says *Queued: sent when Claude can take it*, with **Cancel**. GitHub Copilot takes one message at a time and can't read one mid-turn, so choose the other way if you use it. Google Antigravity can't take one while a permission or a question waits for you: Deventry sends it once you've answered.
 
 **Queue them: each is sent as the next turn, once this one ends** holds each message in Deventry until the turn ends, then sends them one per turn, oldest first. It's for lining up the next task without turning the agent from the one under way. A held message's card says *Queued: sent when this turn ends*, with two buttons:
 

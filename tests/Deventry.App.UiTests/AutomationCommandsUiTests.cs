@@ -9,6 +9,7 @@ using Deventry.App.Services.Automation;
 using Deventry.Core.Settings;
 using Deventry.Platform.Shell.Mac;
 using CommunityToolkit.Mvvm.Input;
+using SkiaSharp;
 
 namespace Deventry.App.UiTests;
 
@@ -245,10 +246,21 @@ public class AutomationCommandsUiTests
             var path = Path.Combine(folder, "shots", "settings.png");
             var saved = commands.Execute(new() { Verb = "capture", Title = "Settings", Path = path });
             Assert.True(saved.Ok, saved.Error);
-            // Saved where it was asked to be. The test platform draws nothing, so the picture itself is the real app's to show.
             Assert.Equal(path, saved.Value);
-            Assert.True(File.Exists(path));
+            using (var picture = Picture(path))
+            {
+                Assert.Equal((240, 160), (picture.Width, picture.Height));
+                Assert.Equal(new SKColor(Colors.SteelBlue.ToUInt32()), picture.GetPixel(120, 80));
+            }
             Assert.Contains("needs a path", commands.Execute(new() { Verb = "capture" }).Error, StringComparison.Ordinal);
+            // At a scale of its own, whatever the display's: what makes the scripts' pictures the same from any of them.
+            Assert.True(commands.Execute(new() { Verb = "capture", Title = "Settings", Path = path, Scale = 2 }).Ok);
+            using (var picture = Picture(path))
+            {
+                Assert.Equal((480, 320), (picture.Width, picture.Height));
+            }
+            Assert.Contains("scale", commands.Execute(new() { Verb = "capture", Path = path, Scale = 0 }).Error, StringComparison.Ordinal);
+            Assert.Contains("scale", commands.Execute(new() { Verb = "capture", Path = path, Scale = 50 }).Error, StringComparison.Ordinal);
         }
         finally
         {
@@ -257,6 +269,48 @@ public class AutomationCommandsUiTests
             main.Close();
         }
     }
+
+    /// <summary>
+    /// What's inside a card with a drop shadow is drawn at the scale asked for, once: the new tab picker's folders came out
+    /// twice the size of its card while the scale was the bitmap's. Boxes alone, as the test platform has no text to draw.
+    /// </summary>
+    [AvaloniaFact]
+    public void Capture_draws_what_is_inside_a_card_with_a_shadow_at_its_own_size()
+    {
+        var card = new Border
+        {
+            Width = 100,
+            Height = 60,
+            CornerRadius = new CornerRadius(10),
+            Background = Brushes.White,
+            BoxShadow = BoxShadows.Parse("0 8 32 0 #40000000"),
+            Child = new Border { Width = 20, Height = 20, Background = Brushes.Red },
+        };
+        var main = new Window { Width = 300, Height = 200, Title = "Main", Content = card };
+        var commands = new AutomationCommands(_ => null, findByTitle: _ => main);
+        main.Show();
+        UiText.Settle(main);
+        var folder = Directory.CreateTempSubdirectory("deventry-capture").FullName;
+        try
+        {
+            var path = Path.Combine(folder, "main.png");
+            var saved = commands.Execute(new() { Verb = "capture", Path = path, Scale = 2 });
+
+            Assert.True(saved.Ok, saved.Error);
+            using var picture = Picture(path);
+            var red = Enumerable.Range(0, picture.Width).SelectMany(x => Enumerable.Range(0, picture.Height).Select(y => (x, y)))
+                .Where(at => picture.GetPixel(at.x, at.y) == SKColors.Red).ToList();
+            // 20 by 20 in the middle of 300 by 200, all of it twice the size.
+            Assert.Equal((280, 319, 180, 219), (red.Min(at => at.x), red.Max(at => at.x), red.Min(at => at.y), red.Max(at => at.y)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+            main.Close();
+        }
+    }
+
+    private static SKBitmap Picture(string path) => SKBitmap.Decode(File.ReadAllBytes(path));
 
     /// <summary>
     /// macOS's traffic lights, which AppKit draws over the window rather than Deventry, are drawn into its picture where
@@ -286,8 +340,10 @@ public class AutomationCommandsUiTests
             var saved = commands.Execute(new() { Verb = "capture", Path = path });
 
             Assert.True(saved.Ok, saved.Error);
-            Assert.True(File.Exists(path));
             Assert.Equal([main], asked);
+            using var picture = Picture(path);
+            Assert.Equal(new SKColor(0xFF, 0x5F, 0x57), picture.GetPixel(20, 21));
+            Assert.Equal(new SKColor(0xFE, 0xBC, 0x2E), picture.GetPixel(40, 21));
         }
         finally
         {

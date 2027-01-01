@@ -3,6 +3,7 @@ title: Skills and plugins
 parent: Tabs and sessions
 nav_order: 15
 summary: "See the skills a session reports, attach local folders to an agent's tabs and manage its plugins."
+agents: [claude-code, codex, copilot]
 ---
 
 # Skills and plugins

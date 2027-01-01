@@ -28,8 +28,9 @@ social card with the new standard-dark.png.
 A run leaves you the focus, the keyboard and the pointer, so you can carry on working meanwhile, a fullscreen app
 included (DESIGN.md §9, "Taking screenshots without the focus"). Deventry runs with DEVENTRY_UNFOCUSED=1, its windows
 behind yours and never taking the focus, and is driven through its command channel (DEVENTRY_AUTOMATION_PIPE): its
-controls are found through UI Automation, and clicked, typed in and so on by Deventry itself. Captures go through
-PrintWindow, which doesn't need the windows in view.
+controls are found through UI Automation, and clicked, typed in and so on by Deventry itself, which saves the pictures
+too: the same ones on any display, whatever its scale, size, HDR or subpixels (GUIDE.md, "Pictures"). Each is checked before
+it takes the old one's place, and one that isn't right stops the run.
 
 .PARAMETER Projects
 Where the demo's git repositories go. The conversation shows their paths, so choose a short one that says nothing
@@ -87,7 +88,7 @@ foreach ($style in $Styles) {
 
             # Joulene on the composer, close up: with motion reduced she stands still at its right, over Send.
             $send = (Find-ByText $window 'Send').Current.BoundingRectangle
-            Save-Rect $window (Join-Path $Out "joulene-$style-$theme.png") $send @((616 - $send.Width / [WindowShot]::Scale($window)), 150, 24, 34)
+            Save-Rect $window (Join-Path $Out "joulene-$style-$theme.png") $send @((616 - $send.Width), 150, 24, 34)
 
             # An Edit's tile opens its detail, which has Open in the diff view.
             Set-Step 'the diff view'
@@ -95,8 +96,7 @@ foreach ($style in $Styles) {
             Send-Click (Find-LowestByText $window ('Edit ' + (Join-Path $Projects 'starfall\Source\Starfall\Player\StarfallCharacter.cpp')))
             Wait-Until { Find-ByText $window 'Open in the diff view' -Optional } "the Edit tile's detail" 20
             Invoke-ByText $window 'Open in the diff view'
-            $diff = Get-OtherWindow $deventry $window 'the diff view'
-            [WindowShot]::Resize($diff, 1000, 470)
+            $diff = Get-OtherWindow $deventry $window 'the diff view' -size 1000, 470
             Start-Sleep -Seconds 2
             Save-Window $diff (Join-Path $Out "diff-$style-$theme.png")
             # Closed, so the next window of Deventry's found is Settings.
@@ -122,7 +122,7 @@ foreach ($style in $Styles) {
             Invoke-ByText $window 'Expand the usage header'
             Start-Sleep -Seconds 3
             $sidebarTop = (Find-ByText $window 'New tab').Current.BoundingRectangle.Top
-            Save-Window $window (Join-Path $Out "header-$style-$theme.png") ([int] ($sidebarTop - 10 * [WindowShot]::Scale($window)))
+            Save-Window $window (Join-Path $Out "header-$style-$theme.png") ([int] ($sidebarTop - 10))
 
             # A tab on the Studio API key: its spend in the header, and the account's tags on orbit-game's group and on the
             # starfall tab moved to it.
@@ -137,9 +137,9 @@ foreach ($style in $Styles) {
             # Settings on Appearance, whose preview shows the style and theme.
             Set-Step 'Settings'
             Invoke-ByText $window 'Settings'
-            $settings = Get-OtherWindow $deventry $window 'the Settings window'
+            $settings = Get-OtherWindow $deventry $window 'the Settings window' -size 920, 720
             Start-Sleep -Seconds 2
-            Select-ListItem $settings 'Appearance'
+            Select-Page $settings 'Appearance'
             Start-Sleep -Seconds 2
             Save-Window $settings (Join-Path $Out "settings-$style-$theme.png")
             Close-Window $settings

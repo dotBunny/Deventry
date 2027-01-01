@@ -137,6 +137,17 @@ public sealed class UsageAlertsTests
     }
 
     [Fact]
+    public void A_reset_of_some_models_5_hour_limit_is_named_as_theirs()
+    {
+        UsageSnapshot Session(double percent, DateTimeOffset resets) => new([new LimitReading(LimitKind.SessionModel, "Claude/GPT", percent, resets, null, true)], Now, UsageSource.GetUsage);
+        _alerts.Observe(Session(80, WindowA), null, 75, 90);
+
+        var reset = Assert.Single(_alerts.Observe(Session(5, WindowB), null, 75, 90));
+
+        Assert.Equal(("Claude/GPT session limit reset", "Claude/GPT session usage is now 5%."), (reset.Title, reset.Message));
+    }
+
+    [Fact]
     public void The_projection_alerts_once_per_window()
     {
         var hitting = new BurnProjection { CurrentPercent = 40, RatePerHour = 60, HitsLimitBeforeReset = true, TimeToLimit = TimeSpan.FromHours(1), MarginBeforeReset = TimeSpan.FromHours(1) };

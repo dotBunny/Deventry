@@ -181,6 +181,7 @@ public sealed class UsageAlerts(TimeProvider clock)
             LimitKind.Session => "Session",
             LimitKind.WeeklyAll => "Weekly",
             LimitKind.Monthly => reading.Label,
+            LimitKind.SessionModel => $"{reading.Label} session",
             _ => $"{reading.Label} weekly",
         };
         return new UsageAlert(

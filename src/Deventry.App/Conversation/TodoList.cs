@@ -962,7 +962,7 @@ public sealed partial class TodoList : ObservableObject
     /// <summary>Puts <paramref name="item"/> in <paramref name="status"/>, dated. False when it was already.</summary>
     private bool SetStatus(TodoItem item, string status, object? agent = null)
     {
-        if (status == item.Status && item.CreatedAt is not null)
+        if (status == item.Status)
         {
             return false;
         }
@@ -987,11 +987,12 @@ public sealed partial class TodoList : ObservableObject
 
     /// <summary>
     /// When a change happens, set by the conversation builder: its clock live, and the transcript entry's time while a
-    /// restored tab replays, so a restored task isn't dated by the restore. When it has no time, <see cref="Time"/>.
+    /// restored tab replays, so a restored task isn't dated by the restore: one whose entry has no time, as an agent that
+    /// hands its conversation back says none, has none either. Without a builder, <see cref="Time"/>'s.
     /// </summary>
     internal Func<DateTimeOffset?>? Clock { get; set; }
 
-    private DateTimeOffset? Now() => Clock?.Invoke() ?? Time?.GetUtcNow();
+    private DateTimeOffset? Now() => Clock is { } clock ? clock() : Time?.GetUtcNow();
 
     private void Changed()
     {

@@ -1,12 +1,12 @@
 ---
 title: Downloads
 nav_order: 3
-description: Download Deventry for Windows or macOS, or build it on Linux. It runs Claude Code, Codex and GitHub Copilot in one desktop app.
+description: Download Deventry for Windows or macOS, or build it on Linux. It runs Claude Code, Codex, GitHub Copilot and Google Antigravity in one desktop app.
 ---
 
 # Downloads
 
-Deventry comes as an MSIX package for Windows and a `.dmg` for macOS, each for two kinds of processor. On Linux, build it from source: [Installing on Linux](getting-started/installing-on-linux.md) takes a few commands. You need one agent for it to run, [Claude Code, Codex or GitHub Copilot CLI](getting-started/choosing-an-agent.md): Deventry finds the ones you have, and helps you install one if you have none.
+Deventry comes as an MSIX package for Windows and a `.dmg` for macOS, each for two kinds of processor. On Linux, build it from source: [Installing on Linux](getting-started/installing-on-linux.md) takes a few commands. You need one agent for it to run, [Claude Code, Codex, GitHub Copilot CLI or Google Antigravity CLI](getting-started/choosing-an-agent.md): Deventry finds the ones you have, and helps you install one if you have none.
 
 {% comment %}
   GitHub Pages builds this page with the repository's releases (site.github, from jekyll-github-metadata), newest first.

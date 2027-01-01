@@ -249,7 +249,8 @@
                  signed in as, its month's allowance once it has said it, and where its usage is, its App half's to say
                  (IAgentUi.HeaderUsage) -->
             <Button x:Name="HeaderAgentLine" Grid.Column="1" Classes="header" HorizontalAlignment="Left" IsVisible="{Binding ShowsHeaderLine}"
-                    Command="{Binding HeaderLine.LimitsLink.Command, FallbackValue={x:Null}}" ToolTip.Tip="{Binding HeaderLine.Tooltip, FallbackValue={x:Null}}"
+                    Command="{Binding HeaderLine.LineCommand, FallbackValue={x:Null}}" CommandParameter="{Binding HeaderLine.LineParameter, FallbackValue={x:Null}}"
+                    ToolTip.Tip="{Binding HeaderLine.Tooltip, FallbackValue={x:Null}}"
                     AutomationProperties.Name="{Binding HeaderLine.AccessibleName, FallbackValue={x:Null}}">
               <StackPanel Spacing="1">
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -265,11 +266,11 @@
                              Classes.warning="{Binding HeaderLine.MainLimit.IsWarning, FallbackValue=False}"
                              Classes.error="{Binding HeaderLine.MainLimit.IsCritical, FallbackValue=False}" />
                   <TextBlock Classes="muted small" Text="{Binding HeaderLine.MainLimit.ResetText, FallbackValue=''}" VerticalAlignment="Center" />
-                  <TextBlock Classes="small" Text="{Binding HeaderLine.LimitsLink.Text, FallbackValue=''}" Foreground="{DynamicResource AccentStatusBrush}" VerticalAlignment="Center" />
+                  <TextBlock Classes="small" Text="{Binding HeaderLine.LineLink.Text, FallbackValue=''}" Foreground="{DynamicResource AccentStatusBrush}" VerticalAlignment="Center" />
                 </StackPanel>
                 <TextBlock Classes="muted small" VerticalAlignment="Center" IsVisible="{Binding !HeaderLine.HasLimits, FallbackValue=False}">
                   <Run Text="{Binding HeaderLine.NoLimitsText, FallbackValue=''}" />
-                  <Run Text="{Binding HeaderLine.LimitsLink.Text, FallbackValue=''}" Foreground="{DynamicResource AccentStatusBrush}" />
+                  <Run Text="{Binding HeaderLine.LineLink.Text, FallbackValue=''}" Foreground="{DynamicResource AccentStatusBrush}" />
                 </TextBlock>
               </StackPanel>
             </Button>

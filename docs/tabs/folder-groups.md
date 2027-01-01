@@ -148,7 +148,7 @@ While more than one agent is set up, rest the pointer on the **+** for a moment 
 - Hover an icon for its name, and for Claude Code the account the tab would run under.
 - Right-click Claude Code's icon, once you have an account besides Default, for the accounts: the one you pick runs the new tab and becomes the group's account.
 
-The group's menu has the same agents, as **New Claude Code tab here**, **New Codex tab here** and **New GitHub Copilot tab here**, for the keyboard.
+The group's menu has the same agents, as **New Claude Code tab here**, **New Codex tab here** and so on, one for each that's set up, for the keyboard.
 
 ## The Project files button
 

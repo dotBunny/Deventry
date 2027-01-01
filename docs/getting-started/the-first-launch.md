@@ -7,13 +7,13 @@ summary: "Deventry looks for the agents you have, opens on one that's ready, and
 
 # The first launch
 
-When Deventry starts it shows *Looking for your agents…* while it finds the ones you have, asks each for its version and asks whether it's signed in: Claude Code first, then Codex, then GitHub Copilot CLI. It opens on your [default agent](../tabs/opening-tabs.md#the-default-agent) if you've chosen one and it's ready, and otherwise on the first that's ready. On macOS and Linux it also reads your login shell's environment first, which can take a few seconds. With no agent ready, you see the start screen.
+When Deventry starts it shows *Looking for your agents…* while it finds the ones you have, asks each for its version and asks whether it's signed in: Claude Code first, then Codex, GitHub Copilot CLI and Google Antigravity CLI. It opens on your [default agent](../tabs/opening-tabs.md#the-default-agent) if you've chosen one and it's ready, and otherwise on the first that's ready. On macOS and Linux it also reads your login shell's environment first, which can take a few seconds. With no agent ready, you see the start screen.
 
 ## The start screen
 
 {% include shot.html name="guide/getting-started/sign-in" alt="Deventry's start screen: Choose an agent to start with, the Agent list with Claude Code chosen and Sign-in needed, and Claude Code's Sign in, I've already signed in and More options under it" %}
 
-The start screen says *Choose an agent to start with*. Its **Agent** list has every agent Deventry can run: Claude Code, Codex and GitHub Copilot CLI, each with who makes it, the version Deventry found, and where it stands:
+The start screen says *Choose an agent to start with*. Its **Agent** list has every agent Deventry can run: Claude Code, Codex, GitHub Copilot CLI and Google Antigravity CLI, each with who makes it, the version Deventry found, and where it stands:
 
 | It says | What that means |
 |---|---|
@@ -75,13 +75,19 @@ Choose **Codex** in the list for **Install Codex**, which runs Codex's own insta
 
 Choose **GitHub Copilot** for the command that installs Copilot CLI on your system. Run it in a terminal, then click **Look again** and **Sign in**, in your browser with your GitHub account. See [GitHub Copilot](../copilot/index.md).
 
+## Google Antigravity
+
+{% include unreleased.html %}
+
+Choose **Google Antigravity** for the command that installs Antigravity CLI on your system, or `agy update` if yours is too old. Run it in a terminal (PowerShell on Windows), then click **Look again** and **Sign in**, in your browser with your Google account. See [Google Antigravity](../antigravity/index.md).
+
 ## Where Deventry looks
 
 For every agent, Deventry looks at:
 
 - Your `PATH`. On macOS and Linux that is the `PATH` your login shell builds, unless you started Deventry from a terminal.
 - The folders the agent installs to, such as `~/.local/bin` for Claude Code's own installer. Deventry looks there after your `PATH`, so it finds an agent installed while it's open.
-- The path on the agent's page in Settings → Agents (**Path to Claude**, **Path to Codex** or **Path to Copilot**), when you've set one. Leave it empty to find the agent automatically, and the line under it says where it was found. A path shows as dots until you click **Show**, so sharing your screen doesn't share your user name ([Paths stay hidden until you ask](../settings/the-settings-window.md#paths-stay-hidden-until-you-ask)). After changing it, choose **Check now** to use that copy for new tabs without restarting Deventry. If **Path to Claude** stops working and Deventry then finds Claude Code by looking, from **Check again** or **Install Claude Code**, it clears the path.
+- The path on the agent's page in Settings → Agents (**Path to Claude**, **Path to Codex**, **Path to Copilot** or **Path to Antigravity**), when you've set one. Leave it empty to find the agent automatically, and the line under it says where it was found. A path shows as dots until you click **Show**, so sharing your screen doesn't share your user name ([Paths stay hidden until you ask](../settings/the-settings-window.md#paths-stay-hidden-until-you-ask)). After changing it, choose **Check now** to use that copy for new tabs without restarting Deventry. If **Path to Claude** stops working and Deventry then finds Claude Code by looking, from **Check again** or **Install Claude Code**, it clears the path.
 
 Deventry never runs the Claude desktop app's files, even when **Path to Claude** points at one.
 

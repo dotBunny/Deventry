@@ -8,7 +8,7 @@ redirect_from: /getting-started/how-claudette-uses-claude-code/
 
 # How Deventry uses Claude Code
 
-Deventry doesn't replace Claude Code and doesn't call Claude's API itself. Each Claude Code tab runs the real `claude` program in the tab's folder and draws what it says as a window instead of a terminal. This page says what that means for your settings, your sessions and the programs you see running. Codex and GitHub Copilot tabs run the real `codex` and `copilot` in the same way: [Codex tabs](../codex/codex-tabs.md) and [GitHub Copilot](../copilot/index.md) say what's theirs.
+Deventry doesn't replace Claude Code and doesn't call Claude's API itself. Each Claude Code tab runs the real `claude` program in the tab's folder and draws what it says as a window instead of a terminal. This page says what that means for your settings, your sessions and the programs you see running. Codex, GitHub Copilot and Google Antigravity tabs run the real `codex`, `copilot` and `agy` in the same way: [Codex tabs](../codex/codex-tabs.md), [GitHub Copilot](../copilot/index.md) and [Google Antigravity](../antigravity/index.md) say what's theirs.
 
 ## Your configuration loads as in a terminal
 

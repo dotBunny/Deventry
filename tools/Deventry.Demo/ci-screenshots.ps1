@@ -5,7 +5,7 @@ each: in each style and theme, the main window, Settings on Appearance, and Abou
 
 .DESCRIPTION
 For .github/workflows/screenshots.yml, which keeps each system's pictures as an artifact of its run. Unlike
-screenshots.ps1, which takes the README's pictures on Windows through UI Automation and PrintWindow, it drives Deventry
+screenshots.ps1, which takes the README's pictures on Windows through UI Automation, it drives Deventry
 only through its command channel (DEVENTRY_AUTOMATION_PIPE), naming windows by their titles, and has Deventry save each
 window as it draws it (the channel's capture command). So it needs only PowerShell 7 and a display, and on Linux a
 virtual one does. The main window is 1920 by 1080 on every system, past the macOS runner's small screen. Popups aren't in

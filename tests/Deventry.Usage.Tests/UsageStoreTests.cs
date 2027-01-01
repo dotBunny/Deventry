@@ -39,6 +39,24 @@ public sealed class UsageStoreTests : IDisposable
         Assert.Empty(store.GetTurns(DateTimeOffset.MinValue, DateTimeOffset.MaxValue));
     }
 
+    /// <summary>Google Antigravity's: the Claude and GPT models' session and week beside the Gemini models'.</summary>
+    [Fact]
+    public void A_sample_keeps_some_models_5_hour_limit_apart_from_their_weekly_one()
+    {
+        var store = Open();
+        LimitReading[] limits =
+        [
+            new(LimitKind.Session, "Session", 60, Start.AddHours(2), null, false),
+            new(LimitKind.WeeklyAll, "Weekly", 8, Start.AddDays(2), null, false),
+            new(LimitKind.SessionModel, "Claude/GPT", 5, Start.AddHours(3), null, false),
+            new(LimitKind.WeeklyModel, "Claude/GPT", 75, Start.AddDays(4), null, false),
+        ];
+
+        Assert.True(store.AddSample(new UsageSnapshot(limits, Start, UsageSource.GetUsage), "antigravity"));
+
+        Assert.Equal(limits, store.GetLatestSample("antigravity")!.ToSnapshot().Limits);
+    }
+
     [Fact]
     public void A_sample_holds_the_session_weekly_and_model_readings()
     {

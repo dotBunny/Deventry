@@ -1,0 +1,16 @@
+import fs from 'node:fs'; import path from 'node:path'; import { makeRun, Acp, short } from './acp.mjs'; import { step } from './show.mjs';
+const run = await makeRun('06'); const W = run.work.replaceAll('\\', '/'); const log = path.join(run.logs, 'hook.log');
+const hooks = (mode) => JSON.stringify({ deventry: { PreToolUse: [{ matcher: 'write_file|edit_file', hooks: [{ type: 'command', command: `node "${path.join(import.meta.dirname, 'hook.mjs')}" "${log}" ${mode}`, timeout: 10 }] }] } });
+const seen = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse) : [];
+const one = async (title, { put, remove, args = [], mode: m = 'accept-edits', params = {} }) => { step(title); fs.rmSync(log, { force: true }); const [f, text] = put ?? []; if (f) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); } const target = path.join(run.work, 'f.txt'); fs.rmSync(target, { force: true });
+  const a = new Acp(run, { args, env: { DEVENTRY_HOOK_PIPE: 'pipe-of-this-tab' }, tag: title.replace(/\W+/g, '-') }); await a.init(); const s = await a.ask('session/new', { cwd: run.work, mcpServers: [], ...params }); await a.tryAsk('session/set_mode', { sessionId: s.sessionId, modeId: m }); const t = Date.now(); const r = await a.prompt(s.sessionId, `CALL write_file {"Path":"${W}/f.txt","Content":"x"}\nSAY done`);
+  const last = a.updates.filter((u) => /tool_call/.test(u.params?.update?.sessionUpdate)).at(-1)?.params.update; console.log('   hook ran', seen().length, 'times; file written:', fs.existsSync(target), '; asked', a.requests.length, 'times;', Date.now() - t, 'ms; last', last?.status, short(JSON.stringify(last?.rawOutput ?? ''), 260)); if (seen()[0] && mode1) { mode1 = false; console.log('   hook got', short(JSON.stringify(seen()[0]), 1100)); } await a.stop(); if (f && remove !== false) fs.rmSync(f); return r; }; let mode1 = true;
+const global = path.join(run.home, '.gemini', 'config', 'hooks.json');
+await one('global hook', { put: [global, hooks('ok')] });
+await one('global hook that denies', { put: [global, hooks('deny')] });
+await one('global hook that crashes', { put: [global, hooks('crash')] });
+await one('workspace hook', { put: [path.join(run.work, '.agents', 'hooks.json'), hooks('ok')] });
+const extra = path.join(run.dir, 'extra'); await one('hook in an --add-dir folder', { put: [path.join(extra, '.agents', 'hooks.json'), hooks('ok')], args: ['--add-dir', extra] });
+await one('hook that denies in an --add-dir folder', { put: [path.join(extra, '.agents', 'hooks.json'), hooks('deny')], args: ['--add-dir', extra] });
+await one('hook in an additionalDirectories folder', { put: [path.join(extra, '.agents', 'hooks.json'), hooks('ok')], params: { additionalDirectories: [extra] } });
+run.close(); process.exit(0);

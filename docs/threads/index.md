@@ -4,8 +4,8 @@ parent: Agents and threads
 nav_order: 2
 has_children: true
 summary: "Spreading one job over several tabs, and sessions that message each other."
-agents: [claude-code, codex]
-agents_note: "A thread is a Claude Code or Codex tab. Its sub-threads can be any agent's."
+agents: [claude-code, codex, antigravity]
+agents_note: "A thread is a Claude Code, Codex or Google Antigravity tab. Its sub-threads can be any agent's."
 ---
 
 # Threads

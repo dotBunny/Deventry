@@ -465,7 +465,7 @@ public sealed class CodexTabTests
 
         await TabTestHarness.Eventually(() => h.Transport.SentRpcMethods.Count(m => m == "turn/start") == 2, "the plan to be carried out");
         var start = h.Transport.Sent.Last(m => m["method"]?.GetValue<string>() == "turn/start");
-        Assert.Equal(CodexSession.ImplementPlan, start["params"]!["input"]![0]!["text"]!.GetValue<string>());
+        Assert.Equal(AgentCards.ImplementPlan, start["params"]!["input"]![0]!["text"]!.GetValue<string>());
         h.Transport.Emit(Note("turn/started", new JsonObject { ["threadId"] = ScriptedTransport.CodexThread, ["turn"] = new JsonObject { ["id"] = "codex-turn-2" } }));
         await TabTestHarness.Eventually(() => tab.PermissionModeName == "Auto", "the mode to leave Plan");
     }
@@ -561,7 +561,7 @@ public sealed class CodexTabTests
         await TabTestHarness.Eventually(() => tab.HasLimitWait && tab.OffersOtherAgent, "the limit bar");
         // Neither other agent's limits are known: they go in the App's order.
         Assert.Equal("Continue in Claude Code", tab.ContinueInOtherAgentText);
-        Assert.Equal(["Claude Code", "GitHub Copilot"], tab.HandoverAgents.Select(a => a.Agent.Name));
+        Assert.Equal(["Claude Code", "GitHub Copilot", "Google Antigravity"], tab.HandoverAgents.Select(a => a.Agent.Name));
         Assert.All(tab.HandoverAgents, a => Assert.Equal("limits not known", a.Detail));
 
         await InlineDispatcher.RunAsync(() => tab.ContinueInOtherAgentCommand.ExecuteAsync(null));

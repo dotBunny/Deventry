@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Google Antigravity CLI as a plugin: everything of Antigravity's own, behind Deventry.Core.Agents' contracts (DESIGN.md
+       §13, "Agents as plugins"). It references Core and Usage, never another agent and never the App. -->
+  <PropertyGroup>
+    <RootNamespace>Deventry.Agents.Antigravity</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Deventry.Core\Deventry.Core.csproj" />
+    <ProjectReference Include="..\Deventry.Usage\Deventry.Usage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Deventry.Core.Tests" />
+    <InternalsVisibleTo Include="Deventry.App.Tests" />
+    <InternalsVisibleTo Include="Deventry.App.UiTests" />
+    <InternalsVisibleTo Include="Deventry.IntegrationTests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>fake-agy</AssemblyName>
+    <RootNamespace>Deventry.FakeAntigravity</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The demo's stand-in, which this is, with replies of its own. -->
+    <ProjectReference Include="..\..\src\Deventry.Agents.Antigravity\Deventry.Agents.Antigravity.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             x:Class="Deventry.App.Views.AntigravitySetupView"
+             x:DataType="vm:AntigravitySetupViewModel">
+  <!-- Google Antigravity CLI's panel on the start screen (DESIGN.md §11, "The start screen"; §18, "Google Antigravity CLI, a
+       fourth agent"). Deventry doesn't install it: the panel says how, and looks again. -->
+  <StackPanel Spacing="10">
+    <TextBlock Classes="setupstate" TextWrapping="Wrap" Text="{Binding Summary}" />
+    <SelectableTextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Detail}"
+                         IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <!-- Not installed, or too old: the command for this system, to run in a terminal -->
+    <StackPanel Spacing="10" IsVisible="{Binding IsNotInstalled}">
+      <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding LookAgainHint}" />
+      <Border Classes="setupcommand">
+        <SelectableTextBlock Text="{Binding InstallCommandText}" FontFamily="{DynamicResource MonoFont}" TextWrapping="Wrap" />
+      </Border>
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button Classes="accent" Content="Look again" Command="{Binding LookAgainCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Content="Choose agy…" Command="{Binding BrowseCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Content="Install instructions" Command="{Binding OpenInstallDocsCommand}" />
+      </WrapPanel>
+    </StackPanel>
+
+    <!-- Found, signed out: its own sign-in, in the browser -->
+    <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding NeedsSignIn}">
+      <Button Classes="accent" Content="Sign in" Command="{Binding SignInCommand}" IsEnabled="{Binding CanSignIn}" />
+      <Button Content="I've already signed in" Command="{Binding CheckSignInAgainCommand}" IsEnabled="{Binding !IsBusy}" />
+    </WrapPanel>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Finish signing in in your browser." IsVisible="{Binding IsSigningIn}" />
+    <TextBlock Classes="error small" TextWrapping="Wrap" Text="{Binding Problem}"
+               IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+  </StackPanel>
+</UserControl>

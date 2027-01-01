@@ -7,9 +7,9 @@ summary: "History lists your past sessions, grouped by project, so you can pick 
 
 # History
 
-History lists your past sessions, grouped by project, so you can pick one up again in a new tab. It shows the sessions your agents kept on this computer (Claude Code's, Codex's and GitHub Copilot's), including ones you started in a terminal, and the sessions in the [session library](the-session-library.md), which can come from your other machines.
+History lists your past sessions, grouped by project, so you can pick one up again in a new tab. It shows the sessions your agents kept on this computer (Claude Code's, Codex's, GitHub Copilot's and Google Antigravity's), including ones you started in a terminal, and the sessions in the [session library](the-session-library.md), which can come from your other machines.
 
-{% include shot.html name="history-standard" alt="History narrowed to the starfall project by its chip: its sessions in a list, each with its agent's icon, and the selected one's details beside the list, with its folder, when it was last used, its prompts, its last reply and the buttons Resume in a new tab, Show its folder, Copy its ID and Delete." %}
+{% include shot.html name="history-standard" alt="History narrowed to the starfall project by its chip: its sessions in a list, each with its agent's icon, and the selected one's details beside the list, with its folder, when it was last used, its prompts, its last reply and the buttons Go to its tab, as it is open in one, Show its folder, Copy its ID and Delete…." %}
 
 ## Opening History
 
@@ -30,7 +30,7 @@ With thousands of sessions, History still opens quickly. It shows sessions as it
 
 ## Narrowing to an agent
 
-Once History has more than one agent's sessions, an **Agent** list sits at the end of the search box: **All agents**, then Claude Code, Codex and GitHub Copilot, each with how many of its sessions match your search in the project chosen. Pick one to list only its sessions. History opens on **All agents** each time. With only one agent's sessions, the list isn't there.
+Once History has more than one agent's sessions, an **Agent** list sits at the end of the search box: **All agents**, then Claude Code, Codex, GitHub Copilot and Google Antigravity, each with how many of its sessions match your search in the project chosen. Pick one to list only its sessions. History opens on **All agents** each time. With only one agent's sessions, the list isn't there.
 
 ## Narrowing to a project
 
@@ -49,7 +49,7 @@ Type words in the search box. A session matches when every word is in its name, 
 
 ## A session's details
 
-Click a session to select it, and its details show beside the list: its agent and branch, its folder, which machine last used it and when, its first three prompts, the agent's last reply, and where it's kept when that's worth saying, such as *In the session library (312 MB), so your other machines list it too.* With your session library in a synced folder, a GitHub Copilot session says it stays on this machine: Copilot's sessions aren't kept in the library.
+Click a session to select it, and its details show beside the list: its agent and branch, its folder, which machine last used it and when, its first three prompts, the agent's last reply, and where it's kept when that's worth saying, such as *In the session library (312 MB), so your other machines list it too.* With your session library in a synced folder, a GitHub Copilot or Google Antigravity session says it stays on this machine: theirs aren't kept in the library.
 
 The newest session is selected when History opens. `↑` and `↓` in the search box move the selection, and the list keeps it as you search, while it's still listed. In a narrow window, History has the list alone, and a click opens a session.
 
@@ -72,7 +72,7 @@ Double-click a session, press `Enter`, or click **Resume in a new tab** to resum
 
 **Delete…** asks first, in place, then moves the session to the Recycle Bin (the Trash on a Mac), where you can put it back from:
 
-- On this computer, its agent's files: Claude Code's transcript and the folder beside it, Codex's session file, or Copilot's session folder. The agent can't resume it afterward.
+- On this computer, its agent's files: Claude Code's transcript and the folder beside it, Codex's session file, Copilot's session folder, or Antigravity's conversation and the folder with its transcript. The agent can't resume it afterward.
 - In the session library, its copy too, so your other machines don't list it either. A conflict copy goes on its own; the session it came from stays.
 
 It isn't offered for a session open in a tab here: close its tab first. History says so, and leaves the session, when another machine has it open, or when Copilot has it open in a terminal. Where there's no trash to move it to, Deventry asks again before deleting it for good.

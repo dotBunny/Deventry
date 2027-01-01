@@ -22,7 +22,12 @@ public static class FileAfter
         {
             return Of(call.Name, input, result, @base, baseKnown);
         }
-        // Another agent's change: a new file's whole content, hunks made to the file as it was, or a find-and-replace.
+        // Another agent's change, which it may report whole.
+        if (result?.GetString(Agents.WholeFileChange.AfterField) is { } whole)
+        {
+            return (whole, true);
+        }
+        // Otherwise a new file's whole content, hunks made to the file as it was, or a find-and-replace.
         if (call.Hunks is { } hunks)
         {
             return baseKnown && ApplyPatch(@base ?? "", UnifiedHunks.ToStructuredPatch(hunks)) is { } patched ? (patched, true) : (null, false);

@@ -8,14 +8,14 @@ namespace Deventry.Core.Agents;
 /// An agent whose program says its version with <c>--version</c> (DESIGN.md §12, "Each agent's updates").
 /// </summary>
 /// <param name="Name">The agent's name, for messages: "Codex".</param>
-/// <param name="NpmPackage">Its package on npm, whose <c>latest</c> tag says what's out when a package manager can't.</param>
+/// <param name="Latest">Asks what's out when a package manager can't say: its package on npm's <c>latest</c>, or its maker's own list.</param>
 /// <param name="ParseVersion">Its version from what <c>--version</c> printed; null when it can't be read.</param>
 /// <param name="PlanFor">
 /// How the program at the given path updates, given the file behind it when it's a link and a probe for package managers.
 /// </param>
 public sealed record AgentProgram(
     string Name,
-    string NpmPackage,
+    Func<AgentReleaseFeed, CancellationToken, Task<Version?>> Latest,
     Func<string, Version?> ParseVersion,
     Func<string, string?, IFileProbe, AgentUpdatePlan> PlanFor);
 
@@ -63,7 +63,7 @@ public sealed class AgentProgramUpdater(
         else if (releases is not null)
         {
             // Also for a copy Deventry can't update: a newer version is worth saying, with how to get it.
-            latest = await releases.NpmVersionAsync(agent.NpmPackage, "latest", cancellationToken).ConfigureAwait(false);
+            latest = await agent.Latest(releases, cancellationToken).ConfigureAwait(false);
         }
         return new AgentUpdateCheck(installed, plan, latest, timeProvider.GetUtcNow(), error);
     }

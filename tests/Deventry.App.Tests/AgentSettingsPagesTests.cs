@@ -1,3 +1,4 @@
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
@@ -45,7 +46,7 @@ public sealed class AgentSettingsPagesTests
             // Only an agent whose sessions stay on this machine says so.
             Assert.Equal(!page.Agent.SupportsSessionSync, Keys(page, "sessions").Contains($"agents.{kind}.sessions"));
         }
-        Assert.Equal(["claude", "codex", "copilot"], settings.AgentPages.Select(p => p.ProgramName));
+        Assert.Equal(["claude", "codex", "copilot", "agy"], settings.AgentPages.Select(p => p.ProgramName));
     }
 
     [Fact]
@@ -56,11 +57,13 @@ public sealed class AgentSettingsPagesTests
         h.Services.UseInstall(new ClaudeInstall(program, new Version(2, 1, 290)));
         h.Services.Agents.Codex().Find = _ => Task.FromResult(new CodexLocateResult(new CodexInstall(program, new Version(0, 179, 0)), null, null, program));
         h.Services.Agents.Copilot().Find = _ => Task.FromResult(new CopilotLocateResult(new CopilotInstall(program, new Version(1, 0, 129)), null, null, program));
+        h.Services.Agents.Antigravity().Find = _ => Task.FromResult(new AntigravityLocateResult(new AntigravityInstall(program, new Version(1, 6, 7)), null, null, program));
         using var settings = new SettingsViewModel(h.Services, null);
         Assert.Null(settings.Codex.FoundAtPath);
 
         await InlineDispatcher.RunAsync(() => h.Services.Agents.Codex().LocateCodexAsync());
         await InlineDispatcher.RunAsync(() => h.Services.Agents.Copilot().LocateCopilotAsync());
+        await InlineDispatcher.RunAsync(() => h.Services.Agents.Antigravity().LocateAntigravityAsync());
 
         foreach (var page in settings.AgentPages)
         {
@@ -84,10 +87,10 @@ public sealed class AgentSettingsPagesTests
         await using var h = new TabTestHarness();
         using var settings = new SettingsViewModel(h.Services, null);
 
-        Assert.Equal(["Path to Claude", "Path to Codex", "Path to Copilot"], settings.AgentPages.Select(p => p.FindSetting(p.PathKey)!.Title));
-        Assert.Equal(["Path to Claude", "Path to Codex", "Path to Copilot"], settings.AgentPages.Select(p => p.ProgramPathLabel));
+        Assert.Equal(["Path to Claude", "Path to Codex", "Path to Copilot", "Path to Antigravity"], settings.AgentPages.Select(p => p.FindSetting(p.PathKey)!.Title));
+        Assert.Equal(["Path to Claude", "Path to Codex", "Path to Copilot", "Path to Antigravity"], settings.AgentPages.Select(p => p.ProgramPathLabel));
         // The program's own name stays as it's typed in a terminal.
-        Assert.Equal(["claude", "codex", "copilot"], settings.AgentPages.Select(p => p.ProgramName));
+        Assert.Equal(["claude", "codex", "copilot", "agy"], settings.AgentPages.Select(p => p.ProgramName));
     }
 
     [Fact]
@@ -107,10 +110,12 @@ public sealed class AgentSettingsPagesTests
         await h.OpenTabAsync();
         await OpenAsync(h, CodexAgent.Instance);
         await OpenAsync(h, CopilotAgent.Instance);
+        await OpenAsync(h, AntigravityAgent.Instance);
 
         Assert.Equal(arguments, Assert.Single(h.Factory.Launches).AdditionalArguments.TakeLast(3));
         Assert.Equal(arguments, Assert.Single(h.CodexFactory.Launches).ExtraArguments);
         Assert.Equal(arguments, Assert.Single(h.CopilotFactory.Launches).ExtraArguments);
+        Assert.Equal(arguments, Assert.Single(h.AntigravityFactory.Launches).ExtraArguments);
     }
 
     [Fact]
@@ -121,7 +126,7 @@ public sealed class AgentSettingsPagesTests
 
         // Claude Code's page draws its own accounts, which ask first too.
         Assert.Null(settings.ClaudeCode.SignIn);
-        foreach (var page in new AgentSettingsPage[] { settings.Codex, settings.Copilot })
+        foreach (var page in settings.AgentPages.Where(p => p != settings.ClaudeCode))
         {
             var signOut = page.SignIn!.SignOut;
             Assert.False(signOut.IsOpen);

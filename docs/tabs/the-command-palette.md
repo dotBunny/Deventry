@@ -56,7 +56,7 @@ For the selected tab:
 - **Go to the first message** and **Go to the latest message**, which jump through the conversation. See [Finding your way](../conversation/finding-your-way.md).
 - **Close this pane** and **Close the other panes**, with tabs [side by side](split-panes.md)
 - **Show the thread with its sub-threads**, on a thread or one of its sub-threads
-- **Stop Claude**, **Stop Codex** or **Stop Copilot**, while the agent works
+- **Stop Claude**, **Stop Codex**, **Stop Copilot** or **Stop Antigravity**, while the agent works
 - The project's main action, named for it (such as *Build*), with the project's name beside it
 - **Stash the message**, while something's typed in the composer
 - **Show changed files**, **Show the agent map**, **Show tasks**, **Show processes**, **Show MCP servers** (when the session has some), **Show skills** (when the session can [report skills](skills-and-plugins.md)), **Show media** (when the conversation has any) and **Show scratch pad**

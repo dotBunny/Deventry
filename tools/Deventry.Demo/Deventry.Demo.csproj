@@ -10,6 +10,7 @@
     <ProjectReference Include="..\..\src\Deventry.Agents.ClaudeCode\Deventry.Agents.ClaudeCode.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Agents.Codex\Deventry.Agents.Codex.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Agents.Copilot\Deventry.Agents.Copilot.csproj" />
+    <ProjectReference Include="..\..\src\Deventry.Agents.Antigravity\Deventry.Agents.Antigravity.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Usage\Deventry.Usage.csproj" />
     <!-- Built next to the tool: the demo's Claude Code, so trying it needs no account and spends no tokens. -->
     <ProjectReference Include="..\Deventry.FakeClaude\Deventry.FakeClaude.csproj" />
@@ -17,5 +18,7 @@
     <ProjectReference Include="..\Deventry.FakeCodex\Deventry.FakeCodex.csproj" />
     <!-- And its GitHub Copilot, for its Copilot tab. -->
     <ProjectReference Include="..\Deventry.FakeCopilot\Deventry.FakeCopilot.csproj" />
+    <!-- And its Google Antigravity, for its Antigravity tab. -->
+    <ProjectReference Include="..\Deventry.FakeAntigravity\Deventry.FakeAntigravity.csproj" />
   </ItemGroup>
 </Project>

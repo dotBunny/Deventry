@@ -8,13 +8,13 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Skia.Helpers;
 using Avalonia.VisualTree;
 using Deventry.App.Controls;
 using Deventry.Core.Settings;
 using Deventry.Platform.Shell.Mac;
+using SkiaSharp;
 
 namespace Deventry.App.Services.Automation;
 
@@ -90,7 +90,7 @@ public sealed class AutomationCommands
                 "hover" => Tip(Find(request), true),
                 "unhover" => Tip(Find(request), false),
                 "key" => Press(Window(request), request.Keys ?? throw new AutomationException("key needs keys, such as Ctrl+Shift+P.")),
-                "capture" => Capture(Window(request), request.Path ?? throw new AutomationException("capture needs a path to save the picture at.")),
+                "capture" => Capture(Window(request), request),
                 "resize" => Resize(Window(request), request.Width ?? 0, request.Height ?? 0),
                 "close" => Close(Window(request)),
                 "appearance" => Appearance(request.Theme, request.Style),
@@ -158,21 +158,46 @@ public sealed class AutomationCommands
     // ---- The commands -------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The window as Deventry draws it, at its scale, saved as a PNG: for screenshots on any OS, where there's no
-    /// PrintWindow to capture with. The OS's own frame, where it draws one, isn't in it, nor are popups. The window's
-    /// buttons are: Avalonia's on Windows, which are beside the window in the visual Avalonia hosts it in, and macOS's
-    /// traffic lights, which AppKit draws over it (<see cref="DrawTrafficLights"/>).
+    /// The window as Deventry draws it, at the scale asked for or its own, saved as a PNG: for screenshots on any OS, with
+    /// nothing of the display in them. The OS's own frame, where it draws one, isn't in it, nor are the popups over it,
+    /// which have handles of their own to ask for. The window's buttons are: Avalonia's on Windows, which are beside the
+    /// window in the visual Avalonia hosts it in, and macOS's traffic lights, which AppKit draws over it
+    /// (<see cref="DrawTrafficLights"/>).
+    /// <para>
+    /// Recorded at its own size, then drawn at the scale asked for. A <c>RenderTargetBitmap</c> with a scale of its own
+    /// applies it twice to whatever is inside something with a drop shadow (Avalonia 12.2.2), so the new tab picker's
+    /// folders were twice the size of its card.
+    /// </para>
     /// </summary>
-    private AutomationResponse Capture(TopLevel window, string path)
+    private AutomationResponse Capture(TopLevel window, AutomationRequest request)
     {
-        var scale = window.RenderScaling;
-        var size = new PixelSize(Math.Max(1, (int)Math.Ceiling(window.ClientSize.Width * scale)), Math.Max(1, (int)Math.Ceiling(window.ClientSize.Height * scale)));
-        using var bitmap = new RenderTargetBitmap(size, new Vector(96 * scale, 96 * scale));
-        bitmap.Render(window.GetVisualParent() ?? window);
-        DrawTrafficLights(bitmap, _windowButtons(window));
+        var path = request.Path ?? throw new AutomationException("capture needs a path to save the picture at.");
+        var scale = request.Scale ?? window.RenderScaling;
+        if (scale is not (> 0 and <= 8))
+        {
+            throw new AutomationException("capture's scale is more than 0, and 8 at most.");
+        }
+        var (width, height) = (Math.Max(1, (int)Math.Ceiling(window.ClientSize.Width * scale)), Math.Max(1, (int)Math.Ceiling(window.ClientSize.Height * scale)));
+        using var recorder = new SKPictureRecorder();
+        var recording = recorder.BeginRecording(SKRect.Create((float)window.ClientSize.Width, (float)window.ClientSize.Height));
+        var visual = window.GetVisualParent() ?? window;
+        // It's done when this returns. The resolution is for what it has to draw as pixels first, such as a tiled brush.
+        DrawingContextHelper.RenderAsync(recording, visual, new Rect(visual.Bounds.Size), new Vector(96 * scale, 96 * scale)).GetAwaiter().GetResult();
+        DrawTrafficLights(recording, _windowButtons(window));
+        using var drawn = recorder.EndRecording();
+
+        // No pixel geometry, so no text is smoothed for one display's.
+        using var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul), new SKSurfaceProperties(SKPixelGeometry.Unknown))
+            ?? throw new AutomationException($"Couldn't make a {width} × {height} picture.");
+        surface.Canvas.Clear(SKColors.Transparent);
+        surface.Canvas.Scale((float)scale);
+        surface.Canvas.DrawPicture(drawn);
+        using var snapshot = surface.Snapshot();
+        using var png = snapshot.Encode(SKEncodedImageFormat.Png, 100);
         var full = System.IO.Path.GetFullPath(path);
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(full)!);
-        bitmap.Save(full, PngBitmapEncoderOptions.Default);
+        using var file = File.Create(full);
+        png.SaveTo(file);
         return AutomationResponse.Done(full);
     }
 
@@ -181,26 +206,24 @@ public sealed class AutomationCommands
     /// a window in front, whatever this one's are, as the Windows scripts draw a window's frame as active: the scripts'
     /// windows never take the focus, which would give them theirs.
     /// </summary>
-    private static void DrawTrafficLights(RenderTargetBitmap bitmap, IReadOnlyList<MacWindowButton> buttons)
+    private static void DrawTrafficLights(SKCanvas canvas, IReadOnlyList<MacWindowButton> buttons)
     {
-        if (buttons.Count == 0)
-        {
-            return;
-        }
-        using var context = bitmap.CreateDrawingContext(clear: false);
         foreach (var button in buttons)
         {
             var (fill, edge) = button switch
             {
-                { IsEnabled: false } => (Color.FromArgb(0x55, 0x80, 0x80, 0x80), Colors.Transparent),
-                { Kind: MacWindowButtonKind.Close } => (Color.FromRgb(0xFF, 0x5F, 0x57), Color.FromRgb(0xE2, 0x46, 0x3F)),
-                { Kind: MacWindowButtonKind.Minimize } => (Color.FromRgb(0xFE, 0xBC, 0x2E), Color.FromRgb(0xE1, 0xA1, 0x16)),
-                _ => (Color.FromRgb(0x28, 0xC8, 0x40), Color.FromRgb(0x17, 0xA2, 0x34)),
+                { IsEnabled: false } => (new SKColor(0x80, 0x80, 0x80, 0x55), SKColors.Transparent),
+                { Kind: MacWindowButtonKind.Close } => (new SKColor(0xFF, 0x5F, 0x57), new SKColor(0xE2, 0x46, 0x3F)),
+                { Kind: MacWindowButtonKind.Minimize } => (new SKColor(0xFE, 0xBC, 0x2E), new SKColor(0xE1, 0xA1, 0x16)),
+                _ => (new SKColor(0x28, 0xC8, 0x40), new SKColor(0x17, 0xA2, 0x34)),
             };
             // The circle fills the button's frame but for a point at each side, as AppKit draws it.
-            var radius = (Math.Min(button.Width, button.Height) - 2) / 2;
-            var middle = new Point(button.X + button.Width / 2, button.Y + button.Height / 2);
-            context.DrawEllipse(new SolidColorBrush(fill), new Pen(new SolidColorBrush(edge), 0.5), middle, radius - 0.25, radius - 0.25);
+            var radius = (float)((Math.Min(button.Width, button.Height) - 2) / 2) - 0.25f;
+            var middle = new SKPoint((float)(button.X + button.Width / 2), (float)(button.Y + button.Height / 2));
+            using var inside = new SKPaint { Color = fill, IsAntialias = true };
+            using var outline = new SKPaint { Color = edge, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 0.5f };
+            canvas.DrawCircle(middle, radius, inside);
+            canvas.DrawCircle(middle, radius, outline);
         }
     }
 

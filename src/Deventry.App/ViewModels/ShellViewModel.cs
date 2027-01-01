@@ -561,21 +561,6 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     private Task NewTabInGroupAsync(TabGroupViewModel? group) =>
         group is null ? Task.CompletedTask : OpenFolderAsync(group.Folder);
 
-    /// <summary><b>New Claude Code tab</b> in a group's menu: its next tabs start Claude Code too (DESIGN.md §18, "A tab's agent").</summary>
-    [RelayCommand]
-    private Task NewClaudeCodeTabInGroupAsync(TabGroupViewModel? group) =>
-        group is null ? Task.CompletedTask : OpenFolderAsync(group.Folder, agent: AgentsService.Default);
-
-    /// <summary><b>New Codex tab</b> in a group's menu: its next tabs start Codex too, until another agent's.</summary>
-    [RelayCommand]
-    private Task NewCodexTabInGroupAsync(TabGroupViewModel? group) =>
-        group is null ? Task.CompletedTask : OpenFolderAsync(group.Folder, agent: Deventry.Agents.Codex.CodexAgent.Instance);
-
-    /// <summary><b>New GitHub Copilot tab</b> in a group's menu: its next tabs start Copilot too, until another agent's.</summary>
-    [RelayCommand]
-    private Task NewCopilotTabInGroupAsync(TabGroupViewModel? group) =>
-        group is null ? Task.CompletedTask : OpenFolderAsync(group.Folder, agent: Deventry.Agents.Copilot.CopilotAgent.Instance);
-
     /// <summary>
     /// <b>Continue in Codex</b> (or Claude Code) at a usage limit (DESIGN.md §18, "Continuing in the other agent"): a tab of
     /// <paramref name="agent"/> in <paramref name="from"/>'s folder, beside it, named <paramref name="name"/>, with
@@ -588,27 +573,8 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
             tab.ComposerText = handover;
         }, agent: agent);
 
-    /// <summary>Codex was found, so a group's menu can offer a Codex tab (DESIGN.md §18, "Codex, a second agent").</summary>
-    public bool IsCodexAvailable => AgentsService.CanStart(_services, Deventry.Agents.Codex.CodexAgent.Instance);
-
-    /// <summary>GitHub Copilot CLI was found, so a group's menu can offer a Copilot tab (DESIGN.md §18, "GitHub Copilot CLI, a third agent").</summary>
-    public bool IsCopilotAvailable => AgentsService.CanStart(_services, Deventry.Agents.Copilot.CopilotAgent.Instance);
-
-    /// <summary>Another agent than Claude Code was found: a group's menu offers each agent's tab, Claude Code's among them.</summary>
-    public bool IsOtherAgentAvailable => AgentsService.AllTypes.Skip(1).Any(agent => AgentsService.CanStart(_services, agent));
-
-    /// <summary>
-    /// A group's menu offers a Claude Code tab beside the other agents': Claude Code was found too. Deventry can open
-    /// without it, on another agent (DESIGN.md §11, "The start screen").
-    /// </summary>
-    public bool IsDefaultAgentOffered => IsOtherAgentAvailable && AgentsService.CanStart(_services, AgentsService.Default);
-
     private void OnAgentsAvailableChanged()
     {
-        OnPropertyChanged(nameof(IsCodexAvailable));
-        OnPropertyChanged(nameof(IsCopilotAvailable));
-        OnPropertyChanged(nameof(IsOtherAgentAvailable));
-        OnPropertyChanged(nameof(IsDefaultAgentOffered));
         foreach (var group in Groups)
         {
             RefreshWorktreeOffer(group);
@@ -824,7 +790,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         // Processes the tab started, such as dev servers, are stopped with it unless the user keeps them (DESIGN.md §4).
         // Its MCP servers aren't among them: they're Claude Code's, which stops them as it exits. Listing them scans every
         // process (ps on macOS): not on the UI thread.
-        var mcpServers = await tab.McpServers.LaunchesAsync();
+        var mcpServers = await tab.AgentServersAsync();
         var running = await Task.Run(() => tab.ProcessMonitor.RunningChildProcesses(mcpServers));
         if (running.Count > 0)
         {

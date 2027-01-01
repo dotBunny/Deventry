@@ -2,8 +2,11 @@ using Deventry.Core.Sessions;
 
 namespace Deventry.Usage;
 
-/// <summary>A model-specific weekly limit within a <see cref="UsageSample"/>.</summary>
-public sealed record ModelSample(string Label, double Percent, DateTimeOffset? ResetsAt);
+/// <summary>A model-specific limit within a <see cref="UsageSample"/>: a weekly one, or a 5-hour one (<paramref name="IsSession"/>).</summary>
+public sealed record ModelSample(string Label, double Percent, DateTimeOffset? ResetsAt, bool IsSession = false)
+{
+    public LimitKind Kind => IsSession ? LimitKind.SessionModel : LimitKind.WeeklyModel;
+}
 
 /// <summary>
 /// One stored plan-usage sample (DESIGN.md §6, "Usage history"). A percentage is null when the snapshot it came from
@@ -29,7 +32,7 @@ public sealed record UsageSample(
         {
             limits.Add(new LimitReading(LimitKind.WeeklyAll, UsageParser.WeeklyLabel, weekly, WeeklyResetsAt, null, false));
         }
-        limits.AddRange(Models.Select(m => new LimitReading(LimitKind.WeeklyModel, m.Label, m.Percent, m.ResetsAt, null, false)));
+        limits.AddRange(Models.Select(m => new LimitReading(m.Kind, m.Label, m.Percent, m.ResetsAt, null, false)));
         return new UsageSnapshot(limits, Timestamp, UsageSource.Stored);
     }
 }

@@ -15,6 +15,7 @@ When an agent's provider has trouble, tabs fail in ways that look like Deventry'
 | Claude Code | status.claude.com | Claude Code, the Claude API (what Claude Code calls for the model) and claude.ai (sign-in, and the Claude app). The Console and other products don't count. |
 | GitHub Copilot | githubstatus.com | Copilot and Copilot's model providers. |
 | Codex | status.openai.com | Nothing yet: OpenAI's page has no summary Deventry can rely on, so Codex's dot stays grey, *Status unknown*, and its details link to the page. |
+| Google Antigravity | None | Nothing: Google has no status page for it that Deventry can read, so its dot stays grey. |
 
 ## The dot
 

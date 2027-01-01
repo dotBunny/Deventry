@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Deventry.Platform.Shell.Windows;
 
@@ -11,7 +12,8 @@ namespace Deventry.App.Services;
 /// With <c>DEVENTRY_UNFOCUSED=1</c>, Deventry's windows never take the focus (DESIGN.md §9, "Taking screenshots
 /// without the focus"): the screenshot scripts in <c>tools/Deventry.Demo</c> set it, so a run doesn't take the focus
 /// from whatever the user is doing meanwhile. Every window opens without activating, nothing brings one forward, and
-/// on Windows every window and popup stays behind the user's windows, as it opens and after.
+/// on Windows every window and popup stays behind the user's windows, as it opens and after. It also draws the same on
+/// every display ("Pictures the same on every display"): text smoothed in gray, and on Windows laid out at 100%.
 /// </summary>
 public static class UnfocusedWindows
 {
@@ -33,6 +35,8 @@ public static class UnfocusedWindows
         // z-order is already the bottom. Popups too: menus, tips and flyouts are windows of their own.
         TemplatedControl.TemplateAppliedEvent.AddClassHandler<TopLevel>((topLevel, _) =>
         {
+            // ClearType colors a letter's edges for this display's own subpixels: fringes on any other.
+            TextOptions.SetTextRenderingMode(topLevel, TextRenderingMode.Antialias);
             if (OperatingSystem.IsWindows())
             {
                 KeepBehind(topLevel);
@@ -51,6 +55,13 @@ public static class UnfocusedWindows
             }
         });
     }
+
+    /// <summary>
+    /// When it's on, has Windows lay every window out at 100%, whatever its display's scale: a window's rows and borders
+    /// land on whole pixels of its display, so another scale moves them. Call before Avalonia starts.
+    /// </summary>
+    public static AppBuilder WithoutDisplayScale(this AppBuilder builder) =>
+        IsOn ? builder.With(new Win32PlatformOptions { DpiAwareness = Win32DpiAwareness.Unaware }) : builder;
 
     /// <summary>Brings <paramref name="window"/> to the front with the focus, unless it's on.</summary>
     public static void Activate(Window window)

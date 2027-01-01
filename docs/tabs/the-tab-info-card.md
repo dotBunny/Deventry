@@ -33,7 +33,7 @@ A row shows only when the tab has something to say. They come in this order:
 | **Reached as** | For a Claude Code tab, the name other Claude Code sessions message it by. Has **Copy** in the ⓘ card. |
 | **Sync size** | For a tab that syncs: how much its session takes in the session library, *312 MB in the session library*, as of its last copy there. See [Syncing a tab](../history/syncing-a-tab.md#how-much-it-takes). |
 | **Tokens** | A short count of the tokens the tab has used, about what they cost, its number of turns and, once Deventry has worked it out, about how much of the session limit it used. On the **ⓘ** card, **Breakdown ›** opens the tab's [token breakdown](../usage/token-breakdown.md). See [A tab's tokens](../usage/a-tabs-tokens.md). |
-| **Claude Code**, **Codex** or **GitHub Copilot** | The version of its agent this tab runs. When a newer one is installed, it says so: open tabs keep their version and new tabs use the newest. See [Your agents' updates](../updates/agents-updates.md). |
+| **Claude Code**, **Codex**, **GitHub Copilot** or **Google Antigravity** | The version of its agent this tab runs. When a newer one is installed, it says so: open tabs keep their version and new tabs use the newest. See [Your agents' updates](../updates/agents-updates.md). |
 | **Context** | How full the context window is. See [Context and compacting](../usage/context-and-compacting.md). |
 | **Agents** | While the tab has subagents: how many are running or waiting on you, or how they ended. See [The agent map](../plans/the-agent-map.md). |
 | **Running tasks** | While the agent has work going in the background: one line each (*Shell command: Start the dev server*), up to four, then *and 2 more*. |

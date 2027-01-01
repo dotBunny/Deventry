@@ -32,6 +32,13 @@ For GitHub Copilot:
 | **Hook** | A hook in the repository's `.github/hooks` folder, with its event and the command it runs on your system. |
 | **MCP server** | A server in a `.mcp.json` or `.github/mcp.json` in the repository, with the command it starts or its address. |
 
+For Google Antigravity:
+
+| Row | What it is |
+|---|---|
+| **Hook** | A hook in the folder's `.agents/hooks.json`, with its event and the command it runs. |
+| **MCP server** | A server in the folder's `.agents/mcp_config.json`, with the command it starts or its address. |
+
 Codex has nothing on the card: it uses a project's own `.codex` configuration only once you've trusted the project in Codex itself, and runs a hook only once you've reviewed it there.
 
 The tab's row says it needs input while the card is up, and a message you send meanwhile goes once you've answered. A folder with nothing to list starts without asking.
@@ -44,7 +51,7 @@ A folder you trusted that gains something later, say an MCP server from a pull, 
 - **Start without it** starts the tab without the folder's configuration, each agent in its own way:
   - Claude Code starts without the folder's own settings, its `.mcp.json` servers and its `CLAUDE.md`.
   - An agent with nothing of its own on the card, such as Codex in a folder with Claude Code's hooks, starts without your trusting the folder, and runs none of it.
-  - GitHub Copilot has no way to start without a repository's hooks and servers, so a Copilot tab doesn't offer it, and the card says so.
+  - GitHub Copilot and Google Antigravity have no way to start without a folder's hooks and servers, so their tabs don't offer it, and the card says so.
 
   A note in the conversation says what it did, and Deventry remembers the choice for the tab.
 - **Close tab** closes it. For a pinned tab the button says **Unpin and close**.

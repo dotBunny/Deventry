@@ -127,6 +127,15 @@ public interface IAgentUi
     /// <summary>The view that draws <see cref="CreateSettingsPage"/>'s page (<see cref="AgentSettingsPageTemplate"/>).</summary>
     Avalonia.Controls.Control CreateSettingsPageView();
 
+    /// <summary>
+    /// A turn that answered a message the user sent, here or from a remote client, ended in one of its tabs, however it
+    /// ended: the moment to ask for limits the agent doesn't report itself and mayn't be polled for. Not told after a turn
+    /// nobody was there for: a timed message's, a check-in's or another tab's.
+    /// </summary>
+    void UserTurnEnded(Services.AppServices services)
+    {
+    }
+
     /// <summary>The limits the agent reported itself (<see cref="Core.Sessions.AgentLimitsReported"/>), as the header shows them; null when it can't read them.</summary>
     Usage.UsageSnapshot? ReadLimits(System.Text.Json.Nodes.JsonObject raw, DateTimeOffset now);
 

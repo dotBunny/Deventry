@@ -24,8 +24,10 @@ what the next one needs, or for the window to stop changing (Wait-Settled), and 
 A run leaves you the focus, the keyboard and the pointer, so you can carry on working meanwhile, a fullscreen app
 included (DESIGN.md §9, "Taking screenshots without the focus"). Deventry runs with DEVENTRY_UNFOCUSED=1, its windows
 behind yours and never taking the focus, and is driven through its command channel (DEVENTRY_AUTOMATION_PIPE): its
-controls are found through UI Automation, and clicked, typed in and so on by Deventry itself. Captures go through
-PrintWindow, which doesn't need the windows in view. Screenshots.psm1 has the helpers.
+controls are found through UI Automation, and clicked, typed in and so on by Deventry itself, which saves the pictures
+too: the same ones on any display, whatever its scale, size, HDR or subpixels (GUIDE.md, "Pictures"). Each is checked before
+it takes the old one's place; the run carries on past one that isn't right, says so at the end and fails. Screenshots.psm1
+has the helpers.
 
 .PARAMETER Projects
 Where the demo's git repositories go. The conversation shows their paths, so choose a short one that says nothing
@@ -124,7 +126,7 @@ function Select-Tab([string] $tab) {
 # Opens Settings, which is a window of its own, from its button in the header, and returns it.
 function Open-Settings {
     Invoke-ByText $window 'Settings'
-    $settings = Get-OtherWindow $deventry $window 'the Settings window'
+    $settings = Get-OtherWindow $deventry $window 'the Settings window' -size 920, 720
     Wait-Settled $settings
     $settings
 }
@@ -141,10 +143,9 @@ function Close-Other([IntPtr] $other) {
 function Get-PanelRect($last = $null, [int] $height = 0, [switch] $Below) {
     $panel = Find-ByText $window $(if ($Below) { 'Tool window at the right, below' } else { 'Tool window at the right' })
     $rect = $panel.Current.BoundingRectangle
-    $scale = [WindowShot]::Scale($window)
     $bottom = 0
-    if ($last) { $bottom = $last.Current.BoundingRectangle.Bottom + 12 * $scale }
-    elseif ($height) { $bottom = $rect.Top + $height * $scale }
+    if ($last) { $bottom = $last.Current.BoundingRectangle.Bottom + 12 }
+    elseif ($height) { $bottom = $rect.Top + $height }
     if ($bottom) { $rect = New-Object System.Windows.Rect($rect.Left, $rect.Top, $rect.Width, ($bottom - $rect.Top)) }
     $rect
 }
@@ -178,7 +179,7 @@ function Remove-ReadyAgents {
 }
 
 if (Test-Wanted 'getting-started/sign-in') {
-    Use-Deventry @{ FAKE_CLAUDE_LOGGED_IN = '0'; FAKE_CODEX_LOGGED_IN = '0'; FAKE_COPILOT_LOGGED_IN = '0' } {
+    Use-Deventry @{ FAKE_CLAUDE_LOGGED_IN = '0'; FAKE_CODEX_LOGGED_IN = '0'; FAKE_COPILOT_LOGGED_IN = '0'; FAKE_AGY_LOGGED_IN = '0' } {
         Shot 'getting-started/sign-in' {
             param($path)
             Wait-Until { Find-ByText $window 'Choose an agent to start with' -Optional } 'the start screen' 30
@@ -266,7 +267,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'usage/usage-window' {
             param($path)
             Invoke-ByText $window 'Usage details'
-            $usage = Get-OtherWindow $deventry $window 'the Usage window'
+            $usage = Get-OtherWindow $deventry $window 'the Usage window' -size 760, 720
             Save-Window $usage $path
             Close-Other $usage
         }
@@ -276,7 +277,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'usage/usage-window-agents' {
             param($path)
             Invoke-ByText $window 'Usage details'
-            $usage = Get-OtherWindow $deventry $window 'the Usage window'
+            $usage = Get-OtherWindow $deventry $window 'the Usage window' -size 760, 720
             Send-ElementCommand 'focus' (Find-ById $usage 'AgentChoice') | Out-Null
             Send-Keys $usage 'Up'
             Wait-Until { Find-ByText $usage "Every agent's limits" -Optional } 'All agents' 20
@@ -292,7 +293,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             Send-RightClick (Find-ByText $window 'Grappling hook')
             $menu = Get-OtherWindow $deventry $window 'the tab menu'
             Send-Click (Find-ByText $menu "Token breakdown$([char] 0x2026)")
-            $breakdown = Get-OtherWindow $deventry $window 'the Token breakdown window'
+            $breakdown = Get-OtherWindow $deventry $window 'the Token breakdown window' -size 1180, 820
             Wait-Until { Find-ByText $breakdown 'What the tokens were' -Optional } 'the breakdown' 20
             Wait-Settled $breakdown
             Save-Window $breakdown $path
@@ -314,7 +315,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'settings/settings-window' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Save-Window $settings $path
             Close-Other $settings
         }
@@ -326,12 +327,12 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $settings = Open-Settings
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Telegram' } 'Telegram in the sidebar' 10
-            Select-ListItem $settings 'Telegram'
+            Select-Page $settings 'Telegram'
             Save-Window $settings $path
             # Settings opens where it was left: back on General, at the top, for the shots after.
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = -40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'General' } 'General in the sidebar' 10
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Close-Other $settings
         }
 
@@ -341,18 +342,18 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $settings = Open-Settings
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Discord' } 'Discord in the sidebar' 10
-            Select-ListItem $settings 'Discord'
+            Select-Page $settings 'Discord'
             Save-Window $settings $path
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = -40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'General' } 'General in the sidebar' 10
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Close-Other $settings
         }
 
         Shot 'settings/appearance' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Appearance'
+            Select-Page $settings 'Appearance'
             Save-Window $settings $path
             Close-Other $settings
         }
@@ -375,7 +376,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             # The pages above the selected tab's project scroll, and only those in view are drawn: down to Project tools.
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 20 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Unreal Engine' } 'Unreal Engine in the sidebar' 10
-            Select-ListItem $settings 'Unreal Engine'
+            Select-Page $settings 'Unreal Engine'
             Save-Window $settings $path
             Close-Other $settings
         }
@@ -387,7 +388,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $settings = Open-Settings
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 10 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Attachments' } 'Attachments in the sidebar' 10
-            Select-ListItem $settings 'Attachments'
+            Select-Page $settings 'Attachments'
             # Its check of ffmpeg runs as the page shows.
             Wait-Until { (Find-ByText $settings 'ffmpeg' -Optional) -or (Find-ByText $settings 'Get ffmpeg' -Optional) } 'the ffmpeg check' 20
             Wait-Settled $settings
@@ -395,7 +396,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             # Settings opens where it was left: back on General, at the top, for the shots after.
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = -40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'General' } 'General in the sidebar' 10
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Close-Other $settings
         }
 
@@ -407,7 +408,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             Send-Click (Find-ByText $menu 'About Deventry')
             # A menu in a window of its own closes first, so it isn't taken for About.
             if ($menu -ne $window) { Wait-Until { [WindowShot]::OtherWindow($deventry.Id, $window) -ne $menu } 'the menu to close' 20 }
-            $about = Get-OtherWindow $deventry $window 'the About window'
+            $about = Get-OtherWindow $deventry $window 'the About window' -size 720, 720
             Save-Window $about $path
             Close-Other $about
         }
@@ -415,13 +416,13 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'accounts/settings-accounts' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Claude Code'
+            Select-Page $settings 'Claude Code'
             Wait-Settled $settings
             # Claude Code's page, scrolled down to its Accounts: Default's Sign out… sits under the section's heading and
             # line, which a template draws and UI Automation doesn't see.
             $scroller = Find-ById $settings 'PageScroller'
             $default = Find-ByText $settings "Sign out$([char] 0x2026)"
-            $gap = 100 * [WindowShot]::Scale($settings)
+            $gap = 100
             for ($step = 0; $step -lt 100 -and $default.Current.BoundingRectangle.Top - $scroller.Current.BoundingRectangle.Top -gt $gap; $step++) {
                 Send-ElementCommand 'scroll' $scroller @{ lines = 1 } | Out-Null
             }
@@ -435,14 +436,14 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'accounts/ollama-account' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Claude Code'
+            Select-Page $settings 'Claude Code'
             Wait-Settled $settings
             Invoke-Element (Find-ByText $settings "Change settings$([char] 0x2026)#2") 'Workstation''s Change settings'
             Wait-Until { Find-ByText $settings 'Check the window' -Optional } 'Workstation''s settings' 20
             # Its line at the top: what it is, beside its name, which its box holds.
             $scroller = Find-ById $settings 'PageScroller'
             $line = Find-ByPrefix $settings "Ollama $([char] 0x00B7) "
-            $gap = 60 * [WindowShot]::Scale($settings)
+            $gap = 60
             for ($step = 0; $step -lt 200 -and $line.Current.BoundingRectangle.Top - $scroller.Current.BoundingRectangle.Top -gt $gap; $step++) {
                 Send-ElementCommand 'scroll' $scroller @{ lines = 1 } | Out-Null
             }
@@ -642,7 +643,7 @@ if (Test-Wanted 'usage/limit', 'conversation/turn-end', 'permissions/permission-
             Send-Message $window 'LIMIT 30'
             Wait-Until { Find-ByText $window 'Play a game while you wait' -Optional } 'the limit' 30
             Wait-Settled $window
-            Save-Elements $window $path ((Find-ByText $window 'LIMIT 30'), (Find-ById $window 'ComposerPanel')) @(20, 40, 12, 4)
+            Save-Elements $window $path ((Find-ByText $window 'LIMIT 30'), (Find-ById $window 'ComposerPanel')) @(6, 40, 12, 4)
         }
 
         # A turn that changed files ends with the Modified files card and the Turn card under it: an Edit on two files. The
@@ -699,7 +700,7 @@ if (Test-Wanted 'away/timed-messages', 'away/timed-messages-cup') {
             Send-RightClick (Find-ByText $window 'starfall')
             $menu = Get-OtherWindow $deventry $window "the group's menu"
             Send-Click (Find-ByText $menu "Add a timed message$([char] 0x2026)")
-            $settings = Get-OtherWindow $deventry $window 'the Settings window'
+            $settings = Get-OtherWindow $deventry $window 'the Settings window' -size 920, 720
             Wait-Until { Find-ByText $settings 'New timed message' -Optional } 'the editor' 20
             Set-ElementText (Find-ByType $settings 'Edit' 'Name') 'Morning triage'
             Set-ElementText (Find-ByType $settings 'Edit' 'Message') 'Triage the issues filed overnight: label each, and say which need me first.'
@@ -752,7 +753,7 @@ if (Test-Wanted 'codex/codex-tab', 'codex/new-codex-tab', 'codex/settings-codex'
         Shot 'codex/settings-codex' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Codex'
+            Select-Page $settings 'Codex'
             Wait-Until { Find-ByText $settings 'Logged in using ChatGPT' -Optional } "Codex's sign-in" 20
             Wait-Settled $settings
             Save-Window $settings $path
@@ -777,8 +778,45 @@ if (Test-Wanted 'copilot/copilot-tab', 'copilot/settings-copilot') {
         Shot 'copilot/settings-copilot' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'GitHub Copilot'
+            Select-Page $settings 'GitHub Copilot'
             Wait-Until { Find-ByPrefix $settings 'Signed in as orbit-studio' } "Copilot's sign-in" 20
+            Wait-Settled $settings
+            Save-Window $settings $path
+            Close-Other $settings
+        }
+    }
+}
+
+# Google Antigravity (DESIGN.md §18, "Google Antigravity CLI, a fourth agent"), with fake-agy as the demo's Antigravity: its
+# tab in starfall's group, its plan's limits in its details, which opening them reads, and its page in Settings.
+if (Test-Wanted 'antigravity/antigravity-tab', 'antigravity/limits', 'antigravity/settings-antigravity') {
+    Use-Deventry @{} {
+        Shot 'antigravity/antigravity-tab' {
+            param($path)
+            Select-Tab 'Camera shake on hard landings'
+            # Started as it's shown, which replays its conversation from Antigravity.
+            Wait-Until { Find-ByText $window 'Do that, and give players a way to turn it off.' -Optional } 'its conversation' 30
+            Wait-Settled $window
+            Save-Window $window $path
+        }
+
+        Shot 'antigravity/limits' {
+            param($path)
+            # While its own tab is selected, the header's left side is named as its line is.
+            Select-Tab 'Grappling hook'
+            Invoke-Element (Find-ByPrefix $window 'Google Antigravity:') "Antigravity's line"
+            $details = Get-OtherWindow $deventry $window "Antigravity's details"
+            Wait-Until { Find-ByText $details 'Claude/GPT week' -Optional } 'its limits' 20
+            Wait-Settled $details
+            Save-Window $details $path
+            Send-WindowKey $details 'Escape'
+        }
+
+        Shot 'antigravity/settings-antigravity' {
+            param($path)
+            $settings = Open-Settings
+            Select-Page $settings 'Google Antigravity'
+            Wait-Until { Find-ByPrefix $settings 'Signed in as' } "Antigravity's sign-in" 20
             Wait-Settled $settings
             Save-Window $settings $path
             Close-Other $settings
@@ -801,7 +839,7 @@ if (Test-Wanted 'tabs/skills', 'tabs/skills-settings', 'tabs/tool-windows') {
             param($path)
             Select-Tab 'Grappling hook'
             $settings = Open-Settings
-            Select-ListItem $settings 'Claude Code'
+            Select-Page $settings 'Claude Code'
             Wait-Until { Find-ByText $settings 'View skills and plugins' -Optional } 'Skills and plugins' 20
             Show-Element $settings (Find-ByText $settings 'View skills and plugins')
             Invoke-ByText $settings 'View skills and plugins'
@@ -834,5 +872,8 @@ if (Test-Wanted 'tabs/skills', 'tabs/skills-settings', 'tabs/tool-windows') {
     }
 }
 
-if ($failed) { Write-Warning "Not taken: $($failed -join ', ')." }
 Write-Host "Saved to $Out"
+if ($failed) {
+    Write-Warning "Not taken: $($failed -join ', ')."
+    exit 1
+}

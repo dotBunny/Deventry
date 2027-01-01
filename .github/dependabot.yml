@@ -24,6 +24,9 @@ updates:
       # SkiaSharp stays at the version Avalonia.Skia takes, which brings Linux's native library (Directory.Packages.props).
       - dependency-name: SkiaSharp
         versions: ['>= 4']
+      # Tmds.DBus.Protocol is moved by hand, to the version Avalonia.FreeDesktop takes, when Avalonia moves it
+      # (Directory.Packages.props).
+      - dependency-name: Tmds.DBus.Protocol
 
   # Workflows pin actions by commit; Dependabot moves the pin and the version comment together.
   - package-ecosystem: github-actions

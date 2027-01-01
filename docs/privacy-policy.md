@@ -8,9 +8,9 @@ redirect_from: /privacy-policy.html
 
 # Privacy policy
 
-Last updated · December 27, 2026
+Last updated · January 1, 2027
 
-This policy covers Deventry, the desktop app for coding agents (Claude Code, Codex and GitHub Copilot), however you got it: from the Microsoft Store, from its [Downloads page](downloads.md), or built from its source. It also covers this website. We've kept it short and in plain English.
+This policy covers Deventry, the desktop app for coding agents (Claude Code, Codex, GitHub Copilot and Google Antigravity), however you got it: from the Microsoft Store, from its [Downloads page](downloads.md), or built from its source. It also covers this website. We've kept it short and in plain English.
 
 **The short version: we don't collect anything.** Deventry has no account, no analytics, no telemetry, no crash reporting and no ads. It doesn't send us anything, and there's no server of ours for it to send to.
 
@@ -26,6 +26,7 @@ Deventry itself reaches a few services, none of them ours, and sends them nothin
 
 - **GitHub**, to check for a new version of Deventry and download it. The check is a plain request, without signing in. A copy from the Microsoft Store doesn't check: the Store updates it. You can turn the check off in Settings → General.
 - **npm** (registry.npmjs.org), to see whether a newer version of Claude Code, Codex or GitHub Copilot is out. It's a plain request for their release tags, without signing in. Where Homebrew or WinGet can check, Deventry asks the package manager instead. Turn off automatic checks for each agent in Settings → Agents → **Updates** → **Don't check**.
+- **Google** (antigravity.google), if you have Google Antigravity CLI, to see whether a newer version of it is out. It's a plain request for Google's list of releases, without signing in, and the same setting turns it off.
 - **Your agents' status pages**, Anthropic's (status.claude.com) and, while you use GitHub Copilot, GitHub's (githubstatus.com), to show when one is having problems. You can turn it off in Settings → General.
 - **An image's own address**, only when you choose **Load image** on a web image in a reply.
 
@@ -38,15 +39,16 @@ Deventry also starts other programs for you, such as `git`, `p4` and diff tools.
 
 ## 03 Your agents and their makers
 
-Deventry runs the coding agents you choose, which you sign in to yourself: Anthropic's Claude Code, OpenAI's Codex and GitHub Copilot. Each sends your prompts, and the files it reads, to its models, as it does in a terminal. That's between you and its maker, under the maker's own terms:
+Deventry runs the coding agents you choose, which you sign in to yourself: Anthropic's Claude Code, OpenAI's Codex, GitHub Copilot and Google Antigravity. Each sends your prompts, and the files it reads, to its models, as it does in a terminal. That's between you and its maker, under the maker's own terms:
 
 - **Claude Code**: Anthropic's [privacy policy](https://www.anthropic.com/legal/privacy) and Claude Code's [data usage](https://code.claude.com/docs/en/data-usage) page.
 - **Codex**: OpenAI's [privacy policy](https://openai.com/policies/privacy-policy/).
 - **GitHub Copilot**: GitHub's [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- **Google Antigravity**: Google's [privacy policy](https://policies.google.com/privacy) and Antigravity's [terms](https://antigravity.google/terms).
 
 Deventry doesn't see that traffic, add to it or change it.
 
-Deventry is made by dotBunny. It isn't made by, or affiliated with, Anthropic, OpenAI or GitHub.
+Deventry is made by dotBunny. It isn't made by, or affiliated with, Anthropic, OpenAI, GitHub or Google.
 
 ## 04 The Microsoft Store, GitHub and Discord
 

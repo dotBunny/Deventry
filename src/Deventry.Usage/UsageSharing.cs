@@ -114,16 +114,26 @@ public static class UsageSharing
             }
             if (sample.Models.Count > 0)
             {
-                entry["models"] = new JsonArray([.. sample.Models.Select(m => (JsonNode)new JsonObject
-                {
-                    ["label"] = m.Label,
-                    ["percent"] = m.Percent,
-                    ["resetsAt"] = m.ResetsAt?.ToUnixTimeMilliseconds(),
-                })]);
+                entry["models"] = new JsonArray([.. sample.Models.Select(ModelJson)]);
             }
             array.Add(entry);
         }
         return array;
+    }
+
+    private static JsonNode ModelJson(ModelSample model)
+    {
+        var entry = new JsonObject
+        {
+            ["label"] = model.Label,
+            ["percent"] = model.Percent,
+            ["resetsAt"] = model.ResetsAt?.ToUnixTimeMilliseconds(),
+        };
+        if (model.IsSession)
+        {
+            entry["session"] = true;
+        }
+        return entry;
     }
 
     /// <summary>
@@ -172,7 +182,7 @@ public static class UsageSharing
             }
             var models = (entry.GetArray("models") ?? []).OfType<JsonObject>()
                 .Where(m => m.GetString("label") is not null && m.GetDouble("percent") is not null)
-                .Select(m => new ModelSample(m.GetString("label")!, m.GetDouble("percent")!.Value, Time(m, "resetsAt")))
+                .Select(m => new ModelSample(m.GetString("label")!, m.GetDouble("percent")!.Value, Time(m, "resetsAt"), m.GetBool("session") == true))
                 .ToList();
             samples.Add(new UsageSample(at, entry.GetDouble("session"), Time(entry, "sessionResetsAt"), entry.GetDouble("weekly"),
                 Time(entry, "weeklyResetsAt"), models));

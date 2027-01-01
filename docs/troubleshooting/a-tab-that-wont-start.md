@@ -31,19 +31,19 @@ Claude Code tells Deventry why it refused to start, and the tab puts it in words
 
 A reason Deventry doesn't know yet shows Claude Code's own words.
 
-## The reasons a Codex or GitHub Copilot tab gives
+## The reasons another agent's tab gives
 
-A Codex or GitHub Copilot tab says *Couldn't start Codex* or *Couldn't start GitHub Copilot* with what the agent said. The common ones:
+A tab on another agent names it, such as *Couldn't start Codex* or *Couldn't start Google Antigravity*, with what the agent said. The common ones:
 
 - **It isn't found any more.** Its program was moved or uninstalled. Check its page in Settings → Agents: see [An agent missing or too old](an-agent-missing-or-too-old.md).
 - **It isn't signed in.** See [below](#signed-out).
 - **Its own configuration.** Codex won't start a session when its `config.toml` has a mistake, or names an MCP server it needs that doesn't start. Run `codex` in the same folder in a terminal: it says the same, with more to go on.
-- **An argument of yours.** A wrong one in **Extra arguments when a tab starts codex** or **Extra arguments when a tab starts copilot** can stop every one of its tabs. Clear it on the agent's page in Settings → Agents, then restart the tab.
+- **An argument of yours.** A wrong one in the agent's **Extra arguments**, such as **Extra arguments when a tab starts codex**, can stop every one of its tabs. Clear it on the agent's page in Settings → Agents, then restart the tab.
 - **The model isn't yours.** A model chosen for new tabs that your plan no longer has. Choose another in the tab's **Tab settings…** or on the agent's page.
 
 ## Signed out
 
-If Claude Code isn't signed in, a banner offers **Sign in**, and the tab waits. A Codex or GitHub Copilot tab says *Codex isn't signed in* or *GitHub Copilot isn't signed in*: sign in from Settings → Agents, or the agent's line in the header, then choose **Restart**. See [Signing in](signing-in.md).
+If Claude Code isn't signed in, a banner offers **Sign in**, and the tab waits. Another agent's tab says so itself, such as *Codex isn't signed in*: sign in from Settings → Agents, or the agent's line in the header, then choose **Restart**. See [Signing in](signing-in.md).
 
 ## A folder that's gone
 

@@ -7,7 +7,7 @@ summary: "A tab is one session with your agent, in a folder you pick."
 
 # Your first tab
 
-A tab is one session with your agent, Claude Code, Codex or GitHub Copilot, in a folder you pick. You can have as many as you like, and several can share a folder.
+A tab is one session with your agent, Claude Code, Codex, GitHub Copilot or Google Antigravity, in a folder you pick. You can have as many as you like, and several can share a folder.
 
 ## Opening a tab
 
@@ -31,7 +31,7 @@ A group's own **+** in the sidebar opens a tab in that group's folder without th
 The first time an agent would start in a folder, Deventry checks whether the folder's own configuration would run anything: hooks, helper commands, plugins, or MCP servers from a `.mcp.json`. If it would, a card above the message box asks **Trust this folder?** and lists what it found.
 
 - **Trust this folder** starts the agent as usual and remembers the folder.
-- **Start without it** starts the agent without that configuration. GitHub Copilot can't leave its own out, so where that's what the folder has, the card says so instead.
+- **Start without it** starts the agent without that configuration. GitHub Copilot and Google Antigravity can't leave their own out, so where that's what the folder has, the card says so instead.
 - **Close tab** closes the tab.
 
 If there is nothing to list, the tab just starts. [Folder trust](../permissions/folder-trust.md) explains the choices.
@@ -42,7 +42,7 @@ Click the message box, which says *Message Claude…*, or your agent's name, and
 
 - The agent may ask before it does something, such as running a command or editing a file. The question shows as a card in the conversation, with **Allow**, **Always allow** and **Deny**. See [Permission cards](../permissions/permission-cards.md).
 - You can keep typing while it works. A message sent meanwhile reaches it at its next step.
-- After your first message, Claude Code gives the session a name, and the tab takes it. Until then, and on a Codex or GitHub Copilot tab, it shows the folder's name. Double-click a tab to rename it.
+- After your first message, Claude Code gives the session a name, and the tab takes it. Until then, and on any other agent's tab, it shows the folder's name. Double-click a tab to rename it.
 
 ## Stopping
 
@@ -54,7 +54,7 @@ Click the message box, which says *Message Claude…*, or your agent's name, and
 
 ## Settings
 
-- Settings → Agents, on each agent's page: the model, effort and mode its new tabs start with, under **New Claude Code tabs**, **New Codex tabs** or **New GitHub Copilot tabs**.
+- Settings → Agents, on each agent's page: the model, effort and mode its new tabs start with, under **New Claude Code tabs**, **New Codex tabs**, **New GitHub Copilot tabs** or **New Google Antigravity tabs**.
 - Settings → Tabs: **Recent folders to keep**, **Clear recent folders**, and your **Favorite folders**.
 - Settings → Agents → All agents → **Ask before using a new folder's own configuration** turns the trust question off.
 

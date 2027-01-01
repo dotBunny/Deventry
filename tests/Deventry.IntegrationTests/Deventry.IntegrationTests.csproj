@@ -19,11 +19,13 @@
     <ProjectReference Include="..\..\src\Deventry.Agents.ClaudeCode\Deventry.Agents.ClaudeCode.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Agents.Codex\Deventry.Agents.Codex.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Agents.Copilot\Deventry.Agents.Copilot.csproj" />
+    <ProjectReference Include="..\..\src\Deventry.Agents.Antigravity\Deventry.Agents.Antigravity.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Usage\Deventry.Usage.csproj" />
     <ProjectReference Include="..\..\tools\Deventry.MockApi\Deventry.MockApi.csproj" />
     <ProjectReference Include="..\..\tools\Deventry.FakeClaude\Deventry.FakeClaude.csproj" />
     <ProjectReference Include="..\..\tools\Deventry.FakeCodex\Deventry.FakeCodex.csproj" />
     <ProjectReference Include="..\..\tools\Deventry.FakeCopilot\Deventry.FakeCopilot.csproj" />
+    <ProjectReference Include="..\..\tools\Deventry.FakeAntigravity\Deventry.FakeAntigravity.csproj" />
     <ProjectReference Include="..\..\tools\Deventry.Fixtures\Deventry.Fixtures.csproj" />
   </ItemGroup>
 </Project>

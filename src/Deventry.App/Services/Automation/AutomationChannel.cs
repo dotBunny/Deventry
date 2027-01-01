@@ -45,6 +45,12 @@ public sealed record AutomationRequest
     /// <inheritdoc cref="X"/>
     public double? Y { get; init; }
 
+    /// <summary>
+    /// For <c>capture</c>: pixels to a device-independent pixel, for pictures the same size whatever the display's scale;
+    /// the window's own scale without it.
+    /// </summary>
+    public double? Scale { get; init; }
+
     /// <summary>For <c>settext</c>: the text to put in the box.</summary>
     public string? Text { get; init; }
 

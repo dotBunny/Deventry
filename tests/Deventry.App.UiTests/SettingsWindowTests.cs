@@ -32,7 +32,8 @@ public class SettingsWindowTests
         using var settings = new SettingsViewModel(h.Services, null);
         var window = new SettingsWindow { DataContext = settings, Width = 900, Height = 700 };
         window.Show();
-        foreach (var page in settings.AgentPages)
+        // Google Antigravity's page has no such section: Deventry doesn't read its skills.
+        foreach (var page in settings.AgentPages.Where(p => p.Skills is not null))
         {
             settings.Open(new SettingsOpening(page.Agent.Name, Key: "skills"));
             UiText.Settle(window);
@@ -724,6 +725,30 @@ public class SettingsWindowTests
 
         Assert.False(logo.IsEffectivelyVisible);
         Assert.True(title.IsEffectivelyVisible);
+        window.Close();
+    }
+
+    /// <summary>A Deventry built from a checkout says in About whether it's a Debug or a Release build; an installed one has no tag.</summary>
+    [AvaloniaTheory]
+    [InlineData(true, "Debug", "Debug")]
+    [InlineData(true, "Release", "Release")]
+    [InlineData(false, "Release", null)]
+    public async Task Abouts_version_is_tagged_with_which_build_of_a_checkout_it_is(bool isSourceBuild, string configuration, string? tag)
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        h.Services.BuildCommit = "842169b";
+        h.Services.BuildConfiguration = configuration;
+        h.Services.IsSourceBuild = isSourceBuild;
+        var window = new AboutWindow { DataContext = new AboutPage(new SettingsContext(h.Services)), Width = 720, Height = 700 };
+        window.Show();
+        UiText.Settle(window);
+
+        var version = window.GetVisualDescendants().OfType<SettingRow>().Single(r => r.Key == "about.version");
+        var chip = Assert.IsType<Border>(version.Content);
+        Assert.Equal(h.Services.Build.Label, version.Title);
+        Assert.Equal(tag is not null, chip.IsEffectivelyVisible);
+        Assert.Equal(tag, Assert.IsType<TextBlock>(chip.Child).Text);
+        Assert.Equal(tag is null ? null : $"Built from source, in {configuration}.", ToolTip.GetTip(chip));
         window.Close();
     }
 

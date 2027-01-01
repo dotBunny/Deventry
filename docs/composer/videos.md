@@ -25,7 +25,7 @@ After what you typed, the message has a line for each video:
 
 > Attached video clip.mp4 (0:42), as 24 frames described in @.deventry/attachments/20261210-143205-clip/frames.md
 
-Claude Code reads the file the line names as the message goes, so the agent has the summary at once. Codex and GitHub Copilot get the same line and read the file themselves.
+Claude Code reads the file the line names as the message goes, so the agent has the summary at once. The other agents get the same line and read the file themselves.
 
 The frames are in a folder of the video's own in your project's `.deventry/attachments`, which git ignores. Inside your project, the agent reads them without asking. The folder has:
 

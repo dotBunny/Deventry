@@ -46,6 +46,9 @@ public sealed partial class NewTabPickerViewModel
     /// <summary>Every agent, in the App's order, those that can't start a tab greyed.</summary>
     public IReadOnlyList<NewTabAgentOption> AgentOptions { get; private set; } = [];
 
+    /// <summary>The picker's keys, at its foot; the agents' are as many as there are agents.</summary>
+    public string KeysHint => $"Enter opens · 1–9 picks · Alt+1–{AgentOptions.Count} the agent";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsAccount))]
     public partial NewTabAgentOption? StartAgent { get; set; }
@@ -87,6 +90,7 @@ public sealed partial class NewTabPickerViewModel
             .. _services.Accounts.All.Select(a => new NewTabAccountOption(a.Id, a.Name, a.KindName, new ImmutableSolidColorBrush(AccountsService.ColorOf(a)))),
         ];
         OnPropertyChanged(nameof(AgentOptions));
+        OnPropertyChanged(nameof(KeysHint));
         OnPropertyChanged(nameof(AccountOptions));
     }
 
