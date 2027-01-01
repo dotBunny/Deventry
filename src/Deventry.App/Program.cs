@@ -144,5 +144,6 @@ internal sealed class Program
             .WithDeveloperTools()
 #endif
             .WithInterFont()
+            .WithoutDisplayScale()
             .LogToTrace();
 }

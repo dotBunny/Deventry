@@ -1,7 +1,9 @@
 using Deventry.Agents.Antigravity;
 using Deventry.Core.Processes;
+using Deventry.Core.Settings;
 using Deventry.Core.Tests.Support;
 using Deventry.Usage;
+using Deventry.Usage.Demo;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Deventry.Core.Tests.Antigravity;
@@ -30,6 +32,21 @@ public sealed class AntigravityUsageTests : IDisposable
     private const string Gemini = """{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","window":"weekly","remaining_fraction":0.92,"reset_time":"2026-12-05T11:36:33.512Z"},{"id":"gemini-5h","window":"5h","remaining_fraction":0.4,"reset_time":"2026-12-04T11:00:00Z"}]}""";
 
     private const string Others = """{"name":"Claude and GPT models","buckets":[{"id":"3p-weekly","window":"weekly","remaining_fraction":0.25,"reset_time":"2026-12-09T00:00:00Z"},{"id":"3p-5h","window":"5h","remaining_fraction":1}]}""";
+
+    /// <summary>The demo's header shows the limits its Antigravity says when its details ask, so opening them changes nothing.</summary>
+    [Fact]
+    public void The_demos_last_reading_is_what_its_Antigravity_says()
+    {
+        var database = _temp.Combine("usage.db");
+        DemoUsage.Write(database, _temp.Combine("usage.json"), Now, [new TabState { Id = "tab-shake", Folder = "starfall", Agent = AntigravityAgent.KindName }]);
+
+        using var store = new UsageStore(database, new FakeTimeProvider(Now));
+        var kept = store.GetLatestSample(AntigravityAgent.KindName)!.ToSnapshot();
+
+        var said = AntigravityUsage.From(DemoAntigravity.Usage(Now), Now)!;
+        Assert.Equal(said.Limits.Select(l => (l.Kind, l.Label, l.Percent, l.ResetsAt)), kept.Limits.Select(l => (l.Kind, l.Label, l.Percent, l.ResetsAt)));
+        Assert.InRange(Now - kept.AsOf, TimeSpan.Zero, TimeSpan.FromMinutes(5));
+    }
 
     [Fact]
     public async Task Each_limit_is_how_much_of_it_is_used_Geminis_as_the_session_and_week_and_the_others_as_their_own()

@@ -11,7 +11,7 @@ summary: "Google Antigravity CLI in Deventry: adding it, its models and modes, a
 
 Google Antigravity CLI, `agy`, is Google's coding agent, signed in with your Google account. Deventry runs it in tabs, on its own or beside other agents' tabs. An Antigravity tab has most of what this guide describes: the conversation and its cards, Changed files, permission prompts, questions, plans, the to-do list, subagents, going back to an earlier message and History. This page covers what's Antigravity's own. [Choosing an agent](../getting-started/choosing-an-agent.md) compares it with the other agents.
 
-{% include shot.html name="guide/antigravity/antigravity-tab" alt="A Google Antigravity tab, Camera shake on hard landings, in starfall's group: Antigravity's replies headed Antigravity with its icon, the steps of its to-do list over the tool calls that did them, and the composer saying Message Antigravity with Gemini 4 Neon, High and Ask under it. The header's left says who Antigravity is signed in as and that Deventry reads its limits when you open its details in the header, and Antigravity's line at the right is outlined." %}
+{% include shot.html name="guide/antigravity/antigravity-tab" alt="A Google Antigravity tab, Camera shake on hard landings, in starfall's group: Antigravity's replies headed Antigravity with its icon, the steps of its to-do list over the tool calls that did them, and the composer saying Message Antigravity with Gemini 4 Neon, High and Ask under it. The header's left says who Antigravity is signed in as, with its Gemini session at 22% and when it resets, and Antigravity's line at the right is outlined." %}
 
 ## Adding Antigravity
 

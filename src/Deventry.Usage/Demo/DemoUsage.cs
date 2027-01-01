@@ -41,11 +41,14 @@ public static class DemoUsage
         using (var store = new UsageStore(database, clock))
         {
             // The week before this window: busy in working hours, quiet at night, each 5-hour window its own session.
-            var activity = Activity(weekStart, sessionStart);
+            // The one just before it is always quiet: the session's chart goes back five hours, into that one, and would
+            // show its use or not by the time of day the demo was written.
+            var quiet = sessionStart.AddHours(-5);
+            var activity = Activity(weekStart, quiet);
             for (var at = weekStart.AddMinutes(15); at < sessionStart; at = at.AddMinutes(15))
             {
                 clock.Now = at;
-                var weekly = WeeklyAtSessionStart * Activity(weekStart, at) / activity;
+                var weekly = WeeklyAtSessionStart * Activity(weekStart, at < quiet ? at : quiet) / activity;
                 var windowStart = sessionStart.AddHours(-5 * Math.Ceiling((sessionStart - at).TotalHours / 5));
                 var session = Math.Min(100, 9 * (weekly - (WeeklyAtSessionStart * Activity(weekStart, windowStart) / activity)));
                 store.AddSample(Snapshot(at, session, windowStart.AddHours(5), weekly, weeklyResets));
@@ -89,6 +92,12 @@ public static class DemoUsage
             }
             turns.AddRange(StudioSpend(now, tabs));
             store.AddTurns(turns);
+            if (tabs.Any(t => t.Agent == AntigravityKind))
+            {
+                // Read a moment ago, so the header shows it: Antigravity says its limits only when it's asked.
+                clock.Now = now.AddMinutes(-2);
+                store.AddSample(Antigravity(now), AntigravityKind);
+            }
             foreach (var tab in tabs)
             {
                 store.SetTabName(tab.Id, tab.UserName ?? tab.Id);
@@ -111,6 +120,27 @@ public static class DemoUsage
     }
 
     private const string CodexKind = "codex";
+
+    private const string AntigravityKind = "antigravity";
+
+    /// <summary>
+    /// Antigravity's limits as <c>fake-agy</c> says them when its details ask for them (<c>DemoAntigravity.Usage</c>), in the
+    /// same windows, which are counted from a fixed time.
+    /// </summary>
+    private static UsageSnapshot Antigravity(DateTimeOffset now)
+    {
+        LimitReading Limit(LimitKind kind, string label, double percent, TimeSpan window) =>
+            new(kind, label, percent, new DateTimeOffset(((now.UtcTicks / window.Ticks) + 1) * window.Ticks, TimeSpan.Zero), null, true);
+
+        var (session, week) = (TimeSpan.FromHours(5), TimeSpan.FromDays(7));
+        return new UsageSnapshot(
+        [
+            Limit(LimitKind.Session, UsageParser.SessionLabel, 22, session),
+            Limit(LimitKind.WeeklyAll, UsageParser.WeeklyLabel, 31, week),
+            Limit(LimitKind.SessionModel, "Claude/GPT", 5, session),
+            Limit(LimitKind.WeeklyModel, "Claude/GPT", 14, week),
+        ], now, UsageSource.GetUsage);
+    }
 
     /// <summary>
     /// A Codex tab's three turns on <c>gpt-5.5-codex</c>, mostly cached input, at OpenAI's API price for <c>gpt-5.5</c>,

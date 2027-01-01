@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
 What screenshots.ps1 and guide-screenshots.ps1 share (Windows): building Deventry and the demo, starting Deventry on the
-demo and closing it, finding its controls through UI Automation and driving them, and capturing its windows with
-PrintWindow.
+demo and closing it, finding its controls through UI Automation and driving them, and having it save pictures of its
+windows.
 
 .DESCRIPTION
 A run leaves the focus, the keyboard and the pointer to the user (DESIGN.md §9, "Taking screenshots without the
@@ -15,11 +15,14 @@ to the front. The focus watch warns if Deventry came to the front anyway.
 
 A picture is taken once its window has stopped changing (Wait-Settled), not after a fixed pause; and one whose path has
 {theme} in it is taken in each theme Set-Themes names, Deventry's theme switched between them through the command
-channel, so the steps to it run once.
+channel, so the steps to it run once. Deventry draws it itself (the command channel's capture), at twice the size it's laid
+out at, which is 100% whatever the display's scale, with its text smoothed in gray: so nothing of the display, its scale,
+size, HDR or subpixels, is in a picture, and any machine takes the same one. Each is checked before it takes the old one's
+place (Picture.Problem).
 #>
 $ErrorActionPreference = 'Stop'
 
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 if (-not ('WindowShot' -as [type])) {
     # PowerShell 7.7 leaves collections and threading out of Add-Type's defaults once any assembly is named, and its
     # System.Drawing forwards to private assemblies, so each is named where this PowerShell has it.
@@ -40,18 +43,17 @@ public static class WindowShot
     [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
     delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
 
-    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
-    [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd, out RECT rect);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr hwnd, ref POINT point);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT point);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT point);
-    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
-    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out RECT value, int size);
     [DllImport("msvcrt.dll", CallingConvention = CallingConvention.Cdecl)] static extern int memcmp(byte[] a, byte[] b, UIntPtr count);
 
     /// <summary>The window's pixels as PrintWindow has them now, or null when it has no size.</summary>
@@ -82,9 +84,10 @@ public static class WindowShot
 
     /// <summary>
     /// Whether the frames differ only in a line no wider than a text box's caret, which blinks for as long as the box has
-    /// the keyboard's focus, whether or not its window does.
+    /// the keyboard's focus, whether or not its window does; or by no more than rounding, as what's drawn again over
+    /// itself can, and the info card's text does for as long as it shows.
     /// </summary>
-    static bool OnlyCaret(IntPtr hwnd, byte[] a, byte[] b)
+    static bool OnlyCaretOrRounding(IntPtr hwnd, byte[] a, byte[] b)
     {
         RECT outer;
         GetWindowRect(hwnd, out outer);
@@ -92,7 +95,7 @@ public static class WindowShot
         if (stride <= 0) { return false; }
         for (int i = 0; i < a.Length; i += 4)
         {
-            if (a[i] != b[i] || a[i + 1] != b[i + 1] || a[i + 2] != b[i + 2])
+            if (Math.Abs(a[i] - b[i]) > 2 || Math.Abs(a[i + 1] - b[i + 1]) > 2 || Math.Abs(a[i + 2] - b[i + 2]) > 2)
             {
                 int x = (i % stride) / 4, y = i / stride;
                 if (x < left) { left = x; }
@@ -119,7 +122,7 @@ public static class WindowShot
             Thread.Sleep(every);
             var now = Grab(hwnd);
             var same = now != null && last != null && now.Length == last.Length
-                && (memcmp(now, last, new UIntPtr((uint) now.Length)) == 0 || OnlyCaret(hwnd, now, last));
+                && (memcmp(now, last, new UIntPtr((uint) now.Length)) == 0 || OnlyCaretOrRounding(hwnd, now, last));
             if (!same) { since = clock.ElapsedMilliseconds; last = now; }
             else if (clock.ElapsedMilliseconds - since >= quiet) { return (int) clock.ElapsedMilliseconds; }
         }
@@ -127,65 +130,22 @@ public static class WindowShot
     }
 
     /// <summary>
-    /// The window as it draws itself, without the resize borders and shadow around its frame; down to
-    /// <paramref name="bottom"/> on the screen when it isn't zero.
+    /// Has this thread see windows as Windows gives them to a program that knows nothing of displays' scales: at 100%, as
+    /// Deventry lays itself out for a run. Sizes and places are then device-independent pixels, here and in UI Automation.
     /// </summary>
-    public static void Save(IntPtr hwnd, string path, int bottom, bool activate = true)
+    public static void IgnoreDisplayScale()
     {
-        if (activate) { DrawActive(hwnd); }
-        RECT outer, frame;
-        GetWindowRect(hwnd, out outer);
-        DwmGetWindowAttribute(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out frame, Marshal.SizeOf(typeof(RECT)));
-        using (var full = new Bitmap(outer.Right - outer.Left, outer.Bottom - outer.Top, PixelFormat.Format32bppArgb))
-        {
-            using (var g = Graphics.FromImage(full))
-            {
-                var hdc = g.GetHdc();
-                PrintWindow(hwnd, hdc, 2 /* PW_RENDERFULLCONTENT */);
-                g.ReleaseHdc(hdc);
-            }
-            var to = bottom == 0 ? frame.Bottom : Math.Min(bottom, frame.Bottom);
-            var crop = new Rectangle(frame.Left - outer.Left, frame.Top - outer.Top, frame.Right - frame.Left, to - frame.Top);
-            using (var shot = full.Clone(crop, PixelFormat.Format32bppArgb))
-            {
-                shot.Save(path, ImageFormat.Png);
-            }
-        }
+        SetThreadDpiAwarenessContext(new IntPtr(-1) /* DPI_AWARENESS_CONTEXT_UNAWARE */);
     }
 
-    /// <summary>The part of the window from (<paramref name="left"/>, <paramref name="top"/>) to (<paramref name="right"/>, <paramref name="bottom"/>) on the screen.</summary>
-    public static void SaveRegion(IntPtr hwnd, string path, int left, int top, int right, int bottom, bool activate = true)
+    /// <summary>The part of the screen the window draws in, without the borders Windows gives it.</summary>
+    public static Rectangle Client(IntPtr hwnd)
     {
-        if (activate) { DrawActive(hwnd); }
-        RECT outer;
-        GetWindowRect(hwnd, out outer);
-        using (var full = new Bitmap(outer.Right - outer.Left, outer.Bottom - outer.Top, PixelFormat.Format32bppArgb))
-        {
-            using (var g = Graphics.FromImage(full))
-            {
-                var hdc = g.GetHdc();
-                PrintWindow(hwnd, hdc, 2 /* PW_RENDERFULLCONTENT */);
-                g.ReleaseHdc(hdc);
-            }
-            var crop = Rectangle.Intersect(new Rectangle(left - outer.Left, top - outer.Top, right - left, bottom - top), new Rectangle(0, 0, full.Width, full.Height));
-            using (var shot = full.Clone(crop, PixelFormat.Format32bppArgb))
-            {
-                shot.Save(path, ImageFormat.Png);
-            }
-        }
-    }
-
-    /// <summary>Screen pixels per device-independent pixel in the window.</summary>
-    public static double Scale(IntPtr hwnd)
-    {
-        return GetDpiForWindow(hwnd) / 96.0;
-    }
-
-    /// <summary>Sets a window's size in device-independent pixels, keeping its place.</summary>
-    public static void Resize(IntPtr hwnd, int width, int height)
-    {
-        var scale = Scale(hwnd);
-        SetWindowPos(hwnd, IntPtr.Zero, 0, 0, (int)(width * scale), (int)(height * scale), 0x0002 /* NOMOVE */ | 0x0004 /* NOZORDER */);
+        RECT size;
+        var corner = new POINT();
+        GetClientRect(hwnd, out size);
+        ClientToScreen(hwnd, ref corner);
+        return new Rectangle(corner.X, corner.Y, size.Right, size.Bottom);
     }
 
     /// <summary>
@@ -202,9 +162,7 @@ public static class WindowShot
             GetWindowThreadProcessId(hwnd, out pid);
             RECT rect;
             GetWindowRect(hwnd, out rect);
-            var scale = Scale(hwnd);
-            if (pid == processId && hwnd != main && IsWindowVisible(hwnd)
-                && (rect.Right - rect.Left) / scale >= 160 && (rect.Bottom - rect.Top) / scale >= 100)
+            if (pid == processId && hwnd != main && IsWindowVisible(hwnd) && rect.Right - rect.Left >= 160 && rect.Bottom - rect.Top >= 100)
             {
                 found = hwnd;
                 return false;
@@ -214,23 +172,7 @@ public static class WindowShot
         return found;
     }
 
-    /// <summary>
-    /// Has the window draw its frame as active, as it does with the focus: without it, Windows draws the title bar
-    /// plainer. Deventry never has the focus to lose again, so it stays drawn that way.
-    /// </summary>
-    static void DrawActive(IntPtr hwnd)
-    {
-        Activate(hwnd);
-        Thread.Sleep(200);
-    }
-
-    /// <summary>Has the window draw its frame as active, without waiting for it to: <see cref="Settle"/> does.</summary>
-    public static void Activate(IntPtr hwnd)
-    {
-        SendMessage(hwnd, 0x0086 /* WM_NCACTIVATE */, new IntPtr(1), IntPtr.Zero);
-    }
-
-    /// <summary>Puts the window behind every other, without activating it: PrintWindow captures it there all the same.</summary>
+    /// <summary>Puts the window behind every other, without activating it: it draws there all the same.</summary>
     public static void ToBack(IntPtr hwnd)
     {
         SetWindowPos(hwnd, new IntPtr(1) /* HWND_BOTTOM */, 0, 0, 0, 0, 0x0001 /* NOSIZE */ | 0x0002 /* NOMOVE */ | 0x0010 /* NOACTIVATE */);
@@ -246,7 +188,160 @@ public static class WindowShot
         GetWindowThreadProcessId(hwnd, out mine);
         return under == mine;
     }
+}
 
+/// <summary>
+/// A picture Deventry drew of one of its windows, cut to the part of it that's wanted, and checked for what would make it
+/// depend on the display it was taken on (DESIGN.md §9, "Pictures the same on every display").
+/// </summary>
+public sealed class Picture
+{
+    /// <summary>
+    /// How many strokes may look smoothed in color: more than any picture with gray text has (icons and Joulene have a
+    /// few), and far fewer than one with ClearType's, where it's about half or more.
+    /// </summary>
+    const double MostFringed = 0.05;
+
+    /// <summary>The pixels, as 0xAARRGGBB, row by row.</summary>
+    int[] pixels;
+
+    public int Width { get; private set; }
+    public int Height { get; private set; }
+
+    /// <summary>The picture at <paramref name="path"/>, which has to be the size given: the window's, at the pictures' scale.</summary>
+    public Picture(string path, int width, int height)
+    {
+        using (var bitmap = new Bitmap(path))
+        {
+            Width = bitmap.Width;
+            Height = bitmap.Height;
+            if (width != Width || height != Height)
+            {
+                throw new InvalidOperationException(String.Format("Deventry drew a window {0} by {1} rather than {2} by {3}.", Width, Height, width, height));
+            }
+            var data = bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            try
+            {
+                pixels = new int[Width * Height];
+                Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
+            }
+            finally { bitmap.UnlockBits(data); }
+        }
+    }
+
+    /// <summary>Cuts it to a part of it, pixel for pixel.</summary>
+    public void Crop(int left, int top, int width, int height)
+    {
+        if (left < 0 || top < 0 || width < 1 || height < 1 || left + width > Width || top + height > Height)
+        {
+            throw new ArgumentException(String.Format("{0},{1} {2} by {3} isn't within the picture, {4} by {5}.", left, top, width, height, Width, Height));
+        }
+        var part = new int[width * height];
+        for (int y = 0; y < height; y++) { Array.Copy(pixels, (top + y) * Width + left, part, y * width, width); }
+        pixels = part;
+        Width = width;
+        Height = height;
+    }
+
+    /// <summary>
+    /// Saves it as a PNG marked as sRGB, without the alpha it has no use for unless part of it is see-through, as outside a
+    /// menu's rounded corners.
+    /// </summary>
+    public void Save(string path)
+    {
+        var opaque = Array.TrueForAll(pixels, delegate(int pixel) { return (uint) pixel >> 24 == 255; });
+        using (var bitmap = new Bitmap(Width, Height, PixelFormat.Format32bppArgb))
+        {
+            var data = bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+            Marshal.Copy(pixels, 0, data.Scan0, pixels.Length);
+            bitmap.UnlockBits(data);
+            if (!opaque)
+            {
+                bitmap.Save(path, ImageFormat.Png);
+                return;
+            }
+            using (var plain = bitmap.Clone(new Rectangle(0, 0, Width, Height), PixelFormat.Format24bppRgb)) { plain.Save(path, ImageFormat.Png); }
+        }
+    }
+
+    /// <summary>
+    /// What's wrong with it, or null: none of its three commonest colors is one of <paramref name="themeColors"/>
+    /// (RRGGBB), as when a display's color profile or HDR has been at it; it's light where <paramref name="theme"/> is dark,
+    /// or dark where that's light; it has a black edge, as Windows' own captures leave around a window; or its text is
+    /// smoothed in color.
+    /// </summary>
+    public string Problem(string theme, string[] themeColors)
+    {
+        var counts = new Dictionary<int, int>();
+        foreach (var pixel in pixels)
+        {
+            if ((uint) pixel >> 24 < 255) { continue; }
+            int count;
+            counts.TryGetValue(pixel & 0xFFFFFF, out count);
+            counts[pixel & 0xFFFFFF] = count + 1;
+        }
+        if (counts.Count == 0) { return "it's empty"; }
+        var commonest = new List<int>(counts.Keys);
+        commonest.Sort(delegate(int a, int b) { return counts[b].CompareTo(counts[a]); });
+        var known = new HashSet<string>(themeColors, StringComparer.OrdinalIgnoreCase);
+        var top = commonest.GetRange(0, Math.Min(3, commonest.Count)).ConvertAll(delegate(int color) { return color.ToString("X6"); });
+        if (!top.Exists(known.Contains)) { return "its commonest colors, #" + String.Join(", #", top.ToArray()) + ", aren't the themes'"; }
+        var light = Light(commonest[0]);
+        if (theme == "dark" ? light > 110 : light < 145) { return "it isn't in the " + theme + " theme: most of it is #" + top[0]; }
+        foreach (var edge in new[] { "top", "bottom", "left", "right" })
+        {
+            if (IsBlack(edge)) { return "its " + edge + " edge is black"; }
+        }
+        var fringed = Fringed();
+        return fringed > MostFringed ? String.Format("its text is smoothed in color ({0:P1} of its strokes)", fringed) : null;
+    }
+
+    bool IsBlack(string edge)
+    {
+        int length = edge == "top" || edge == "bottom" ? Width : Height, black = 0;
+        for (int i = 0; i < length; i++)
+        {
+            var at = edge == "top" ? i : edge == "bottom" ? (Height - 1) * Width + i : edge == "left" ? i * Width : i * Width + Width - 1;
+            if (pixels[at] == unchecked((int) 0xFF000000)) { black++; }
+        }
+        return black > length / 2;
+    }
+
+    /// <summary>
+    /// How many of the strokes on a gray or near-gray background are drawn as ClearType draws a letter's, from 0 to 1: warm
+    /// at one side and cool at the other, within a few pixels. Colored text is one color at both sides.
+    /// </summary>
+    public double Fringed()
+    {
+        int strokes = 0, fringed = 0;
+        for (int y = 0; y < Height; y++)
+        {
+            for (int x = 1; x < Width; x++)
+            {
+                int before = pixels[y * Width + x - 1];
+                if (Math.Abs(Warmth(before)) > 16 || Math.Abs(Light(before) - Light(pixels[y * Width + x])) < 24) { continue; }
+                // A stroke starts here: at most 8 pixels, up to the next as light as what was before it.
+                int warm = 0, cool = 0, end = x, last = Math.Min(Width, x + 8);
+                for (; end < last; end++)
+                {
+                    var pixel = pixels[y * Width + end];
+                    if (end > x && Math.Abs(Light(pixel) - Light(before)) < 8 && Math.Abs(Warmth(pixel)) <= 16) { break; }
+                    if (Warmth(pixel) > 32) { warm++; }
+                    if (Warmth(pixel) < -32) { cool++; }
+                }
+                if (end == last) { continue; }
+                strokes++;
+                if (warm > 0 && cool > 0) { fringed++; }
+                x = end;
+            }
+        }
+        return strokes < 50 ? 0 : (double) fringed / strokes;
+    }
+
+    /// <summary>How much more red than blue the pixel has.</summary>
+    static int Warmth(int pixel) { return (pixel >> 16 & 255) - (pixel & 255); }
+
+    static int Light(int pixel) { return ((pixel >> 16 & 255) * 299 + (pixel >> 8 & 255) * 587 + (pixel & 255) * 114) / 1000; }
 }
 
 /// <summary>Notes each step during which a window of Deventry's came to the front: a run leaves the focus to the user.</summary>
@@ -294,7 +389,17 @@ public static class FocusWatch
 }
 '@
 }
-[WindowShot]::SetProcessDPIAware() | Out-Null
+[WindowShot]::IgnoreDisplayScale()
+
+# Pictures are taken at this many pixels to a device-independent pixel, whatever the display's scale (GUIDE.md, "Pictures").
+$pictureScale = 2
+# The main window's size in them, in device-independent pixels, whatever the display's.
+$mainSize = 1480, 920
+# Every color Deventry's themes name, one of which every picture is mostly made of (Picture.Problem).
+$themeColors = @(foreach ($file in 'App.axaml', 'Themes\ClaudeColors.axaml', 'Themes\CodexColors.axaml') {
+        $text = Get-Content (Join-Path $PSScriptRoot "..\..\src\Deventry.App\$file") -Raw
+        foreach ($match in [regex]::Matches($text, '#(?:[Ff]{2})?([0-9A-Fa-f]{6})\b')) { $match.Groups[1].Value }
+    }) | Select-Object -Unique
 
 $ae = [System.Windows.Automation.AutomationElement]
 $descendants = [System.Windows.Automation.TreeScope]::Descendants
@@ -473,10 +578,9 @@ function Select-TreeItem([IntPtr] $hwnd, [string] $tree, [int] $index) {
 function Show-Element([IntPtr] $hwnd, $element, $scroller = $null, [int] $gap = 0) {
     Send-ElementCommand 'show' $element | Out-Null
     if (-not $scroller) { return }
-    $least = $gap * [WindowShot]::Scale($hwnd)
     for ($step = 0; $step -lt 20; $step++) {
         Start-Sleep -Milliseconds 200
-        if ($element.Current.BoundingRectangle.Top - $scroller.Current.BoundingRectangle.Top -ge $least) { break }
+        if ($element.Current.BoundingRectangle.Top - $scroller.Current.BoundingRectangle.Top -ge $gap) { break }
         Send-ElementCommand 'scroll' $scroller @{ lines = -1 } | Out-Null
     }
 }
@@ -520,11 +624,19 @@ function Set-Step([string] $name) {
     [FocusWatch]::Step = $name
 }
 
-# Waits for a window of Deventry's other than $main, such as Settings, and puts it behind the user's windows.
-function Get-OtherWindow($deventry, [IntPtr] $main, [string] $what, [int] $seconds = 20) {
+# Gives a window a size in device-independent pixels, past the screen's if need be, and waits for it to take it.
+function Set-WindowSize([IntPtr] $hwnd, [int] $width, [int] $height) {
+    Send-Command @{ verb = 'resize'; window = [long] $hwnd; width = $width; height = $height } | Out-Null
+    Wait-Until { $client = [WindowShot]::Client($hwnd); $client.Width -eq $width -and $client.Height -eq $height } "a window of $width by $height" 20
+}
+
+# Waits for a window of Deventry's other than $main, such as Settings, and puts it behind the user's windows; at $size, its
+# width and height, when it's given, as a screen smaller than the window would have cut it down.
+function Get-OtherWindow($deventry, [IntPtr] $main, [string] $what, [int] $seconds = 20, [int[]] $size = @()) {
     Wait-Until { [WindowShot]::OtherWindow($deventry.Id, $main) -ne [IntPtr]::Zero } $what $seconds
     $other = [WindowShot]::OtherWindow($deventry.Id, $main)
     [WindowShot]::ToBack($other)
+    if ($size) { Set-WindowSize $other $size[0] $size[1] }
     $other
 }
 
@@ -593,7 +705,6 @@ function Set-Appearance([string] $theme = $null, [string] $style = $null) {
 # {theme} once.
 function Invoke-EachTheme([IntPtr] $hwnd, [string] $path, [scriptblock] $capture) {
     if (-not $path.Contains('{theme}') -or -not $script:themes) {
-        [WindowShot]::Activate($hwnd)
         Wait-Settled $hwnd
         & $capture $path
         return
@@ -603,16 +714,41 @@ function Invoke-EachTheme([IntPtr] $hwnd, [string] $path, [scriptblock] $capture
             Set-Appearance -theme $theme
             $script:theme = $theme
         }
-        [WindowShot]::Activate($hwnd)
         Wait-Settled $hwnd
         & $capture $path.Replace('{theme}', $theme)
+    }
+}
+
+# Has Deventry draw the window, and saves $part of it, a rectangle on the screen, as $path, once it's checked: a picture with
+# something wrong (Picture.Problem) is thrown away, and the one that was there stays.
+function Save-Part([IntPtr] $hwnd, [string] $path, [System.Drawing.Rectangle] $part) {
+    $client = [WindowShot]::Client($hwnd)
+    $part = [System.Drawing.Rectangle]::Intersect($part, $client)
+    if ($part.Width -lt 1 -or $part.Height -lt 1) { throw "Nothing to capture for $path." }
+    $taken = Join-Path ([IO.Path]::GetTempPath()) "deventry-picture-$PID.png"
+    try {
+        Send-Command @{ verb = 'capture'; window = [long] $hwnd; path = $taken; scale = $pictureScale } | Out-Null
+        $picture = New-Object Picture $taken, ($client.Width * $pictureScale), ($client.Height * $pictureScale)
+        $picture.Crop(($part.X - $client.X) * $pictureScale, ($part.Y - $client.Y) * $pictureScale, $part.Width * $pictureScale, $part.Height * $pictureScale)
+        $theme = if ($path -match '-dark\.png$') { 'dark' } else { 'light' }
+        $problem = $picture.Problem($theme, $themeColors)
+        if ($problem) { throw "$(Split-Path $path -Leaf) isn't right: $problem." }
+        $picture.Save($path)
+    }
+    finally {
+        Remove-Item $taken -ErrorAction SilentlyContinue
     }
 }
 
 # The window as $path, down to $bottom on the screen when that isn't zero.
 function Save-Window([IntPtr] $hwnd, [string] $path, [int] $bottom = 0) {
     Wait-PointerAway $hwnd $path
-    Invoke-EachTheme $hwnd $path { param($to) [WindowShot]::Save($hwnd, $to, $bottom, $false) }
+    Invoke-EachTheme $hwnd $path {
+        param($to)
+        $part = [WindowShot]::Client($hwnd)
+        if ($bottom) { $part.Height = $bottom - $part.Top }
+        Save-Part $hwnd $to $part
+    }
 }
 
 # The part of the screen the controls cover.
@@ -627,13 +763,10 @@ function Get-Bounds($elements) {
 function Save-Rect([IntPtr] $hwnd, [string] $path, [System.Windows.Rect] $rect, [double[]] $margin = @(8)) {
     if ($rect.IsEmpty -or $rect.Width -lt 1) { throw "Nothing to capture for $path." }
     if ($margin.Count -eq 1) { $margin = $margin * 4 }
-    $scale = [WindowShot]::Scale($hwnd)
     Wait-PointerAway $hwnd $path
-    Invoke-EachTheme $hwnd $path {
-        param($to)
-        [WindowShot]::SaveRegion($hwnd, $to, [int] ($rect.Left - $margin[0] * $scale), [int] ($rect.Top - $margin[1] * $scale),
-            [int] ($rect.Right + $margin[2] * $scale), [int] ($rect.Bottom + $margin[3] * $scale), $false)
-    }
+    $part = [System.Drawing.Rectangle]::FromLTRB([int] ($rect.Left - $margin[0]), [int] ($rect.Top - $margin[1]),
+        [int] ($rect.Right + $margin[2]), [int] ($rect.Bottom + $margin[3]))
+    Invoke-EachTheme $hwnd $path { param($to) Save-Part $hwnd $to $part }
 }
 
 # The part of the window the controls cover, with $margin around it (Save-Rect).
@@ -746,6 +879,7 @@ function Start-Deventry([string] $app, [string] $work, [hashtable] $environment 
     Wait-Until { $deventry.Refresh(); $deventry.MainWindowHandle -ne [IntPtr]::Zero } 'the window'
     [WindowShot]::ToBack($deventry.MainWindowHandle)
     Wait-Until { try { Send-Command @{ verb = 'ping' } | Out-Null; $true } catch { $false } } 'the command channel' 30
+    Set-WindowSize $deventry.MainWindowHandle $mainSize[0] $mainSize[1]
     $deventry
 }
 
@@ -759,6 +893,6 @@ function Stop-Deventry($deventry) {
 
 Export-ModuleMember -Function Get-Root, Get-Parent, Find-ByText, Find-ByPrefix, Find-ByType, Find-ById, Find-Lowest, Find-LowestByText, Show-Tree, Invoke-ByText, Invoke-Element,
     Select-TreeItem, Select-ListItem, Select-Page, Show-Element, Set-ElementText, Set-Toggle, Send-Click, Send-RightClick, Send-Message, Show-Tip, Hide-Tip, Send-Keys,
-    Send-WindowKey, Send-Command, Send-ElementCommand, Set-Step, Get-OtherWindow, Open-Menu, Hide-ToolWindows, Wait-PointerAway, Wait-Settled,
+    Send-WindowKey, Send-Command, Send-ElementCommand, Set-Step, Get-OtherWindow, Set-WindowSize, Open-Menu, Hide-ToolWindows, Wait-PointerAway, Wait-Settled,
     Set-Themes, Set-Appearance, Save-Window, Get-Bounds, Save-Rect, Save-Elements, Save-Element, Close-Window,
     Wait-Until, Build-Deventry, New-DemoContent, Start-Deventry, Stop-Deventry
