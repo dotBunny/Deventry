@@ -72,8 +72,8 @@ public class HistorySelectionTests
         var history = await OpenAsync(h);
 
         Assert.True(history.ShowsAgentChoice);
-        Assert.Equal(["All agents", "Claude Code", "Codex", "GitHub Copilot"], history.AgentChoices.Select(a => a.Name));
-        Assert.Equal([2, 1, 0, 1], history.AgentChoices.Select(a => a.Count));
+        Assert.Equal(["All agents", "Claude Code", "Codex", "GitHub Copilot", "Google Antigravity"], history.AgentChoices.Select(a => a.Name));
+        Assert.Equal([2, 1, 0, 1, 0], history.AgentChoices.Select(a => a.Count));
         var copilot = history.Rows.OfType<HistoryEntry>().Single(e => e.SessionId == "c1");
         Assert.Equal(("IconAgentCopilot", "Copilot: "), (copilot.IconKey, copilot.ReplyLabel));
         // Its agent is its icon now, not the first word of its details.
@@ -84,7 +84,7 @@ public class HistorySelectionTests
         Assert.Equal(["c1"], Listed(history));
         Assert.Equal(1, history.AllCount);
         // The agents still count every agent's sessions, so the list says what the others have.
-        Assert.Equal([2, 1, 0, 1], history.AgentChoices.Select(a => a.Count));
+        Assert.Equal([2, 1, 0, 1, 0], history.AgentChoices.Select(a => a.Count));
 
         history.SelectedAgent = history.AgentChoices.Single(a => a.Name == "Codex");
         await TabTestHarness.Eventually(() => !history.IsFilterPending, "no sessions");

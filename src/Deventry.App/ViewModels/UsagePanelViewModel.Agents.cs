@@ -211,6 +211,7 @@ public sealed partial class UsagePanelViewModel
         SessionTitle = several ? $"{agent.Name}: this session (5-hour window)" : "This session (5-hour window)";
         CostNote = agent.Pricing is { } pricing
             ? $"Costs are {agent.Name}'s tokens at {pricing.Source}: estimates, not your bill. A plan's usage counts against its limits instead."
+            : agent.BillsBy is null ? $"Deventry doesn't have {agent.Name}'s prices, so it has no costs here."
             : $"{agent.Name} doesn't price its usage by the token, so it has no costs here.";
         var reading = _tracker.ReadingOf(agent);
         WeekLimits = reading is null ? [] : [.. reading.Limits.Where(l => l.Kind != LimitKind.Session).Select(l => Line(l, now))];

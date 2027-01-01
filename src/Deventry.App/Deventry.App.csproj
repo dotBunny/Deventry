@@ -33,6 +33,7 @@
     <ProjectReference Include="..\Deventry.Agents.ClaudeCode\Deventry.Agents.ClaudeCode.csproj" />
     <ProjectReference Include="..\Deventry.Agents.Codex\Deventry.Agents.Codex.csproj" />
     <ProjectReference Include="..\Deventry.Agents.Copilot\Deventry.Agents.Copilot.csproj" />
+    <ProjectReference Include="..\Deventry.Agents.Antigravity\Deventry.Agents.Antigravity.csproj" />
     <ProjectReference Include="..\Deventry.Platform\Deventry.Platform.csproj" />
     <ProjectReference Include="..\Deventry.Usage\Deventry.Usage.csproj" />
   </ItemGroup>

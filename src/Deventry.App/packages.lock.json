@@ -354,6 +354,14 @@
           "Microsoft.Win32.SystemEvents": "6.0.0"
         }
       },
+      "deventry.agents.antigravity": {
+        "type": "Project",
+        "dependencies": {
+          "Deventry.Core": "[1.3.0, )",
+          "Microsoft.Data.Sqlite": "[10.0.14, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.14, )"
+        }
+      },
       "deventry.agents.claudecode": {
         "type": "Project",
         "dependencies": {

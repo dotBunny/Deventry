@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Threading.Channels;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.Copilot;
 using Deventry.App.Services;
 using Deventry.App.ViewModels;
@@ -54,7 +55,8 @@ internal sealed class ScriptedTransport : IClaudeTransport
     /// process, so a tab that finishes closing after the next one started (a test doesn't wait for all of it) can't end
     /// the next one's. Everything sent so far is kept.
     /// </summary>
-    public IClaudeTransport ForSession()
+    /// <param name="answers">The answers only this session's agent gives, before <see cref="RpcAnswers"/>.</param>
+    public IClaudeTransport ForSession(ConcurrentDictionary<string, Func<JsonObject, JsonObject?>>? answers = null)
     {
         // Checked and claimed in one step: tabs restored together start at once, each on a thread of its own.
         lock (_processes)
@@ -64,6 +66,7 @@ internal sealed class ScriptedTransport : IClaudeTransport
                 _process = NewProcess();
             }
             _process.IsTaken = true;
+            _process.Answers = answers;
             return new SessionTransport(this, _process);
         }
     }
@@ -152,6 +155,60 @@ internal sealed class ScriptedTransport : IClaudeTransport
         Emit(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = prompt["id"]!.DeepClone(), ["result"] = new JsonObject { ["stopReason"] = "end_turn" } });
     }
 
+    /// <summary>
+    /// A Google Antigravity session's answers, where they aren't <see cref="RpcAnswers"/>' (DESIGN.md §18, "Google
+    /// Antigravity CLI, a fourth agent"): ACP as GitHub Copilot's is, with its own models and modes.
+    /// </summary>
+    public ConcurrentDictionary<string, Func<JsonObject, JsonObject?>> AntigravityAnswers { get; } = new()
+    {
+        ["initialize"] = _ => new JsonObject
+        {
+            ["agentInfo"] = new JsonObject { ["name"] = "Antigravity ACP Server", ["version"] = "1.6.7" },
+            ["agentCapabilities"] = new JsonObject { ["loadSession"] = true, ["sessionCapabilities"] = new JsonObject { ["fork"] = new JsonObject() } },
+        },
+        ["session/new"] = _ => AntigravityStarted(AntigravitySession),
+        ["session/load"] = _ => AntigravityStarted(null),
+        ["session/fork"] = _ => new JsonObject { ["sessionId"] = AntigravityCopy },
+        ["session/set_config_option"] = p => p["configId"]!.GetValue<string>() == "model"
+            ? new JsonObject { ["configOptions"] = DemoAntigravity.ConfigOptions(p["value"]!.GetValue<string>(), DemoAntigravity.Effort) }
+            : new JsonObject { ["configOptions"] = DemoAntigravity.ConfigOptions(DemoAntigravity.Model, p["value"]!.GetValue<string>()) },
+    };
+
+    /// <summary>The session an Antigravity tab's scripted session starts, and the one a copy of it is.</summary>
+    public const string AntigravitySession = "5d0c1c0e-0b52-4a55-9a0b-3f1f7e0a9d11";
+
+    public const string AntigravityCopy = "9a1e2d3c-4b5a-4678-9abc-def012345678";
+
+    private static JsonObject AntigravityStarted(string? sessionId)
+    {
+        var started = DemoAntigravity.Started(DemoAntigravity.Model, DemoAntigravity.Effort, AntigravityModes.Ask);
+        if (sessionId is not null)
+        {
+            started["sessionId"] = sessionId;
+        }
+        return started;
+    }
+
+    /// <summary>An Antigravity update, as ACP's <c>session/update</c> sends it.</summary>
+    public void EmitAntigravityUpdate(JsonObject update, string sessionId = AntigravitySession) => EmitCopilotUpdate(update, sessionId);
+
+    /// <summary>A complete Antigravity turn: its reply, the step <paramref name="step"/>, then the answer to its <c>session/prompt</c>, with its tokens.</summary>
+    public void EmitAntigravityTurn(string reply = "ok", int step = 1, string sessionId = AntigravitySession)
+    {
+        EmitAntigravityUpdate(DemoAntigravity.Message("agent_message_chunk", step, reply), sessionId);
+        var prompt = Sent.Last(m => m["method"]?.GetValue<string>() == "session/prompt");
+        Emit(new JsonObject
+        {
+            ["jsonrpc"] = "2.0",
+            ["id"] = prompt["id"]!.DeepClone(),
+            ["result"] = new JsonObject
+            {
+                ["stopReason"] = "end_turn",
+                ["usage"] = new JsonObject { ["inputTokens"] = 1200, ["outputTokens"] = 40, ["cachedReadTokens"] = 800, ["totalTokens"] = 1240 },
+            },
+        });
+    }
+
     /// <summary>An answer to <see cref="RpcAnswers"/> that refuses the request, as Codex refuses one it can't carry out.</summary>
     public static JsonObject RpcError(string message, int code = -32600) => new() { [RpcErrorKey] = new JsonObject { ["code"] = code, ["message"] = message } };
 
@@ -231,7 +288,9 @@ internal sealed class ScriptedTransport : IClaudeTransport
         if (message["method"] is JsonValue method && message["id"] is { } rpcId)
         {
             // A Codex session's request: answered as Codex would.
-            var result = RpcAnswers.TryGetValue(method.GetValue<string>(), out var rpc) ? rpc(message["params"] as JsonObject ?? []) : [];
+            var name = method.GetValue<string>();
+            var result = process.Answers?.GetValueOrDefault(name) is { } own ? own(message["params"] as JsonObject ?? [])
+                : RpcAnswers.TryGetValue(name, out var rpc) ? rpc(message["params"] as JsonObject ?? []) : [];
             if (result?[RpcErrorKey] is JsonObject error)
             {
                 process.Write(new JsonObject { ["id"] = rpcId.DeepClone(), ["error"] = error.DeepClone() }.ToJsonString());
@@ -375,6 +434,9 @@ internal sealed class ScriptedTransport : IClaudeTransport
         /// <summary>A session has it (<see cref="ForSession"/>): the next one to start gets a new process.</summary>
         public bool IsTaken { get; set; }
 
+        /// <summary>The answers only its session's agent gives (<see cref="ForSession"/>); null for none.</summary>
+        public ConcurrentDictionary<string, Func<JsonObject, JsonObject?>>? Answers { get; set; }
+
         /// <summary>What the process has spent by model, which each result it writes reports in <c>modelUsage</c>.</summary>
         public Dictionary<string, (long Input, long Output, double Cost)> RunningUsage { get; } = [];
 
@@ -440,6 +502,43 @@ internal sealed class ScriptedCopilotFactory(ScriptedTransport transport, TimePr
             _launches.Add(options);
         }
         var session = new CopilotSession(connection, time);
+        try
+        {
+            await session.StartAsync(options.Start, cancellationToken);
+        }
+        catch
+        {
+            await session.DisposeAsync();
+            throw;
+        }
+        return session;
+    }
+}
+
+/// <summary>Starts Google Antigravity tabs' sessions on the scripted transport, which answers their ACP requests.</summary>
+internal sealed class ScriptedAntigravityFactory(ScriptedTransport transport, TimeProvider time) : IAntigravitySessionFactory
+{
+    private readonly List<AntigravityLaunchOptions> _launches = [];
+
+    public IReadOnlyList<AntigravityLaunchOptions> Launches
+    {
+        get
+        {
+            lock (_launches)
+            {
+                return [.. _launches];
+            }
+        }
+    }
+
+    public async Task<AntigravitySession> StartAsync(AntigravityLaunchOptions options, CancellationToken cancellationToken = default)
+    {
+        var connection = transport.ForSession(transport.AntigravityAnswers);
+        lock (_launches)
+        {
+            _launches.Add(options);
+        }
+        var session = new AntigravitySession(connection, time);
         try
         {
             await session.StartAsync(options.Start, cancellationToken);
@@ -865,6 +964,8 @@ internal sealed class TabTestHarness : IAsyncDisposable
         Services.Agents.Codex().Find = _ => Task.FromResult(new CodexLocateResult(null, CodexInstallProblem.NotFound, "Codex wasn't found."));
         // Nor GitHub Copilot CLI (DESIGN.md §18, "GitHub Copilot CLI, a third agent").
         Services.Agents.Copilot().Find = _ => Task.FromResult(new CopilotLocateResult(null, CopilotInstallProblem.NotFound, "GitHub Copilot CLI wasn't found."));
+        // Nor Google Antigravity CLI (DESIGN.md §18, "Google Antigravity CLI, a fourth agent").
+        Services.Agents.Antigravity().Find = _ => Task.FromResult(new AntigravityLocateResult(null, AntigravityInstallProblem.NotFound, "Google Antigravity CLI (agy) wasn't found."));
         // Ollama's and llama-server's programs aren't found, whatever this machine has, unless a test says where they are.
         Services.LocalServers.FileExists = _ => false;
         // Nor is ffmpeg, unless a test uses FakeFfmpeg (DESIGN.md §18, "Videos as frames").
@@ -898,6 +999,8 @@ internal sealed class TabTestHarness : IAsyncDisposable
         Services.Agents.Codex().UseSessionFactory(CodexFactory);
         CopilotFactory = new ScriptedCopilotFactory(Transport, Time);
         Services.Agents.Copilot().UseSessionFactory(CopilotFactory);
+        AntigravityFactory = new ScriptedAntigravityFactory(Transport, Time);
+        Services.Agents.Antigravity().UseSessionFactory(AntigravityFactory);
         Shell = new ShellViewModel(Services, () => OnAuthenticationRequired());
     }
 
@@ -982,6 +1085,8 @@ internal sealed class TabTestHarness : IAsyncDisposable
     public ScriptedCodexFactory CodexFactory { get; }
 
     public ScriptedCopilotFactory CopilotFactory { get; }
+
+    public ScriptedAntigravityFactory AntigravityFactory { get; }
 
     public AppServices Services { get; }
 

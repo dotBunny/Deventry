@@ -29,6 +29,11 @@ internal sealed class Program
         {
             return CodexHookLaunch.Run();
         }
+        // And Antigravity running its tab's, before a tool call (DESIGN.md §18, "Google Antigravity CLI, a fourth agent").
+        if (AntigravityHookLaunch.TryRun(args, out var exitCode))
+        {
+            return exitCode;
+        }
         // The demo's codex, which Deventry stands in for too (DESIGN.md §18, "Codex, a second agent").
         if (Demo.StandInCodexLaunch.IsStandIn)
         {
@@ -38,6 +43,11 @@ internal sealed class Program
         if (Demo.StandInCopilotLaunch.IsStandIn)
         {
             return Demo.StandInCopilotLaunch.Run(args);
+        }
+        // And its agy (DESIGN.md §18, "Google Antigravity CLI, a fourth agent").
+        if (Demo.StandInAntigravityLaunch.IsStandIn)
+        {
+            return Demo.StandInAntigravityLaunch.Run(args);
         }
         // The demo's claude, which Deventry stands in for (DESIGN.md §11, "Demo mode"): the same, before anything else.
         if (Demo.StandInClaudeLaunch.IsStandIn)

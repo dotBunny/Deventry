@@ -1,7 +1,9 @@
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
 using Deventry.App.Agents;
+using Deventry.App.Agents.Antigravity;
 using Deventry.App.Agents.ClaudeCode;
 using Deventry.App.Agents.Codex;
 using Deventry.App.Agents.Copilot;
@@ -12,19 +14,19 @@ namespace Deventry.App.Services;
 
 /// <summary>
 /// The agents a tab can run (DESIGN.md §18, "Codex, a second agent"), as <c>ProjectToolsService.AllTypes</c> lists the
-/// project types: Claude Code, the one Deventry is made for and every tab's default, then Codex, then GitHub Copilot. A
-/// folder remembers the agent its last new tab used. This and each agent's folder in <c>Agents/</c> are the only places
-/// that name an agent (DESIGN.md §13, "Agents as plugins").
+/// project types: Claude Code, the one Deventry is made for and every tab's default, then Codex, GitHub Copilot and Google
+/// Antigravity, in the order they came. A folder remembers the agent its last new tab used. This and each agent's folder in
+/// <c>Agents/</c> are the only places that name an agent (DESIGN.md §13, "Agents as plugins").
 /// </summary>
 public static class AgentsService
 {
-    public static IReadOnlyList<IAgentType> AllTypes { get; } = [ClaudeCodeAgent.Instance, CodexAgent.Instance, CopilotAgent.Instance];
+    public static IReadOnlyList<IAgentType> AllTypes { get; } = [ClaudeCodeAgent.Instance, CodexAgent.Instance, CopilotAgent.Instance, AntigravityAgent.Instance];
 
     /// <summary>The agent a tab runs when it names none, and every new tab's until a folder remembers another: Claude Code.</summary>
     public static IAgentType Default => ClaudeCodeAgent.Instance;
 
     /// <summary>Each agent's half in the App, in the same order (DESIGN.md §13, "Agents as plugins").</summary>
-    public static IReadOnlyList<IAgentUi> AllUis { get; } = [new ClaudeCodeUi(), new CodexUi(), new CopilotUi()];
+    public static IReadOnlyList<IAgentUi> AllUis { get; } = [new ClaudeCodeUi(), new CodexUi(), new CopilotUi(), new AntigravityUi()];
 
     /// <summary>The App's half of <paramref name="agent"/>.</summary>
     public static IAgentUi Ui(IAgentType agent) => AllUis.FirstOrDefault(ui => ui.Type.Kind == agent.Kind) ?? AllUis[0];

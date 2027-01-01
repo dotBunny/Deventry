@@ -72,7 +72,7 @@ public sealed partial class PerforcePage : SettingsPage
         [
             Setting("perforce.checkOutBeforeChanges", "Check out files before they're changed",
                 s => s.Perforce.CheckOutBeforeChanges, (s, v) => s.Perforce.CheckOutBeforeChanges = v,
-                "As you start editing one in a Files tab, and before Claude Code or Codex changes one. GitHub Copilot's changes aren't checked out first yet.",
+                "As you start editing one in a Files tab, and before Claude Code, Codex or Google Antigravity changes one. GitHub Copilot's changes aren't checked out first yet.",
                 "A file Perforce hasn't checked out is read-only, so it couldn't be saved or written otherwise. It goes in the changelist the tab is working in, or the default one.",
                 ["p4 edit", "check out", "checkout", "read-only"]),
             Setting("perforce.addNewFiles", "Add new files", s => s.Perforce.AddNewFiles, (s, v) => s.Perforce.AddNewFiles = v,

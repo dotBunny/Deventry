@@ -40,10 +40,10 @@ public class StartScreenTests
         await main.StartAsync();
 
         var start = Assert.IsType<StartViewModel>(main.CurrentPage);
-        Assert.Equal(["Claude Code", "Codex", "GitHub Copilot"], start.Agents.Select(a => a.Name));
-        Assert.Equal([AgentSetupState.NotInstalled, AgentSetupState.SignedOut, AgentSetupState.NotInstalled], start.Agents.Select(a => a.State));
-        Assert.Equal(["Not installed", "Sign-in needed", "Not installed"], start.Agents.Select(a => a.StateText));
-        Assert.Equal(["Anthropic", "OpenAI · 0.169.0", "GitHub"], start.Agents.Select(a => a.Byline));
+        Assert.Equal(["Claude Code", "Codex", "GitHub Copilot", "Google Antigravity"], start.Agents.Select(a => a.Name));
+        Assert.Equal([AgentSetupState.NotInstalled, AgentSetupState.SignedOut, AgentSetupState.NotInstalled, AgentSetupState.NotInstalled], start.Agents.Select(a => a.State));
+        Assert.Equal(["Not installed", "Sign-in needed", "Not installed", "Not installed"], start.Agents.Select(a => a.StateText));
+        Assert.Equal(["Anthropic", "OpenAI · 0.169.0", "GitHub", "Google"], start.Agents.Select(a => a.Byline));
         var codex = Assert.IsType<CodexSetupViewModel>(start.Selected);
         Assert.Equal("Codex is installed. Sign in to use it.", codex.Summary);
         // The header has no agents to show yet.
@@ -61,7 +61,7 @@ public class StartScreenTests
         await main.StartAsync();
 
         var start = Assert.IsType<StartViewModel>(main.CurrentPage);
-        Assert.Equal([AgentSetupState.SignedOut, AgentSetupState.SignedOut, AgentSetupState.NotInstalled], start.Agents.Select(a => a.State));
+        Assert.Equal([AgentSetupState.SignedOut, AgentSetupState.SignedOut, AgentSetupState.NotInstalled, AgentSetupState.NotInstalled], start.Agents.Select(a => a.State));
         var claude = Assert.IsType<ClaudeCodeSetupViewModel>(start.Selected);
         Assert.Equal($"Anthropic · {FakeAgents.ClaudeVersion}", claude.Byline);
         Assert.Equal(SignInViewModel.NeedsSignInText, claude.SignIn!.Status);

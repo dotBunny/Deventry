@@ -32,7 +32,8 @@ public class SettingsWindowTests
         using var settings = new SettingsViewModel(h.Services, null);
         var window = new SettingsWindow { DataContext = settings, Width = 900, Height = 700 };
         window.Show();
-        foreach (var page in settings.AgentPages)
+        // Google Antigravity's page has no such section: Deventry doesn't read its skills.
+        foreach (var page in settings.AgentPages.Where(p => p.Skills is not null))
         {
             settings.Open(new SettingsOpening(page.Agent.Name, Key: "skills"));
             UiText.Settle(window);

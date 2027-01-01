@@ -17,6 +17,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Deventry.Core.Tests" />
     <InternalsVisibleTo Include="Deventry.App.Tests" />
+    <InternalsVisibleTo Include="Deventry.App.UiTests" />
     <InternalsVisibleTo Include="Deventry.IntegrationTests" />
   </ItemGroup>
 </Project>

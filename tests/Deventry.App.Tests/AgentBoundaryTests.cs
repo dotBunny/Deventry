@@ -13,7 +13,7 @@ public partial class AgentBoundaryTests
     /// <summary>How many checks of an agent's kind are still allowed outside its folder. Lower it as they go; never raise it.</summary>
     // Raised once, from 28, when Claude Code moved into a project of its own and its namespace began to count: the App's
     // uses of Claude Code's own types had been there all along, in Core's namespaces.
-    private const int Allowed = 22;
+    private const int Allowed = 18;
 
     [Fact]
     public void Code_outside_an_agents_folder_doesnt_ask_which_agent_it_is()
@@ -61,6 +61,7 @@ public partial class AgentBoundaryTests
     [InlineData("using Deventry.Agents.Codex;", true)]
     [InlineData("using Deventry.Agents.Copilot;", true)]
     [InlineData("var agent = ClaudeCodeAgent.Instance;", true)]
+    [InlineData("AntigravityHooks.WaitIn(args)", true)]
     [InlineData("if (tab.Agent.Features.HasFlag(AgentFeatures.Accounts))", false)]
     [InlineData("_session is IRewindsFiles rewinder", false)]
     [InlineData("// Codex's own words", false)]
@@ -87,7 +88,7 @@ public partial class AgentBoundaryTests
     }
 
     /// <summary>A line that names an agent: its kind, an <c>Is…</c> for one, its type, or a type of its own namespace.</summary>
-    [GeneratedRegex(@"\bIs(Codex|Copilot|ClaudeCode)\b|\bAgentKinds\.|\bClaudeCodeAgent\b|\bCopilotAgent\b|\bCodex(Session|Agent|Modes|Tools|Hooks|Items|Auth|History|Locator|Installer|Install|LaunchOptions|StartOptions|Arguments)\b|\bCopilot(Session|Runtime|Modes|Auth|History|Locator|Install|Settings|Host|LaunchOptions|StartOptions|Arguments)\b|\bCore\.Codex\.|using Deventry\.(Core\.Codex|Agents\.\w+);")]
+    [GeneratedRegex(@"\bIs(Codex|Copilot|Antigravity|ClaudeCode)\b|\bAgentKinds\.|\bClaudeCodeAgent\b|\bCopilotAgent\b|\bCodex(Session|Agent|Modes|Tools|Hooks|Items|Auth|History|Locator|Installer|Install|LaunchOptions|StartOptions|Arguments)\b|\bCopilot(Session|Runtime|Modes|Auth|History|Locator|Install|Settings|Host|LaunchOptions|StartOptions|Arguments)\b|\bAntigravity(Agent|Session|Runtime|Modes|Hooks|ToolCalls|Auth|History|Locator|Install|Settings|LaunchOptions|StartOptions|Arguments)\b|\bCore\.Codex\.|using Deventry\.(Core\.Codex|Agents\.\w+);")]
     private static partial Regex AgentCheck();
 
     private static string RepoRoot()

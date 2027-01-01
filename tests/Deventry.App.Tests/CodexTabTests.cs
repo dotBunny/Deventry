@@ -561,7 +561,7 @@ public sealed class CodexTabTests
         await TabTestHarness.Eventually(() => tab.HasLimitWait && tab.OffersOtherAgent, "the limit bar");
         // Neither other agent's limits are known: they go in the App's order.
         Assert.Equal("Continue in Claude Code", tab.ContinueInOtherAgentText);
-        Assert.Equal(["Claude Code", "GitHub Copilot"], tab.HandoverAgents.Select(a => a.Agent.Name));
+        Assert.Equal(["Claude Code", "GitHub Copilot", "Google Antigravity"], tab.HandoverAgents.Select(a => a.Agent.Name));
         Assert.All(tab.HandoverAgents, a => Assert.Equal("limits not known", a.Detail));
 
         await InlineDispatcher.RunAsync(() => tab.ContinueInOtherAgentCommand.ExecuteAsync(null));

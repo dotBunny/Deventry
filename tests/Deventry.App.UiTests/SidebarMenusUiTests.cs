@@ -77,6 +77,34 @@ public class SidebarMenusUiTests
     private static Button GroupLabel(Window window) =>
         window.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("grouplabel") && b.IsEffectivelyVisible);
 
+    /// <summary>The menu has an entry for each agent found, listed as it opens rather than written for each (DESIGN.md §18, "A tab's agent").</summary>
+    [AvaloniaFact]
+    public async Task A_groups_menu_lists_the_agents_found_and_one_opens_a_tab_of_it()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        await h.OpenTabAsync();
+        var window = UiText.Show(new ShellView { DataContext = h.Shell });
+        var label = GroupLabel(window);
+        var menu = label.ContextMenu!;
+
+        menu.Open(label);
+        UiText.Settle(window);
+        var after = menu.Items.OfType<MenuItem>().Select(i => i.Header as string).SkipWhile(t => t != "New tab here").Skip(1).Take(4);
+        Assert.Equal(["New Claude Code tab here", "New Codex tab here", "New GitHub Copilot tab here", "New Google Antigravity tab here"], after);
+        Assert.Equal("Tabs", SectionOf(menu, "New Google Antigravity tab here"));
+        AssertIcons(menu);
+        menu.Close();
+
+        // Opened again, it lists them once.
+        menu.Open(label);
+        UiText.Settle(window);
+        var antigravity = Assert.Single(menu.Items.OfType<MenuItem>(), i => i.Header is "New Google Antigravity tab here");
+        antigravity.Command!.Execute(antigravity.CommandParameter);
+        await UiText.SettleUntilAsync(window, () => h.Shell.SelectedTab?.Agent.Name == "Google Antigravity", "the Antigravity tab");
+        Assert.Equal(h.WorkFolder, h.Shell.SelectedTab!.State.Folder);
+        window.Close();
+    }
+
     private static List<string?> Sections(ContextMenu menu) =>
         [.. menu.Items.OfType<MenuItem>().Where(m => m.Classes.Contains("menusection")).Select(m => m.Header as string)];
 

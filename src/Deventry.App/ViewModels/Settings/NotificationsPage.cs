@@ -20,7 +20,7 @@ public sealed class NotificationsPage : SettingsPage
             Setting("notifications.signIn", "An agent needs me to sign in", s => s.Notifications.SignIn, (s, v) => s.Notifications.SignIn = v,
                 keywords: ["login", "account"]),
             Setting("notifications.updateReady", "An agent's update is ready", s => s.Notifications.UpdateReady, (s, v) => s.Notifications.UpdateReady = v,
-                keywords: ["version", "claude code update", "codex update", "copilot update", "installed"]),
+                keywords: ["version", "claude code update", "codex update", "copilot update", "antigravity update", "installed"]),
             Setting("notifications.projectActions", "A project action finishes", s => s.Notifications.ProjectActions, (s, v) => s.Notifications.ProjectActions = v,
                 keywords: ["build", "job", "run"]),
             Setting("notifications.timedMessages", "A timed message is sent or skipped", s => s.Notifications.TimedMessages, (s, v) => s.Notifications.TimedMessages = v,
