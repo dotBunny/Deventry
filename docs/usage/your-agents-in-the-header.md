@@ -39,14 +39,14 @@ Click an agent's line, or the card, for its details.
 
 - **Who it's signed in as**, and for Claude Code the organization.
 - **Its provider's status**, while **Show the agents' service status** is on: the level, when it was read, any incident, and a link to the status page. See [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md).
-- **Its limits**, each with its bar, percent and when it resets, then the session's projection and what's left of the week. The link beside them opens the plan's usage page: **Plan usage ›** on claude.ai for Claude Code (**Console billing ›** for a Console account), **Copilot on GitHub ›** for Copilot.
+- **Its limits**, each with its bar, percent and when it resets, then the session's projection and what's left of the week. The link beside them opens the plan's usage page: **Plan usage ›** on claude.ai for Claude Code (**Console billing ›** for a Console account), **Copilot on GitHub ›** for Copilot. For Google Antigravity it's **Read again**, which reads them now.
 - **Other accounts**, for Claude Code: the [accounts](../accounts/index.md) besides Default that its tabs run under, each with its spend today and this month.
 - **Its tabs** (*7 open · 2 working · 1 waiting on you*) and its version.
 - **What you can do from there**. For every agent, **Usage window**, which opens [the Usage window](the-usage-window.md) on it. For Claude Code: **Plan and billing** (or **Console billing**), **Settings** and **Sign out…**, which [Your Claude sign-in](../accounts/your-claude-sign-in.md) describes. For the others: **Settings**.
 
 When an agent is signed out, its details sign it in. Claude Code opens its sign-in, as at [the start](../getting-started/signing-in.md); the others show the same sign-in as the start screen.
 
-Not every agent reports its limits. Codex's are its sessions' windows, as its tabs report them. Copilot's is its premium requests this month: Deventry asks Copilot for them while it's signed in, and every five minutes after, and its bar and its details show how much of the month's allowance you've used and when it resets. An unlimited allowance has no bar. A Copilot that can't say them, an older one, keeps its line of who it's signed in as, and its details link to your Copilot settings on GitHub. Antigravity's aren't in Deventry yet: its details say to type `/usage` in `agy`.
+Not every agent reports its limits. Codex's are its sessions' windows, as its tabs report them. Copilot's is its premium requests this month: Deventry asks Copilot for them while it's signed in, and every five minutes after, and its bar and its details show how much of the month's allowance you've used and when it resets. An unlimited allowance has no bar. A Copilot that can't say them, an older one, keeps its line of who it's signed in as, and its details link to your Copilot settings on GitHub. Google Antigravity's are read when you open its details, and not by themselves: until you first do, its line says who it's signed in as, and after that it shows them as they were then ([its plan's limits](../antigravity/index.md#its-plans-limits)).
 
 ## In a narrow window
 

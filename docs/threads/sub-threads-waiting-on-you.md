@@ -3,8 +3,8 @@ title: Sub-threads waiting on you
 parent: Threads
 nav_order: 4
 summary: "A sub-thread is a whole tab, so it stops for your permission, questions and plans like any other."
-agents: [claude-code, codex]
-agents_note: "A thread is a Claude Code or Codex tab. Its sub-threads can be any agent's."
+agents: [claude-code, codex, antigravity]
+agents_note: "A thread is a Claude Code, Codex or Google Antigravity tab. Its sub-threads can be any agent's."
 ---
 
 # Sub-threads waiting on you

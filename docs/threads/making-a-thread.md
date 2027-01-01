@@ -3,8 +3,8 @@ title: Making a thread
 parent: Threads
 nav_order: 2
 summary: "Everything about threads is in a tab's Thread submenu: right-click the tab in the sidebar, or in the rail when the sidebar is collapsed."
-agents: [claude-code, codex]
-agents_note: "A thread is a Claude Code or Codex tab. Its sub-threads can be any agent's."
+agents: [claude-code, codex, antigravity]
+agents_note: "A thread is a Claude Code, Codex or Google Antigravity tab. Its sub-threads can be any agent's."
 ---
 
 # Making a thread
@@ -19,6 +19,8 @@ Everything about threads is in a tab's **Thread** submenu: right-click the tab i
    - Or choose **Thread** → **New sub-thread with** and an agent, such as Codex for a Claude Code thread's workers. The thread starts its next sub-threads with it too, while the folder's own new tabs keep their agent.
    - Or choose **Thread** → **New sub-thread in a worktree** to give it its own worktree, so its changes stay apart from the thread's checkout ([Worktree tabs](../tabs/worktree-tabs.md)).
    - Or, on another tab in the same folder group, choose **Thread** → **Assign to thread** and pick the thread.
+
+A Google Antigravity tab that's already running starts Antigravity again as it's made a thread, since that's when it gets the tool it messages sub-threads with. It keeps its conversation, and a note says so. If it's working, it starts again once its turn ends.
 
 Only tabs in the thread's folder group can join it, including worktree tabs of its checkout. A sub-thread can't be a thread: threads don't nest. The thread's agent knows each sub-thread by its tab's name; if two have the same name, the second gets `(2)`.
 

@@ -314,7 +314,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'settings/settings-window' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Save-Window $settings $path
             Close-Other $settings
         }
@@ -326,12 +326,12 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $settings = Open-Settings
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Telegram' } 'Telegram in the sidebar' 10
-            Select-ListItem $settings 'Telegram'
+            Select-Page $settings 'Telegram'
             Save-Window $settings $path
             # Settings opens where it was left: back on General, at the top, for the shots after.
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = -40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'General' } 'General in the sidebar' 10
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Close-Other $settings
         }
 
@@ -341,18 +341,18 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $settings = Open-Settings
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Discord' } 'Discord in the sidebar' 10
-            Select-ListItem $settings 'Discord'
+            Select-Page $settings 'Discord'
             Save-Window $settings $path
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = -40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'General' } 'General in the sidebar' 10
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Close-Other $settings
         }
 
         Shot 'settings/appearance' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Appearance'
+            Select-Page $settings 'Appearance'
             Save-Window $settings $path
             Close-Other $settings
         }
@@ -375,7 +375,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             # The pages above the selected tab's project scroll, and only those in view are drawn: down to Project tools.
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 20 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Unreal Engine' } 'Unreal Engine in the sidebar' 10
-            Select-ListItem $settings 'Unreal Engine'
+            Select-Page $settings 'Unreal Engine'
             Save-Window $settings $path
             Close-Other $settings
         }
@@ -387,7 +387,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $settings = Open-Settings
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = 10 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'Attachments' } 'Attachments in the sidebar' 10
-            Select-ListItem $settings 'Attachments'
+            Select-Page $settings 'Attachments'
             # Its check of ffmpeg runs as the page shows.
             Wait-Until { (Find-ByText $settings 'ffmpeg' -Optional) -or (Find-ByText $settings 'Get ffmpeg' -Optional) } 'the ffmpeg check' 20
             Wait-Settled $settings
@@ -395,7 +395,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             # Settings opens where it was left: back on General, at the top, for the shots after.
             Send-ElementCommand 'scroll' (Find-ById $settings 'SidebarList') @{ lines = -40 } | Out-Null
             Wait-Until { Find-ByType $settings 'ListItem' 'General' } 'General in the sidebar' 10
-            Select-ListItem $settings 'General'
+            Select-Page $settings 'General'
             Close-Other $settings
         }
 
@@ -415,7 +415,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'accounts/settings-accounts' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Claude Code'
+            Select-Page $settings 'Claude Code'
             Wait-Settled $settings
             # Claude Code's page, scrolled down to its Accounts: Default's Sign out… sits under the section's heading and
             # line, which a template draws and UI Automation doesn't see.
@@ -435,7 +435,7 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
         Shot 'accounts/ollama-account' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Claude Code'
+            Select-Page $settings 'Claude Code'
             Wait-Settled $settings
             Invoke-Element (Find-ByText $settings "Change settings$([char] 0x2026)#2") 'Workstation''s Change settings'
             Wait-Until { Find-ByText $settings 'Check the window' -Optional } 'Workstation''s settings' 20
@@ -752,7 +752,7 @@ if (Test-Wanted 'codex/codex-tab', 'codex/new-codex-tab', 'codex/settings-codex'
         Shot 'codex/settings-codex' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Codex'
+            Select-Page $settings 'Codex'
             Wait-Until { Find-ByText $settings 'Logged in using ChatGPT' -Optional } "Codex's sign-in" 20
             Wait-Settled $settings
             Save-Window $settings $path
@@ -777,7 +777,7 @@ if (Test-Wanted 'copilot/copilot-tab', 'copilot/settings-copilot') {
         Shot 'copilot/settings-copilot' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'GitHub Copilot'
+            Select-Page $settings 'GitHub Copilot'
             Wait-Until { Find-ByPrefix $settings 'Signed in as orbit-studio' } "Copilot's sign-in" 20
             Wait-Settled $settings
             Save-Window $settings $path
@@ -787,8 +787,8 @@ if (Test-Wanted 'copilot/copilot-tab', 'copilot/settings-copilot') {
 }
 
 # Google Antigravity (DESIGN.md §18, "Google Antigravity CLI, a fourth agent"), with fake-agy as the demo's Antigravity: its
-# tab in starfall's group, and its page in Settings.
-if (Test-Wanted 'antigravity/antigravity-tab', 'antigravity/settings-antigravity') {
+# tab in starfall's group, its plan's limits in its details, which opening them reads, and its page in Settings.
+if (Test-Wanted 'antigravity/antigravity-tab', 'antigravity/limits', 'antigravity/settings-antigravity') {
     Use-Deventry @{} {
         Shot 'antigravity/antigravity-tab' {
             param($path)
@@ -799,10 +799,22 @@ if (Test-Wanted 'antigravity/antigravity-tab', 'antigravity/settings-antigravity
             Save-Window $window $path
         }
 
+        Shot 'antigravity/limits' {
+            param($path)
+            # While its own tab is selected, the header's left side is named as its line is.
+            Select-Tab 'Grappling hook'
+            Invoke-Element (Find-ByPrefix $window 'Google Antigravity:') "Antigravity's line"
+            $details = Get-OtherWindow $deventry $window "Antigravity's details"
+            Wait-Until { Find-ByText $details 'Claude/GPT week' -Optional } 'its limits' 20
+            Wait-Settled $details
+            Save-Window $details $path
+            Send-WindowKey $details 'Escape'
+        }
+
         Shot 'antigravity/settings-antigravity' {
             param($path)
             $settings = Open-Settings
-            Select-ListItem $settings 'Google Antigravity'
+            Select-Page $settings 'Google Antigravity'
             Wait-Until { Find-ByPrefix $settings 'Signed in as' } "Antigravity's sign-in" 20
             Wait-Settled $settings
             Save-Window $settings $path
@@ -826,7 +838,7 @@ if (Test-Wanted 'tabs/skills', 'tabs/skills-settings', 'tabs/tool-windows') {
             param($path)
             Select-Tab 'Grappling hook'
             $settings = Open-Settings
-            Select-ListItem $settings 'Claude Code'
+            Select-Page $settings 'Claude Code'
             Wait-Until { Find-ByText $settings 'View skills and plugins' -Optional } 'Skills and plugins' 20
             Show-Element $settings (Find-ByText $settings 'View skills and plugins')
             Invoke-ByText $settings 'View skills and plugins'

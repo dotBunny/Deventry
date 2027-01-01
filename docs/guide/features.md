@@ -38,7 +38,7 @@ Everything Deventry does, by what you'd want to do, each with the page that expl
 
 | To | See | Only for |
 |---|---|---|
-| Split a job over several tabs, with one report back | [Threads](../threads/index.md) | CC, Codex |
+| Split a job over several tabs, with one report back | [Threads](../threads/index.md) | CC, Codex, Antigravity |
 | Watch subagents work, and stop one | [The agent map](../plans/the-agent-map.md) |  |
 | Follow a plan and its tasks | [The Tasks page](../plans/the-tasks-page.md) |  |
 | Keep subagents down, or off | [Subagents](../conversation/subagents.md) |  |

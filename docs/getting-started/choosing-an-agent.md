@@ -39,7 +39,7 @@ The rest depends on the agent. Claude Code has been in Deventry the longest and 
 |---|---|---|---|---|
 | [Go back to an earlier message, branch and open a copy](../conversation/rewind-and-branch.md) | ✓ | ✓ | — | ✓ |
 | [Sync its sessions to your other machines](../history/syncing-a-tab.md) | ✓ | ✓ | — | — |
-| [Be a thread (any agent's tab can be a sub-thread)](../threads/what-threads-are.md) | ✓ | ✓ | — | — |
+| [Be a thread (any agent's tab can be a sub-thread)](../threads/what-threads-are.md) | ✓ | ✓ | — | ✓ |
 | [Start in a worktree of its own](../tabs/worktree-tabs.md) | ✓ | — | — | — |
 | [Run a folder or a tab under an API key](../accounts/index.md) | ✓ | ✓ | — | — |
 | [Run on a cloud provider or a local model](../accounts/index.md) | ✓ | — | — | — |
@@ -55,7 +55,7 @@ The rest depends on the agent. Claude Code has been in Deventry the longest and 
 | [Use usage credits past a limit](../usage/tabs-that-dont-use-usage-credits.md) | ✓ | — | — | — |
 | [Claude Docs](../plans/claude-docs.md) | ✓ | — | — | — |
 
-GitHub Copilot counts premium requests rather than a session and a week: the header shows [this month's](../copilot/index.md#copilot-tabs), with when they reset. Google Antigravity's limits aren't in Deventry yet: `/usage` in `agy` shows them.
+GitHub Copilot and Google Antigravity show their limits too, though their tabs can't wait for one to reset. Copilot counts premium requests rather than a session and a week: the header shows [this month's](../copilot/index.md#copilot-tabs), with when they reset. Antigravity's are read [when you open its details in the header](../antigravity/index.md#its-plans-limits).
 
 The same list is in Deventry, at the end of Settings → Agents → All agents. A tab's menu leaves out what its agent can't do, and ends with a line that says so.
 
@@ -64,7 +64,7 @@ The same list is in Deventry, at the end of Settings → Agents → All agents. 
 - **Open a tab on another agent.** Set it up in Settings → Agents, then right-click a project's group in the sidebar and choose **New Codex tab here**, or whichever you want. The [new tab picker](../tabs/opening-tabs.md#choosing-the-agent-account-and-model) has the agent under its list of folders.
 - **Each folder remembers.** A folder's next new tab starts the agent its last one did. A tab keeps its agent: a conversation can't move to another.
 - **See them all in the header.** Each agent you use has a line at the [header's right](../usage/your-agents-in-the-header.md), with what's left of its limits, and the meters at the left are the selected tab's agent's.
-- **Share a job out.** A [thread](../threads/index.md) on Claude Code or Codex hands work to its sub-threads, and those can be any agent's tabs.
+- **Share a job out.** A [thread](../threads/index.md) on Claude Code, Codex or Google Antigravity hands work to its sub-threads, and those can be any agent's tabs.
 - **Carry on at a limit.** With Settings → Agents → All agents → **Offer to continue in the other agent** on, a tab that stops at its agent's limit offers to [continue in another](../codex/codex-and-usage.md#continuing-in-the-other-agent).
 
 ## See also

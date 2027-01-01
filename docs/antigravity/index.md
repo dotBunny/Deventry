@@ -11,7 +11,7 @@ summary: "Google Antigravity CLI in Deventry: adding it, its models and modes, a
 
 Google Antigravity CLI, `agy`, is Google's coding agent, signed in with your Google account. Deventry runs it in tabs, on its own or beside other agents' tabs. An Antigravity tab has most of what this guide describes: the conversation and its cards, Changed files, permission prompts, questions, plans, the to-do list, subagents, going back to an earlier message and History. This page covers what's Antigravity's own. [Choosing an agent](../getting-started/choosing-an-agent.md) compares it with the other agents.
 
-{% include shot.html name="guide/antigravity/antigravity-tab" alt="A Google Antigravity tab, Camera shake on hard landings, in starfall's group: Antigravity's replies headed Antigravity with its icon, the steps of its to-do list over the tool calls that did them, and the composer saying Message Antigravity with Gemini 4 Neon, High and Ask under it. The header's left says who Antigravity is signed in as and that Deventry doesn't show its limits yet, and Antigravity's line at the right is outlined." %}
+{% include shot.html name="guide/antigravity/antigravity-tab" alt="A Google Antigravity tab, Camera shake on hard landings, in starfall's group: Antigravity's replies headed Antigravity with its icon, the steps of its to-do list over the tool calls that did them, and the composer saying Message Antigravity with Gemini 4 Neon, High and Ask under it. The header's left says who Antigravity is signed in as and that Deventry reads its limits when you open its details in the header, and Antigravity's line at the right is outlined." %}
 
 ## Adding Antigravity
 
@@ -59,10 +59,26 @@ An Antigravity tab picks up where it left off: when Deventry restarts, or from H
 
 [**Edit and resend…**, **Branch from here**](../conversation/rewind-and-branch.md) and **Duplicate tab** work as in any tab, except that Antigravity can't go back to a point after the conversation used subagents. The tab says so, and **Duplicate tab** still copies all of it.
 
+An Antigravity tab can be a [thread](../threads/index.md), and hand work to sub-threads on any agent. Made a thread while it's running, it starts Antigravity again to give it the tool for that, and keeps its conversation.
+
+## Its plan's limits
+
+Click Antigravity's line at the header's right to open its details. Deventry reads your plan's limits as they open, and shows how much of each you've used and when it resets.
+
+{% include shot.html name="guide/antigravity/limits" alt="Google Antigravity's details: who it's signed in as, then Limits with a Read again link, and a bar, a percent and a reset for Gemini session, Gemini week, Claude/GPT session and Claude/GPT week, when Antigravity said them, its open tabs and version, and the buttons Usage window and Settings" %}
+
+- **Gemini session** and **Gemini week** are the 5-hour and weekly limits of Google's own models. They're what Antigravity's line in the header shows, and its card in [the Usage window](../usage/the-usage-window.md).
+- **Claude/GPT session** and **Claude/GPT week** are those of the other makers' models, which have limits of their own.
+
+Google asks that other programs read them only when you ask, so Deventry never does by itself. The limits stay as they were when you last opened the details, which say when that was. To read them again while the details are open, click **Read again**. An [alert](../usage/alerts.md) about Antigravity's session can only come as you read them.
+
+Some accounts have no limits to show: with a Gemini API key, the details say so in Antigravity's words.
+
+[The Usage window](../usage/the-usage-window.md) and the tab's [Tokens tool window](../usage/token-breakdown.md#the-tokens-tool-window) count its tokens and turns with no cost, as Deventry doesn't have Antigravity's prices, and leave out its subagents' tokens, which Antigravity doesn't report.
+
 ## What an Antigravity tab doesn't do
 
-- **Show its plan's limits.** Deventry doesn't read them yet. Type `/usage` in `agy` in a terminal to see them. [The Usage window](../usage/the-usage-window.md) and the tab's [Tokens tool window](../usage/token-breakdown.md#the-tokens-tool-window) count its tokens and turns with no cost, as Deventry doesn't have Antigravity's prices, and leave out its subagents' tokens, which Antigravity doesn't report.
-- **Be a thread.** It can be a sub-thread of another agent's thread.
+- **Wait for a limit to reset.** A tab its limit stops says what Antigravity said, and doesn't carry on by itself. Send your message again once the limit has reset.
 - **Sync its sessions.** They stay on this computer, and History on your other machines doesn't list them. Settings → Agents → Google Antigravity says so under **Sessions**.
 - **Show its skills and plugins**, or its MCP servers. Antigravity uses the ones you've set up in it all the same.
 - What's Claude Code's own, such as the Claude app, usage credits and Ultracode, isn't offered, and neither are other accounts or a worktree of the tab's own. [What each agent can do](../getting-started/choosing-an-agent.md#what-each-agent-can-do) has the whole list.

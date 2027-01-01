@@ -139,7 +139,7 @@ foreach ($style in $Styles) {
             Invoke-ByText $window 'Settings'
             $settings = Get-OtherWindow $deventry $window 'the Settings window'
             Start-Sleep -Seconds 2
-            Select-ListItem $settings 'Appearance'
+            Select-Page $settings 'Appearance'
             Start-Sleep -Seconds 2
             Save-Window $settings (Join-Path $Out "settings-$style-$theme.png")
             Close-Window $settings
