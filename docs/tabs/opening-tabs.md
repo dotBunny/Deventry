@@ -42,7 +42,7 @@ As you move through the folders, the bar shows each folder's usual: what its las
 
 Whatever you open with becomes the folder's usual: its next new tab, from the picker or the group's **+**, starts the same way. The account becomes its group's, as **Account ▸** in the group's menu would set it.
 
-`Alt+1`, `Alt+2` and `Alt+3` choose the agent without leaving the list.
+`Alt+1` to `Alt+4` choose the agent, numbered as its list has them, without leaving the folders.
 
 ## Starting a new project
 

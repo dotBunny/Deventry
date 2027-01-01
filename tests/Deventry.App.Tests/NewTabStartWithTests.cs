@@ -61,6 +61,9 @@ public class NewTabStartWithTests
         Assert.Equal("web's usual", picker.UsualText);
         Assert.Equal(["Claude Code", "Codex", "GitHub Copilot", "Google Antigravity"], picker.AgentOptions.Select(o => o.Name));
         Assert.All(picker.AgentOptions, o => Assert.True(o.IsReady));
+        Assert.EndsWith("Alt+1–4 the agent", picker.KeysHint, StringComparison.Ordinal);
+        picker.PickAgent(4);
+        Assert.Equal("Google Antigravity", picker.StartAgent?.Name);
         _ = web;
     }
 

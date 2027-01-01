@@ -82,7 +82,7 @@
       <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="Search folders, or press Browse…" Margin="0,0,0,8" />
       <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
         <TextBlock Classes="muted small" VerticalAlignment="Center"
-                   Text="Enter opens · 1–9 picks · Alt+1–3 the agent" TextTrimming="CharacterEllipsis" />
+                   Text="{Binding KeysHint}" TextTrimming="CharacterEllipsis" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
           <Button Content="Cancel" Command="{Binding CloseCommand}" />
           <Button Content="Open from History…" Command="{Binding OpenHistoryCommand}" ToolTip.Tip="{Binding Tips.History}" />
