@@ -11,13 +11,13 @@ Settings → Advanced is for the things you reach for when something isn't worki
 
 ## Extra arguments
 
-Each agent's page in Settings → Agents ends its **Sessions** section with extra arguments for the program its tabs start: **Extra arguments when a tab starts claude** for Claude Code, **Extra arguments when a tab starts codex** for Codex, and **Extra arguments when a tab starts copilot** for GitHub Copilot. Each takes command-line arguments, such as `--add-dir ../shared`, which Deventry adds after its own every time a tab of that agent starts. They apply to tabs started after you change them, so open a new tab, or close one and open it again, to pick them up.
+Each agent's page in Settings → Agents ends its **Sessions** section with extra arguments for the program its tabs start: **Extra arguments when a tab starts claude** for Claude Code, **Extra arguments when a tab starts codex** for Codex, **Extra arguments when a tab starts copilot** for GitHub Copilot, and **Extra arguments when a tab starts agy** for Google Antigravity. Each takes command-line arguments, such as `--add-dir ../shared`, which Deventry adds after its own every time a tab of that agent starts. They apply to tabs started after you change them, so open a new tab, or close one and open it again, to pick them up.
 
 {% include unreleased.html %}
 
 - **Spaces separate them, except inside double quotes**, so a path with spaces stays one argument: `--add-dir "C:\My Projects\shared"`. The quotes themselves aren't passed on, except in a value in braces or brackets, whose quotes are its own: `--settings {"model":"opus"}`.
 - **Only the tab's program gets them.** Deventry's own background `claude`, and signing in, start without them, so a wrong one can't stop you signing in. Claude Code's was called **Extra arguments for every claude process** until now, though Deventry's background `claude` never got them.
-- **Codex and GitHub Copilot have them too.** Codex's go after `app-server` and Deventry's own settings for it; one that sets Codex's Windows sandbox (`-c windows.sandbox=…`) keeps Deventry from trying the other sandboxes. GitHub Copilot's go after the flags Deventry starts it with.
+- **Every agent has them.** Codex's go after `app-server` and Deventry's own settings for it; one that sets Codex's Windows sandbox (`-c windows.sandbox=…`) keeps Deventry from trying the other sandboxes. GitHub Copilot's and Google Antigravity's go after the flags Deventry starts them with.
 
 Deventry already passes the arguments it needs to talk to each agent. An extra argument that changes how the program talks, such as its input or output format, can stop a tab from working. If a tab stops starting after you add one, empty the box. What each program takes is in its own docs: [Claude Code's CLI reference](https://code.claude.com/docs/en/cli-reference), `codex app-server --help` and `copilot --help`.
 
@@ -58,6 +58,7 @@ They stay on this machine, and can't be overridden per tab. **Reset to defaults*
 | **Extra arguments when a tab starts claude** | Settings → Agents → Claude Code → Sessions | Empty |
 | **Extra arguments when a tab starts codex** | Settings → Agents → Codex → Sessions | Empty |
 | **Extra arguments when a tab starts copilot** | Settings → Agents → GitHub Copilot → Sessions | Empty |
+| **Extra arguments when a tab starts agy** | Settings → Agents → Google Antigravity → Sessions | Empty |
 | **Log protocol traffic** | Settings → Advanced → Logs and files | Off |
 
 ## See also

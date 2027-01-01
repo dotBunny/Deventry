@@ -3,8 +3,8 @@ title: What threads are
 parent: Threads
 nav_order: 1
 summary: "A thread is a tab whose agent can hand work to other tabs in the same folder group."
-agents: [claude-code, codex]
-agents_note: "A thread is a Claude Code or Codex tab. Its sub-threads can be any agent's."
+agents: [claude-code, codex, antigravity]
+agents_note: "A thread is a Claude Code, Codex or Google Antigravity tab. Its sub-threads can be any agent's."
 ---
 
 # What threads are

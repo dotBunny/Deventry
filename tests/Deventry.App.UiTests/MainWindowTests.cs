@@ -344,6 +344,27 @@ public class MainWindowTests
         Assert.Equal(new SettingsOpening(SettingsCategory.Codex, "accounts"), opened);
     }
 
+    /// <summary>An agent with no link beside its limits: its line on the header's left is a button like the others', not one drawn as disabled.</summary>
+    [AvaloniaFact]
+    public async Task The_headers_left_side_isnt_disabled_for_an_agent_with_no_link()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        await using var tracker = new UsageTracker(h.Services, new UsageStore(Path.Combine(h.Root, "usage.db"), h.Time));
+        h.Services.UseUsageTracker(tracker);
+        await h.Shell.OpenFolderAsync(h.WorkFolder, agent: Deventry.Agents.Antigravity.AntigravityAgent.Instance);
+        var main = new MainWindowViewModel(h.Services);
+        main.UseShell(h.Shell);
+        main.Usage = new UsageViewModel(h.Services, tracker);
+        var window = new MainWindow { DataContext = main, Width = 1200, Height = 800 };
+        window.Show();
+        UiText.Settle(window);
+
+        var line = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "HeaderAgentLine");
+        Assert.True(line.IsEffectivelyVisible);
+        Assert.True(line.IsEffectivelyEnabled);
+        window.Close();
+    }
+
     [AvaloniaFact]
     public async Task When_Claude_is_done_its_bar_says_what_it_waits_for_then_counts_down_with_Cancel()
     {

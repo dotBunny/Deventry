@@ -2,12 +2,12 @@
 title: Signing in
 parent: Troubleshooting
 nav_order: 2
-summary: "When signing in to Claude Code, Codex or GitHub Copilot doesn't work: a browser that doesn't come back, a code, another account."
+summary: "When signing in to Claude Code, Codex, GitHub Copilot or Google Antigravity doesn't work: a browser that doesn't come back, a code, another account."
 ---
 
 # Signing in
 
-[Signing in](../getting-started/signing-in.md) describes each agent's sign-in. This page is for when it doesn't work: [Claude Code's](#claude-code), [Codex's](#codex) or [GitHub Copilot's](#github-copilot).
+[Signing in](../getting-started/signing-in.md) describes each agent's sign-in. This page is for when it doesn't work: [Claude Code's](#claude-code), [Codex's](#codex), [GitHub Copilot's](#github-copilot) or [Google Antigravity's](#google-antigravity).
 
 ## Claude Code
 
@@ -48,7 +48,7 @@ Use **More options** for **Sign in with an Anthropic Console account (API usage 
 
 ### Claude Code is signed out in my terminal too
 
-That's by design. There is one sign-in, Claude Code's, and **Sign out…** in Deventry signs Claude Code out everywhere on the computer, so Deventry asks first. Sign in again from either place. Codex and GitHub Copilot are the same.
+That's by design. There is one sign-in, Claude Code's, and **Sign out…** in Deventry signs Claude Code out everywhere on the computer, so Deventry asks first. Sign in again from either place. The other agents are the same.
 
 ### Messages sent while signed out
 
@@ -73,7 +73,17 @@ They aren't lost. They're held, with their images, and sent in order once you're
 - **Signed in, but every message fails.** Your account needs a Copilot plan, and an organization can turn off Copilot CLI or a model for its members. The tab shows what GitHub said.
 - **A tab says *GitHub Copilot isn't signed in*.** Sign in from Settings or Copilot's line in the header, then **Restart** the tab.
 
+## Google Antigravity
+
+{% include unreleased.html %}
+
+**Sign in**, on the start screen or in Settings → Agents → **Google Antigravity**, runs `agy login`.
+
+- ***Antigravity couldn't say whether it's signed in.*** Try again, or run `agy login` in a terminal, then choose **Check now**.
+- ***Antigravity still has another way to sign in, such as an API key in your environment.*** **Sign out…** signed your Google account out, but a `GEMINI_API_KEY` variable keeps Antigravity signed in. Remove it where it's set, then restart Deventry.
+- **A tab says *Google Antigravity isn't signed in*.** Sign in from Settings or Antigravity's line in the header, then **Restart** the tab.
+
 ## See also
 
-- [Your Claude sign-in](../accounts/your-claude-sign-in.md), [Adding Codex](../codex/adding-codex.md#signing-in) and [GitHub Copilot](../copilot/index.md#adding-copilot)
+- [Your Claude sign-in](../accounts/your-claude-sign-in.md), [Adding Codex](../codex/adding-codex.md#signing-in), [GitHub Copilot](../copilot/index.md#adding-copilot) and [Google Antigravity](../antigravity/index.md#adding-antigravity)
 - [Diagnostics and logs](diagnostics-and-logs.md)

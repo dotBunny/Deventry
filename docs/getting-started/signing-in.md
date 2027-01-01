@@ -2,7 +2,7 @@
 title: Signing in
 parent: Getting started
 nav_order: 6
-summary: "Each agent keeps its own sign-in, and Deventry runs it for you: Claude Code's, Codex's and GitHub Copilot's."
+summary: "Each agent keeps its own sign-in, and Deventry runs it for you: Claude Code's, Codex's, GitHub Copilot's and Google Antigravity's."
 ---
 
 # Signing in
@@ -51,6 +51,12 @@ If you signed in from a terminal, choose **I've already signed in**. Deventry as
 
 **Sign in** on the start screen, or in Settings → Agents → **GitHub Copilot**, runs Copilot's own `copilot login`: your browser opens, and you sign in with your GitHub account. For an account on GitHub Enterprise Cloud with data residency, type its host in **GitHub host** in Settings first: see [GitHub Copilot](../copilot/index.md#adding-copilot).
 
+## Google Antigravity
+
+{% include unreleased.html %}
+
+**Sign in** on the start screen, or in Settings → Agents → **Google Antigravity**, runs Antigravity's own `agy login`: your browser opens, and you sign in with your Google account. With a `GEMINI_API_KEY` variable in your environment, Antigravity is signed in already. See [Google Antigravity](../antigravity/index.md#adding-antigravity).
+
 ## Without an account
 
 **Try the demo**, at the foot of the start screen, opens Deventry on made-up projects, with stand-ins for the agents, in a window of its own: see [Trying the demo](trying-the-demo.md).
@@ -63,7 +69,7 @@ Claude Code's **Ollama** and **llama.cpp** accounts are the only way to run a ta
 
 If Claude Code loses its sign-in while Deventry is running, a banner runs across the top of every tab: *Claude Code needs you to sign in.* The tabs stay open. **Sign in** on the banner opens the same sign-in, *Sign in to Claude*, as a window over the main one, which you can close. It's the same if Deventry opened on another agent while Claude Code was signed out: a Claude Code tab shows the banner once it needs Claude Code. **Dismiss** hides the banner until Claude Code needs a sign-in again; Claude Code's details in the header still have **Sign in**, and messages you send still wait for it. If Deventry isn't in front, you also get one notification, whatever the number of tabs.
 
-A Codex or GitHub Copilot tab that starts while its agent is signed out says so itself, *Codex isn't signed in*. Sign in from Settings → Agents or the agent's line in the header, then **Restart** the tab.
+Another agent's tab that starts while its agent is signed out says so itself, such as *Codex isn't signed in*. Sign in from Settings → Agents or the agent's line in the header, then **Restart** the tab.
 
 Your account, its plan and **Sign out…** are in Claude Code's details, which its line in the header opens: see [Your Claude sign-in](../accounts/your-claude-sign-in.md). Settings → Agents → Claude Code has **Sign in** and **Sign out…** too.
 

@@ -116,7 +116,7 @@ The notification for a check-in is **Notify me when a check-in is sent**, on the
 
 ## Tabs
 
-What every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What a new tab starts with is its agent's: [Claude Code](#claude-code), [Codex](#codex) and [GitHub Copilot](#github-copilot) have their own.
+What every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What a new tab starts with is its agent's: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot) and [Google Antigravity](#google-antigravity) have their own.
 
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
@@ -249,6 +249,25 @@ Laid out as every agent's page is. Only what a new GitHub Copilot tab starts wit
 | **Local sources** | Skills & plugins | Empty | No | No | [Skills and plugins](../tabs/skills-and-plugins.md#settings) |
 
 The page also shows the GitHub Copilot CLI Deventry found and how it was installed, with **Check now**, **Update now** unless it's up to date, and **What's new in GitHub Copilot** ([Your agents' updates](../updates/agents-updates.md#github-copilot)), or the command that installs it while it isn't found, and under **Sessions** that its sessions stay on this computer.
+
+## Google Antigravity
+
+{% include unreleased.html %}
+
+Laid out as every agent's page is, without **Skills & plugins**. Only what a new Google Antigravity tab starts with syncs.
+
+| Setting | Section | Default | Syncs | Per tab | Explained in |
+|---|---|---|---|---|---|
+| **Updates** | Google Antigravity | Tell me when there's one | No | No | [Your agents' updates](../updates/agents-updates.md#tell-me-or-install-them-automatically) |
+| **Path to agy** | Google Antigravity | Found automatically | No | No | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
+| Default, Antigravity's own sign-in, with **Sign in** and **Sign out…** | Accounts | | No | No | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
+| **Model** | New Google Antigravity tabs | Antigravity's default | Yes | Yes (Tab settings) | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
+| **Effort** | New Google Antigravity tabs | The model's default | Yes | Yes (Tab settings) | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
+| **Mode** | New Google Antigravity tabs | Ask | Yes | No | [Google Antigravity](../antigravity/index.md#antigravity-tabs) |
+| **Extra arguments when a tab starts agy** | Sessions | Empty | No | No | [Advanced](advanced.md#extra-arguments) |
+
+The page also shows the Google Antigravity CLI Deventry found and how it was installed, with **Check now**, **Update now** unless it's up to date, and **What's new in Google Antigravity** ([Your agents' updates](../updates/agents-updates.md#google-antigravity)), or the command that installs or updates it while it isn't found or is too old, and under **Sessions** that its sessions stay on this computer.
+
 ## Sessions
 
 None of this page syncs.

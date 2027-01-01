@@ -1,3 +1,4 @@
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
@@ -144,5 +145,63 @@ public sealed class CopilotSessionContract : AgentSessionContract
         Assert.Equal(Version.Parse(StandInCopilot.Version), located.Install?.Version);
         Assert.Equal((true, DemoCopilot.Login, DemoCopilot.Offered.Count), (account.SignedIn, account.Login, account.Models.Count));
         Assert.NotNull(await auth.GetQuotaAsync(_home.Path, ct));
+    }
+}
+
+/// <summary>Google Antigravity's session, against <c>fake-agy</c>, in an Antigravity folder of its own.</summary>
+public sealed class AntigravitySessionContract : AgentSessionContract
+{
+    private readonly TempFolder _home = new();
+
+    protected override IAgentType Agent => AntigravityAgent.Instance;
+
+    protected override IAgentSessionFactory Factory =>
+        new AntigravitySessionStarter(new AntigravitySessionFactory(FakeAntigravity.Path, new ProcessLauncher(), TimeProvider.System), _home.Combine("data"), () => _home.Path);
+
+    protected override IReadOnlyDictionary<string, string?> Environment => new Dictionary<string, string?> { [AntigravityDemo.Home] = _home.Path };
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _home.Dispose();
+    }
+
+    [Fact]
+    public async Task Its_found_by_its_version_and_says_its_signed_in()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var located = await new AntigravityLocator(new ProcessLauncher(), TimeProvider.System).LocateAsync(FakeAntigravity.Path, ct);
+
+        var status = await new AntigravityAuth(FakeAntigravity.Path, new ProcessLauncher(), TimeProvider.System, variables: Environment).GetStatusAsync(ct);
+
+        Assert.True(located.IsUsable, located.Detail);
+        Assert.Equal(Version.Parse(StandInAntigravity.Version), located.Install!.Version);
+        Assert.Equal((true, Core.Demo.DemoHome.Email), (status.SignedIn, status.Account?.Email));
+    }
+
+    [Fact]
+    public async Task A_copy_from_an_earlier_reply_leaves_the_conversation_as_it_was()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        string id, point;
+        await using (var session = await Factory.StartAsync(new AgentLaunch { WorkingDirectory = _home.Path, Environment = Environment }, ct))
+        {
+            await session.SendUserMessageAsync("first", [], null, null, ct);
+            var (_, seen) = await session.ReadUntilAsync<TurnCompleted>();
+            point = Assert.Single(seen.OfType<AssistantMessageReceived>()).Message.Uuid!;
+            await session.SendUserMessageAsync("second", [], null, null, ct);
+            await session.ReadUntilAsync<TurnCompleted>();
+            id = session.SessionId!;
+        }
+
+        Assert.Equal((2, 1), (await PromptsAsync(false, null), await PromptsAsync(true, point)));
+        Assert.Equal(2, await PromptsAsync(false, null));
+
+        async Task<int> PromptsAsync(bool fork, string? at)
+        {
+            await using var session = await Factory.StartAsync(new AgentLaunch { WorkingDirectory = _home.Path, Environment = Environment, Resume = id, Fork = fork, ResumeAt = at }, ct);
+            Assert.Equal(fork, session.SessionId != id);
+            return (await ((IReplaysConversation)session).ReadTurnsAsync(ct)).Count(t => t.Event is PromptReplayed);
+        }
     }
 }

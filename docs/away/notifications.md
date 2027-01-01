@@ -22,7 +22,7 @@ Every switch is on by default. They're under **Notify me when** in Settings → 
 | **A tab's agent stops with an error** | A tab's agent exited unexpectedly or couldn't start. | Why, such as *Claude Code stopped unexpectedly (exit code 3).* |
 | **Usage crosses a warning level, is on pace to run out, or resets** | A [usage alert](../usage/alerts.md). | The alert's own text. |
 | **An agent needs me to sign in** | A tab's agent asks to sign in again. | *Your tabs are waiting until you sign in again.* |
-| **An agent's update is ready** | A new version of Claude Code, Codex or GitHub Copilot is waiting for you, or was installed, by itself if you chose that ([Your agents' updates](../updates/agents-updates.md)). | The agent and its version, and what to do. It comes once for each version. |
+| **An agent's update is ready** | A new version of Claude Code, Codex, GitHub Copilot or Google Antigravity is waiting for you, or was installed, by itself if you chose that ([Your agents' updates](../updates/agents-updates.md)). | The agent and its version, and what to do. It comes once for each version. |
 | **A project action finishes** | A long [project action](../project-tools/using-project-tools.md), such as a build, ended or failed. | *Build editor failed (exit code 6).* A job you stopped doesn't notify. |
 | **A timed message is sent or skipped** | A [timed message](timed-messages.md) was sent to its tab, is waiting for you to trust the folder, couldn't be sent, or was skipped because the computer slept through its time. | *Timed message sent: Morning triage in starfall*, or why it wasn't. |
 

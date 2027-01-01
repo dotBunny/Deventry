@@ -8,6 +8,16 @@
         Title="Usage"
         Width="760" Height="720" MinWidth="520" MinHeight="420"
         WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <!-- A limit in words, under This session and This week -->
+    <DataTemplate x:Key="LimitLine" DataType="vm:UsageLimitLine">
+      <TextBlock>
+        <Run Text="{Binding Label}" />
+        <Run Text="{Binding PercentText}" FontWeight="SemiBold" />
+        <Run Classes="muted" Text="{Binding ResetText}" />
+      </TextBlock>
+    </DataTemplate>
+  </Window.Resources>
   <Window.Styles>
     <!-- An agent's icon: in the Agent list, on its card, and on its tabs' and By agent's rows (DESIGN.md §6, "Each agent's usage") -->
     <Style Selector="Path.usageagent">
@@ -148,6 +158,15 @@
                                LineBrush="{DynamicResource MeterBrush}" ProjectionBrush="{DynamicResource MutedTextBrush}"
                                WarnBrush="{DynamicResource MeterWarningBrush}" CriticalBrush="{DynamicResource MeterCriticalBrush}"
                                GridBrush="{DynamicResource DividerBrush}" LabelBrush="{DynamicResource MutedTextBrush}" />
+          <!-- The 5-hour limits some of its models have to themselves, and when it said them, for an agent that's only asked on request -->
+          <ItemsControl ItemsSource="{Binding SessionLimits}" ItemTemplate="{StaticResource LimitLine}" IsVisible="{Binding SessionLimits.Count}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="18" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock Classes="muted small" Text="{Binding LimitsAsOf}" TextWrapping="Wrap" IsVisible="{Binding LimitsAsOf, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Classes="muted" Text="{Binding NoLimitsText}" TextWrapping="Wrap" IsVisible="{Binding HasNoLimits}" />
 
           <!-- All agents: a card for each, which shows the window for it -->
@@ -406,21 +425,12 @@
         <!-- The week: the window's agent's -->
         <StackPanel Spacing="6" IsVisible="{Binding HasWeek}">
           <TextBlock Classes="section" Text="This week" />
-          <ItemsControl ItemsSource="{Binding WeekLimits}">
+          <ItemsControl ItemsSource="{Binding WeekLimits}" ItemTemplate="{StaticResource LimitLine}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel ItemSpacing="18" />
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="vm:UsageLimitLine">
-                <TextBlock>
-                  <Run Text="{Binding Label}" />
-                  <Run Text="{Binding PercentText}" FontWeight="SemiBold" />
-                  <Run Classes="muted" Text="{Binding ResetText}" />
-                </TextBlock>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
           </ItemsControl>
           <controls:UsageChart Height="150" ShowAxes="True" TimeFormat="ddd"
                                Points="{Binding WeekPoints}" RangeStart="{Binding WeekStart}" RangeEnd="{Binding WeekEnd}"

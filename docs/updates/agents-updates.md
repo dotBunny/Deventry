@@ -3,14 +3,14 @@ title: Your agents' updates
 parent: Updates
 nav_order: 1
 redirect_from: /updates/claude-codes-updates/
-summary: "Claude Code, Codex and GitHub Copilot: when a new version is out, and installing it."
+summary: "Claude Code, Codex, GitHub Copilot and Google Antigravity: when a new version is out, and installing it."
 ---
 
 # Your agents' updates
 
-Deventry checks for new versions of each agent it found, Claude Code, Codex and GitHub Copilot CLI, tells you when one is out, and installs it for you when it can, or by itself if you'd like. How an agent updates depends on how it was installed. Deventry never restarts a tab to apply an update.
+Deventry checks for new versions of each agent it found, Claude Code, Codex, GitHub Copilot CLI and Google Antigravity CLI, tells you when one is out, and installs it for you when it can, or by itself if you'd like. How an agent updates depends on how it was installed. Deventry never restarts a tab to apply an update.
 
-It matters more than it might seem: the agents' own updaters don't run in Deventry's tabs. Claude Code seems to update itself only when it's started in a terminal, and Deventry starts GitHub Copilot with its updates turned off, so a tab doesn't change under you. If you only use them in Deventry, Deventry's updates are the ones that happen. A new version is often what brings a new model: Claude Code's list of models is what the installed version offers.
+It matters more than it might seem: the agents' own updaters don't run in Deventry's tabs. Claude Code seems to update itself only when it's started in a terminal, and Deventry starts GitHub Copilot and Google Antigravity with their updates turned off, so a tab doesn't change under you. If you only use them in Deventry, Deventry's updates are the ones that happen. A new version is often what brings a new model: Claude Code's list of models is what the installed version offers.
 
 ## The badge
 
@@ -73,6 +73,15 @@ Claude Code's own docs describe [its installation and updates](https://code.clau
 
 If Deventry can't tell how you installed Codex or GitHub Copilot, as when it's in a folder of your own, **Update now** runs `codex update` or `copilot update` all the same. If the agent can't tell either, the card shows what it said: update it the way you installed it, then choose **Check now**.
 
+### Google Antigravity
+
+{% include unreleased.html %}
+
+| How Google Antigravity CLI was installed | What Deventry does |
+|---|---|
+| Homebrew | **Update now** runs Homebrew's upgrade of it. |
+| Google's install script, or anywhere else | **Update now** runs `agy update`. |
+
 ## Tabs keep their version
 
 Open tabs are never restarted. Each tab's agent keeps the version it started with until you close the tab.
@@ -85,10 +94,10 @@ A tab running an older version says so in its tooltip: *Running 2.1.284; 2.1.290
 
 ## When Deventry checks
 
-At launch and every 4 hours, Deventry asks each agent it found for its version. It asks Homebrew or WinGet what's newer when it can. Otherwise, it reads the agent's release tags on npm, however you installed the agent. It follows the channel `claude doctor` reports for Claude Code. The request doesn't sign in: see [What leaves this computer](../privacy/what-leaves-this-computer.md).
+At launch and every 4 hours, Deventry asks each agent it found for its version. It asks Homebrew or WinGet what's newer when it can. Otherwise, it reads the agent's release tags on npm, however you installed the agent, or Google's own list of releases for Google Antigravity. It follows the channel `claude doctor` reports for Claude Code. The request doesn't sign in: see [What leaves this computer](../privacy/what-leaves-this-computer.md).
 
 - If the agent's own installer doesn't have the advertised version yet, the card says so and waits for a newer release. If Homebrew or WinGet finds nothing newer, Deventry waits until the next check to offer the update again.
-- If a check can't reach npm, Deventry can still notice a new version another program has installed.
+- If a check can't reach npm or Google's list, Deventry can still notice a new version another program has installed.
 - An agent found later, from the start screen or its page in Settings, starts its checks then.
 - If an agent's program doesn't answer, as a program just updated sometimes doesn't, Deventry goes on using it. If the program is gone, its new tabs can't start until Deventry finds it. Either way, Deventry looks again after 5 minutes, even with **Don't check**. **Check now** looks at once.
 
@@ -98,7 +107,7 @@ Deventry needs Claude Code {{ site.claude_code.minimum }} or later. With an olde
 
 ## Settings
 
-- Settings → Agents → Claude Code, Codex or GitHub Copilot → **Updates**: **Tell me when there's one** by default. Each computer has its own.
+- Settings → Agents → each agent's page → **Updates**: **Tell me when there's one** by default. Each computer has its own.
 - Settings → [Notifications](../away/notifications.md) → **An agent's update is ready**: a notification for each agent and version when Deventry isn't in front.
 
 ## See also

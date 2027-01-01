@@ -8,12 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Google Antigravity, a fourth agent.** Install Google's Antigravity CLI with the command Deventry gives you, sign in with your Google account or use a Gemini API key, and a folder group's menu offers **New Google Antigravity tab here**. An Antigravity tab works as the others do: the conversation and its cards, Changed files, permission prompts, the model and effort, its own modes (**Ask**, **Accept edits** and **Plan**), subagents, threads, History, and going back to an earlier message, branching and opening a copy. Open its details in the header to see how much of your plan's limits you've used. See [Google Antigravity](https://deventry.app/antigravity/).
 - **Use local skills across tabs.** In Settings → Agents → **Skills & plugins** on Claude Code's, Codex's or GitHub Copilot's page, attach trusted folders for future tabs and manage plugins. Deventry checks for plugin updates only when you open the list. **Update** shows for a newer version, and for a plugin Deventry can't check. Click a skill's name or source in Settings or the session's **Skills** window to see its description and file path. An idle Codex tab can reload its skills. See [Skills and plugins](https://deventry.app/tabs/skills-and-plugins/).
 - **Ctrl+click a link to open it outside Deventry.** Hold `Ctrl` (`Cmd` on macOS) as you click a file, a folder or an image Claude names, and it opens with your OS, whatever Settings → Files and diffs says: a folder in Explorer, Finder or your file manager, a file in the app you use for it. It works in a Markdown file's preview too. A program or script still shows in its folder rather than running. See [Opening a link with the OS](https://deventry.app/conversation/files-and-links-in-replies/#opening-a-link-with-the-os).
 - **Choose how each agent updates.** In Settings → Agents, set **Updates** to **Tell me when there's one** (the default), **Install them automatically** or **Don't check**. If you turned off automatic checks for Claude Code, that choice carries over. When Deventry installs an update automatically, a notification says so. Open tabs keep their version and new tabs use the new one. See [Your agents' updates](https://deventry.app/updates/agents-updates/#tell-me-or-install-them-automatically).
 - **Codex and GitHub Copilot updates.** Deventry checks each agent at launch and every 4 hours, with a badge for each at the foot of the sidebar. **Update now** runs `codex update`, `copilot update` or the package manager's upgrade, depending on how you installed the agent. For Codex from npm, Deventry shows the command to run instead. See [Your agents' updates](https://deventry.app/updates/agents-updates/).
 - **Extra arguments for Codex and GitHub Copilot.** In Settings → Agents → **Codex** and **GitHub Copilot**, under **Sessions**, **Extra arguments when a tab starts codex** and **Extra arguments when a tab starts copilot** add arguments to the program each of their tabs starts, as Claude Code's page does for `claude`. See [Extra arguments](https://deventry.app/settings/advanced/#extra-arguments).
-- **A GitHub Copilot tab in the demo.** **Try the demo** now has a tab on GitHub Copilot beside its Claude Code and Codex ones, which answers what you send it, with its month's premium requests in the header. See [Trying the demo](https://deventry.app/getting-started/trying-the-demo/).
+- **GitHub Copilot and Google Antigravity tabs in the demo.** **Try the demo** now has a tab on each, beside its Claude Code and Codex ones, which answers what you send it, and Copilot's month's premium requests in the header. See [Trying the demo](https://deventry.app/getting-started/trying-the-demo/).
 
 ### Changed
 
@@ -33,6 +34,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **What each agent can do** now says that Codex tabs can run under an API key too, and that only Claude Code's tabs show their MCP servers.
 - **On macOS, clicking an app Claude names shows it in its folder** rather than starting it, as with any other program.
 - **Clicks near the ends of wide rows could do nothing.** A row, tab or section header shrank a little while pressed, away from a pointer near its left or right end, so the click was lost. They now keep their size.
+- **A message sent while a GitHub Copilot tab worked failed.** It now waits until Copilot's turn ends, and goes then. Until it does, you can take it back from its card.
+- **A long GitHub Copilot turn showed as failed after 30 minutes** while Copilot went on with it. A turn now takes as long as it takes.
+- **Quotes and notes were hard to read in the light theme.** A quote in a reply, or in a Markdown file's preview, had a dark gray background. Notes and warnings written as `> [!NOTE]` are now in boxes too, with a color for each kind.
+- **A tab in the background could say Unread while it waited for you.** When its turn ended with a card still to answer, it now keeps saying that it needs you.
 
 ## [1.2.0] - 2026-12-20
 

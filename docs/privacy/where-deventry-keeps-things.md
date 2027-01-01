@@ -60,13 +60,14 @@ The library is where a tab that syncs copies its session, in the `library` folde
 
 ## The agents' own files
 
-Each tab runs the real `claude`, `codex` or `copilot`, so each agent's files are the ones it uses in a terminal:
+Each tab runs the real `claude`, `codex`, `copilot` or `agy`, so each agent's files are the ones it uses in a terminal:
 
 | Agent | Its folder |
 |---|---|
 | Claude Code | `~/.claude`, or the folder `CLAUDE_CONFIG_DIR` names |
 | Codex | `~/.codex`, or the folder `CODEX_HOME` names |
 | GitHub Copilot | `~/.copilot`, or the folder `COPILOT_HOME` names |
+| Google Antigravity | `~/.gemini/antigravity-cli` |
 
 Deventry reads their sessions, for History and to show a session's earlier conversation. It never reads or stores a sign-in: the agent keeps it, and Deventry only asks the agent whether you're signed in.
 

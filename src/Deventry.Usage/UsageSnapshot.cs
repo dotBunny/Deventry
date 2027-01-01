@@ -12,6 +12,9 @@ public enum LimitKind
     /// <summary>A model-specific weekly limit, such as Fable.</summary>
     WeeklyModel,
 
+    /// <summary>A 5-hour limit some models have to themselves, beside the session's: the Claude and GPT models in Google Antigravity.</summary>
+    SessionModel,
+
     /// <summary>
     /// A month's allowance, such as GitHub Copilot's premium requests (DESIGN.md §18, "Agents side by side", step 7): an
     /// agent without a session window shows it as its bar, and its alerts follow it as they do a session's.
@@ -50,6 +53,9 @@ public sealed record UsageSnapshot(IReadOnlyList<LimitReading> Limits, DateTimeO
     public LimitReading? WeeklyAll => Limits.FirstOrDefault(l => l.Kind == LimitKind.WeeklyAll);
 
     public IReadOnlyList<LimitReading> WeeklyModels => [.. Limits.Where(l => l.Kind == LimitKind.WeeklyModel)];
+
+    /// <summary>The limits some models have to themselves, weekly and 5-hour, in the order they were said.</summary>
+    public IReadOnlyList<LimitReading> ModelLimits => [.. Limits.Where(l => l.Kind is LimitKind.WeeklyModel or LimitKind.SessionModel)];
 
     public LimitReading? Monthly => Limits.FirstOrDefault(l => l.Kind == LimitKind.Monthly);
 

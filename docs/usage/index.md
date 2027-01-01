@@ -17,5 +17,6 @@ Usage here means the limits of whichever plan the selected tab's agent runs on:
 | Claude Code | A 5-hour session and a week, and on some plans a week for one model | Claude Code, asked as you work |
 | Codex | A 5-hour session and a week | Codex, as its tabs run ([Codex's usage](../codex/codex-and-usage.md)) |
 | GitHub Copilot | A month's premium requests | Copilot ([GitHub Copilot](../copilot/index.md#copilot-tabs)) |
+| Google Antigravity | A 5-hour session and a week for the Gemini models, and for the Claude and GPT ones | Antigravity, when you open its details in the header ([Google Antigravity](../antigravity/index.md#its-plans-limits)) |
 
 If a tab runs under an API key instead, it has no plan limits, and the header shows that key's estimated spend: see [Accounts](../accounts/index.md).

@@ -29,7 +29,7 @@ Click the context indicator or the ring to see what's in the window. In a Claude
 
 The breakdown refreshes when the session starts and after each turn.
 
-Codex and GitHub Copilot say only how full the window is, so their tabs show that without the parts. If this version of Claude Code can't say what's in the window, Deventry shows an estimate from the last call instead: how much is in the context and how much is free, with a note that it's estimated.
+The other agents say only how full the window is, so their tabs show that without the parts. If this version of Claude Code can't say what's in the window, Deventry shows an estimate from the last call instead: how much is in the context and how much is free, with a note that it's estimated.
 
 ## Compacting
 

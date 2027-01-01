@@ -87,13 +87,13 @@ The foot of the Settings sidebar shows the version and, for a source build, the 
 Two environment variables keep a development copy out of your real setup:
 
 - `DEVENTRY_HOME` is a folder for Deventry's settings, saved tabs and data. A copy with its own `DEVENTRY_HOME` counts as a separate Deventry, so it runs beside your installed one.
-- `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `COPILOT_HOME` point Claude Code, Codex and GitHub Copilot at another configuration folder.
+- `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `COPILOT_HOME` point Claude Code, Codex and GitHub Copilot at another configuration folder. Google Antigravity has no such variable.
 
 See [Command line and environment](../reference/command-line-and-environment.md).
 
 ## Try it without an account
 
-`tools/Deventry.Demo` makes a demo: three game projects (Unreal in C++, Unity in C#, and Godot), nine tabs including a thread with two sub-threads, one on Codex and one on GitHub Copilot, past sessions for History, and a usage history, with stand-ins for all three agents. It needs no account and spends no tokens.
+`tools/Deventry.Demo` makes a demo: three game projects (Unreal in C++, Unity in C#, and Godot), ten tabs including a thread with two sub-threads, one each on Codex, GitHub Copilot and Google Antigravity, past sessions for History, and a usage history, with stand-ins for the agents. It needs no account and spends no tokens.
 
 ```sh
 dotnet run --project tools/Deventry.Demo -- <empty folder>

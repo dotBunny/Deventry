@@ -1,0 +1,20 @@
+import fs from 'node:fs'; import path from 'node:path'; import { makeRun, Acp, short } from './acp.mjs'; import { show, step } from './show.mjs';
+const run = await makeRun('05'); const notes = path.join(run.dir, 'notes'); fs.mkdirSync(notes, { recursive: true });
+fs.writeFileSync(path.join(run.work, 'AGENTS.md'), 'PROJECT-MARK: the project\'s own rules.\n'); fs.writeFileSync(path.join(notes, 'AGENTS.md'), 'ADDDIR-MARK: notes from Deventry.\n');
+const main = () => fs.readFileSync(path.join(run.logs, 'api.jsonl'), 'utf8').trim().split('\n').map(JSON.parse).filter((r) => r.body?.tools?.length).at(-1);
+const where = (r) => ['PROJECT-MARK', 'ADDDIR-MARK', 'APPEND-MARK', 'AGENT-MARK', 'MCP-'].map((m) => { const s = JSON.stringify(r.body.systemInstruction ?? '').includes(m); const c = JSON.stringify(r.body.contents).includes(m); return m + ':' + (s ? 'system ' : '') + (c ? 'contents' : '') + (s || c ? '' : 'no'); }).join('  ');
+const tools = (r) => r.body.tools.flatMap((t) => t.functionDeclarations ?? []).map((f) => f.name);
+const mcp = { name: 'deventry', command: process.execPath, args: [path.join(import.meta.dirname, 'mcp-echo.mjs')], env: [{ name: 'ECHO_LOG', value: path.join(run.logs, 'mcp.log') }, { name: 'SPIKE_SECRET', value: 'SECRET-MARK-1' }] };
+const one = async (title, args, params) => { step(title); const a = new Acp(run, { args, tag: title.replace(/\W+/g, '-') }); await a.init(); const s = await a.tryAsk('session/new', { cwd: run.work, mcpServers: [], ...params }); if (s.error) { console.log('  ', JSON.stringify(s.error)); await a.stop(); return null; } const r = await a.prompt(s.ok.sessionId, 'SAY ok'); console.log('   prompt', short(JSON.stringify(r), 160)); console.log('  ', where(main())); return { a, id: s.ok.sessionId }; };
+let x = await one('project AGENTS.md', [], {}); await x?.a.stop();
+x = await one('--add-dir', ['--add-dir', notes], {}); await x?.a.stop();
+x = await one('additionalDirectories', [], { additionalDirectories: [notes] }); await x?.a.stop();
+x = await one('systemPrompt.append', [], { _meta: { antigravity: { systemPrompt: { append: 'APPEND-MARK: you are running in a desktop app called Deventry, which shows your replies as Markdown.' } } } });
+if (x) { const t = JSON.stringify(main().body.systemInstruction); const i = t.indexOf('APPEND-MARK'); if (i >= 0) console.log('   around it:', t.slice(Math.max(0, i - 160), i + 160)); await x.a.stop();
+  const b = new Acp(run, { tag: 'append-after-load' }); await b.init(); await b.tryAsk('session/load', { sessionId: x.id, cwd: run.work, mcpServers: [] }); await b.prompt(x.id, 'SAY again'); console.log('   after a load without it:', where(main())); await b.stop(); }
+x = await one('stdio MCP', [], { mcpServers: [mcp] });
+if (x) { console.log('   tools with mcp in the name:', tools(main()).filter((n) => /mcp|deventry/.test(n))); const n = x.a.updates.length; await x.a.prompt(x.id, 'CALL call_mcp_tool {"ServerName":"deventry","ToolName":"send_message","Arguments":{"to":"Fix tests","message":"hi"}}\nSAY sent'); show(x.a, n, 700); for (const q of x.a.requests) console.log('   ?', short(JSON.stringify(q.params), 700)); await x.a.stop(); }
+x = await one('stdio MCP, eager', [], { mcpServers: [mcp], _meta: { antigravity: { eagerMcpServers: ['deventry'] } } });
+if (x) { const names = tools(main()).filter((n) => /mcp|deventry/.test(n)); console.log('   tools:', names); const name = names.find((n) => /send_message/.test(n)); if (name) { const n = x.a.updates.length; await x.a.prompt(x.id, `CALL ${name} {"to":"Fix tests","message":"hi"}\nSAY sent`); show(x.a, n, 500); } await x.a.stop(); }
+step('the secret in the MCP server\'s environment, on disk'); const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]); console.log(walk(path.join(run.home, '.gemini')).filter((f) => fs.readFileSync(f).includes('SECRET-MARK-1')).map((f) => path.relative(run.home, f)));
+run.close(); process.exit(0);

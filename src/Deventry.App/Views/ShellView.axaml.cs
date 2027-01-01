@@ -5,10 +5,12 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using Deventry.App.Services;
 using Deventry.App.ViewModels;
+using Deventry.Core.Agents;
 using Deventry.Core.Settings;
 
 namespace Deventry.App.Views;
@@ -902,6 +904,46 @@ public partial class ShellView : UserControl
         if (ReferenceEquals(e.Source, sender))
         {
             ViewModel?.ClosePalette();
+        }
+    }
+
+    // ---- A group's menu's agents (DESIGN.md §18, "A tab's agent") ------------------------------------------
+
+    private void OnGroupMenuOpening(object? sender, CancelEventArgs e) => ListAgentsIn(sender as ContextMenu);
+
+    /// <summary>The menu opened without a right-click, as the command channel and tests open it, which doesn't say it's opening.</summary>
+    private void OnGroupMenuOpened(object? sender, RoutedEventArgs e) => ListAgentsIn(sender as ContextMenu);
+
+    /// <summary>
+    /// Lists the agents found now in a group's menu, after <b>New tab here</b>: <b>New Codex tab here</b> and the others.
+    /// Listed already, as they are once the menu has said it's opening, they stay.
+    /// </summary>
+    private void ListAgentsIn(ContextMenu? menu)
+    {
+        if (menu is null || ViewModel is not { } shell)
+        {
+            return;
+        }
+        var entries = shell.NewAgentTabEntries;
+        var listed = menu.Items.OfType<MenuItem>().Where(i => i.Tag is IAgentType).ToList();
+        if (listed.Select(i => i.Tag).SequenceEqual(entries.Select(e => e.Agent)))
+        {
+            return;
+        }
+        listed.ForEach(i => menu.Items.Remove(i));
+        var at = menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag is "BeforeAgents"));
+        foreach (var entry in entries)
+        {
+            var item = new MenuItem
+            {
+                Header = entry.Header,
+                Tag = entry.Agent,
+                Command = entry.Command,
+                Icon = new Avalonia.Controls.Shapes.Path { Classes = { "menuicon" }, Data = this.FindResource(entry.IconKey) as Geometry },
+            };
+            // The menu's group, which it may have only once it's open.
+            item.Bind(MenuItem.CommandParameterProperty, item.GetObservable(DataContextProperty));
+            menu.Items.Insert(++at, item);
         }
     }
 

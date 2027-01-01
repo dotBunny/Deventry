@@ -60,7 +60,10 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
     // ---- Its limits ------------------------------------------------------------------------------------------------
 
     /// <summary>What it last said about its limits: Claude Code's asked for, another's as its sessions report them.</summary>
-    public UsageSnapshot? Reading => Services.Usage?.ReadingOf(Agent);
+    public virtual UsageSnapshot? Reading => Services.Usage?.ReadingOf(Agent);
+
+    /// <summary>What a limit is called here and in the Usage window: as it was said, or more for an agent whose session and week are some models' alone.</summary>
+    public virtual string LabelOf(LimitReading limit) => limit.Label;
 
     /// <summary>Its bar's limit: the session, else a month's allowance, as GitHub Copilot's premium requests (DESIGN.md §18).</summary>
     private LimitReading? Session => Reading?.Main;
@@ -102,11 +105,17 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
 
     public bool IsTighterCritical => HasLimits && Level(TighterPercent) == UsageLevel.Critical;
 
-    /// <summary>One of its limits is used up: its tabs wait for the reset.</summary>
-    public bool IsAtLimit => Reading?.Limits.Any(l => l.Percent >= 100) == true;
+    /// <summary>One of its limits is used up, and hasn't reset since: its tabs wait for the reset.</summary>
+    public bool IsAtLimit => Reading?.Limits.Any(l => l.Percent >= 100 && !(l.ResetsAt <= Services.Time.GetUtcNow())) == true;
 
     /// <summary>It said them over an hour ago: they're dimmed.</summary>
     public bool IsStale => Reading is { } reading && Services.Time.GetUtcNow() - reading.AsOf > StaleAfter;
+
+    /// <summary>Its limits are only asked for when the user opens its details, so wherever they're shown it says when that was.</summary>
+    public virtual bool IsReadOnRequest => false;
+
+    /// <summary>Its details say when it said them.</summary>
+    public bool ShowsAsOf => Reading is not null && (IsStale || IsReadOnRequest);
 
     /// <summary>When it said them, for its details: <i>as of 10:41</i>, or for one that says them itself, <i>as Codex said at 9:12 AM</i>.</summary>
     public string? AsOfText => Reading is not { } reading ? null
@@ -116,11 +125,11 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
 
     /// <summary>Each of its limits, for its details.</summary>
     public IReadOnlyList<AgentLimitLine> Limits => Reading is not { } reading ? []
-        : [.. reading.Limits.Select(l => new AgentLimitLine(l.Label, Math.Clamp(l.Percent, 0, 100), Percent(l.Percent), ResetText(l.ResetsAt),
+        : [.. reading.Limits.Select(l => new AgentLimitLine(LabelOf(l), Math.Clamp(l.Percent, 0, 100), Percent(l.Percent), ResetText(l.ResetsAt),
             Level(l.Percent) == UsageLevel.Warning, Level(l.Percent) == UsageLevel.Critical))];
 
     /// <summary>Its bar's limit in words, for the header's left side while an agent of its own line is selected; null without one.</summary>
-    public AgentLimitLine? MainLimit => (Session ?? Week) is { } main ? Limits.FirstOrDefault(l => l.Label == main.Label) : null;
+    public AgentLimitLine? MainLimit => (Session ?? Week) is { } main ? Limits.FirstOrDefault(l => l.Label == LabelOf(main)) : null;
 
     /// <summary>A line under its limits: what's left of the week, and more for an agent that knows more.</summary>
     public virtual string? LimitsNote => Week is { } week ? $"{Percent(Math.Max(0, 100 - week.Percent))} of the week left." : null;
@@ -135,7 +144,7 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
             return null;
         }
         var left = at - Services.Time.GetUtcNow();
-        return left <= TimeSpan.Zero ? "resetting"
+        return left <= TimeSpan.Zero ? IsReadOnRequest ? "has reset since" : "resetting"
             : left < TimeSpan.FromDays(1) ? $"resets in {Formats.Duration(left)}"
             : $"resets {Formats.Upcoming(at, Services.Time)}";
     }
@@ -175,8 +184,22 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
     /// <summary>The Usage window on this agent (DESIGN.md §6, "Each agent's usage"), first among its actions.</summary>
     protected AgentHeaderAction? UsageWindowAction => Window.Usage is { } usage ? new("Usage window", usage.OpenPanelCommand, Agent) : null;
 
-    /// <summary>A link beside its limits: its plan's usage on its maker's site; null without one.</summary>
+    /// <summary>A link beside its limits: its plan's usage on its maker's site, or reading them again; null without one.</summary>
     public virtual AgentHeaderAction? LimitsLink => null;
+
+    /// <summary>The link at the header's left side, which a click there follows: <see cref="LimitsLink"/>; null for the Usage window on this agent.</summary>
+    public virtual AgentHeaderAction? LineLink => LimitsLink;
+
+    /// <summary>What a click on the header's left side does: <see cref="LineLink"/>'s, or the Usage window on this agent without one.</summary>
+    private AgentHeaderAction? LineAction => LineLink ?? UsageWindowAction;
+
+    /// <summary>
+    /// <see cref="LineAction"/>'s command and its parameter, which the button binds to: a null before the end of a binding's
+    /// path is an error, and Avalonia disables a button whose command's binding has one.
+    /// </summary>
+    public ICommand? LineCommand => LineAction?.Command;
+
+    public object? LineParameter => LineAction?.Parameter;
 
     /// <summary>The other accounts its tabs run under, read as its details open.</summary>
     [ObservableProperty]

@@ -19,15 +19,33 @@ public sealed record NewTabTrayItem(TabGroupViewModel Group, IAgentType Agent, b
     public string AccessibleName => $"New {Agent.Name} tab in {Group.Label}";
 }
 
+/// <summary>An agent in a group's menu, <b>New Codex tab here</b> (DESIGN.md §18, "A tab's agent").</summary>
+/// <param name="Command">Opens a tab of it in the group it's given, which the folder's next new tabs start too.</param>
+public sealed record NewAgentTabEntry(IAgentType Agent, IAsyncRelayCommand<TabGroupViewModel?> Command)
+{
+    public string Header => $"New {Agent.Name} tab here";
+
+    public string IconKey => Agent.IconKey;
+}
+
 public sealed partial class ShellViewModel
 {
+    /// <summary>
+    /// The agents a group's menu lists, in the App's order: each that was found, once there's one besides Claude Code,
+    /// which is the one <b>New tab here</b> starts while it's alone.
+    /// </summary>
+    public IReadOnlyList<NewAgentTabEntry> NewAgentTabEntries => ReadyAgents() is var ready && ready.Any(agent => agent.Kind != AgentsService.Default.Kind)
+        ? [.. ready.Select(agent => new NewAgentTabEntry(agent, new AsyncRelayCommand<TabGroupViewModel?>(
+            group => group is null ? Task.CompletedTask : OpenFolderAsync(group.Folder, agent: agent))))]
+        : [];
+
     /// <summary>
     /// The agents a group's tray offers (DESIGN.md §4, "Opening a tab"): each that can start a tab, the folder's usual first,
     /// then the rest in the App's order. Empty while only one can, as the <b>+</b> then has nothing else to offer.
     /// </summary>
     public IReadOnlyList<NewTabTrayItem> NewTabTray(TabGroupViewModel group)
     {
-        var ready = AgentsService.AllTypes.Where(agent => AgentsService.CanStart(_services, agent)).ToList();
+        var ready = ReadyAgents();
         if (ready.Count < 2)
         {
             return [];

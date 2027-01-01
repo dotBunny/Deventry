@@ -71,10 +71,10 @@ public sealed class PermissionRequest
     }
 
     /// <summary>
-    /// Another agent's request to run a call (DESIGN.md §18, "Codex, a second agent"): Codex's approvals, which have no
-    /// rules or modes to suggest.
+    /// Another agent's request to run a call (DESIGN.md §18, "Codex, a second agent"), which has no rules to suggest.
     /// </summary>
-    internal PermissionRequest(string requestId, string toolName, string? toolUseId, JsonObject input, ToolCall call, string? reason)
+    /// <param name="suggestedMode">The mode that wouldn't ask about calls like this one, by Claude Code's name for it; null for none to offer.</param>
+    internal PermissionRequest(string requestId, string toolName, string? toolUseId, JsonObject input, ToolCall call, string? reason, string? suggestedMode = null)
     {
         RequestId = requestId;
         ToolName = toolName;
@@ -82,7 +82,7 @@ public sealed class PermissionRequest
         Input = input;
         Call = call;
         DecisionReason = reason;
-        Suggestions = [];
+        Suggestions = suggestedMode is null ? [] : [PermissionUpdates.SetMode(suggestedMode, Session)];
         Raw = [];
     }
 

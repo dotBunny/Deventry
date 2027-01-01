@@ -198,7 +198,7 @@ public sealed partial class TabViewModel
 
     /// <summary>The agent starts a subagent: refused while subagents are turned off. Called off the UI thread.</summary>
     private async Task<GateDecision> OnAgentCallAsync(PendingToolCall call, CancellationToken cancellationToken) =>
-        SubagentMessages.StartsSubagent(call.ToolName) && await OnUiThreadAsync(() => SubagentUse) == SubagentUse.DontAllow
+        await OnUiThreadAsync(() => SubagentUse) == SubagentUse.DontAllow
             ? GateDecision.Deny(SubagentMessages.Refused)
             : GateDecision.Allow;
 

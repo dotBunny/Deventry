@@ -128,8 +128,14 @@ public sealed record ToolCall(ToolKind Kind, string Name)
     /// <summary>An MCP tool's own name.</summary>
     public string? McpTool { get; init; }
 
+    /// <summary>
+    /// The file is one the agent keeps for itself, outside the project, such as Antigravity's plan: the call is shown, and
+    /// isn't one of the session's changes.
+    /// </summary>
+    public bool IsAgentsOwnFile { get; init; }
+
     /// <summary>Changes a file: an edit, a write or a deletion.</summary>
-    public bool IsFileChange => Kind is ToolKind.Edit or ToolKind.Write or ToolKind.Delete;
+    public bool IsFileChange => Kind is ToolKind.Edit or ToolKind.Write or ToolKind.Delete && !IsAgentsOwnFile;
 
     /// <summary>Runs a command, or looks at one running.</summary>
     public bool IsCommand => Kind is ToolKind.Command;

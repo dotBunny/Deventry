@@ -1,3 +1,4 @@
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
@@ -242,6 +243,7 @@ public class AgentUpdatesTests
     [InlineData(AgentKinds.ClaudeCode)]
     [InlineData("codex")]
     [InlineData("copilot")]
+    [InlineData("antigravity")]
     public async Task An_agent_whose_program_doesnt_answer_once_can_still_start_tabs(string kind)
     {
         await using var h = new TabTestHarness();
@@ -358,6 +360,9 @@ public class AgentUpdatesTests
         h.Services.Agents.Copilot().Find = _ => Task.FromResult(version is null
             ? new CopilotLocateResult(null, CopilotInstallProblem.VersionUnreadable, Silent, path)
             : new CopilotLocateResult(new CopilotInstall(path, version), null, null, path));
+        h.Services.Agents.Antigravity().Find = _ => Task.FromResult(version is null
+            ? new AntigravityLocateResult(null, AntigravityInstallProblem.VersionUnreadable, Silent, path)
+            : new AntigravityLocateResult(new AntigravityInstall(path, version), null, null, path));
         var runtime = h.Services.Agents.All.Single(r => r.Type.Kind == kind);
         await InlineDispatcher.RunAsync(() => AgentsService.LocateAsync(h.Services, runtime));
         return runtime;

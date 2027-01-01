@@ -290,9 +290,9 @@ public class TicketsTests
 
         // Not in git: no worktree section. Every agent is ready, the folder's usual ticked.
         var entries = tickets.WorkOnItEntries;
-        Assert.Equal(["A new tab", "Claude Code", "Codex", "GitHub Copilot"], entries.Select(e => e.Label));
+        Assert.Equal(["A new tab", "Claude Code", "Codex", "GitHub Copilot", "Google Antigravity"], entries.Select(e => e.Label));
         Assert.True(entries[0].IsHeader);
-        Assert.Equal([false, true, false, false], entries.Select(e => e.IsUsual));
+        Assert.Equal([false, true, false, false, false], entries.Select(e => e.IsUsual));
 
         await InlineDispatcher.RunAsync(() => tickets.WorkOnItWithCommand.ExecuteAsync(entries[2]));
 

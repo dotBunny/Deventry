@@ -512,7 +512,7 @@ public sealed class CodexSessionTests
         });
         var (requested, _) = await session.ReadUntilAsync<PermissionRequested>();
         var request = requested.Request;
-        Assert.Equal((CodexSession.QuestionTool, ToolKind.Question), (request.ToolName, request.Call.Kind));
+        Assert.Equal((AgentCards.QuestionTool, ToolKind.Question), (request.ToolName, request.Call.Kind));
         var questions = request.Input["questions"]!.AsArray();
         Assert.Equal(["Which levels?", "What's it called?"], questions.Select(q => q!["question"]!.GetValue<string>()));
         Assert.Equal(["All", "Two"], questions[0]!["options"]!.AsArray().Select(o => o!["label"]!.GetValue<string>()));
@@ -536,14 +536,14 @@ public sealed class CodexSessionTests
 
         Item("item/completed", new JsonObject { ["type"] = "plan", ["id"] = "plan-1", ["text"] = "1. Add the hook\n2. Test it" });
         var (requested, _) = await session.ReadUntilAsync<PermissionRequested>();
-        Assert.Equal((CodexSession.PlanTool, "1. Add the hook\n2. Test it"), (requested.Request.ToolName, requested.Request.Input["plan"]!.GetValue<string>()));
+        Assert.Equal((AgentCards.PlanTool, "1. Add the hook\n2. Test it"), (requested.Request.ToolName, requested.Request.Input["plan"]!.GetValue<string>()));
         TurnCompleted();
         await session.ReadUntilAsync<TurnCompleted>();
 
         requested.Request.AllowAndSetMode(chosen);
 
         var start = await _transport.WaitForSentAsync(s => s.GetString("method") == "turn/start");
-        Assert.Equal(CodexSession.ImplementPlan, start["params"]!["input"]![0]!["text"]!.GetValue<string>());
+        Assert.Equal(AgentCards.ImplementPlan, start["params"]!["input"]![0]!["text"]!.GetValue<string>());
         Assert.Equal(mode, session.PermissionMode);
         var update = _transport.Sent.Last(s => s.GetString("method") == "thread/settings/update")["params"]!.AsObject();
         Assert.Equal(CodexModes.SandboxPolicy(mode)["type"]!.GetValue<string>(), update["sandboxPolicy"]!["type"]!.GetValue<string>());

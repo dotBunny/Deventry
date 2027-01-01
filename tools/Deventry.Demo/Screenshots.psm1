@@ -675,6 +675,20 @@ function Select-ListItem($from, [string] $text) {
     Send-Click $item
 }
 
+# A page in the Settings window's sidebar. A click is lost when the list it's in is still scrolling, so it's clicked again
+# until the page is the selected one.
+function Select-Page([IntPtr] $settings, [string] $title) {
+    $deadline = (Get-Date).AddSeconds(10)
+    do {
+        if ((Get-Date) -gt $deadline) { throw "Settings didn't change to its page '$title'." }
+        Select-ListItem $settings $title
+        Wait-Settled $settings
+        $item = Find-ByType $settings 'ListItem' $title
+        $pattern = $null
+        $selected = $item -and $item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref] $pattern) -and $pattern.Current.IsSelected
+    } until ($selected)
+}
+
 function Wait-Until([scriptblock] $condition, [string] $what, [int] $seconds = 60) {
     $deadline = (Get-Date).AddSeconds($seconds)
     while (-not (& $condition)) {
@@ -717,6 +731,8 @@ function Start-Deventry([string] $app, [string] $work, [hashtable] $environment 
     $start.EnvironmentVariables['FAKE_CODEX_USAGE'] = 'demo'
     # GitHub Copilot's tab and past sessions are the demo's too, never the user's own.
     $start.EnvironmentVariables['COPILOT_HOME'] = Join-Path $work 'copilot-home'
+    # And Google Antigravity's, which agy itself has no variable for.
+    $start.EnvironmentVariables['DEVENTRY_ANTIGRAVITY_HOME'] = Join-Path $work 'antigravity-home'
     $start.EnvironmentVariables['CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'] = '1'
     # A source build otherwise copies itself to its data folder and runs from there.
     $start.EnvironmentVariables['DEVENTRY_RUN_IN_PLACE'] = '1'
@@ -742,7 +758,7 @@ function Stop-Deventry($deventry) {
 }
 
 Export-ModuleMember -Function Get-Root, Get-Parent, Find-ByText, Find-ByPrefix, Find-ByType, Find-ById, Find-Lowest, Find-LowestByText, Show-Tree, Invoke-ByText, Invoke-Element,
-    Select-TreeItem, Select-ListItem, Show-Element, Set-ElementText, Set-Toggle, Send-Click, Send-RightClick, Send-Message, Show-Tip, Hide-Tip, Send-Keys,
+    Select-TreeItem, Select-ListItem, Select-Page, Show-Element, Set-ElementText, Set-Toggle, Send-Click, Send-RightClick, Send-Message, Show-Tip, Hide-Tip, Send-Keys,
     Send-WindowKey, Send-Command, Send-ElementCommand, Set-Step, Get-OtherWindow, Open-Menu, Hide-ToolWindows, Wait-PointerAway, Wait-Settled,
     Set-Themes, Set-Appearance, Save-Window, Get-Bounds, Save-Rect, Save-Elements, Save-Element, Close-Window,
     Wait-Until, Build-Deventry, New-DemoContent, Start-Deventry, Stop-Deventry

@@ -1,3 +1,4 @@
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
@@ -227,12 +228,20 @@ public class HeaderAgentsTests
         line.LimitsLink!.Command.Execute(null);
         Assert.Equal([CopilotHeaderViewModel.UsageUrl], h.Platform.OpenedUrls);
         Assert.Null(line.MainLimit);
+        Assert.Same(line.LimitsLink.Command, line.LineCommand);
 
         // Once it has said its premium requests, they're the line's meter.
         InlineDispatcher.Run(() => tracker.OnAgentLimits(CopilotAgent.Instance, new UsageSnapshot(
             [new LimitReading(LimitKind.Monthly, "Premium requests", 29, h.Time.GetUtcNow().AddHours(5), null, true)], h.Time.GetUtcNow(), UsageSource.GetUsage)));
         Assert.True(line.HasLimits);
         Assert.Equal(("Premium requests", "29%", "resets in 5h 00m"), (line.MainLimit!.Label, line.MainLimit.PercentText, line.MainLimit.ResetText));
+
+        await OpenTabAsync(h, AntigravityAgent.Instance);
+
+        // Antigravity has nowhere of its own to send a click: the Usage window, on it.
+        var antigravity = Assert.IsType<AntigravityHeaderViewModel>(main.HeaderLine);
+        Assert.Null(antigravity.LineLink);
+        Assert.Equal((main.Usage.OpenPanelCommand, AntigravityAgent.Instance), (antigravity.LineCommand, antigravity.LineParameter));
 
         await OpenTabAsync(h, ClaudeCodeAgent.Instance);
 

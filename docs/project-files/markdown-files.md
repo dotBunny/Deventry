@@ -9,7 +9,7 @@ summary: "Read a Markdown file rendered, in the editor's place or beside it."
 
 A Markdown file, such as a README or a plan the agent wrote, can be read rendered as well as edited as text: its headings, lists, tables, code blocks and images, in the editor's place or beside it.
 
-{% include shot.html name="guide/project-files/markdown-preview" alt="A README open in a Files tab with Edit and preview picked: its text in the editor on the left, and on the right the same file rendered, with its headings, a numbered list, a table of controls and a code block." %}
+{% include shot.html name="guide/project-files/markdown-preview" alt="A README open in a Files tab with Edit and preview picked: its text in the editor on the left, and on the right the same file rendered, with its headings, a numbered list, a table of controls, a note in a box and a code block." %}
 
 ## Edit, Preview, and Edit and preview
 

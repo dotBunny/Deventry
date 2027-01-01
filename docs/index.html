@@ -1,7 +1,7 @@
 ---
 layout: landing
 title: Deventry
-description: Claude Code, Codex and GitHub Copilot in one desktop app for Windows, macOS and Linux. Every session in its own tab, every change ready to review, and your usage on screen the whole time. Light on tokens by default.
+description: Claude Code, Codex, GitHub Copilot and Google Antigravity in one desktop app for Windows, macOS and Linux. Every session in its own tab, every change ready to review, and your usage on screen the whole time. Light on tokens by default.
 nav_exclude: true
 search_exclude: true
 ---
@@ -40,7 +40,7 @@ search_exclude: true
     <img class="hero-sprite" src="{{ '/assets/deventry.svg' | relative_url }}" alt="" width="120" height="120">
     <img class="hero-wordmark" src="{{ '/assets/wordmark.svg' | relative_url }}" alt="" width="540" height="80">
   </div>
-  <p class="kicker">Claude Code, Codex and Copilot, in a real desktop window</p>
+  <p class="kicker">Claude Code, Codex, Copilot and Antigravity, in a real desktop window</p>
   <h1 class="hero-title">Every session in a tab.<br><span class="gradient-text">Every change in sight.</span></h1>
   <p class="hero-lead">Deventry is an agentic development environment, an ADE, for your desktop. It runs the coding agents you already use, with your own sign-ins and settings, as one native app: a tab for each session, every change ready to review, and your usage on screen the whole time. Out of the box, it spends as few of your tokens as it can.</p>
 
@@ -53,7 +53,7 @@ search_exclude: true
         <a class="pill pill-outline get-wide" href="{{ '/getting-started/installing-on-linux/' | relative_url }}">{% include icon.html name="terminal" %}<span>Linux <small>build from source</small></span></a>
       </div>
     </div>
-    <p class="get-note">Any one of <a href="{{ '/getting-started/choosing-an-agent/' | relative_url }}">Claude Code, Codex or GitHub Copilot</a> is enough · Windows 10 and 11, macOS 12 or later, Linux on x64 · <a href="{{ '/downloads/' | relative_url }}">Every package</a></p>
+    <p class="get-note">Any one of <a href="{{ '/getting-started/choosing-an-agent/' | relative_url }}">Claude Code, Codex, GitHub Copilot or Google Antigravity</a> is enough · Windows 10 and 11, macOS 12 or later, Linux on x64 · <a href="{{ '/downloads/' | relative_url }}">Every package</a></p>
   </div>
 
   <div class="hero-actions">
@@ -64,7 +64,7 @@ search_exclude: true
   </div>
 
   <ul class="trust">
-    <li><a href="#your-agent">{% include icon.html name="terminal" %} <span>Runs the real <code>claude</code>, <code>codex</code> and <code>copilot</code></span></a></li>
+    <li><a href="#your-agent">{% include icon.html name="terminal" %} <span>Runs the real <code>claude</code>, <code>codex</code>, <code>copilot</code> and <code>agy</code></span></a></li>
     <li><a href="#lean">{% include icon.html name="gauge" %} <strong>Light on tokens</strong> by default</a></li>
     <li>{% include icon.html name="shield" %} <strong>No analytics</strong></li>
     <li>{% include icon.html name="code" %} MIT licensed</li>
@@ -75,7 +75,7 @@ search_exclude: true
 
 <div class="hero-shot" data-reveal>
   <div class="frame frame-hero">
-    {% include picture.html name="standard" alt="Deventry's window: nine tabs over three game projects in the sidebar, one on Codex and one on GitHub Copilot, a C++ conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene standing on the message box" width=2594 height=1612 eager=true %}
+    {% include picture.html name="standard" alt="Deventry's window: ten tabs over three game projects in the sidebar, one each on Codex, GitHub Copilot and Google Antigravity, a C++ conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene standing on the message box" width=2224 height=1382 eager=true %}
   </div>
 </div>
 
@@ -93,11 +93,11 @@ search_exclude: true
 <section class="band agents" id="your-agent" aria-labelledby="your-agent-title">
   <div class="section-head" data-reveal>
     <p class="kicker">{% include icon.html name="terminal" %} Choose your agent</p>
-    <h2 id="your-agent-title">Claude, GPT or your own model.<br><span class="gradient-text">One window for all of them.</span></h2>
+    <h2 id="your-agent-title">Claude, GPT, Gemini or your own model.<br><span class="gradient-text">One window for all of them.</span></h2>
     <p>Deventry doesn't come with a model or sell you one. It runs the agent you have, signed in as you, and any one of these is enough to start. Add the others when you want them: each folder remembers which one it uses.</p>
   </div>
 
-  <div class="engines">
+  <div class="engines engines-2">
     <article class="engine" data-reveal>
       <div class="engine-head">
         {% include icon.html name="claude-code" %}
@@ -142,6 +142,21 @@ search_exclude: true
         <li>This month's premium requests in the header, with when they reset</li>
       </ul>
       <a class="more" href="{{ '/copilot/' | relative_url }}">GitHub Copilot in Deventry {% include icon.html name="arrow-right" %}</a>
+    </article>
+    <article class="engine" data-reveal>
+      <div class="engine-head">
+        {% include icon.html name="antigravity" %}
+        <div>
+          <h3>Google Antigravity</h3>
+          <p>Google's agent, on its Gemini models and others</p>
+        </div>
+      </div>
+      <ul>
+        <li>On your Google account, whichever plan it has, or a Gemini API key</li>
+        <li>Its plans, to-do list and subagents, in the same cards</li>
+        <li>Go back to an earlier message, branch a new tab from it, or make it a thread</li>
+      </ul>
+      <a class="more" href="{{ '/antigravity/' | relative_url }}">Google Antigravity in Deventry {% include icon.html name="arrow-right" %}</a>
     </article>
   </div>
 
@@ -263,7 +278,7 @@ search_exclude: true
         <a class="more" href="{{ '/tabs/' | relative_url }}">Tabs and sessions {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot is-tall">
-        <div class="frame">{% include picture.html name="guide/tabs/sidebar" alt="The sidebar: three project groups and nine tabs, each with its agent's icon, its status, model and effort, git branch and context ring, a thread with its two sub-threads, and the Studio account's tag" width=560 height=1170 %}</div>
+        <div class="frame">{% include picture.html name="guide/tabs/sidebar" alt="The sidebar: three project groups and ten tabs, each with its agent's icon, its status, model and effort, git branch and context ring, a thread with its two sub-threads, and the Studio account's tag" width=480 height=1078 %}</div>
       </div>
     </section>
 
@@ -275,7 +290,7 @@ search_exclude: true
         <a class="more" href="{{ '/threads/' | relative_url }}">Threads {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="tasks-standard" alt="A thread moving a Unity game to the Input System: its two sub-threads under it in the sidebar, the plan it approved with Changes from v1, and its tasks two of seven done" width=2594 height=1612 %}</div>
+        <div class="frame">{% include picture.html name="tasks-standard" alt="A thread moving a Unity game to the Input System: its two sub-threads under it in the sidebar, the plan it approved with Changes from v1, and its tasks two of seven done" width=2224 height=1382 %}</div>
       </div>
     </section>
 
@@ -287,7 +302,7 @@ search_exclude: true
         <a class="more" href="{{ '/plans/the-agent-map/' | relative_url }}">The agent map {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="agents-standard" alt="The agent map: three Explore subagents that surveyed the project in parallel, the first selected with its prompt and its report" width=2594 height=1612 %}</div>
+        <div class="frame">{% include picture.html name="agents-standard" alt="The agent map: three Explore subagents that surveyed the project in parallel, the first selected with its prompt and its report" width=2224 height=1382 %}</div>
       </div>
     </section>
 
@@ -311,7 +326,7 @@ search_exclude: true
         <a class="more" href="{{ '/changes/' | relative_url }}">Reviewing changes {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="diff-standard" alt="The diff view of StarfallCharacter.cpp: the include, the air control change and the grappling hook's component the agent added" width=1730 height=812 %}</div>
+        <div class="frame">{% include picture.html name="diff-standard" alt="The diff view of StarfallCharacter.cpp: the include, the air control change and the grappling hook's component the agent added" width=1482 height=696 %}</div>
       </div>
     </section>
 
@@ -323,7 +338,7 @@ search_exclude: true
         <a class="more" href="{{ '/project-files/' | relative_url }}">Project files {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="guide/project-files/files-tab" alt="A project's Files tab: the explorer with the files an agent changed marked, and StarfallCharacter.cpp open in the editor with its changes in the gutter" width=2594 height=1612 %}</div>
+        <div class="frame">{% include picture.html name="guide/project-files/files-tab" alt="A project's Files tab: the explorer with the files an agent changed marked, and StarfallCharacter.cpp open in the editor with its changes in the gutter" width=2224 height=1382 %}</div>
       </div>
     </section>
 
@@ -335,7 +350,7 @@ search_exclude: true
         <a class="more" href="{{ '/conversation/media/' | relative_url }}">Media {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot is-panel">
-        <div class="frame">{% include picture.html name="guide/conversation/media" alt="The Media window: an attached screenshot of a game and a capture under User, and a sound and two frame-time charts the agent read under Agent" width=735 height=537 %}</div>
+        <div class="frame">{% include picture.html name="guide/conversation/media" alt="The Media window: an attached screenshot of a game and a capture under User, and a sound and two frame-time charts the agent read under Agent" width=630 height=459 %}</div>
       </div>
     </section>
 
@@ -347,7 +362,7 @@ search_exclude: true
         <a class="more" href="{{ '/project-tools/editor-logs/' | relative_url }}">Editor logs {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="guide/project-tools/editor-log" alt="The Unreal editor's log under the Grappling hook tab and shown in the main area: a chip for each level with its count, then the log in columns of time, category, verbosity and message, with an error in red and warnings in amber" width=2594 height=1612 %}</div>
+        <div class="frame">{% include picture.html name="guide/project-tools/editor-log" alt="The Unreal editor's log under the Grappling hook tab and shown in the main area: a chip for each level with its count, then the log in columns of time, category, verbosity and message, with an error in red and warnings in amber" width=2224 height=1382 %}</div>
       </div>
     </section>
 
@@ -359,7 +374,7 @@ search_exclude: true
         <a class="more" href="{{ '/accounts/' | relative_url }}">Accounts {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="accounts-standard" alt="A tab on the Studio API key: the header shows Studio's estimated spend today, this week and this month, and Studio's tag marks its group and tab" width=2594 height=1612 %}</div>
+        <div class="frame">{% include picture.html name="accounts-standard" alt="A tab on the Studio API key: the header shows Studio's estimated spend today, this week and this month, and Studio's tag marks its group and tab" width=2224 height=1382 %}</div>
       </div>
     </section>
 
@@ -371,7 +386,7 @@ search_exclude: true
         <a class="more" href="{{ '/history/' | relative_url }}">History and syncing {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="history-standard" alt="History narrowed to the starfall project by its chip: its open tabs' sessions and older ones, one from a worktree" width=2594 height=1612 %}</div>
+        <div class="frame">{% include picture.html name="history-standard" alt="History narrowed to the starfall project by its chip: its open tabs' sessions and older ones, one from a worktree" width=2224 height=1382 %}</div>
       </div>
     </section>
 
@@ -383,7 +398,7 @@ search_exclude: true
         <a class="more" href="{{ '/settings/the-settings-window/' | relative_url }}">The Settings window {% include icon.html name="arrow-right" %}</a>
       </div>
       <div class="story-shot">
-        <div class="frame">{% include picture.html name="settings-standard" alt="Settings on Appearance: its pages in groups down the left, and a preview of a message, thinking and a reply in the chosen style above the Look, Text, Accessibility and Deventry sections" width=1614 height=1314 %}</div>
+        <div class="frame">{% include picture.html name="settings-standard" alt="Settings on Appearance: its pages in groups down the left, and a preview of a message, thinking and a reply in the chosen style above the Look, Text, Accessibility and Deventry sections" width=1384 height=1127 %}</div>
       </div>
     </section>
   </div>
@@ -397,15 +412,15 @@ search_exclude: true
   </div>
   <div class="looks-grid">
     <figure data-reveal>
-      <div class="frame">{% include picture.html name="standard" alt="The Standard style" width=2594 height=1612 %}</div>
+      <div class="frame">{% include picture.html name="standard" alt="The Standard style" width=2224 height=1382 %}</div>
       <figcaption>Standard</figcaption>
     </figure>
     <figure data-reveal>
-      <div class="frame">{% include picture.html name="claude" alt="The Claude style" width=2594 height=1612 %}</div>
+      <div class="frame">{% include picture.html name="claude" alt="The Claude style" width=2224 height=1382 %}</div>
       <figcaption>Claude</figcaption>
     </figure>
     <figure data-reveal>
-      <div class="frame">{% include picture.html name="codex" alt="The Codex style" width=2594 height=1612 %}</div>
+      <div class="frame">{% include picture.html name="codex" alt="The Codex style" width=2224 height=1382 %}</div>
       <figcaption>Codex</figcaption>
     </figure>
   </div>

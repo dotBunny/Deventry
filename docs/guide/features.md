@@ -7,13 +7,13 @@ permalink: /guide/features/
 
 # All features
 
-Everything Deventry does, by what you'd want to do, each with the page that explains it. Most of it works with every agent. What's only for some says which: **CC** for Claude Code, **Codex**, and **Copilot** for GitHub Copilot. [What each agent can do](../getting-started/choosing-an-agent.md#what-each-agent-can-do) has the differences side by side.
+Everything Deventry does, by what you'd want to do, each with the page that explains it. Most of it works with every agent. What's only for some says which: **CC** for Claude Code, **Codex**, **Copilot** for GitHub Copilot, and **Antigravity** for Google Antigravity. [What each agent can do](../getting-started/choosing-an-agent.md#what-each-agent-can-do) has the differences side by side.
 
 ## Choose what runs your tabs
 
 | To | See | Only for |
 |---|---|---|
-| Run Claude Code, Codex or GitHub Copilot, or several of them | [Choosing an agent](../getting-started/choosing-an-agent.md) |  |
+| Run Claude Code, Codex, GitHub Copilot or Google Antigravity, or several of them | [Choosing an agent](../getting-started/choosing-an-agent.md) |  |
 | Pick a tab's model, how hard it thinks, or how it answers | [Model, effort and output style](../composer/model-effort-and-output-style.md) |  |
 | Run a client's project on their API key | [Accounts](../accounts/index.md) | CC, Codex |
 | Use Amazon Bedrock, Google Cloud or Microsoft Foundry | [Cloud provider accounts](../accounts/cloud-provider-accounts.md) | CC |
@@ -38,7 +38,7 @@ Everything Deventry does, by what you'd want to do, each with the page that expl
 
 | To | See | Only for |
 |---|---|---|
-| Split a job over several tabs, with one report back | [Threads](../threads/index.md) | CC, Codex |
+| Split a job over several tabs, with one report back | [Threads](../threads/index.md) | CC, Codex, Antigravity |
 | Watch subagents work, and stop one | [The agent map](../plans/the-agent-map.md) |  |
 | Follow a plan and its tasks | [The Tasks page](../plans/the-tasks-page.md) |  |
 | Keep subagents down, or off | [Subagents](../conversation/subagents.md) |  |

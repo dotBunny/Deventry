@@ -50,9 +50,10 @@ public static class AgentEvents
     }
 
     /// <summary>The agent's reply, or a subagent's under <paramref name="parent"/>, its call to start it.</summary>
-    public static AssistantMessageReceived Reply(string text, string? model, string? parent = null) =>
+    /// <param name="uuid">The id a copy can go on from after it (<see cref="AgentLaunch.ResumeAt"/>), for an agent that gives one.</param>
+    public static AssistantMessageReceived Reply(string text, string? model, string? parent = null, string? uuid = null) =>
         new(new AssistantMessage(null, model, [new TextBlock(text, new JsonObject { ["type"] = "text", ["text"] = text })], parent, null,
-            new JsonObject { ["type"] = "assistant" }));
+            uuid is null ? new JsonObject { ["type"] = "assistant" } : new JsonObject { ["type"] = "assistant", ["uuid"] = uuid }));
 
     /// <summary>A tool call: its id, the name the agent gives it, its input, and what Deventry reads of it.</summary>
     public static AssistantMessageReceived ToolUse(string id, string name, ToolCall call, JsonObject input, string? model, string? parent = null) =>
@@ -61,7 +62,31 @@ public static class AgentEvents
             parent, null, new JsonObject { ["type"] = "assistant" }));
 
     /// <summary>A tool call's result, by the call's id: its text, and whether it failed.</summary>
-    public static ToolResultsReceived ToolResult(string id, string text, bool failed, string? parent = null) =>
+    /// <param name="change">The file a change left, for an agent that gives it whole.</param>
+    /// <param name="uuid">As <see cref="Reply"/>'s.</param>
+    public static ToolResultsReceived ToolResult(string id, string text, bool failed, string? parent = null, WholeFileChange? change = null,
+        string? uuid = null) =>
         new(new UserMessage([new ToolResultBlock(id, text, failed, new JsonObject { ["type"] = "tool_result", ["tool_use_id"] = id, ["content"] = text, ["is_error"] = failed })],
-            null, parent, new JsonObject { ["type"] = "user" }));
+            change?.ToResult(), parent, uuid is null ? new JsonObject { ["type"] = "user" } : new JsonObject { ["type"] = "user", ["uuid"] = uuid }));
+
+    /// <summary>The session's mode changed during a turn, which the tab then reads (<see cref="IAgentSession.PermissionMode"/>).</summary>
+    public static SystemNotice ModeChanged(string mode) =>
+        new(new SystemMessage("status", new JsonObject { ["type"] = "system", ["subtype"] = "status", ["status"] = null, ["permissionMode"] = mode }));
+}
+
+/// <summary>A change to a file by its whole text before and after, which an agent reports once it's made.</summary>
+/// <param name="Before">What the file held; null for a new one.</param>
+public sealed record WholeFileChange(string Path, string? Before, string After)
+{
+    /// <summary>The name of the text after in the call's structured result, which <see cref="Diffs.FileAfter"/> reads.</summary>
+    internal const string AfterField = "updatedFile";
+
+    /// <summary>As Claude Code's structured result says a change, which Changed files reads, with the text after beside it.</summary>
+    internal JsonObject ToResult() => new()
+    {
+        ["type"] = Before is null ? "create" : "update",
+        ["filePath"] = Path,
+        ["originalFile"] = Before,
+        [AfterField] = After,
+    };
 }

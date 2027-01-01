@@ -9,14 +9,14 @@ summary: "The usage header, the sidebar, the conversation, the tool windows and 
 
 The window has five parts: the usage header across the top, the sidebar on the left, the conversation in the middle, the tool windows on the right and the composer under the conversation. This page names each part and says where to read more.
 
-{% include shot.html name="standard" alt="Deventry's window: nine tabs over three game projects in the sidebar, one on Codex and one on GitHub Copilot, a conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene standing on the message box" %}
+{% include shot.html name="standard" alt="Deventry's window: ten tabs over three game projects in the sidebar, one each on Codex, GitHub Copilot and Google Antigravity, a conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene standing on the message box" %}
 
 ## The header
 
 The header is always visible, and it's the window's title bar: drag its gaps to move the window, and double-click them to maximize it. From left to right it shows:
 
 - **Deventry's logo**, which on Windows is the window's icon: click it for the window menu (Restore, Minimize, Maximize, Close and so on), or double-click it to close the window. Then **the menu**, three lines: **User Guide**, which opens this guide in your browser, then **Ask on Discord**, **Report an issue** ([Reporting an issue](../troubleshooting/reporting-an-issue.md)) and **About Deventry** ([About](../settings/about.md)).
-- **The usage meters.** The selected tab's agent's: for Claude Code and Codex, your session (5-hour) usage is the most prominent, with the weekly limit and each model's own limit beside it, their reset countdowns, and a short trend that says whether you'll reach the limit. For GitHub Copilot it's this month's premium requests. The chevron at its right opens the header up into charts. See [The usage header](../usage/the-usage-header.md).
+- **The usage meters.** The selected tab's agent's: for Claude Code and Codex, your session (5-hour) usage is the most prominent, with the weekly limit and each model's own limit beside it, their reset countdowns, and a short trend that says whether you'll reach the limit. For GitHub Copilot it's this month's premium requests. For Google Antigravity it's your session and week on its Gemini models, once you've opened its details at the header's right, which is when Deventry reads them, and who you're signed in as until then. The chevron at its right opens the header up into charts. See [The usage header](../usage/the-usage-header.md).
 - **The processes' total**, when the process monitor is on: the CPU and memory of every tab's processes. See [Processes](../tabs/processes.md).
 - **The cup**, which keeps the computer awake while it steams. See [Keeping the computer awake](../away/keeping-the-computer-awake.md).
 - **Your agents**: each one you're using, with a colored dot that shows whether its provider is having trouble, and what's left of its limits. Click one for its details: its account and plan, its limits, its tabs, and **Sign out…**. See [Your agents in the header](../usage/your-agents-in-the-header.md).

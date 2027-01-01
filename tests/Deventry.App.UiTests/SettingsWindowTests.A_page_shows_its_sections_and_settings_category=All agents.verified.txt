@@ -25,19 +25,23 @@
 "✓"
 "✓"
 "—"
+"✓"
 [button] Guide
 "Sync its sessions to your other machines"
 "✓"
 "✓"
+"—"
 "—"
 [button] Guide
 "Be a thread (any agent's tab can be a sub-thread)"
 "✓"
 "✓"
 "—"
+"✓"
 [button] Guide
 "Start in a worktree of its own"
 "✓"
+"—"
 "—"
 "—"
 [button] Guide
@@ -45,9 +49,11 @@
 "✓"
 "✓"
 "—"
+"—"
 [button] Guide
 "Run on a cloud provider or a local model"
 "✓"
+"—"
 "—"
 "—"
 [button] Guide
@@ -55,9 +61,11 @@
 "✓"
 "✓"
 "—"
+"—"
 [button] Guide
 "Message other sessions on this computer with @"
 "✓"
+"—"
 "—"
 "—"
 [button] Guide
@@ -65,9 +73,11 @@
 "✓"
 "—"
 "—"
+"—"
 [button] Guide
 "Show its MCP servers, and sign in to them"
 "✓"
+"—"
 "—"
 "—"
 [button] Guide
@@ -75,9 +85,11 @@
 "✓"
 "—"
 "—"
+"—"
 [button] Guide
 "Ultracode"
 "✓"
+"—"
 "—"
 "—"
 [button] Guide
@@ -85,9 +97,11 @@
 "✓"
 "—"
 "—"
+"—"
 [button] Guide
 "The prompt cache's countdown"
 "✓"
+"—"
 "—"
 "—"
 [button] Guide
@@ -95,14 +109,17 @@
 "✓"
 "—"
 "—"
+"—"
 [button] Guide
 "Use usage credits past a limit"
 "✓"
 "—"
 "—"
+"—"
 [button] Guide
 "Claude Docs"
 "✓"
+"—"
 "—"
 "—"
 [button] Guide

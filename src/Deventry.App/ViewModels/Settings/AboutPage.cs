@@ -29,6 +29,7 @@ public sealed partial class AboutPage : SettingsPage
         ("about.trademark.anthropic", "Claude and Claude Code", "Trademarks of Anthropic, PBC."),
         ("about.trademark.openai", "ChatGPT and Codex", "Trademarks of OpenAI. The Codex style follows their apps' look."),
         ("about.trademark.github", "GitHub and GitHub Copilot", "Trademarks of GitHub, Inc."),
+        ("about.trademark.google", "Google, Gemini and Google Antigravity", "Trademarks of Google LLC."),
         ("about.trademark.godot", "Godot and the Godot logo",
             "Trademarks of the Godot Foundation, used under its trademark policy. The logo is by Andrea Calabró, under CC BY 4.0."),
         ("about.trademark.unity", "Unity", "A trademark or registered trademark of Unity Technologies or its affiliates in the U.S. and elsewhere."),

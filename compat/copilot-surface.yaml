@@ -269,7 +269,7 @@ items:
     status: undocumented
     usedIn: src/Deventry.Agents.Copilot/CopilotMcpServers.cs, src/Deventry.Agents.Copilot/CopilotToolCalls.cs, src/Deventry.Agents.Copilot/CopilotFolderConfiguration.cs
     docs: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers, https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference
-    test: CopilotProjectConfigurationTests
+    test: FolderTrustTests, CopilotToolCallsTests
     fallback: "The files are documented; the built-in servers' names were read from Copilot CLI 1.0.117's package. Read once when the session starts, from the user environment's COPILOT_HOME or ~/.copilot; a plugin's servers aren't read. A server missing from them still gets an MCP tile when its name has no hyphen."
   - id: "session/request_permission: toolCall.{toolCallId,title}, rawInput {fileName,diff} or {command,commands}"
     kind: field

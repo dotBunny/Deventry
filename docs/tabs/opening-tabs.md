@@ -34,7 +34,7 @@ At the bottom of the picker:
 
 The **Start with** bar under the folders says what the new tab starts with:
 
-- **Agent**: Claude Code, Codex or GitHub Copilot. One that isn't set up is listed greyed; its tip says to set it up in Settings → Agents.
+- **Agent**: Claude Code, Codex, GitHub Copilot or Google Antigravity. One that isn't set up is listed greyed; its tip says to set it up in Settings → Agents.
 - **Account**, for Claude Code, once you have an account besides Default: Default, or an [API key, cloud provider, Ollama or llama.cpp account](../accounts/index.md).
 - **Model**, once the agent has offered its models on this computer: **Default**, which is the one its Settings page says, or another.
 

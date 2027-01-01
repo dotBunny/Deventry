@@ -16,7 +16,7 @@ Linux isn't an afterthought. Every change to Deventry is built and tested on Lin
 - **A Linux desktop on x64.** Every change is tested on x64. Arm64 builds the same way, but hasn't been tried yet.
 - **X11 or Wayland.** Deventry draws its window through X11. On a Wayland desktop, such as GNOME or KDE Plasma, it runs through XWayland, which they include. It also needs the X11 and font libraries every desktop has: libX11, libICE, libSM and fontconfig.
 - **git and curl**, to get the source and the installers.
-- **An agent**: Claude Code, Codex or GitHub Copilot CLI ([Choosing an agent](choosing-an-agent.md)). If you have one already, skip that step.
+- **An agent**: Claude Code, Codex, GitHub Copilot CLI or Google Antigravity CLI ([Choosing an agent](choosing-an-agent.md)). If you have one already, skip that step.
 - **The .NET SDK**. The steps below install it.
 
 A few features use programs a desktop may not have: `notify-send` for notifications, `secret-tool` for Perforce passwords and API keys, and `systemd-inhibit`, which comes with systemd, for keeping the computer awake. Deventry runs without them and says what's missing ([Something missing on Linux](../troubleshooting/something-missing-on-linux.md)). Install them with the rest:
@@ -29,13 +29,14 @@ A few features use programs a desktop may not have: `notify-send` for notificati
 
 ## Install an agent
 
-You can leave this to Deventry: with no agent on your computer, its [start screen](the-first-launch.md) offers **Install Claude Code** and **Install Codex**, and gives the command for GitHub Copilot CLI. To install one yourself first, run its maker's installer:
+You can leave this to Deventry: with no agent on your computer, its [start screen](the-first-launch.md) offers **Install Claude Code** and **Install Codex**, and gives the command for GitHub Copilot CLI and Google Antigravity CLI. To install one yourself first, run its maker's installer:
 
 | Agent | Command |
 |---|---|
 | Claude Code | `curl -fsSL https://claude.ai/install.sh \| bash` |
 | Codex | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` |
 | GitHub Copilot CLI | See [GitHub's docs](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) |
+| Google Antigravity CLI | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` |
 
 They install in your home folder, without `sudo`. Any other way their docs describe works too, as long as the program is on your `PATH`.
 

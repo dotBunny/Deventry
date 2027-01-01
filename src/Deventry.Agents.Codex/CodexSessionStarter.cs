@@ -23,7 +23,7 @@ public sealed class CodexSessionStarter(ICodexSessionFactory factory, IReadOnlyD
     {
         var fileGates = launch.Gates.Where(g => g.Kind == ToolGateKind.FileChange).ToList();
         var hook = fileGates.Count > 0 ? launch.Extension<CodexHookCommand>() : null;
-        var pipe = hook is null ? null : new CodexHookPipe((input, token) => AnswerHookAsync(fileGates, input, token));
+        var pipe = hook is null ? null : new AgentHookPipe("codex", (input, token) => AnswerHookAsync(fileGates, input, token));
         var environment = new Dictionary<string, string?>(variables);
         foreach (var (name, value) in launch.Environment)
         {
@@ -103,7 +103,7 @@ public sealed class CodexSessionStarter(ICodexSessionFactory factory, IReadOnlyD
         {
             return new($"Deventry has no tool named {call.Tool}.", false);
         }
-        var answer = await tool.Run(call.Arguments, cancellationToken).ConfigureAwait(false);
+        var answer = await tool.Run(new ClientToolCall(call.Arguments), cancellationToken).ConfigureAwait(false);
         return new(answer.Text, answer.Success);
     }
 

@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Deventry.App.ViewModels.Settings"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             xmlns:pages="using:Deventry.App.Views.Settings"
+             xmlns:c="using:Deventry.App.Controls"
+             x:Class="Deventry.App.Views.Settings.AntigravityPageView" ClipToBounds="False"
+             x:DataType="settings:AntigravityPage">
+  <!-- Google Antigravity, in Agents (DESIGN.md §18, "Google Antigravity CLI, a fourth agent"), in the sections every agent's
+       page shares (DESIGN.md §14) -->
+  <UserControl.DataTemplates>
+    <!-- While Antigravity isn't found, or is too old: why, and the command that installs or updates it, which Deventry doesn't run -->
+    <DataTemplate DataType="vm:AntigravitySetupViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding CheckNowHint}" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <Border Classes="settingsnote" Padding="8,6">
+            <SelectableTextBlock Classes="output" Text="{Binding InstallCommandText}" />
+          </Border>
+          <Button Grid.Column="1" Content="Copy" Command="{Binding CopyInstallCommandCommand}" VerticalAlignment="Center"
+                  AutomationProperties.Name="Copy the command" />
+        </Grid>
+        <Button Classes="settingslink" Content="Install instructions" Command="{Binding OpenInstallDocsCommand}" ToolTip.Tip="{x:Static vm:AntigravitySetupViewModel.InstallDocsUrl}"
+                HorizontalAlignment="Left" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <StackPanel Spacing="32">
+    <pages:AgentInstalledSection />
+
+    <c:SettingsSection Key="accounts">
+      <pages:AgentSignInRow />
+    </c:SettingsSection>
+
+    <pages:AgentNewTabsSection />
+
+    <!-- Its sessions stay on this machine: Antigravity doesn't sync through the session library (DESIGN.md §18) -->
+    <c:SettingsSection Key="sessions">
+      <c:SettingRow Key="{Binding SyncingKey}" IsVisible="{Binding ShowsSyncing}" />
+      <pages:AgentExtraArgumentsRow />
+    </c:SettingsSection>
+  </StackPanel>
+</UserControl>

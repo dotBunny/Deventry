@@ -594,26 +594,15 @@
                           <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </DockPanel>
                         <Button.ContextMenu>
-                          <ContextMenu Classes="sectioned">
+                          <ContextMenu Classes="sectioned" Opening="OnGroupMenuOpening" Opened="OnGroupMenuOpened">
                             <!-- In sections, as Themes/MenuStyles.axaml draws them (DESIGN.md §4, "Grouped by folder"): new tabs, the folder, and
                                  the group -->
                             <MenuItem Classes="menusection" Header="Tabs" IsEnabled="False" />
-                            <MenuItem Header="New tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewTabInGroupCommand}" CommandParameter="{Binding}">
+                            <MenuItem Header="New tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewTabInGroupCommand}" CommandParameter="{Binding}" Tag="BeforeAgents">
                               <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
                             </MenuItem>
-                            <!-- Each agent that's found, which the folder's next new tabs take too (DESIGN.md §18, "A tab's agent") -->
-                            <MenuItem Header="New Claude Code tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewClaudeCodeTabInGroupCommand}" CommandParameter="{Binding}"
-                                      IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsDefaultAgentOffered}">
-                              <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentClaudeCode}" /></MenuItem.Icon>
-                            </MenuItem>
-                            <MenuItem Header="New Codex tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCodexTabInGroupCommand}" CommandParameter="{Binding}"
-                                      IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCodexAvailable}">
-                              <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCodex}" /></MenuItem.Icon>
-                            </MenuItem>
-                            <MenuItem Header="New GitHub Copilot tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCopilotTabInGroupCommand}" CommandParameter="{Binding}"
-                                      IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCopilotAvailable}">
-                              <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCopilot}" /></MenuItem.Icon>
-                            </MenuItem>
+                            <!-- Then each agent that's found, which the folder's next new tabs take too: OnGroupMenuOpening puts them here (DESIGN.md
+                                 §18, "A tab's agent") -->
                             <!-- Its own git worktree, so its edits don't meet the other tabs' (DESIGN.md §4, "Worktree tabs") -->
                             <MenuItem Header="New tab in a worktree" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewWorktreeTabCommand}" CommandParameter="{Binding}"
                                       IsVisible="{Binding OffersWorktreeTabs}" ToolTip.Tip="A Claude Code tab that works in a separate checkout, on its own branch">
@@ -1336,26 +1325,15 @@
                       <TextBlock Classes="status alert small" Text="{Binding UrgentGlyph}" IsVisible="{Binding IsCollapsed}" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button.ContextMenu>
-                      <ContextMenu Classes="sectioned">
+                      <ContextMenu Classes="sectioned" Opening="OnGroupMenuOpening" Opened="OnGroupMenuOpened">
                         <!-- In sections, as Themes/MenuStyles.axaml draws them (DESIGN.md §4, "Grouped by folder"): new tabs, the folder, and
                              the group -->
                         <MenuItem Classes="menusection" Header="Tabs" IsEnabled="False" />
-                        <MenuItem Header="New tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewTabInGroupCommand}" CommandParameter="{Binding}">
+                        <MenuItem Header="New tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewTabInGroupCommand}" CommandParameter="{Binding}" Tag="BeforeAgents">
                           <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
                         </MenuItem>
-                        <!-- Each agent that's found, which the folder's next new tabs take too (DESIGN.md §18, "A tab's agent") -->
-                        <MenuItem Header="New Claude Code tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewClaudeCodeTabInGroupCommand}" CommandParameter="{Binding}"
-                                  IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsDefaultAgentOffered}">
-                          <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentClaudeCode}" /></MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem Header="New Codex tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCodexTabInGroupCommand}" CommandParameter="{Binding}"
-                                  IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCodexAvailable}">
-                          <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCodex}" /></MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem Header="New GitHub Copilot tab here" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewCopilotTabInGroupCommand}" CommandParameter="{Binding}"
-                                  IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsCopilotAvailable}">
-                          <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconAgentCopilot}" /></MenuItem.Icon>
-                        </MenuItem>
+                        <!-- Then each agent that's found, which the folder's next new tabs take too: OnGroupMenuOpening puts them here (DESIGN.md
+                             §18, "A tab's agent") -->
                         <!-- Its own git worktree, so its edits don't meet the other tabs' (DESIGN.md §4, "Worktree tabs") -->
                         <MenuItem Header="New tab in a worktree" Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).NewWorktreeTabCommand}" CommandParameter="{Binding}"
                                   IsVisible="{Binding OffersWorktreeTabs}" ToolTip.Tip="A Claude Code tab that works in a separate checkout, on its own branch">

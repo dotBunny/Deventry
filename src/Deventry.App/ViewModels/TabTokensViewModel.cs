@@ -73,9 +73,10 @@ public sealed partial class TabTokensViewModel : ObservableObject
     /// </summary>
     public bool ShowsCosts => _tab.Agent.Pricing is not null;
 
-    /// <summary>"GitHub Copilot bills premium requests, not tokens: these are its tokens alone."</summary>
+    /// <summary>"GitHub Copilot bills premium requests, not tokens: these are its tokens alone, with no cost."</summary>
     public string? NoCostNote => ShowsCosts ? null
-        : $"{_tab.Agent.Name} bills {_tab.Agent.BillsBy ?? "otherwise"}, not tokens: these are its tokens alone, with no cost.";
+        : _tab.Agent.BillsBy is { } bills ? $"{_tab.Agent.Name} bills {bills}, not tokens: these are its tokens alone, with no cost."
+        : $"Deventry doesn't have {_tab.Agent.Name}'s prices: these are its tokens alone, with no cost.";
 
     private string Money(double usd) => ShowsCosts ? Formats.Dollars(usd) : "";
 

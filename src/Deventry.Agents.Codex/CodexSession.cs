@@ -1223,15 +1223,6 @@ public sealed partial class CodexSession : IAgentSession, IGatesToolCalls, IHost
         }, _lifetime.Token)).ConfigureAwait(false);
     }
 
-    /// <summary>The name a question card goes by, as Claude Code's clarifying questions do.</summary>
-    public const string QuestionTool = "AskUserQuestion";
-
-    /// <summary>The name a plan card goes by, as Claude Code's plan to approve does.</summary>
-    public const string PlanTool = "ExitPlanMode";
-
-    /// <summary>What a plan the user approved is carried out with, as Codex's own app says it.</summary>
-    public const string ImplementPlan = "Implement the plan.";
-
     /// <summary>
     /// Codex's questions, in Plan mode (<c>item/tool/requestUserInput</c>): a question card, as Claude Code's clarifying
     /// questions are, whose answers go back by each question's id (DESIGN.md §18, "Modes").
@@ -1240,22 +1231,18 @@ public sealed partial class CodexSession : IAgentSession, IGatesToolCalls, IHost
     {
         var requestId = id.ToJsonString();
         var questions = parameters.GetArray("questions")?.OfType<JsonObject>().ToArray() ?? [];
-        var input = new JsonObject
+        var request = AgentCards.Question(requestId, parameters.GetString("itemId"), questions.Select(q => new JsonObject
         {
-            ["questions"] = new JsonArray([.. questions.Select(q => (JsonNode)new JsonObject
+            ["id"] = q.GetString("id"),
+            ["question"] = q.GetString("question"),
+            ["header"] = q.GetString("header"),
+            ["multiSelect"] = false,
+            ["options"] = new JsonArray([.. (q.GetArray("options")?.OfType<JsonObject>() ?? []).Select(o => (JsonNode)new JsonObject
             {
-                ["id"] = q.GetString("id"),
-                ["question"] = q.GetString("question"),
-                ["header"] = q.GetString("header"),
-                ["multiSelect"] = false,
-                ["options"] = new JsonArray([.. (q.GetArray("options")?.OfType<JsonObject>() ?? []).Select(o => (JsonNode)new JsonObject
-                {
-                    ["label"] = o.GetString("label"),
-                    ["description"] = o.GetString("description"),
-                })]),
+                ["label"] = o.GetString("label"),
+                ["description"] = o.GetString("description"),
             })]),
-        };
-        var request = new PermissionRequest(requestId, QuestionTool, parameters.GetString("itemId"), input, new ToolCall(ToolKind.Question, "Question"), null);
+        }));
         _pendingPermissions[requestId] = request;
         Publish(new PermissionRequested(request));
         _ = AnswerQuestionsAsync(id, request, questions);
@@ -1299,7 +1286,7 @@ public sealed partial class CodexSession : IAgentSession, IGatesToolCalls, IHost
     private void OfferPlan(string? itemId, string plan)
     {
         var requestId = $"plan:{itemId ?? Guid.NewGuid().ToString("N")}";
-        var request = new PermissionRequest(requestId, PlanTool, itemId, new JsonObject { ["plan"] = plan }, new ToolCall(ToolKind.Plan, "Plan"), null);
+        var request = AgentCards.Plan(requestId, itemId, plan);
         _pendingPermissions[requestId] = request;
         Publish(new PermissionRequested(request));
         _ = AnswerPlanAsync(request);
@@ -1326,9 +1313,9 @@ public sealed partial class CodexSession : IAgentSession, IGatesToolCalls, IHost
             {
                 case AllowDecision allow:
                     await SetPermissionModeAsync(ModeAfterPlan(allow), _lifetime.Token).ConfigureAwait(false);
-                    await SendUserMessageAsync(ImplementPlan, [], null, new MessageStamp(Guid.NewGuid().ToString(), FromUser: true), _lifetime.Token).ConfigureAwait(false);
+                    await SendUserMessageAsync(AgentCards.ImplementPlan, [], null, new MessageStamp(Guid.NewGuid().ToString(), FromUser: true), _lifetime.Token).ConfigureAwait(false);
                     break;
-                case DenyDecision deny when FeedbackOf(deny.Message) is { } feedback:
+                case DenyDecision deny when AgentCards.FeedbackOf(deny) is { } feedback:
                     await SendUserMessageAsync(feedback, [], null, new MessageStamp(Guid.NewGuid().ToString(), FromUser: true), _lifetime.Token).ConfigureAwait(false);
                     break;
             }
@@ -1344,20 +1331,12 @@ public sealed partial class CodexSession : IAgentSession, IGatesToolCalls, IHost
     /// edit is Read only, which asks before every change.
     /// </summary>
     internal static string ModeAfterPlan(AllowDecision allow) =>
-        allow.UpdatedPermissions?.OfType<JsonObject>().FirstOrDefault(p => p.GetString("type") == "setMode")?.GetString("mode") switch
+        AgentCards.ModeAskedFor(allow) switch
         {
             "default" => CodexModes.ReadOnly,
             "bypassPermissions" => CodexModes.FullAccess,
             _ => CodexModes.Auto,
         };
-
-    /// <summary>What the user said sending a plan back (the card's "…and said: …"); null for nothing.</summary>
-    private static string? FeedbackOf(string message)
-    {
-        const string Said = "and said: ";
-        var at = message.IndexOf(Said, StringComparison.Ordinal);
-        return at < 0 || message[(at + Said.Length)..] is not { Length: > 0 } feedback ? null : feedback;
-    }
 
     /// <summary>A new message moved Codex on from a plan still waiting: its card goes.</summary>
     private void WithdrawPlans()
