@@ -73,7 +73,7 @@ public class StartScreenTests
     [Fact]
     public async Task Claude_Code_first_in_the_list_opens_Deventry_on_it_though_Codex_is_ready_too()
     {
-        var agents = new FakeAgents { CodexInstalled = true, CodexSignedIn = true };
+        var agents = new FakeAgents { CodexInstalled = true, CodexSignedIn = true, CodexSignInHangs = true };
         await using var h = agents.Harness();
         // Claude Code signed out, with an Ollama account, is ready (DESIGN.md §18, "Without a Claude account").
         await h.Services.Accounts.AddLocalAccountAsync("Home", LocalServers.Ollama,
@@ -89,7 +89,7 @@ public class StartScreenTests
     }
 
     [Fact]
-    public async Task A_default_agent_that_is_ready_opens_Deventry_on_it_though_Claude_Code_is_ready_too()
+    public async Task A_default_agent_that_is_found_starts_new_tabs_though_Claude_Code_is_ready_too_and_its_sign_in_isnt_waited_for()
     {
         var agents = new FakeAgents { CodexInstalled = true, CodexSignedIn = true };
         await using var h = agents.Harness();
@@ -100,11 +100,14 @@ public class StartScreenTests
         h.Services.Settings.General.DefaultAgent = CodexAgent.Instance.Kind;
         var main = new MainWindowViewModel(h.Services);
 
-        await main.StartAsync();
+        // Codex never says whether it's signed in, and the window is up all the same.
+        await main.StartAsync().WaitAsync(Waiting.Timeout, TimeProvider.System, TestContext.Current.CancellationToken);
 
         Assert.IsType<ShellViewModel>(main.CurrentPage);
-        Assert.Same(CodexAgent.Instance, h.Services.OpenedOnAgent);
         Assert.Same(CodexAgent.Instance, h.Services.NewTabAgent);
+        // Asked once, in the background, for the header.
+        await TabTestHarness.Eventually(() => agents.Runs.Contains("codex login status"), "the sign-in check");
+        Assert.Single(agents.Runs, r => r == "codex login status");
     }
 
     [Fact]

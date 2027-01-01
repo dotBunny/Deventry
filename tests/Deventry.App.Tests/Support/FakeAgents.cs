@@ -28,6 +28,9 @@ internal sealed class FakeAgents
 
     public bool CodexSignedIn { get; set; }
 
+    /// <summary><c>codex login status</c> never answers, as one that's slow to say.</summary>
+    public bool CodexSignInHangs { get; set; }
+
     /// <summary><c>codex login</c> waits for the test to finish it, as the browser would: it signs Codex in.</summary>
     public TaskCompletionSource CodexLogin { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -61,6 +64,8 @@ internal sealed class FakeAgents
         {
             switch (spec.Arguments)
             {
+                case ["login", "status"] when CodexSignInHangs:
+                    break;
                 case ["login", "status"]:
                     process.WriteOutput(CodexSignedIn ? "Logged in using ChatGPT" : "Not logged in");
                     process.Exit(CodexSignedIn ? 0 : 1);

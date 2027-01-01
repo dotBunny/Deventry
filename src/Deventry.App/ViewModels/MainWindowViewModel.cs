@@ -70,22 +70,25 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
 
     /// <summary>
     /// Looks for every agent after the first, which the launch has found already, in the background, then asks each whether
-    /// it's signed in, for the header's agents.
+    /// it's signed in, for the header's agents. <paramref name="located"/> has been looked for already.
     /// </summary>
-    private static void LocateOtherAgents(AppServices services)
+    private static void LocateOtherAgents(AppServices services, IAgentRuntime? located = null)
     {
         foreach (var runtime in services.Agents.All.Skip(1))
         {
-            _ = LocateAndCheckAsync(services, runtime);
+            _ = LocateAndCheckAsync(services, runtime, isLocated: ReferenceEquals(runtime, located));
         }
     }
 
-    private static async Task LocateAndCheckAsync(AppServices services, IAgentRuntime runtime)
+    private static async Task LocateAndCheckAsync(AppServices services, IAgentRuntime runtime, bool isLocated)
     {
         try
         {
-            // The runtime takes what it found in a step posted to the UI thread: the sign-in is asked of that, after it.
-            await AgentsService.LocateAsync(services, runtime);
+            if (!isLocated)
+            {
+                // The runtime takes what it found in a step posted to the UI thread: the sign-in is asked of that, after it.
+                await AgentsService.LocateAsync(services, runtime);
+            }
             await AgentsService.Ui(runtime.Type).CheckSignInAsync(services);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -306,8 +309,9 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// Asks each agent where it stands (DESIGN.md §11, "The start screen"): the first in the list that's ready opens the
     /// tabs, and with none ready, the start screen shows them all. The first, Claude Code, is asked alone, so a launch that
     /// opens on it runs none of the others' programs before the window is up: they're looked for in the background. A
-    /// <b>Default agent</b> (Settings → Tabs) that's been chosen and isn't the first is asked too, and opens the tabs
-    /// when it's ready, so a folder opened at launch already starts it.
+    /// <b>Default agent</b> (Settings → Tabs) that's been chosen and isn't the first is looked for before the tabs open,
+    /// so a folder opened at launch already starts it. Whether it's signed in isn't waited for, as that can take half a
+    /// minute; only without the first is it asked, as it then says whether there's an agent to open on.
     /// </summary>
     private async Task CheckAgentsAsync()
     {
@@ -317,30 +321,52 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         await RunLaunchUpdatesAsync();
         var defaultKind = AgentsService.Find(services.Settings.General.DefaultAgent).Kind;
         var chosen = agents.Skip(1).FirstOrDefault(a => a.Agent.Kind == defaultKind);
-        if (chosen is not null)
+        var ready = agents[0].IsReady ? agents[0] : null;
+        IAgentRuntime? unasked = null;
+        if (ready is not null)
+        {
+            unasked = chosen is null ? null : services.Agents.For(chosen.Agent);
+        }
+        else if (chosen is not null)
         {
             await chosen.CheckAsync();
         }
-        var ready = chosen is { IsReady: true } ? chosen : agents[0].IsReady ? agents[0] : null;
         if (ready is null)
+            ready = chosen.IsReady ? chosen : null;
         {
             await Task.WhenAll(agents.Skip(1).Where(a => a != chosen).Select(a => a.CheckAsync()));
             ready = agents.FirstOrDefault(a => a.IsReady);
         }
         else
         {
-            LocateOtherAgents(services);
-        }
-        if (ready is null)
-        {
-            CurrentPage = new StartViewModel(services, agents, OpenAsync);
-            return;
-        }
-        foreach (var agent in agents)
-        {
-            agent.Dispose();
+            if (ready is null)
+            {
+                CurrentPage = new StartViewModel(services, agents, OpenAsync);
+                return;
+            }
+            agents.ForEach(a => a.Dispose());
+            // Their panels first, which would each ask whether an agent found now is signed in.
+            agents.ForEach(a => a.Dispose());
+            await LocateDefaultAgentAsync(unasked);
+            LocateOtherAgents(services, located: unasked);
         }
         await OpenAsync(ready);
+    }
+
+    /// <summary>Finds the chosen <b>Default agent</b>, which is all new tabs need to start with it (<see cref="AppServices.NewTabAgent"/>).</summary>
+    private async Task LocateDefaultAgentAsync(IAgentRuntime? chosen)
+    {
+        try
+        {
+            if (chosen is not null)
+            {
+                await AgentsService.LocateAsync(services, chosen);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Not found: new tabs start the agent Deventry opens on.
+        }
     }
 
     /// <summary>Says what the launch is doing, while its card is all there is: an update before any agent starts.</summary>
