@@ -1,0 +1,292 @@
+# Everything Deventry relies on from Google Antigravity CLI and the Agent Client Protocol (DESIGN.md §18, "Google
+# Antigravity CLI, a fourth agent"), as compat/surface.yaml is for Claude Code (DESIGN.md §16), compat/codex-surface.yaml for
+# Codex and compat/copilot-surface.yaml for GitHub Copilot.
+#
+# Rule: code that starts using something new from Antigravity CLI adds an entry here in the same change.
+# Checked against agy 1.6.7 on Windows on 2027-01-01, with a made-up API key and a fake Gemini API (spikes/antigravity). No
+# real account or model, macOS or Linux has been tried. Google documents its commands, hooks and rules, and not what its ACP
+# endpoint adds to the protocol or the files it keeps.
+#
+# Fields: as compat/surface.yaml's.
+
+versions:
+  minimum: 1.5.28     # AntigravityLocator.Oldest
+  lastTested: 1.6.7
+
+items:
+  # --- Commands ----------------------------------------------------------------------------------------
+  - id: "agy acp"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySessionFactory.cs
+    docs: https://antigravity.google/docs/cli/reference/
+    test: AntigravitySessionStarterTests
+    fallback: "Stop starting the session and report the CLI's output; never fall back to its terminal UI."
+  - id: "agy acp --add-dir <folder>"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySessionFactory.cs
+    docs: https://antigravity.google/docs/cli/reference/
+    test: AntigravitySessionStarterTests
+    fallback: "session/new's additionalDirectories does the same. That the folder's AGENTS.md and .agents/hooks.json are read isn't documented: without the notes, send them in _meta.antigravity.systemPrompt.append; without the hook, AntigravitySession.Gates says nothing is held, and Deventry does what it can afterwards."
+  - id: "agy acp <the user's extra arguments>, such as --sandbox"
+    kind: flag
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySessionFactory.cs
+    docs: https://antigravity.google/docs/cli/reference/
+    test: AntigravitySessionStarterTests
+    fallback: "They're the user's own (Settings → Agents → Google Antigravity): an argument agy no longer takes is reported with its output as the tab fails to start."
+  - id: "AGY_CLI_DISABLE_AUTO_UPDATE=true"
+    kind: env
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySessionFactory.cs, src/Deventry.Agents.Antigravity/AntigravityAuth.cs, src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
+    test: AntigravityInstallTests
+    fallback: "In agy's changelog alone. Without it agy updates itself in the background, as in a terminal: Settings' choice of Off or Tell me stops holding, and nothing else breaks."
+  - id: "agy --version"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityLocator.cs, src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
+    docs: https://antigravity.google/docs/cli/reference/
+    test: AntigravityInstallTests
+    fallback: "The first version number in its output is used. With none, Settings says the version couldn't be read and the agent isn't ready."
+  - id: "agy login; agy login --status (exits 0 signed in, 1 otherwise); agy logout"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityAuth.cs
+    docs: https://antigravity.google/docs/install
+    test: AntigravityInstallTests
+    fallback: "Another exit code is neither signed in nor out: the header says nothing of the account, and tabs still start. What it prints is shown as it is, and an address in it is taken as the account's."
+  - id: "agy update"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
+    docs: https://antigravity.google/docs/cli/reference/
+    test: AntigravityInstallTests
+    fallback: "The update fails with its output, and Settings links to the changelog."
+  - id: "https://antigravity.google/api/releases.json: latest.cli.version"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
+    test: AntigravityInstallTests
+    fallback: "Without it Deventry can't tell whether there's an update, and says so; agy update still works."
+  - id: "https://antigravity.google/cli/install.ps1, https://antigravity.google/cli/install.sh"
+    kind: command
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityLocator.cs
+    docs: https://antigravity.google/docs/getting-started
+    fallback: "Shown for the user to run, never run by Deventry: change the command shown."
+  - id: "where agy is: %LOCALAPPDATA%\\agy\\bin\\agy.exe, ~/.local/bin/agy"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityLocator.cs, src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
+    test: AntigravityInstallTests
+    fallback: "PATH is looked at first, and Settings names it otherwise."
+
+  # --- The Agent Client Protocol -----------------------------------------------------------------------
+  - id: "initialize: agentInfo.version, agentCapabilities.{loadSession,sessionCapabilities.fork}"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Core/Acp/AcpSession.cs, src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    docs: https://agentclientprotocol.com/protocol/initialization
+    test: AntigravitySessionTests
+    fallback: "Without loadSession an earlier conversation can't be opened, and without fork it can't be copied: each says so."
+  - id: "session/new, session/load, session/prompt, session/cancel, session/set_mode, session/set_config_option, session/update, session/request_permission"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Core/Acp/AcpSession.cs
+    docs: https://agentclientprotocol.com/protocol/overview
+    test: AntigravitySessionTests
+    fallback: "Report the failed request; nothing else drives a session."
+  - id: "session/load loses the model, thought level and mode"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "They're set again when they aren't what the tab chose, so an agy that keeps them needs nothing."
+  - id: "session/fork, and its _meta.jetbrains.air.fork.messageId: step-<n>"
+    kind: message
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "Drop AgentFeatures.Copies: Edit and resend, Branch from here and Open a copy go from its tabs."
+  - id: "session/fork refused: forking is not supported for conversations that have invoked subagents"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "In other words, agy's own are shown."
+  - id: "configOptions: model, thought_level (options[].{value,name}, currentValue)"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityModels.cs, src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "Config options are ACP's; these ids are agy's. Without them a tab has no model or effort to choose, and runs on agy's own."
+  - id: "session/new: models.availableModels[].modelId, <model>-<level>"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityModels.cs
+    test: AntigravitySessionTests
+    fallback: "A model whose levels can't be told has no effort to choose."
+  - id: "modes: default, accept-edits, plan"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityModes.cs
+    docs: https://antigravity.google/docs/cli/modes
+    test: AntigravityToolCallsTests
+    fallback: "A mode the session doesn't offer isn't set, and the tab says so. auto is documented too, and hasn't been seen over ACP."
+  - id: "session/prompt during a turn steers it; refused with -32603 '… waiting for a permission or question'"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Core/Acp/AcpSession.cs, src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "Set TakesMessagesDuringTurn to false: a message waits for the turn to end."
+  - id: "agent_message_chunk '⚠ agent executor error: …' as a failed turn's reply, with end_turn"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "The error shows as the reply, in a turn that looks finished."
+  - id: "session/prompt's usage: inputTokens, outputTokens, cachedReadTokens, cachedWriteTokens, thoughtTokens"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Core/Acp/AcpSession.cs, src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "A turn without them has no tokens recorded."
+  - id: "messageId: step-<n>; one turn's steps follow the last turn's"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "Another id isn't a point a copy can go on from, and the tab says so."
+  - id: "elicitation/create with toolCallId and fields q<n>, q<n>_other, as ask_question's form"
+    kind: message
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityQuestions.cs
+    test: AntigravityQuestionsTests
+    fallback: "A form with other fields is shown as an MCP server's form is, which answers it too."
+
+  # --- Its tools ---------------------------------------------------------------------------------------
+  - id: "tool_call, tool_call_update: name, args"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityToolCalls.cs
+    test: AntigravityToolCallsTests
+    fallback: "Beside ACP's own fields. Without them a call is known by its kind and title, and rawInput."
+  - id: "write_file {Path,Content,Append,ArtifactMetadata}, edit_file {Path,Target,Replacement,Edits}, read_file {Path,StartLine}, run_command {CommandLine,toolSummary}"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityToolCalls.cs, src/Deventry.Agents.Antigravity/AntigravityHooks.cs
+    docs: https://antigravity.google/docs/hooks
+    test: AntigravityToolCallsTests
+    fallback: "A renamed tool is shown by its kind, and isn't held by the hook until its matcher has the new name."
+  - id: "manage_task {Action}, search_web {query}, update_steps {steps[].{title,status}}, ask_question {questions}, call_mcp_tool {ServerName,ToolName,Arguments}, mcp_<server>_<tool>"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityToolCalls.cs
+    test: AntigravityToolCallsTests
+    fallback: "Shown by its name and kind; without update_steps there's no pinned to-do list."
+  - id: "invoke_subagent {TypeName,Role,Prompt}, define_subagent, swarm, run_workflow"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityToolCalls.cs, src/Deventry.Agents.Antigravity/AntigravityHooks.cs
+    test: AntigravityHooksTests
+    fallback: "What the hook refuses while subagents are turned off: a new way to start one has to be added."
+  - id: "a finished write_file or edit_file's content diff: the whole file before and after"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravitySessionTests
+    fallback: "Changed files works a change out from the call's own text, as for Copilot's."
+  - id: "ArtifactMetadata.RequestFeedback"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityToolCalls.cs
+    test: AntigravitySessionTests
+    fallback: "A plan is then only a file it wrote, with no card: answer it with a message."
+  - id: "a subagent's toolCallId: <conversation id>:<call id>"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySubagents.cs, src/Deventry.Agents.Antigravity/AntigravityHooks.cs
+    test: AntigravityToolCallsTests
+    fallback: "A subagent's calls show in the turn instead of its group."
+
+  # --- Hooks and rules ---------------------------------------------------------------------------------
+  - id: ".agents/hooks.json: {<name>: {enabled, PreToolUse: [{matcher, hooks: [{type, command, timeout}]}]}}"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityHooks.cs, src/Deventry.Agents.Antigravity/AntigravityFolderConfiguration.cs
+    docs: https://antigravity.google/docs/hooks
+    test: AntigravityHooksTests
+    fallback: "With no hook running, files aren't checked out of Perforce before an edit and subagents can't be refused."
+  - id: "PreToolUse: toolCall.{id,name,args}, conversationId, rootConversationId, artifactDirectoryPath, cwd; decision deny, reason"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityHooks.cs
+    docs: https://antigravity.google/docs/hooks
+    test: AntigravityHooksTests
+    fallback: "An input without a tool it knows is let through."
+  - id: "a call whose hook failed or timed out runs"
+    kind: behavior
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityHooks.cs
+    docs: https://antigravity.google/docs/hooks
+    test: AntigravityHooksTests
+    fallback: "Deventry's answers with a refusal before agy's time is up, so it holds either way."
+  - id: "AGENTS.md in an added folder"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySessionFolder.cs
+    docs: https://antigravity.google/docs/rules
+    test: AntigravitySessionStarterTests
+    fallback: "_meta.antigravity.systemPrompt.append, which the spike saw work too."
+  - id: ".agents/mcp_config.json: mcpServers.<name>.{command,args,serverUrl}"
+    kind: file
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityFolderConfiguration.cs
+    docs: https://antigravity.google/docs/mcp
+    test: AntigravityInstallTests
+    fallback: "The trust card leaves out servers it can't read: keep it in step, as agy runs them without asking."
+  - id: "a project's hooks and MCP servers run without asking"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityFolderConfiguration.cs
+    test: AntigravityInstallTests
+    fallback: "If agy asks first, Deventry's card only asks as well."
+
+  # --- Its files and environment -----------------------------------------------------------------------
+  - id: "~/.gemini/antigravity-cli"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityLocator.cs
+    test: AntigravityHistoryTests
+    fallback: "History lists no Antigravity sessions; open ones are unaffected."
+  - id: "conversation_summaries.db: conversation_summaries {conversation_id,title,preview,workspace_uris,last_modified_time,non_top_level}"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityHistory.cs
+    test: AntigravityHistoryTests
+    fallback: "The sessions are found by their files, without a title or a folder."
+  - id: "conversations/<id>.db, brain/<id>/"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityHistory.cs
+    test: AntigravityHistoryTests
+    fallback: "Delete… finds nothing to delete and says so; agy conversations clean deletes one in a terminal."
+  - id: "brain/<id>/.system_generated/logs/transcript.jsonl: {step_index,source,type,content}, USER_INPUT, PLANNER_RESPONSE, <USER_REQUEST>"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityHistory.cs
+    test: AntigravityHistoryTests
+    fallback: "Its place is in the hooks' documentation, not what's in it. Without it, History has the list's own title and preview."
+  - id: "brain/<id>/.system_generated/subagents/<subagent>.json: subagentDescriptor.{typeName,role}"
+    kind: file
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySubagents.cs
+    test: AntigravityToolCallsTests
+    fallback: "One subagent at a time is still told by its call; of several at once, their calls show in the turn."
+  - id: "ANTIGRAVITY_AGENT, ANTIGRAVITY_CONVERSATION_ID, ANTIGRAVITY_TRAJECTORY_ID, ANTIGRAVITY_LS_ADDRESS"
+    kind: env
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityAgent.cs
+    test: ProjectToolEnvironmentTests
+    fallback: "Set for the commands it runs: one Deventry doesn't know would reach the agents of a Deventry started from a tab's terminal."

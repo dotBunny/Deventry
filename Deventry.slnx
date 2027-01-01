@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Deventry.App/Deventry.App.csproj" />
+    <Project Path="src/Deventry.Agents.Antigravity/Deventry.Agents.Antigravity.csproj" />
     <Project Path="src/Deventry.Agents.ClaudeCode/Deventry.Agents.ClaudeCode.csproj" />
     <Project Path="src/Deventry.Agents.Codex/Deventry.Agents.Codex.csproj" />
     <Project Path="src/Deventry.Agents.Copilot/Deventry.Agents.Copilot.csproj" />
@@ -21,6 +22,7 @@
     <Project Path="tools/Deventry.FakeClaude/Deventry.FakeClaude.csproj" />
     <Project Path="tools/Deventry.FakeCodex/Deventry.FakeCodex.csproj" />
     <Project Path="tools/Deventry.FakeCopilot/Deventry.FakeCopilot.csproj" />
+    <Project Path="tools/Deventry.FakeAntigravity/Deventry.FakeAntigravity.csproj" />
     <Project Path="tools/Deventry.Fixtures/Deventry.Fixtures.csproj" />
     <Project Path="tools/Deventry.MockApi/Deventry.MockApi.csproj" />
   </Folder>

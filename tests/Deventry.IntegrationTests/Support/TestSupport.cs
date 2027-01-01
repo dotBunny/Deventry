@@ -50,6 +50,12 @@ internal static class FakeCopilot
     public static string Path { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "fake-copilot.exe" : "fake-copilot");
 }
 
+internal static class FakeAntigravity
+{
+    /// <summary>The fake-agy executable, copied next to the tests by the project reference.</summary>
+    public static string Path { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "fake-agy.exe" : "fake-agy");
+}
+
 internal static class SessionEventExtensions
 {
     public static async Task<(T Match, List<SessionEvent> Seen)> ReadUntilAsync<T>(this IAgentSession session, Func<T, bool>? match = null, TimeSpan? timeout = null)

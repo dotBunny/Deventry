@@ -1,0 +1,22 @@
+// What History can read of its conversations without running agy, and Deventry's folder on a loaded and a forked session.
+import fs from 'node:fs'; import path from 'node:path'; import { DatabaseSync } from 'node:sqlite'; import { makeRun, Acp, short } from './acp.mjs'; import { step } from './show.mjs';
+const run = await makeRun('15'); const extra = path.join(run.dir, 'extra'); const W = run.work.replaceAll('\\', '/');
+fs.mkdirSync(path.join(extra, '.agents'), { recursive: true }); fs.writeFileSync(path.join(extra, 'AGENTS.md'), 'NOTE-FROM-DEVENTRY');
+fs.writeFileSync(path.join(extra, '.agents', 'hooks.json'), JSON.stringify({ deventry: { PreToolUse: [{ matcher: 'write_file|edit_file', hooks: [{ type: 'command', command: `"${process.execPath}" "${path.join(import.meta.dirname, 'hook.mjs')}" "${path.join(run.logs, 'hook.jsonl')}"`, timeout: 10 }] }] } }));
+const hookLog = path.join(run.logs, 'hook.jsonl'); const env = {};
+const requests = () => fs.readFileSync(path.join(run.logs, 'api.jsonl'), 'utf8').trim().split('\n').map(JSON.parse).filter((r) => r.body?.tools?.length);
+const told = (what) => { const r = requests().at(-1); console.log('  ', what, 'notes reached the model:', JSON.stringify(r.body).includes('NOTE-FROM-DEVENTRY'), '· hook calls so far:', fs.existsSync(hookLog) ? fs.readFileSync(hookLog, 'utf8').trim().split('\n').length : 0); };
+const a = new Acp(run, { tag: 'new', args: ['--add-dir', extra], env }); await a.init(); const { sessionId } = await a.ask('session/new', { cwd: run.work, mcpServers: [] });
+await a.prompt(sessionId, `CALL write_file {"Path":"${W}/a.txt","Content":"1"}\nSAY the first reply`); told('new'); await a.prompt(sessionId, 'CALL invoke_subagent {"TypeName":"self","Role":"Writer","Prompt":"SAY sub"}\nSAY the second reply'); await a.stop();
+const b = new Acp(run, { tag: 'load', args: ['--add-dir', extra], env }); await b.init(); await b.ask('session/load', { sessionId, cwd: run.work, mcpServers: [] });
+await b.prompt(sessionId, `CALL write_file {"Path":"${W}/b.txt","Content":"1"}\nSAY loaded`); told('load');
+const f = await b.ask('session/fork', { sessionId, cwd: run.work, mcpServers: [] }); const from = b.updates.length; const l = await b.tryAsk('session/load', { sessionId: f.sessionId, cwd: run.work, mcpServers: [] });
+console.log('   load of the fork in the same process:', l.error ?? 'ok', b.updates.slice(from).map((u) => u.params?.update?.sessionUpdate).join(' ')); console.log('   ids', JSON.stringify(b.updates.slice(from).map((u) => u.params?.update?.messageId).filter(Boolean)));
+await b.prompt(f.sessionId, `CALL write_file {"Path":"${W}/c.txt","Content":"1"}\nSAY forked`); told('fork');
+step('session/list'); console.log(short(JSON.stringify((await b.ask('session/list', {})).sessions, null, 1), 1500)); await b.stop();
+step('files'); const list = (d, n = 0) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { console.log('  '.repeat(n + 1) + e.name); if (e.isDirectory() && n < 4) list(path.join(d, e.name), n + 1); } }; list(run.cli);
+const meta = path.join(run.cli, 'cache', 'conversation_metadata.json'); if (fs.existsSync(meta)) { step('conversation_metadata.json'); console.log(short(fs.readFileSync(meta, 'utf8'), 2500)); }
+step('conversation_summaries.db'); const db = new DatabaseSync(path.join(run.cli, 'conversation_summaries.db'), { readOnly: true }); for (const t of db.prepare("select name, sql from sqlite_master where type='table'").all()) { console.log(t.sql); for (const r of db.prepare(`select * from "${t.name}" limit 6`).all()) console.log('   ', short(JSON.stringify(r, (k, v) => v instanceof Uint8Array ? `<${v.length} bytes>` : v), 900)); } db.close();
+step('transcripts'); const brain = path.join(run.cli, 'brain'); for (const id of fs.readdirSync(brain)) { const t = path.join(brain, id, '.system_generated/logs/transcript.jsonl'); console.log(id, id === sessionId ? 'the session' : id === f.sessionId ? 'the fork' : 'other'); if (fs.existsSync(t)) for (const x of fs.readFileSync(t, 'utf8').trim().split('\n')) console.log('   ', short(x, 420)); }
+step('the conversation database'); const c = new DatabaseSync(path.join(run.cli, 'conversations', sessionId + '.db'), { readOnly: true }); for (const t of c.prepare("select name, sql from sqlite_master where type='table'").all()) console.log(t.sql.replace(/\s+/g, ' ').slice(0, 300), c.prepare(`select count(*) n from "${t.name}"`).get().n); c.close();
+run.close(); process.exit(0);

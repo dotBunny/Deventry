@@ -18,7 +18,7 @@
 | Issues, branches or pull requests | Backlog | Preserve contributor commits. Check the target branch and approval steps. |
 | Project layout, dependencies or UI | Stack | .NET 10, C#, Avalonia 12 and MVVM. Keep Avalonia out of Core, Usage, Platform and agent libraries. Keep OS-specific code in Platform behind interfaces. Support Windows, macOS and Linux. |
 | Processes, concurrency or credentials | Rules that keep the code testable | Use `IClaudeTransport` for agents, `IProcessLauncher` for processes and the injected `TimeProvider` for time. Use the OS credential store. Never put secrets in arguments, settings, state or logs. |
-| Agent protocols | Claude Code integration | Record new external behavior in `compat/surface.yaml`, `compat/codex-surface.yaml` or `compat/copilot-surface.yaml` for the corresponding agent. |
+| Agent protocols | Claude Code integration | Record new external behavior in `compat/surface.yaml`, `compat/codex-surface.yaml`, `compat/copilot-surface.yaml` or `compat/antigravity-surface.yaml` for the corresponding agent. |
 | Protocol experiments | Spikes | Keep throwaway scripts out of the app. Don't run real-usage scenarios unless asked. |
 | Tests and snapshots | Tests | Use fakes, mocks and isolated data. No real accounts, network services or live tokens in ordinary tests. Run the UI suite before pushing view, style or color changes. |
 | SDK, build, demo or fixtures | Commands | Use the SDK selected by `global.json`. Report missing prerequisites rather than changing the pin or installing tools without permission. |

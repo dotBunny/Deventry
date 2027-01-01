@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\src\Deventry.Agents.ClaudeCode\Deventry.Agents.ClaudeCode.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Agents.Codex\Deventry.Agents.Codex.csproj" />
     <ProjectReference Include="..\..\src\Deventry.Agents.Copilot\Deventry.Agents.Copilot.csproj" />
+    <ProjectReference Include="..\..\src\Deventry.Agents.Antigravity\Deventry.Agents.Antigravity.csproj" />
   </ItemGroup>
 
   <ItemGroup>
