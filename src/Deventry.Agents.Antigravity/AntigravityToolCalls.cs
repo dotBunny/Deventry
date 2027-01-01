@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Deventry.Core.Acp;
 using Deventry.Core.Protocol;
 using Deventry.Core.Sessions;
+using Deventry.Core.Threads;
 
 namespace Deventry.Agents.Antigravity;
 
@@ -69,6 +70,9 @@ internal static class AntigravityToolCalls
                     Description = args.GetString("Role") ?? args.GetString("TypeName"),
                     Prompt = args.GetString("Prompt"),
                 }, args);
+            case AntigravityTools.SendMessage:
+                // A thread's message to a sub-thread, shown as Claude Code's SendMessage is (DESIGN.md §18, "Threads").
+                return (SendMessageCall.ToolName, new ToolCall(ToolKind.Other, SendMessageCall.ToolName), args);
             case "call_mcp_tool" when args.GetString("ServerName") is { Length: > 0 } server && args.GetString("ToolName") is { Length: > 0 } serverTool:
                 return Mcp(server, serverTool, args.GetObject("Arguments") ?? []);
             // One of a server whose tools are given to the model under their own names.

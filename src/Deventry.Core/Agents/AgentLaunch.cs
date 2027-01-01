@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Deventry.Core.Sessions;
 using Deventry.Core.Settings;
 
 namespace Deventry.Core.Agents;
@@ -131,7 +132,19 @@ public sealed record GateDecision(bool Allowed, string? Reason)
 public sealed record ToolGate(ToolGateKind Kind, Func<PendingToolCall, CancellationToken, Task<GateDecision>> Decide, TimeSpan? Timeout = null);
 
 /// <summary>A tool Deventry runs for the agent (<see cref="AgentLaunch.ClientTools"/>): its name, its parameters' schema and what it does.</summary>
-public sealed record ClientTool(string Name, string Description, JsonObject Parameters, Func<JsonObject, CancellationToken, Task<ClientToolAnswer>> Run);
+/// <param name="Run">Called off the UI thread; the token is cancelled when the agent calls it off or the session ends.</param>
+public sealed record ClientTool(string Name, string Description, JsonObject Parameters, Func<ClientToolCall, CancellationToken, Task<ClientToolAnswer>> Run)
+{
+    /// <summary>
+    /// The tab has a use for it as it starts. An agent that pays for a tool nobody uses, with a process and its schema in
+    /// every request, takes only these, and starts again for one the tab has a use for later.
+    /// </summary>
+    public bool IsInUse { get; init; } = true;
+}
+
+/// <summary>A call to a client tool.</summary>
+/// <param name="Budget">How long the agent waits for the answer, which has to come within it; null for as long as it takes.</param>
+public sealed record ClientToolCall(JsonObject Arguments, TimeSpan? Budget = null);
 
 /// <summary>What a client tool answers: its text, and whether it did what was asked.</summary>
 public sealed record ClientToolAnswer(string Text, bool Success);
@@ -146,6 +159,12 @@ public interface IGatesToolCalls
 /// <summary>A session that offers the agent the launch's client tools.</summary>
 public interface IHostsClientTools
 {
-    /// <summary>The client tools it offered, by name: a resumed session keeps the ones it started with.</summary>
+    /// <summary>The client tools the agent has, by name: a resumed session may keep the ones it started with, or have only those in use.</summary>
     IReadOnlyList<string> ClientToolNames { get; }
+
+    /// <summary>
+    /// What the agent runs to reach them, where it's a process: Deventry's own, which ends with the agent, so closing the tab
+    /// doesn't count it among what the agent left running (DESIGN.md §4, "Cleanup").
+    /// </summary>
+    McpServerLaunch? ToolServerLaunch => null;
 }

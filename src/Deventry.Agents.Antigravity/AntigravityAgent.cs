@@ -34,8 +34,8 @@ public sealed class AntigravityAgent : IAgentType
     /// <summary>Its releases, each with what it changed (DESIGN.md §12).</summary>
     public string? ChangelogUrl => "https://antigravity.google/docs/changelog/?tab=cli";
 
-    /// <summary>A session goes on as a copy from any of its turns (<c>session/fork</c>).</summary>
-    public AgentFeatures Features => AgentFeatures.Copies;
+    /// <summary>A session goes on as a copy from any of its turns (<c>session/fork</c>), and a thread has Deventry's tool (<see cref="AntigravityTools"/>).</summary>
+    public AgentFeatures Features => AgentFeatures.Copies | AgentFeatures.Threads;
 
     /// <summary>Its hooks and MCP servers in the folder (<see cref="AntigravityFolderConfiguration"/>), which it runs without asking.</summary>
     public IReadOnlyList<ProjectSetting> FolderConfiguration(string folder) => AntigravityFolderConfiguration.WhatRuns(folder);
@@ -57,8 +57,8 @@ public sealed class AntigravityAgent : IAgentType
     /// <summary>Antigravity's tool that starts a subagent (DESIGN.md §18, "Subagents").</summary>
     public string SubagentTool => AntigravityToolCalls.SubagentTool;
 
-    /// <summary>None yet: its tabs can't be threads.</summary>
-    public string ThreadTool => "";
+    /// <summary>Deventry's own, which a tab that's a thread has (DESIGN.md §18, "Threads").</summary>
+    public string ThreadTool => AntigravityTools.SendMessage;
 
     /// <summary>Antigravity's, which it sets for the commands it runs. Tracked in compat/antigravity-surface.yaml.</summary>
     public IReadOnlyList<string> SessionVariables { get; } =

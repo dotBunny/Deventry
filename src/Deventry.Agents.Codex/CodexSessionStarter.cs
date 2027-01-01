@@ -103,7 +103,7 @@ public sealed class CodexSessionStarter(ICodexSessionFactory factory, IReadOnlyD
         {
             return new($"Deventry has no tool named {call.Tool}.", false);
         }
-        var answer = await tool.Run(call.Arguments, cancellationToken).ConfigureAwait(false);
+        var answer = await tool.Run(new ClientToolCall(call.Arguments), cancellationToken).ConfigureAwait(false);
         return new(answer.Text, answer.Success);
     }
 

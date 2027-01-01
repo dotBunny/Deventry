@@ -22,6 +22,9 @@ public sealed record AntigravityStartOptions : AcpStartOptions
 
     /// <summary>The kinds of call its hook holds (<see cref="AntigravityHooks"/>).</summary>
     public IReadOnlyCollection<ToolGateKind> Gates { get; init; } = [];
+
+    /// <summary>The command <c>agy</c> runs as the MCP server of Deventry's own tools (<see cref="AntigravityTools"/>); null for a session without them.</summary>
+    public string? ToolServer { get; init; }
 }
 
 /// <summary>Antigravity wants the user to sign in before it starts a session.</summary>
@@ -35,12 +38,13 @@ public sealed class AntigravitySignInRequiredException(Exception inner)
 /// which one made them.
 /// </summary>
 public sealed class AntigravitySession(IClaudeTransport transport, TimeProvider timeProvider, ILogger<AntigravitySession>? logger = null)
-    : AcpSession(AntigravityAgent.Instance, transport, timeProvider, logger, new AntigravitySubagents()), IGatesToolCalls
+    : AcpSession(AntigravityAgent.Instance, transport, timeProvider, logger, new AntigravitySubagents()), IGatesToolCalls, IHostsClientTools
 {
     /// <summary>How it reports a model call that failed: as its reply, in a turn that ends as if it had gone well.</summary>
     private const string ErrorReply = "agent executor error:";
 
     private FrozenSet<ToolGateKind> _gates = FrozenSet<ToolGateKind>.Empty;
+    private volatile string? _toolServer;
     // The plan it wrote in this turn, for a card as the turn ends. Under the turn's lock.
     private (string CallId, string Text)? _plan;
     private string? _planCard;
@@ -57,12 +61,27 @@ public sealed class AntigravitySession(IClaudeTransport transport, TimeProvider 
     public bool Gates(ToolGateKind kind) => _gates.Contains(kind);
 
     /// <summary>
+    /// Those <c>agy</c> has from Deventry's server, which it asks for them before it says the session has started: none for
+    /// a tab with no use for one, or where <c>agy</c> couldn't run the server, or mayn't.
+    /// </summary>
+    public IReadOnlyList<string> ClientToolNames => ToolServer?.ListedTools ?? [];
+
+    public McpServerLaunch? ToolServerLaunch => _toolServer is { } command ? new McpServerLaunch(command, [AntigravityTools.Option]) : null;
+
+    /// <summary>The server of Deventry's own tools for the session, when it has one.</summary>
+    internal ClientToolServer? ToolServer { get; set; }
+
+    /// <summary>The user or the project has an MCP server with Deventry's name, so the session has none of its tools.</summary>
+    public bool IsToolServerNameTaken { get; internal set; }
+
+    /// <summary>
     /// Initializes ACP, then starts a new session, loads <see cref="AcpStartOptions.Resume"/> or loads a copy of it, and sets
     /// the model, effort and mode, which a loaded session has lost.
     /// </summary>
     public async Task StartAsync(AntigravityStartOptions options, CancellationToken cancellationToken = default)
     {
         _gates = options.Gates.ToFrozenSet();
+        _toolServer = options.ToolServer;
         await StartSessionAsync(options, cancellationToken).ConfigureAwait(false);
         if (options.DataFolder is { } folder)
         {
@@ -92,6 +111,14 @@ public sealed class AntigravitySession(IClaudeTransport transport, TimeProvider 
 
     // ---- Starting --------------------------------------------------------------------------------------------------------
 
+    /// <summary>Deventry's own tools, which it finds its tab for by the environment it gets from <c>agy</c>.</summary>
+    protected override JsonArray McpServers(AcpStartOptions options) => ((AntigravityStartOptions)options).ToolServer is { } command
+        ? [new JsonObject { ["name"] = AntigravityTools.Server, ["command"] = command, ["args"] = new JsonArray(AntigravityTools.Option), ["env"] = new JsonArray() }]
+        : [];
+
+    /// <summary>Deventry's own, by the name only its server's tool has here: a server of anyone else's with its name keeps Deventry's out.</summary>
+    protected override bool IsOwnTool(JsonObject toolCall) => _toolServer is not null && toolCall.GetString("name") == AntigravityTools.SendMessage;
+
     protected override async Task<JsonObject> OpenAsync(JsonObject initialized, AcpStartOptions options, JsonObject parameters, CancellationToken cancellationToken)
     {
         var start = (AntigravityStartOptions)options;
@@ -104,6 +131,8 @@ public sealed class AntigravitySession(IClaudeTransport transport, TimeProvider 
             }
             var fork = parameters.DeepClone().AsObject();
             fork["sessionId"] = original;
+            // The copy gets them as it's loaded.
+            fork["mcpServers"] = new JsonArray();
             if (start.ForkAt is { } point)
             {
                 fork["_meta"] = new JsonObject { ["jetbrains"] = new JsonObject { ["air"] = new JsonObject { ["fork"] = new JsonObject { ["messageId"] = point } } } };
@@ -118,6 +147,11 @@ public sealed class AntigravitySession(IClaudeTransport transport, TimeProvider 
                 // All of it can be copied, and any point before its first one.
                 throw new NotSupportedException($"{Program} can't go back to a point after the conversation used subagents. Open a copy of the whole conversation instead.", ex);
             }
+        }
+        if (start.ToolServer is not null)
+        {
+            // Its tools under their own names from the start, rather than found by the model as it needs them.
+            parameters["_meta"] = new JsonObject { ["antigravity"] = new JsonObject { ["eagerMcpServers"] = new JsonArray(AntigravityTools.Server) } };
         }
         if (id is not { Length: > 0 })
         {

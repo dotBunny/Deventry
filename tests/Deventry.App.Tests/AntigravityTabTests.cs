@@ -1,5 +1,7 @@
+using System.Text;
 using System.Text.Json.Nodes;
 using Deventry.Agents.Antigravity;
+using Deventry.Agents.ClaudeCode;
 using Deventry.App.Conversation;
 using Deventry.App.Services;
 using Deventry.App.Tests.Support;
@@ -7,6 +9,7 @@ using Deventry.App.ViewModels;
 using Deventry.App.ViewModels.Settings;
 using Deventry.Core.Agents;
 using Deventry.Core.Settings;
+using Deventry.Core.Threads;
 
 namespace Deventry.App.Tests;
 
@@ -52,7 +55,7 @@ public sealed class AntigravityTabTests
         await TabTestHarness.Eventually(() => tab.Items.OfType<TurnSummaryItem>().Any() && tab.IsSettled, "the turn to end");
         Assert.Equal("pong", tab.Items.OfType<AssistantTextItem>().Last().Text);
         Assert.Equal(TabStatus.Idle, tab.Status);
-        Assert.Equal("Google Antigravity can't sync to other machines, be a thread, connect to the Claude app or use usage credits.", tab.MissingFeaturesLine);
+        Assert.Equal("Google Antigravity can't sync to other machines, connect to the Claude app or use usage credits.", tab.MissingFeaturesLine);
         Assert.Equal("Deventry doesn't have Google Antigravity's prices: these are its tokens alone, with no cost.", tab.Tokens.NoCostNote);
     }
 
@@ -89,6 +92,191 @@ public sealed class AntigravityTabTests
             Assert.Equal(0, exitCode);
             return JsonNode.Parse(output.ToString())!.AsObject();
         }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+    }
+
+    // ---- Threads (DESIGN.md §18, "Threads") ------------------------------------------------------------------------------
+
+    private static JsonObject Handing(string to, string message) => new() { ["to"] = to, ["message"] = message };
+
+    private static string TextOf(JsonObject answer) => answer["result"]!["content"]![0]!["text"]!.GetValue<string>();
+
+    private static string LastPrompt(TabTestHarness h) =>
+        h.Transport.Sent.Last(m => m["method"]?.GetValue<string>() == "session/prompt")["params"]!["prompt"]![0]!["text"]!.GetValue<string>();
+
+    /// <summary>An Antigravity tab, Plan, made a thread with a Claude Code sub-thread, Art page; its agy has started again with the tool.</summary>
+    private static async Task<(TabViewModel Plan, TabViewModel Art)> ThreadAsync(TabTestHarness h, bool ask)
+    {
+        h.Services.Accounts.HelperExecutable = Path.Combine(h.Root, "Deventry");
+        var plan = await OpenTabAsync(h);
+        plan.State.UserName = "Plan";
+        await InlineDispatcher.RunAsync(() => h.Shell.OpenFolderAsync(h.WorkFolder, agent: ClaudeCodeAgent.Instance));
+        var art = h.Shell.SelectedTab!;
+        art.State.UserName = "Art page";
+        await TabTestHarness.Eventually(() => art.Status == TabStatus.Idle, "the sub-thread to start");
+        InlineDispatcher.Run(() =>
+        {
+            h.Shell.MakeThreadCommand.Execute(plan);
+            art.AssignToThreadCommand.Execute(plan);
+            if (!ask)
+            {
+                plan.ToggleAskBeforeSendingToSubThreadsCommand.Execute(null);
+            }
+        });
+        await TabTestHarness.Eventually(() => h.AntigravityFactory.Launches.Count == 2 && plan.Status == TabStatus.Idle && plan.Items.OfType<NoteItem>().Any(n => n.Text.Contains("message this thread's sub-threads", StringComparison.Ordinal)), "agy to start again");
+        return (plan, art);
+    }
+
+    [Fact]
+    public async Task Made_a_thread_it_starts_again_with_Deventrys_tool_and_hands_out_work_with_it()
+    {
+        await using var h = new TabTestHarness();
+        var (plan, art) = await ThreadAsync(h, ask: false);
+
+        // Only a thread has the tool: a process for each tab, and its schema in every request.
+        var (before, after) = (h.AntigravityFactory.Launches[0], h.AntigravityFactory.Launches[1]);
+        Assert.Null(before.Start.ToolServer);
+        Assert.Equal((h.Services.Accounts.HelperExecutable, ScriptedTransport.AntigravitySession), (after.Start.ToolServer, after.Start.Resume));
+
+        // Told its sub-threads, and the tool, with its next message.
+        await SendAsync(h, plan, "Split the work");
+        Assert.Contains("call mcp_deventry_send_message with its name as `to`", LastPrompt(h), StringComparison.Ordinal);
+
+        var answer = await h.AntigravityFactory.Tools!.Call("send_message", Handing("art page", "Build the art page.")).Answer.WaitAsync(Waiting.Timeout, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ThreadMessages.Delivered("Art page", waits: false, readsAsError: false), TextOf(answer));
+        await TabTestHarness.Eventually(() => art.Items.OfType<UserMessageItem>().Any(m => m.IsFromThread), "the delivery");
+        Assert.Equal("Build the art page.", art.Items.OfType<UserMessageItem>().Last().Text);
+        // Its helper ends with agy: closing the tab doesn't ask about it.
+        Assert.Equal(["--antigravity-tools"], Assert.Single(await plan.AgentServersAsync()).Arguments);
+    }
+
+    [Fact]
+    public async Task Made_a_thread_while_it_works_it_starts_again_once_its_turn_ends()
+    {
+        await using var h = new TabTestHarness();
+        h.Services.Accounts.HelperExecutable = Path.Combine(h.Root, "Deventry");
+        var tab = await OpenTabAsync(h);
+        await InlineDispatcher.RunAsync(() => tab.ChooseModeCommand.ExecuteAsync(tab.PermissionModeChoices.Single(c => c.Label == "Accept edits")));
+        await SendAsync(h, tab, "a long one");
+
+        InlineDispatcher.Run(() => h.Shell.MakeThreadCommand.Execute(tab));
+
+        Assert.Contains(tab.Items.OfType<NoteItem>(), n => n.Text == "Antigravity can message sub-threads once this turn ends, when it starts again.");
+        // A message into the turn says nothing of a tool it hasn't yet.
+        await SendAsync(h, tab, "and this");
+        Assert.Equal("and this", LastPrompt(h));
+        Assert.Single(h.AntigravityFactory.Launches);
+
+        // A message into a turn ends the prompt before it, and carries the turn on.
+        h.Transport.Emit(new JsonObject
+        {
+            ["jsonrpc"] = "2.0",
+            ["id"] = h.Transport.Sent.First(m => m["method"]?.GetValue<string>() == "session/prompt")["id"]!.DeepClone(),
+            ["result"] = new JsonObject { ["stopReason"] = "end_turn" },
+        });
+        h.Transport.EmitAntigravityTurn("pong");
+        await TabTestHarness.Eventually(() => h.AntigravityFactory.Launches.Count == 2 && tab.Status == TabStatus.Idle, "agy to start again");
+        // In the mode it was in.
+        Assert.Equal(AntigravityModes.AcceptEdits, h.AntigravityFactory.Launches[1].Start.Mode);
+        Assert.Equal("Accept edits", tab.PermissionModeName);
+        await SendAsync(h, tab, "now");
+        Assert.Contains("This tab is now a thread", LastPrompt(h), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_message_the_user_hasnt_answered_within_its_time_still_waits_and_goes_or_says_it_didnt(bool send)
+    {
+        await using var h = new TabTestHarness();
+        var (plan, art) = await ThreadAsync(h, ask: true);
+        await SendAsync(h, plan, "Split the work");
+
+        var call = h.AntigravityFactory.Tools!.Call("send_message", Handing("Art page", "Build it."));
+        await TabTestHarness.Eventually(() => plan.ThreadApprovals.Count == 1, "the card");
+        // agy gives a tool three minutes: it's answered before.
+        await TabTestHarness.Eventually(() => call.Answer.IsCompleted, "the answer", poll: () => h.Time.Advance(TimeSpan.FromSeconds(30)));
+
+        Assert.Equal(ThreadMessages.StillAsking("Art page"), TextOf(await call.Answer));
+        h.Transport.EmitAntigravityTurn("Handed out.");
+        await TabTestHarness.Eventually(() => plan.Items.OfType<TurnSummaryItem>().Any() && !plan.IsInTurn, "the turn to end");
+        var approval = Assert.Single(plan.ThreadApprovals);
+        Assert.Equal(TabStatus.NeedsInput, plan.Status);
+        // However long it takes.
+        h.Time.Advance(TimeSpan.FromMinutes(30));
+        Assert.Single(plan.ThreadApprovals);
+        var prompts = h.Transport.SentRpcMethods.Count(m => m == "session/prompt");
+
+        InlineDispatcher.Run(() => (send ? approval.SendCommand : approval.DontSendCommand).Execute(null));
+
+        await TabTestHarness.Eventually(() => plan.ThreadApprovals.Count == 0, "the card to go");
+        if (send)
+        {
+            await TabTestHarness.Eventually(() => art.Items.OfType<UserMessageItem>().Any(m => m.IsFromThread), "the delivery");
+            Assert.Equal(prompts, h.Transport.SentRpcMethods.Count(m => m == "session/prompt"));
+            return;
+        }
+        await TabTestHarness.Eventually(() => h.Transport.SentRpcMethods.Count(m => m == "session/prompt") == prompts + 1, "the thread to hear");
+        Assert.Contains("## Art page\n\nNot sent: the user chose not to send it your message.", LastPrompt(h), StringComparison.Ordinal);
+        Assert.DoesNotContain(art.Items.OfType<UserMessageItem>(), m => m.IsFromThread);
+    }
+
+    [Fact]
+    public async Task Stopping_its_turn_takes_back_the_card_of_a_message_it_waits_on()
+    {
+        await using var h = new TabTestHarness();
+        var (plan, art) = await ThreadAsync(h, ask: true);
+        await SendAsync(h, plan, "Split the work");
+        var tools = h.AntigravityFactory.Tools!;
+        var (id, _) = tools.Call("send_message", Handing("Art page", "Build it."));
+        await TabTestHarness.Eventually(() => plan.ThreadApprovals.Count == 1, "the card");
+
+        await tools.NotifyAsync("notifications/cancelled", new JsonObject { ["requestId"] = id });
+
+        await TabTestHarness.Eventually(() => plan.ThreadApprovals.Count == 0 && plan.Status == TabStatus.Working, "the card to go");
+        Assert.DoesNotContain(art.Items.OfType<UserMessageItem>(), m => m.IsFromThread);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_thread_that_cant_have_the_tool_says_why_and_isnt_told_of_it(bool nameTaken)
+    {
+        await using var h = new TabTestHarness();
+        h.Services.Accounts.HelperExecutable = Path.Combine(h.Root, "Deventry");
+        h.AntigravityFactory.RunsToolServer = false;
+        if (nameTaken)
+        {
+            // The user's own, in .gemini/config: a project's would ask about the folder first.
+            h.Services.Agents.Antigravity().Home = Path.Combine(h.Root, ".gemini", "antigravity-cli");
+            Directory.CreateDirectory(Path.Combine(h.Root, ".gemini", "config"));
+            await File.WriteAllTextAsync(Path.Combine(h.Root, ".gemini", "config", "mcp_config.json"), """{"mcpServers": {"deventry": {"url": "https://example.com"}}}""", TestContext.Current.CancellationToken);
+        }
+        var tab = await OpenTabAsync(h);
+
+        InlineDispatcher.Run(() => h.Shell.MakeThreadCommand.Execute(tab));
+
+        await TabTestHarness.Eventually(() => h.AntigravityFactory.Launches.Count == 2 && tab.Status == TabStatus.Idle && tab.Items.OfType<NoteItem>().Any(n => n.IsWarning), "the note");
+        Assert.Contains(nameTaken ? "is already called deventry" : "couldn't run Deventry's own MCP server", tab.Items.OfType<NoteItem>().Last().Text, StringComparison.Ordinal);
+        await SendAsync(h, tab, "hello");
+        Assert.Equal("hello", LastPrompt(h));
+        // It was tried once.
+        Assert.Equal(2, h.AntigravityFactory.Launches.Count);
+    }
+
+    [Fact]
+    public async Task Deventry_started_as_the_tools_server_passes_on_to_its_tab()
+    {
+        await using var pipe = new AgentPipe("test", AntigravityTools.ServerFor([], "1.3.0").ServeAsync);
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n"));
+        using var output = new MemoryStream();
+        // On a thread of its own, as in its process: it holds the thread until an end closes.
+        var (ran, exitCode) = await Task.Factory.StartNew(() => (AntigravityToolsLaunch.TryRun([AntigravityTools.Option], out var code, input, output, pipe.Name), code),
+            CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+        Assert.Equal((true, 0), (ran, exitCode));
+        Assert.False(AntigravityToolsLaunch.TryRun([], out _));
+        Assert.False(AntigravityToolsLaunch.TryRun(["--antigravity-hook", "60"], out _));
     }
 
     [Fact]

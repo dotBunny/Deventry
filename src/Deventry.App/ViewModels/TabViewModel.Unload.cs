@@ -1,4 +1,6 @@
 using Deventry.App.Conversation;
+using Deventry.Core.Agents;
+using Deventry.Core.Sessions;
 
 namespace Deventry.App.ViewModels;
 
@@ -31,6 +33,17 @@ public sealed partial class TabViewModel
         && !RemoteControl.IsConnected && !_restartForAccount && _beforeEffortRestart is null
         && !Items.OfType<UserMessageItem>().Any(m => m.IsQueued);
 
+    /// <summary>
+    /// What the tab's agent runs as its own rather than for the work, and stops as it exits: its MCP servers, where it can
+    /// say, and the one it reaches Deventry's tools through (DESIGN.md §4, "Cleanup").
+    /// </summary>
+    internal async Task<IReadOnlyList<McpServerLaunch>> AgentServersAsync()
+    {
+        var tools = (_session as IHostsClientTools)?.ToolServerLaunch;
+        var servers = await McpServers.LaunchesAsync();
+        return tools is null ? servers : [.. servers, tools];
+    }
+
     /// <summary>Stops its claude, if it still can, and waits for the next message.</summary>
     internal async Task UnloadAsync(TimeSpan idleFor)
     {
@@ -46,7 +59,7 @@ public sealed partial class TabViewModel
             // stopped with it (DESIGN.md §4, "Cleanup"). Once claude is gone they wouldn't be, so the tab stays as it is.
             // Its MCP servers don't count: Claude Code stops them as it exits. Listing them scans every process: not on the
             // UI thread.
-            var mcpServers = await McpServers.LaunchesAsync();
+            var mcpServers = await AgentServersAsync();
             var running = await Task.Run(() => ProcessMonitor.RunningChildProcesses(mcpServers));
             // A message may have come meanwhile.
             if (running.Count > 0 || !IsIdleFor(idleFor))

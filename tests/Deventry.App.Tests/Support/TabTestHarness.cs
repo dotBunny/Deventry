@@ -520,6 +520,12 @@ internal sealed class ScriptedAntigravityFactory(ScriptedTransport transport, Ti
 {
     private readonly List<AntigravityLaunchOptions> _launches = [];
 
+    /// <summary>It runs Deventry's own MCP server, when a session is given one, and asks for its tools, as <c>agy</c> does.</summary>
+    public bool RunsToolServer { get; set; } = true;
+
+    /// <summary>The last session's end of that server.</summary>
+    public ToolServerClient? Tools { get; private set; }
+
     public IReadOnlyList<AntigravityLaunchOptions> Launches
     {
         get
@@ -537,6 +543,11 @@ internal sealed class ScriptedAntigravityFactory(ScriptedTransport transport, Ti
         lock (_launches)
         {
             _launches.Add(options);
+        }
+        if (RunsToolServer && options.Start.ToolServer is not null)
+        {
+            Tools = await ToolServerClient.ConnectAsync(options.EnvironmentOverrides[AntigravityTools.PipeVariable]!, cancellationToken);
+            await Tools.ListToolsAsync();
         }
         var session = new AntigravitySession(connection, time);
         try

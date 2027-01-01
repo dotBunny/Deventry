@@ -4,7 +4,7 @@ namespace Deventry.Agents.Antigravity;
 
 /// <summary>
 /// Deventry's executable, as a command <c>agy</c> can run (<see cref="AntigravityHooks.Command"/>): an Antigravity launch's
-/// extension, without which its calls can't be held.
+/// extension, without which its calls can't be held, nor Deventry's own tools be given to it (<see cref="AntigravityTools"/>).
 /// </summary>
 public sealed record AntigravityHookCommand(string Executable);
 
@@ -12,7 +12,7 @@ public sealed record AntigravityHookCommand(string Executable);
 /// Starts Antigravity's sessions from an <see cref="AgentLaunch"/> (DESIGN.md §13, "Agents as plugins"; §18, "Google
 /// Antigravity CLI, a fourth agent"): <c>session/new</c>, <c>session/load</c> or <c>session/fork</c> with the launch's
 /// words, and a folder of the session's own with Deventry's notes and its hook, which asks the launch's gates over a pipe
-/// the session keeps.
+/// the session keeps, as it does one for the launch's client tools that are in use.
 /// </summary>
 /// <param name="dataDirectory">Deventry's data folder, where the sessions' folders go.</param>
 /// <param name="home">Antigravity's own folder; null when unknown.</param>
@@ -59,6 +59,16 @@ public sealed class AntigravitySessionStarter(
                     held = [.. AntigravityHooks.Held.Where(kind => gates.Any(g => g.Kind == kind))];
                 }
             }
+            var tools = executable is null ? [] : launch.ClientTools.Where(tool => tool.IsInUse).ToArray();
+            var isTaken = tools.Length > 0 && AntigravityTools.IsNameTaken(launch.WorkingDirectory, home());
+            ClientToolServer? server = null;
+            if (tools.Length > 0 && !isTaken)
+            {
+                server = AntigravityTools.ServerFor(tools, launch.ClientVersion);
+                var pipe = new AgentPipe(AntigravityAgent.KindName, server.ServeAsync);
+                owned.Insert(0, pipe);
+                environment[AntigravityTools.PipeVariable] = pipe.Name;
+            }
             var session = await factory.StartAsync(new AntigravityLaunchOptions
             {
                 Start = new AntigravityStartOptions
@@ -72,6 +82,7 @@ public sealed class AntigravitySessionStarter(
                     Effort = launch.Effort,
                     DataFolder = home(),
                     Gates = held,
+                    ToolServer = server is null ? null : executable,
                     ClientVersion = launch.ClientVersion,
                 },
                 EnvironmentOverrides = environment,
@@ -83,6 +94,8 @@ public sealed class AntigravitySessionStarter(
             {
                 session.Own(resource);
             }
+            session.ToolServer = server;
+            session.IsToolServerNameTaken = isTaken;
             return session;
         }
         catch

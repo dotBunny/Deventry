@@ -790,7 +790,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         // Processes the tab started, such as dev servers, are stopped with it unless the user keeps them (DESIGN.md §4).
         // Its MCP servers aren't among them: they're Claude Code's, which stops them as it exits. Listing them scans every
         // process (ps on macOS): not on the UI thread.
-        var mcpServers = await tab.McpServers.LaunchesAsync();
+        var mcpServers = await tab.AgentServersAsync();
         var running = await Task.Run(() => tab.ProcessMonitor.RunningChildProcesses(mcpServers));
         if (running.Count > 0)
         {

@@ -52,7 +52,7 @@ public sealed class AntigravityUi : IAgentUi
     /// <summary>Saying so when Deventry's hook couldn't be given.</summary>
     public Task StartedAsync(TabViewModel tab, IAgentSession session, AgentLaunch launch, AgentStart start)
     {
-        tab.AntigravityStarted(launch);
+        tab.AntigravityStarted(launch, session);
         return Task.CompletedTask;
     }
 

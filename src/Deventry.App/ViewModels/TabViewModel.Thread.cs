@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.Input;
 using Deventry.App.Conversation;
 using Deventry.App.Services;
@@ -187,6 +186,75 @@ public sealed partial class TabViewModel
             }
         }
         ThreadRoleChanged();
+        if (LacksThreadTool)
+        {
+            _ = RestartForThreadToolAsync();
+        }
+    }
+
+    /// <summary>The tab became a thread, and its agent, which has the tool it needs only in a thread, starts again once its turn ends.</summary>
+    private bool _restartForThreadTool;
+
+    /// <summary>
+    /// The tab is a thread whose running agent hasn't Deventry's tool for its messages: one that's given it only in a thread
+    /// (<see cref="ClientTool.IsInUse"/>), as Antigravity is, and started before the tab was one.
+    /// </summary>
+    private bool LacksThreadTool => IsThread && _session is IHostsClientTools hosts && !hosts.ClientToolNames.Contains(ThreadMessages.ToolName);
+
+    /// <summary>The launch was told the tab has a use for the tool, so an agent without it couldn't be given it.</summary>
+    private static bool HasToolInUse(AgentLaunch launch) => launch.ClientTools.Any(tool => tool.IsInUse);
+
+    /// <summary>
+    /// Starts the agent again with the tool a thread's messages need, keeping its conversation and mode; one that's working,
+    /// once its turn and those waiting have ended.
+    /// </summary>
+    /// <param name="afterTurn">The turn whose end asked for it: a turn started since then is running.</param>
+    private async Task RestartForThreadToolAsync(int? afterTurn = null)
+    {
+        if (!LacksThreadTool || _closing.IsCancellationRequested)
+        {
+            _restartForThreadTool = false;
+            return;
+        }
+        if (_starting is { IsCompleted: false })
+        {
+            // It looks again once it has started.
+            return;
+        }
+        if (IsWorking || IsInTurn || _awaitingReply.Count > 0 || afterTurn is { } turn && turn != _turnsStarted || Items.OfType<UserMessageItem>().Any(m => m.IsQueued))
+        {
+            if (!_restartForThreadTool && afterTurn is null)
+            {
+                _conversation.AddNote($"{AgentShortName} can message sub-threads once this turn ends, when it starts again.");
+            }
+            _restartForThreadTool = true;
+            return;
+        }
+        _restartForThreadTool = false;
+        var mode = _session?.PermissionMode;
+        var unread = IsUnread;
+        Status = TabStatus.Starting;
+        // A message sent meanwhile waits for this start, rather than starting another.
+        _starting = RestartAsync();
+        await WaitForStartAsync(_starting);
+
+        async Task RestartAsync()
+        {
+            await StopSessionAsync(interruptTurn: false);
+            await StartAsync(mode, mustMatch: false);
+            if (_session is null || Status == TabStatus.Error)
+            {
+                return;
+            }
+            if (unread && !IsShown && Status == TabStatus.Idle)
+            {
+                Status = TabStatus.Unread;
+            }
+            if (!LacksThreadTool)
+            {
+                _conversation.AddNote($"Started {Agent.Name} again, so it can message this thread's sub-threads.");
+            }
+        }
     }
 
     /// <summary>Called by the shell as the tab joins a thread or leaves it.</summary>
@@ -317,16 +385,16 @@ public sealed partial class TabViewModel
     /// Deventry's own tool for a thread's messages (DESIGN.md §18, "Threads"), for an agent without one of its own, such as
     /// Codex: it goes as Claude Code's <c>SendMessage</c> does at its gate.
     /// </summary>
-    private ClientTool ThreadClientTool() => new(ThreadMessages.ToolName, ThreadMessages.ToolDescription, ThreadMessages.ToolParameters(), OnThreadToolCallAsync);
+    private ClientTool ThreadClientTool() => new(ThreadMessages.ToolName, ThreadMessages.ToolDescription, ThreadMessages.ToolParameters(), OnThreadToolCallAsync) { IsInUse = IsThread };
 
     /// <summary>The agent calls Deventry's own tool for a thread's messages. Called off the UI thread.</summary>
-    private async Task<ClientToolAnswer> OnThreadToolCallAsync(JsonObject arguments, CancellationToken cancellationToken)
+    private async Task<ClientToolAnswer> OnThreadToolCallAsync(ClientToolCall call, CancellationToken cancellationToken)
     {
-        if (SendMessageCall.FromArguments(arguments) is not { } send)
+        if (SendMessageCall.FromArguments(call.Arguments) is not { } send)
         {
             return new("Not sent: say which sub-thread it's for, as `to`.", false);
         }
-        if (await SendToSubThreadAsync(send, readsAsError: false, cancellationToken) is { } answer)
+        if (await SendToSubThreadAsync(send, readsAsError: false, cancellationToken, call.Budget) is { } answer)
         {
             return new(answer, ThreadMessages.IsDeliveryAnswer(answer));
         }
@@ -337,7 +405,8 @@ public sealed partial class TabViewModel
     /// A message to one of this thread's sub-threads, which Deventry delivers itself, after asking when it should: what
     /// the agent is told of it. Null when <see cref="SendMessageCall.To"/> isn't one of them.
     /// </summary>
-    private async Task<string?> SendToSubThreadAsync(SendMessageCall call, bool readsAsError, CancellationToken cancellationToken)
+    /// <param name="budget">How long the agent waits for the answer, when that's less than the user has to give theirs.</param>
+    private async Task<string?> SendToSubThreadAsync(SendMessageCall call, bool readsAsError, CancellationToken cancellationToken, TimeSpan? budget = null)
     {
         var found = await OnUiThreadAsync(() => FindSubThread(call.To));
         if (found is not var (subThread, name))
@@ -351,19 +420,29 @@ public sealed partial class TabViewModel
         if (await OnUiThreadAsync(() => AskBeforeSendingToSubThreads))
         {
             var approval = await OnUiThreadAsync(() => ShowApproval(name, call.Message));
+            var outlivesCall = budget < ThreadMessages.ApprovalWindow;
             bool? send;
             try
             {
-                send = await approval.Answer.Task.WaitAsync(ThreadMessages.ApprovalWindow, _services.Time, cancellationToken).ConfigureAwait(false);
+                send = await approval.Answer.Task.WaitAsync(outlivesCall ? budget!.Value : ThreadMessages.ApprovalWindow, _services.Time, cancellationToken).ConfigureAwait(false);
+            }
+            catch (TimeoutException) when (outlivesCall)
+            {
+                // Counted before the agent hears, whose turn can end with it.
+                await OnUiThreadAsync(() => _undecidedSends.Add(approval));
+                _ = SendOnceAnsweredAsync(approval, subThread, name, call.Message);
+                return ThreadMessages.StillAsking(name);
             }
             catch (TimeoutException)
             {
                 send = null;
             }
-            finally
+            catch
             {
                 _services.Dispatcher.Post(() => ResolveApproval(approval));
+                throw;
             }
+            _services.Dispatcher.Post(() => ResolveApproval(approval));
             if (send != true)
             {
                 return send is null ? ThreadMessages.NotAnswered(name) : ThreadMessages.Declined(name);
@@ -371,6 +450,34 @@ public sealed partial class TabViewModel
         }
         var waits = await OnUiThreadAsync(() => SubThreads.Contains(subThread) ? Deliver(subThread, call.Message) : (bool?)null);
         return waits is { } busy ? ThreadMessages.Delivered(name, busy, readsAsError) : ThreadMessages.Gone(name);
+    }
+
+    /// <summary>Messages whose card outlived the call that sent them: they go, or the agent hears they didn't, once the user says.</summary>
+    private readonly HashSet<ThreadSendApproval> _undecidedSends = [];
+
+    /// <summary>
+    /// The user answers a message whose agent couldn't wait any longer: it's delivered, or its refusal goes back as a
+    /// sub-thread's result does, with the others' when the thread waits on any.
+    /// </summary>
+    private async Task SendOnceAnsweredAsync(ThreadSendApproval approval, TabViewModel subThread, string name, string message)
+    {
+        var send = await approval.Answer.Task.ConfigureAwait(false);
+        _services.Dispatcher.Post(() =>
+        {
+            ResolveApproval(approval);
+            if (!_undecidedSends.Remove(approval))
+            {
+                // No longer a thread: nobody waits to hear.
+                return;
+            }
+            if (send && SubThreads.Contains(subThread))
+            {
+                Deliver(subThread, message);
+                return;
+            }
+            _subThreadReports.Add(new SubThreadReport(name, send ? SubThreadOutcome.Detached : SubThreadOutcome.NotSent, null));
+            ReportOnceFinished();
+        });
     }
 
     /// <summary>The tool that sends to a sub-thread, as the tab's agent knows it.</summary>
@@ -444,6 +551,7 @@ public sealed partial class TabViewModel
     internal void ForgetSubThreadWork()
     {
         _awaitedSubThreads.Clear();
+        _undecidedSends.Clear();
         _subThreadReports.Clear();
     }
 
@@ -458,7 +566,13 @@ public sealed partial class TabViewModel
             return;
         }
         _subThreadReports.Add(report);
-        if (_awaitedSubThreads.Count > 0)
+        ReportOnceFinished();
+    }
+
+    /// <summary>The one report, unless a sub-thread is still at work or a message to one still waits for the user.</summary>
+    private void ReportOnceFinished()
+    {
+        if (_awaitedSubThreads.Count > 0 || _undecidedSends.Count > 0)
         {
             return;
         }
@@ -613,6 +727,11 @@ public sealed partial class TabViewModel
     /// </summary>
     private string? TakeThreadNote()
     {
+        if (LacksThreadTool)
+        {
+            // Said once it has the tool the note names.
+            return null;
+        }
         if (IsThread)
         {
             var names = SubThreadNames;

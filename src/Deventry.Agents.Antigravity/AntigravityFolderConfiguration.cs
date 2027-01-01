@@ -49,6 +49,15 @@ internal static class AntigravityFolderConfiguration
         return found;
     }
 
+    /// <summary>The names of the folder's own MCP servers.</summary>
+    public static IEnumerable<string> ServerNames(string folder) => NamesIn(Path.Combine(folder, ServersFile));
+
+    /// <summary>The names of the user's MCP servers, in <c>.gemini/config</c>, beside the CLI's own folder (<see cref="AntigravityLocator.DataFolderFor"/>).</summary>
+    public static IEnumerable<string> UserServerNames(string dataFolder) =>
+        Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(dataFolder)) is { } gemini ? NamesIn(Path.Combine(gemini, "config", "mcp_config.json")) : [];
+
+    private static IEnumerable<string> NamesIn(string file) => (Read(file)?.GetObject("mcpServers") ?? []).Select(server => server.Key);
+
     private static string Describe(JsonObject server) =>
         server.GetString("command") is { } command
             ? string.Join(' ', [command, .. server.GetStringList("args")])

@@ -19,7 +19,9 @@ namespace Deventry.App.ViewModels;
 public partial class TabViewModel
 {
     /// <summary>Starts the tab's session through its agent's runtime.</summary>
-    private async Task StartAsync(string? keepMode = null)
+    /// <param name="keepMode">The mode to start in, rather than the tab's: the one a session started again was in.</param>
+    /// <param name="mustMatch">With <paramref name="keepMode"/>: a start that came to another mode, model or session has failed.</param>
+    private async Task StartAsync(string? keepMode = null, bool mustMatch = true)
     {
         var ui = AgentsService.Ui(Agent);
         if (_services.Agents.For(Agent).Sessions is not { } sessions)
@@ -30,6 +32,7 @@ public partial class TabViewModel
         // This start takes the extra folders and the account as they are now.
         _restartForExtraFolders = false;
         _restartForAccount = false;
+        _restartForThreadTool = false;
         _beforeEffortRestart = null;
         if (!Directory.Exists(Folder))
         {
@@ -115,7 +118,7 @@ public partial class TabViewModel
                 await session.DisposeAsync();
                 return;
             }
-            if (keepMode is not null && (session.PermissionMode != keepMode || session.SessionId != start.Resume || session.Model != launch.Model))
+            if (keepMode is not null && mustMatch && (session.PermissionMode != keepMode || session.SessionId != start.Resume || session.Model != launch.Model))
             {
                 await session.DisposeAsync();
                 throw new InvalidOperationException($"{Agent.Name} couldn't resume the same conversation with the selected model and {Agent.Modes.Label(keepMode)} mode.");
@@ -159,6 +162,11 @@ public partial class TabViewModel
                 _conversation.AddNote(TakeForkNote());
             }
             Status = TabStatus.Idle;
+            if (LacksThreadTool && !HasToolInUse(launch))
+            {
+                // It became a thread while it started.
+                _services.Dispatcher.Post(() => _ = RestartForThreadToolAsync());
+            }
             _pump = PumpAsync(session);
             _contextRefresh = Context.RefreshUsageAsync(session);
             // Before any prompt goes out, so the phone sees the whole turn (DESIGN.md §18, "Remote Control").

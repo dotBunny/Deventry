@@ -24,9 +24,18 @@ public partial class TabViewModel
             : launch.Extensions,
     };
 
-    /// <summary>Without the hook its edits aren't held for Perforce, nor its subagents turned off: the tab says so.</summary>
-    internal void AntigravityStarted(AgentLaunch launch)
+    /// <summary>
+    /// Without the hook its edits aren't held for Perforce, nor its subagents turned off, and a thread without Deventry's
+    /// tool can't hand out work: the tab says so.
+    /// </summary>
+    internal void AntigravityStarted(AgentLaunch launch, IAgentSession session)
     {
+        if (LacksThreadTool && HasToolInUse(launch))
+        {
+            _conversation.AddNote((session as AntigravitySession)?.IsToolServerNameTaken == true
+                ? $"This thread can't message its sub-threads: one of Antigravity's MCP servers, yours or the project's, is already called {AntigravityTools.Server}, the name of Deventry's own. Once it's renamed, make this tab a thread again."
+                : "This thread can't message its sub-threads: Antigravity couldn't run Deventry's own MCP server, or isn't allowed to.", NoteKind.Warning);
+        }
         if (launch.Extension<AntigravityHookCommand>() is null)
         {
             _conversation.AddNote("Deventry's own path can't go in a command, so it can't hold Antigravity's tool calls: files aren't checked out of Perforce before it edits them, and turning subagents off doesn't stop it starting one.", NoteKind.Warning);

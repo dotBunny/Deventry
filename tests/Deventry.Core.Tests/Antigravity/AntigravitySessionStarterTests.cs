@@ -3,6 +3,7 @@ using Deventry.Agents.Antigravity;
 using Deventry.Core.Agents;
 using Deventry.Core.Processes;
 using Deventry.Core.Tests.Support;
+using Deventry.Core.Threads;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Deventry.Core.Tests.Antigravity;
@@ -91,6 +92,85 @@ public sealed class AntigravitySessionStarterTests : IDisposable
 
         Assert.Null(factory.Options!.SessionFolder);
         Assert.False(session.Gates(ToolGateKind.FileChange));
+    }
+
+    // ---- Deventry's own tools (DESIGN.md §18, "Threads") -----------------------------------------------------------------
+
+    private static readonly ClientTool Tool = new(ThreadMessages.ToolName, ThreadMessages.ToolDescription, ThreadMessages.ToolParameters(),
+        (call, _) => Task.FromResult(new ClientToolAnswer($"To {call.Arguments["to"]}, within {call.Budget?.TotalSeconds:0} s.", true)));
+
+    private AgentLaunch LaunchWithTool(bool inUse = true) =>
+        Launch() with { ClientTools = [Tool with { IsInUse = inUse }], Extensions = [new AntigravityHookCommand("/opt/deventry/Deventry")] };
+
+    private JsonObject Started(string method) => _transport.Sent.Single(m => m["method"]?.GetValue<string>() == method)["params"]!.AsObject();
+
+    [Fact]
+    public async Task A_tool_in_use_is_a_server_of_Deventrys_that_answers_in_the_tab()
+    {
+        var factory = new Capturing(_transport);
+
+        var session = (AntigravitySession)await Starter(factory).StartAsync(LaunchWithTool(), Token);
+
+        var started = Started("session/new");
+        var server = Assert.Single(started["mcpServers"]!.AsArray())!;
+        Assert.Equal(("deventry", "/opt/deventry/Deventry", "--antigravity-tools"), (server["name"]!.GetValue<string>(), server["command"]!.GetValue<string>(), server["args"]!.AsArray().Single()!.GetValue<string>()));
+        // Its environment is kept with the conversation, so the pipe's name goes in agy's own instead.
+        Assert.Empty(server["env"]!.AsArray());
+        Assert.Equal(["deventry"], started["_meta"]!["antigravity"]!["eagerMcpServers"]!.AsArray().Select(s => s!.GetValue<string>()));
+        Assert.Equal(("/opt/deventry/Deventry", "--antigravity-tools"), (session.ToolServerLaunch!.Command, session.ToolServerLaunch.Arguments.Single()));
+
+        // The session has the tool once agy has asked for it.
+        Assert.Empty(session.ClientToolNames);
+        var pipe = factory.Options!.EnvironmentOverrides[AntigravityTools.PipeVariable]!;
+        await using var agy = await ToolServerClient.ConnectAsync(pipe, Token);
+        Assert.Equal("send_message", Assert.Single(await agy.ListToolsAsync())["name"]!.GetValue<string>());
+        Assert.Equal([ThreadMessages.ToolName], session.ClientToolNames);
+        var answer = (await agy.Call("send_message", new JsonObject { ["to"] = "Art" }).Answer)["result"]!;
+        Assert.Equal("To Art, within 150 s.", answer["content"]![0]!["text"]!.GetValue<string>());
+
+        await session.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_loaded_session_and_a_copy_get_the_server_as_they_load()
+    {
+        _transport.AutoRespondRpc["initialize"] = _ => new JsonObject { ["agentCapabilities"] = new JsonObject { ["loadSession"] = true, ["sessionCapabilities"] = new JsonObject { ["fork"] = new JsonObject() } } };
+        _transport.AutoRespondRpc["session/fork"] = _ => new JsonObject { ["sessionId"] = "copy-1" };
+        _transport.AutoRespondRpc["session/load"] = _ => [];
+
+        await using var session = await Starter(new Capturing(_transport)).StartAsync(LaunchWithTool() with { Resume = "s1", Fork = true, ResumeAt = "step-4" }, Token);
+
+        // Started for the copy alone.
+        var fork = Started("session/fork");
+        Assert.Empty(fork["mcpServers"]!.AsArray());
+        Assert.Null(fork["_meta"]!["antigravity"]);
+        var load = Started("session/load");
+        Assert.Equal(("copy-1", "deventry"), (load["sessionId"]!.GetValue<string>(), load["mcpServers"]![0]!["name"]!.GetValue<string>()));
+        Assert.NotNull(load["_meta"]!["antigravity"]!["eagerMcpServers"]);
+    }
+
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(true, "work/.agents/mcp_config.json")]
+    [InlineData(true, "config/mcp_config.json")]
+    public async Task It_has_no_server_without_a_use_for_it_or_where_its_name_is_taken(bool inUse, string? config)
+    {
+        if (config is not null)
+        {
+            _data.Write(config, """{"mcpServers": {"Deventry": {"command": "someone-elses"}}}""");
+        }
+        Directory.CreateDirectory(_data.Combine("work"));
+        var factory = new Capturing(_transport);
+
+        // agy's own folder is the data's "agy": the user's servers are in "config", beside it.
+        await using var session = (AntigravitySession)await Starter(factory).StartAsync(LaunchWithTool(inUse) with { WorkingDirectory = _data.Combine("work") }, Token);
+
+        Assert.Empty(Started("session/new")["mcpServers"]!.AsArray());
+        Assert.Null(Started("session/new")["_meta"]);
+        Assert.False(factory.Options!.EnvironmentOverrides.ContainsKey(AntigravityTools.PipeVariable));
+        Assert.Empty(session.ClientToolNames);
+        Assert.Null(session.ToolServerLaunch);
+        Assert.Equal(config is not null, session.IsToolServerNameTaken);
     }
 
     [Fact]

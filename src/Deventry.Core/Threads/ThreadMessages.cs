@@ -10,6 +10,9 @@ public enum SubThreadOutcome
     Failed,
     Closed,
     Detached,
+
+    /// <summary>The user didn't let the thread's message go, after the thread had stopped waiting to hear.</summary>
+    NotSent,
 }
 
 /// <summary>One sub-thread's part of the report a thread gets once its sub-threads have finished.</summary>
@@ -117,6 +120,14 @@ public static class ThreadMessages
     public static string NotAnswered(string name) =>
         $"Not sent: the user didn't say whether to send this message to \"{name}\" within {ApprovalWindow.TotalMinutes:0} minutes.";
 
+    /// <summary>
+    /// The answer when the user hasn't said yet and the agent can't wait any longer, as some agents' tools have a time limit:
+    /// the message still goes once they let it.
+    /// </summary>
+    public static string StillAsking(string name) =>
+        $"{StillAskingStart} whether to send this message to \"{name}\". Deventry keeps asking them: it delivers the message if they say yes, and tells you if they say no. "
+        + "Don't send it again, and don't wait or poll: carry on, or end your turn.";
+
     /// <summary>The answer when the sub-thread left the thread, or closed, while the user was asked.</summary>
     public static string Gone(string name) => $"Not sent: \"{name}\" is no longer one of this thread's sub-threads.";
 
@@ -126,11 +137,14 @@ public static class ThreadMessages
     /// </summary>
     public static bool IsDeliveryAnswer(string? text) =>
         text is not null && (text.StartsWith(DeliveredStart, StringComparison.Ordinal)
+            || text.StartsWith(StillAskingStart, StringComparison.Ordinal)
             || text.StartsWith("Nothing was sent. ", StringComparison.Ordinal)
             // FromClaudette: as Claudette said it, in sessions History reopens.
             || FromClaudette.ClaudetteThreads.IsDeliveryAnswer(text));
 
     private const string DeliveredStart = "Deventry delivered this message to the sub-thread";
+
+    private const string StillAskingStart = "Waiting for the user, who hasn't said yet";
 
     /// <summary>What a sub-thread receives: the thread's message, saying who it's from and where the answer goes.</summary>
     public static string ForSubThread(string thread, string message) =>
@@ -140,7 +154,9 @@ public static class ThreadMessages
     /// <summary>The report a thread gets once every sub-thread it messaged has finished: their outcomes and last replies.</summary>
     public static string Report(IReadOnlyList<SubThreadReport> reports)
     {
-        var text = new StringBuilder(reports.Count == 1
+        var text = new StringBuilder(reports.All(r => r.Outcome == SubThreadOutcome.NotSent)
+            ? "[Deventry] The user has said about the message that was waiting for them."
+            : reports.Count == 1
             ? "[Deventry] Your sub-thread has finished the work you sent it."
             : "[Deventry] Your sub-threads have finished the work you sent them.");
         foreach (var report in reports)
@@ -152,6 +168,7 @@ public static class ThreadMessages
                 SubThreadOutcome.Stopped => "Stopped by the user before it finished.",
                 SubThreadOutcome.Failed => report.Error is { Length: > 0 } error ? $"Ended with an error: {error}" : "Ended with an error.",
                 SubThreadOutcome.Closed => "Its tab was closed before it finished.",
+                SubThreadOutcome.NotSent => "Not sent: the user chose not to send it your message. Don't send it again unless they ask you to.",
                 _ => "It was taken off this thread before it finished.",
             });
             if (report.Reply is { Length: > 0 } reply)

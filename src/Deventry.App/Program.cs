@@ -34,6 +34,11 @@ internal sealed class Program
         {
             return exitCode;
         }
+        // Or as the server of Deventry's own tools, which a thread messages its sub-threads with (DESIGN.md §18, "Threads").
+        if (AntigravityToolsLaunch.TryRun(args, out exitCode))
+        {
+            return exitCode;
+        }
         // The demo's codex, which Deventry stands in for too (DESIGN.md §18, "Codex, a second agent").
         if (Demo.StandInCodexLaunch.IsStandIn)
         {

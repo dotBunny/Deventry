@@ -14,90 +14,39 @@ namespace Deventry.Core.Agents;
 public sealed class AgentHookPipe : IAsyncDisposable
 {
     private readonly Func<JsonObject, CancellationToken, Task<JsonObject>> _answer;
-    private readonly CancellationTokenSource _stop = new();
-    private readonly Task _listening;
+    private readonly AgentPipe _pipe;
 
     /// <param name="agent">A few letters of the agent's name, for the pipe's.</param>
     /// <param name="answer">The tab's answer to a hook call; called off the UI thread.</param>
     public AgentHookPipe(string agent, Func<JsonObject, CancellationToken, Task<JsonObject>> answer)
     {
         _answer = answer;
-        Name = $"deventry-{agent}-{Guid.NewGuid().ToString("N")[..16]}";
-        _listening = Task.Run(ListenAsync);
+        _pipe = new AgentPipe(agent, AnswerAsync);
     }
 
-    /// <summary>
-    /// The pipe's name, for the tab's environment. On macOS and Linux the pipe is a socket at
-    /// <c>$TMPDIR/CoreFxPipe_&lt;name&gt;</c>, whose path macOS keeps to 104 characters, and its <c>TMPDIR</c> takes 49.
-    /// </summary>
-    public string Name { get; }
+    /// <summary>The pipe's name, for the tab's environment.</summary>
+    public string Name => _pipe.Name;
 
-    private async Task ListenAsync()
+    private async Task AnswerAsync(Stream helper, CancellationToken cancellationToken)
     {
-        while (!_stop.IsCancellationRequested)
-        {
-            NamedPipeServerStream? server = null;
-            try
-            {
-                server = new NamedPipeServerStream(Name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
-                await server.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
-                // The next call can connect while this one is answered.
-                _ = AnswerAsync(server);
-                server = null;
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-            catch (IOException)
-            {
-                // A helper that went away: listen again.
-            }
-            finally
-            {
-                if (server is not null)
-                {
-                    await server.DisposeAsync().ConfigureAwait(false);
-                }
-            }
-        }
-    }
-
-    private async Task AnswerAsync(NamedPipeServerStream server)
-    {
-        await using (server.ConfigureAwait(false))
-        {
-            try
-            {
-                using var reader = new StreamReader(server, new UTF8Encoding(false), leaveOpen: true);
-                var line = await reader.ReadLineAsync(_stop.Token).ConfigureAwait(false);
-                var answer = line is { Length: > 0 } && JsonNode.Parse(line) is JsonObject input
-                    ? await _answer(input, _stop.Token).ConfigureAwait(false)
-                    : [];
-                await using var writer = new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { NewLine = "\n" };
-                await writer.WriteLineAsync(answer.ToJsonString().AsMemory(), _stop.Token).ConfigureAwait(false);
-                await writer.FlushAsync(_stop.Token).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is IOException or OperationCanceledException or JsonException or ObjectDisposedException)
-            {
-                // The helper goes by having no answer.
-            }
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        await _stop.CancelAsync().ConfigureAwait(false);
         try
         {
-            await _listening.ConfigureAwait(false);
+            using var reader = new StreamReader(helper, new UTF8Encoding(false), leaveOpen: true);
+            var line = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+            var answer = line is { Length: > 0 } && JsonNode.Parse(line) is JsonObject input
+                ? await _answer(input, cancellationToken).ConfigureAwait(false)
+                : [];
+            await using var writer = new StreamWriter(helper, new UTF8Encoding(false), leaveOpen: true) { NewLine = "\n" };
+            await writer.WriteLineAsync(answer.ToJsonString().AsMemory(), cancellationToken).ConfigureAwait(false);
+            await writer.FlushAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
+        catch (JsonException)
         {
-            // Stopped.
+            // The helper goes by having no answer.
         }
-        _stop.Dispose();
     }
+
+    public ValueTask DisposeAsync() => _pipe.DisposeAsync();
 }
 
 /// <summary>The helper's end: Deventry started by an agent as its hook.</summary>

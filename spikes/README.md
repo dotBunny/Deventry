@@ -132,6 +132,6 @@ Requests with no tools that mention "title" get `{"title": "Mock session title"}
 1. Get `agy.exe` without installing it, as the installer changes your `PATH`: take `url` and `sha512` from the manifest [Google's install script](https://antigravity.google/cli/install.ps1) reads, download it and check it. Put it in `<temp>/deventry-agy-spike/bin/`, or set `AGY` to its path.
 2. Run a scenario, such as `node spikes/antigravity/06-hooks.mjs`. `04-turns.mjs` takes `a` (stopping) or `b` (work in the background). Each prints what it found, and keeps the messages in both directions in `<temp>/deventry-agy-spike/runs/<number>/logs/`. `SPIKE_ROOT` uses another folder.
 
-`15-history.mjs` prints the files it keeps of its conversations, `16-wire.mjs` the raw messages `fake-agy` follows, and `17-points.mjs` which points a copy can be made from.
+`15-history.mjs` prints the files it keeps of its conversations, `16-wire.mjs` the raw messages `fake-agy` follows, and `17-points.mjs` which points a copy can be made from. `18-threads.mjs` gives `agy` a tool of Deventry's through `mcp-send.mjs`, a stand-in MCP server (`slow` takes over three minutes, for a tool's time limit), and `19-own-server.mjs` tries it in Plan mode, with a server that won't run, and with one of the same name in the project.
 
 The prompts script the fake model: `CALL <tool> <json>` (a line for each call), `SAY`, `THINK`, `SLOW <words>` and `FAIL <status>`.

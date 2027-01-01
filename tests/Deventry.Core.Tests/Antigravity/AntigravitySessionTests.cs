@@ -85,6 +85,37 @@ public sealed class AntigravitySessionTests : IAsyncDisposable
         _transport.EmitJson(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = prompt["id"]!.DeepClone(), ["result"] = result });
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_call_to_Deventrys_own_tool_goes_ahead_and_anyone_elses_of_the_name_asks(bool hasServer)
+    {
+        await _session.StartAsync(Options with { ToolServer = hasServer ? "/opt/deventry/Deventry" : null }, Token);
+        await SendAsync("hand it out");
+        var call = DemoAntigravity.Call("call-1", AntigravityTools.SendMessage, "other", "Run " + AntigravityTools.SendMessage, new JsonObject { ["to"] = "Art", ["message"] = "Hi" });
+        Update(call);
+
+        Ask("ask-1", call.DeepClone().AsObject());
+
+        var events = _session.Events;
+        PermissionRequest? card = null;
+        if (!hasServer)
+        {
+            await foreach (var e in events.ReadAllAsync(Token))
+            {
+                if (e is PermissionRequested asked)
+                {
+                    card = asked.Request;
+                    break;
+                }
+            }
+            card!.Deny("No.");
+        }
+        Assert.Equal(hasServer ? "allow" : "deny", (await AnswerToAsync("ask-1"))["result"]!["outcome"]!["optionId"]!.GetValue<string>());
+        // Shown as Claude Code's own tool for it is.
+        Assert.True(card is null || card.ToolName == "SendMessage");
+    }
+
     private async Task<JsonObject> SendAsync(string text)
     {
         await _session.SendUserMessageAsync(text, [], null, new MessageStamp($"id-{text}", true), Token);

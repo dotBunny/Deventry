@@ -185,6 +185,39 @@ items:
     usedIn: src/Deventry.Agents.Antigravity/AntigravityToolCalls.cs
     test: AntigravityToolCallsTests
     fallback: "Shown by its name and kind; without update_steps there's no pinned to-do list."
+  - id: "session/new, session/load: mcpServers[].{name,command,args,env}, a stdio server agy runs with its own environment"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs, src/Deventry.Agents.Antigravity/AntigravityTools.cs
+    docs: https://antigravity.google/docs/cli/acp
+    test: AntigravitySessionStarterTests
+    fallback: "An Antigravity tab can't be a thread. That the server gets agy's environment isn't documented: without the pipe's name, it ends, and the tab says it couldn't run Deventry's server."
+  - id: "_meta.antigravity.eagerMcpServers: [<server>], for a tool under its own name, mcp_<server>_<tool>"
+    kind: field
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs, src/Deventry.Agents.Antigravity/AntigravityTools.cs
+    test: AntigravitySessionStarterTests
+    fallback: "The model finds the tool with call_mcp_tool, whose calls ask the user's permission, until AntigravityTools knows them as Deventry's own."
+  - id: "a session's MCP tools are listed (tools/list) before session/new or session/load is answered"
+    kind: behavior
+    status: undocumented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravitySession.cs
+    test: AntigravityTabTests
+    fallback: "A thread is said not to have its tool though it gets it a moment later, and isn't told of its sub-threads until it starts again."
+  - id: "an MCP tool call is given three minutes, and notifications/cancelled as its turn is stopped"
+    kind: behavior
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityTools.cs
+    docs: https://antigravity.google/docs/mcp
+    test: AntigravityTabTests
+    fallback: "With less time, a message waiting for the user ends in an error, which the agent may take for one that didn't go: lower AntigravityTools.Budget. Without the notification, a stopped turn leaves its card up, which the user answers."
+  - id: "~/.gemini/config/mcp_config.json: mcpServers.<name>"
+    kind: path
+    status: documented
+    usedIn: src/Deventry.Agents.Antigravity/AntigravityFolderConfiguration.cs, src/Deventry.Agents.Antigravity/AntigravityTools.cs
+    docs: https://antigravity.google/docs/mcp
+    test: AntigravitySessionStarterTests
+    fallback: "Only read to see whether a server of the user's has Deventry's name. Unseen, agy renames Deventry's, and the thread's agent calls a tool that isn't there."
   - id: "invoke_subagent {TypeName,Role,Prompt}, define_subagent, swarm, run_workflow"
     kind: field
     status: undocumented

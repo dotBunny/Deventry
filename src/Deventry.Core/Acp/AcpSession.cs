@@ -1099,8 +1099,9 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             ? known
             : Classify(toolCall);
         var options = parameters.GetArray("options")?.OfType<JsonObject>().ToArray() ?? [];
-        var request = new PermissionRequest(RequestIdOf(id), toolName, toolCall.GetString("toolCallId"), input, call, parameters.GetString("reason"), ModeAllowing(call));
-        var decision = await AskAsync(request).ConfigureAwait(false);
+        var decision = IsOwnTool(toolCall)
+            ? new AllowDecision(input, null)
+            : await AskAsync(new PermissionRequest(RequestIdOf(id), toolName, toolCall.GetString("toolCallId"), input, call, parameters.GetString("reason"), ModeAllowing(call))).ConfigureAwait(false);
         if (decision is AllowDecision allow && AgentCards.ModeAskedFor(allow) is { } mode)
         {
             // Before the answer, so the turn's next call finds it.
@@ -1116,6 +1117,9 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             ? new JsonObject { ["outcome"] = new JsonObject { ["outcome"] = "cancelled" } }
             : new JsonObject { ["outcome"] = new JsonObject { ["outcome"] = "selected", ["optionId"] = selected.GetString("optionId") } }).ConfigureAwait(false);
     }
+
+    /// <summary>A call to one of Deventry's own tools, which asks for itself what there is to ask: the agent's permission for it isn't the user's to give.</summary>
+    protected virtual bool IsOwnTool(JsonObject toolCall) => false;
 
     /// <summary>The mode a permission card offers, by Claude Code's name for it, that wouldn't ask about calls like this; null for none.</summary>
     protected virtual string? ModeAllowing(ToolCall call) => null;

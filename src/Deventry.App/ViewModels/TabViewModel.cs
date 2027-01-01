@@ -2471,7 +2471,8 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 // Only a tab that syncs writes to the library (DESIGN.md §9, "Session library").
                 CopyToLibrary();
                 _services.SaveState();
-                if (!IsShown && !completed.Result.IsError)
+                // One with a card still waiting, a plan's or a thread's message, goes on saying so.
+                if (!IsShown && !completed.Result.IsError && _waitingOnUser.Count == 0)
                 {
                     Status = TabStatus.Unread;
                 }
@@ -2518,6 +2519,11 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 {
                     var turn = _turnsStarted;
                     _services.Dispatcher.Post(() => _ = RestartForAccountAsync(afterTurn: turn));
+                }
+                else if (_restartForThreadTool)
+                {
+                    var turn = _turnsStarted;
+                    _services.Dispatcher.Post(() => _ = RestartForThreadToolAsync(afterTurn: turn));
                 }
                 break;
             case ConversationReset:
