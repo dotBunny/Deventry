@@ -12,15 +12,18 @@ namespace Deventry.App.Services;
 
 /// <summary>
 /// The agents a tab can run (DESIGN.md §18, "Codex, a second agent"), as <c>ProjectToolsService.AllTypes</c> lists the
-/// project types: Claude Code, the one Deventry is made for and every tab's default, then Codex, then GitHub Copilot. A
-/// folder remembers the agent its last new tab used. This and each agent's folder in <c>Agents/</c> are the only places
-/// that name an agent (DESIGN.md §13, "Agents as plugins").
+/// project types: Claude Code, the one Deventry is made for, then Codex, then GitHub Copilot. A folder remembers the
+/// agent its last new tab used. This and each agent's folder in <c>Agents/</c> are the only places that name an agent
+/// (DESIGN.md §13, "Agents as plugins").
 /// </summary>
 public static class AgentsService
 {
     public static IReadOnlyList<IAgentType> AllTypes { get; } = [ClaudeCodeAgent.Instance, CodexAgent.Instance, CopilotAgent.Instance];
 
-    /// <summary>The agent a tab runs when it names none, and every new tab's until a folder remembers another: Claude Code.</summary>
+    /// <summary>
+    /// The agent a tab runs when it names none, as in a state saved before agents: Claude Code. What a new tab starts with
+    /// in a folder that remembers none is Settings → Tabs' <b>Default agent</b> (<see cref="AppServices.NewTabAgent"/>).
+    /// </summary>
     public static IAgentType Default => ClaudeCodeAgent.Instance;
 
     /// <summary>Each agent's half in the App, in the same order (DESIGN.md §13, "Agents as plugins").</summary>
@@ -31,6 +34,12 @@ public static class AgentsService
 
     /// <summary>The agent of a kind; Claude Code for null, or a kind this Deventry doesn't know.</summary>
     public static IAgentType Find(string? kind) => AllTypes.FirstOrDefault(a => a.Kind == kind) ?? ClaudeCodeAgent.Instance;
+
+    /// <summary>
+    /// The agent of a kind the user chose (Settings → Tabs' <b>Default agent</b>); null for none chosen, or a kind this
+    /// Deventry doesn't know, where <see cref="Find"/> would say Claude Code.
+    /// </summary>
+    public static IAgentType? Chosen(string? kind) => kind is null ? null : AllTypes.FirstOrDefault(a => a.Kind == kind);
 
     /// <summary>
     /// The agent a tab's work goes on in at its agent's limit: the first other one that can start, in the App's order, so
@@ -59,7 +68,8 @@ public static class AgentsService
 
     /// <summary>
     /// The agent a new tab in <paramref name="folder"/> starts with: the one its last new tab used, or for a folder that
-    /// remembers none, <paramref name="otherwise"/> (<see cref="AppServices.NewTabAgent"/>), Claude Code when not given.
+    /// remembers none, <paramref name="otherwise"/> (<see cref="AppServices.NewTabAgent"/>, Settings → Tabs'
+    /// <b>Default agent</b>), Claude Code when not given.
     /// </summary>
     public static IAgentType ForFolder(AppState state, string folder, IAgentType? otherwise = null) =>
         state.FolderAgents.FirstOrDefault(e => FolderHistory.SamePath(e.Key, folder)).Value is { } kind ? Find(kind) : otherwise ?? Default;

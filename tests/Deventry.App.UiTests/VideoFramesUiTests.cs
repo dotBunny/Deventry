@@ -76,7 +76,7 @@ public class VideoFramesUiTests
         using var settings = new SettingsViewModel(h.Services, null) { SelectedCategory = SettingsCategory.Attachments };
         var window = new SettingsWindow { DataContext = settings, Width = 900, Height = 900 };
         window.Show();
-        await UiText.SettleUntilAsync(window, () => settings.Attachments.FfmpegFoundText is not null, "the ffmpeg check");
+        await UiText.SettleUntilAsync(window, () => settings.Attachments.FfmpegFoundPath is not null, "the ffmpeg check");
 
         var page = window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "PageScroller");
 

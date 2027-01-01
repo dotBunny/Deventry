@@ -28,7 +28,7 @@ public sealed partial class AttachmentsPage : SettingsPage, IDisposable
                 "A video you attach becomes frames the agent can look at, with a summary it reads first, since agents can't watch video.",
                 "Deventry makes them with ffmpeg in the project's .deventry/attachments, which git ignores, and draws a contact sheet of them. The agent looks at the frames it needs, so the rest cost nothing.",
                 ["video", "frames", "ffmpeg", "mp4", "mov", "screen recording", "contact sheet"]),
-            Setting("attachments.ffmpegPath", "Path to ffmpeg", s => s.Attachments.FfmpegPath, (s, v) => s.Attachments.FfmpegPath = v,
+            Setting("attachments.ffmpegPath", "Path to FFmpeg", s => s.Attachments.FfmpegPath, (s, v) => s.Attachments.FfmpegPath = v,
                 "Empty uses the first ffmpeg on your PATH, or one where WinGet, Homebrew or a package manager put it.",
                 "ffprobe has to be beside it, as it is in ffmpeg's downloads. Deventry doesn't come with ffmpeg.",
                 ["ffmpeg.exe", "ffprobe", "executable", "install", "winget", "homebrew", "brew", "download", "version"]),
@@ -155,9 +155,16 @@ public sealed partial class AttachmentsPage : SettingsPage, IDisposable
         }
     }
 
-    /// <summary>The ffmpeg found and its version, under the box: "ffmpeg 7.1 at C:\ffmpeg\bin\ffmpeg.exe". Null until it's checked, and with a problem.</summary>
+    /// <summary>
+    /// The ffmpeg found and its version, under the box, as "ffmpeg 7.1 at " and then the path, which the page hides until
+    /// its <b>Show</b> is pressed (DESIGN.md §14, "Private text"). Null until it's checked, and with a problem.
+    /// </summary>
     [ObservableProperty]
-    public partial string? FfmpegFoundText { get; private set; }
+    public partial string? FfmpegFoundPrefix { get; private set; }
+
+    /// <summary>Where the ffmpeg found is: <c>C:\ffmpeg\bin\ffmpeg.exe</c>. Null with <see cref="FfmpegFoundPrefix"/>.</summary>
+    [ObservableProperty]
+    public partial string? FfmpegFoundPath { get; private set; }
 
     /// <summary>Why the ffmpeg set or found can't be used. Null while it can.</summary>
     [ObservableProperty]
@@ -204,7 +211,8 @@ public sealed partial class AttachmentsPage : SettingsPage, IDisposable
         {
             return;
         }
-        FfmpegFoundText = check.Problem is null ? $"ffmpeg {check.Version} at {check.FfmpegPath}" : null;
+        FfmpegFoundPrefix = check.Problem is null ? $"ffmpeg {check.Version} at " : null;
+        FfmpegFoundPath = check.Problem is null ? check.FfmpegPath : null;
         InstallPlan = plan;
         FfmpegProblem = check.Problem;
     }

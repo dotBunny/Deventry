@@ -239,7 +239,7 @@ public class VideoFramesTests
 
         page.OnShown();
         await page.Checking;
-        Assert.Equal($"ffmpeg 7.1-fake at {FakeFfmpeg.FfmpegPath}", page.FfmpegFoundText);
+        Assert.Equal(("ffmpeg 7.1-fake at ", FakeFfmpeg.FfmpegPath), (page.FfmpegFoundPrefix, page.FfmpegFoundPath));
         Assert.Null(page.FfmpegProblem);
         Assert.False(page.CanInstall);
 
@@ -247,6 +247,7 @@ public class VideoFramesTests
         await page.Checking;
         Assert.Equal("There's no file at that path.", page.FfmpegProblem);
         Assert.True(page.FindSetting("attachments.ffmpegPath")!.IsChanged);
+        Assert.Equal("Path to FFmpeg", page.FindSetting("attachments.ffmpegPath")!.Title);
 
         Assert.True(page.IsMachineOnly);
         Assert.NotNull(page.FindSetting("remoteClients.keepAttachments"));
@@ -310,7 +311,7 @@ public class VideoFramesTests
         Assert.Equal(["install", "ffmpeg"], launcher.Started.Single(s => s.FileName == "/opt/homebrew/bin/brew").Arguments);
         Assert.Equal("ffmpeg is installed.", page.InstallOutput);
         Assert.Null(page.FfmpegProblem);
-        Assert.Equal("ffmpeg 7.1 at /opt/homebrew/bin/ffmpeg", page.FfmpegFoundText);
+        Assert.Equal(("ffmpeg 7.1 at ", "/opt/homebrew/bin/ffmpeg"), (page.FfmpegFoundPrefix, page.FfmpegFoundPath));
         Assert.False(page.CanInstall);
     }
 

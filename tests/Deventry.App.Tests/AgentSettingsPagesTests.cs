@@ -57,25 +57,37 @@ public sealed class AgentSettingsPagesTests
         h.Services.Agents.Codex().Find = _ => Task.FromResult(new CodexLocateResult(new CodexInstall(program, new Version(0, 179, 0)), null, null, program));
         h.Services.Agents.Copilot().Find = _ => Task.FromResult(new CopilotLocateResult(new CopilotInstall(program, new Version(1, 0, 129)), null, null, program));
         using var settings = new SettingsViewModel(h.Services, null);
-        Assert.Null(settings.Codex.FoundAtText);
+        Assert.Null(settings.Codex.FoundAtPath);
 
         await InlineDispatcher.RunAsync(() => h.Services.Agents.Codex().LocateCodexAsync());
         await InlineDispatcher.RunAsync(() => h.Services.Agents.Copilot().LocateCopilotAsync());
 
         foreach (var page in settings.AgentPages)
         {
-            Assert.Equal($"Found at {program}", page.FoundAtText);
+            Assert.Equal(program, page.FoundAtPath);
             var changed = new List<string?>();
             page.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
             page.ProgramPath = program;
-            Assert.Null(page.FoundAtText);
-            Assert.Contains(nameof(page.FoundAtText), changed);
+            Assert.Null(page.FoundAtPath);
+            Assert.Contains(nameof(page.FoundAtPath), changed);
 
             // Another path isn't used until Check now has looked there.
             page.ProgramPath = Path.Combine(h.Root, "other");
-            Assert.Equal($"Found at {program}", page.FoundAtText);
+            Assert.Equal(program, page.FoundAtPath);
         }
+    }
+
+    [Fact]
+    public async Task Each_agents_path_row_is_titled_with_the_agents_name_in_capitals()
+    {
+        await using var h = new TabTestHarness();
+        using var settings = new SettingsViewModel(h.Services, null);
+
+        Assert.Equal(["Path to Claude", "Path to Codex", "Path to Copilot"], settings.AgentPages.Select(p => p.FindSetting(p.PathKey)!.Title));
+        Assert.Equal(["Path to Claude", "Path to Codex", "Path to Copilot"], settings.AgentPages.Select(p => p.ProgramPathLabel));
+        // The program's own name stays as it's typed in a terminal.
+        Assert.Equal(["claude", "codex", "copilot"], settings.AgentPages.Select(p => p.ProgramName));
     }
 
     [Fact]

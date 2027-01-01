@@ -64,7 +64,7 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
     {
         OnPropertyChanged(nameof(InstalledText));
         OnPropertyChanged(nameof(IsFound));
-        OnPropertyChanged(nameof(FoundAtText));
+        OnPropertyChanged(nameof(FoundAtPath));
         Skills?.ContextChanged();
         ReadModelsAgain();
     }
@@ -87,8 +87,8 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
             ? [Setting(UpdatesKey, "Updates", s => Agent.SettingsIn(s.Agents).Updates, (s, v) => Agent.SettingsIn(s.Agents).Updates = v,
                 AgentUpdateChoice.Description, keywords: [.. AgentUpdateChoice.Keywords, $"update {Agent.Name}"])]
             : Array.Empty<SettingItem>(),
-        Setting($"agents.{Kind}.path", $"Path to {ProgramName}", s => Agent.SettingsIn(s.Agents).Path, (s, v) => Agent.SettingsIn(s.Agents).Path = v,
-            PathDescription, keywords: ["executable", "binary", "location"]),
+        Setting($"agents.{Kind}.path", $"Path to {Agent.ShortName}", s => Agent.SettingsIn(s.Agents).Path, (s, v) => Agent.SettingsIn(s.Agents).Path = v,
+            PathDescription, keywords: ["executable", "binary", "location", ProgramName]),
     ], description);
 
     /// <summary>Deventry can check for and install the agent's updates: its page has <b>Updates</b>.</summary>
@@ -112,9 +112,12 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
 
     public bool IsFound => Runtime.Installation.Current is not null;
 
-    /// <summary>The version row without <see cref="Updates"/>: the version and path found, or that it wasn't.</summary>
+    /// <summary>
+    /// The version row without <see cref="Updates"/>: the version found, or that it wasn't. The path isn't in it: the page
+    /// shows where the agent was found under its path's box, hidden until Show (DESIGN.md §14, "Private text").
+    /// </summary>
     public virtual string InstalledText => Runtime.Installation.Current is { } install
-        ? $"{Agent.Name} {install.Version} at {install.Path}"
+        ? $"{Agent.Name} {install.Version}"
         : $"{Agent.Name} wasn't found.";
 
     /// <summary>
@@ -144,17 +147,18 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
         set
         {
             Set(value, v => AgentSettings.Path = string.IsNullOrWhiteSpace(v) ? null : v.Trim());
-            OnPropertyChanged(nameof(FoundAtText));
+            OnPropertyChanged(nameof(FoundAtPath));
         }
     }
 
     /// <summary>
     /// Where the program new tabs start is, when the path's box doesn't say: found by itself, or before another path was
-    /// typed, which <b>Check now</b> looks at. Null when the box says it, or none was found.
+    /// typed, which <b>Check now</b> looks at. Null when the box says it, or none was found. The page says <c>Found at</c>
+    /// and then this, hidden until its <b>Show</b> is pressed (DESIGN.md §14, "Private text").
     /// </summary>
-    public string? FoundAtText => Runtime.Installation.Current is { } install && install.Path != ProgramPath ? $"Found at {install.Path}" : null;
+    public string? FoundAtPath => Runtime.Installation.Current is { } install && install.Path != ProgramPath ? install.Path : null;
 
-    public string ProgramPathLabel => $"Path to {ProgramName}";
+    public string ProgramPathLabel => $"Path to {Agent.ShortName}";
 
     [RelayCommand]
     private async Task BrowseProgramPathAsync()

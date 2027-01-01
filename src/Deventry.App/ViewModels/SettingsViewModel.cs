@@ -50,6 +50,12 @@ public interface ISettingsHost
     TabViewModel? SkillTab { get; }
     string? SkillFolder { get; }
     event Action? SkillFocusChanged;
+
+    /// <summary>
+    /// The <b>Default agent</b> changed, or folders forgot the agent they remembered: each folder's usual agent, and what
+    /// follows from it (its group's label, its rows' icons and its worktree offer), is read again.
+    /// </summary>
+    void UsualAgentsChanged();
 }
 
 /// <summary>
@@ -145,6 +151,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         }
         HighlightWait.Dispose();
         General.Dispose();
+        Tabs.Dispose();
         AllClients.Dispose();
         foreach (var client in Clients)
         {
@@ -411,7 +418,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
 
     /// <summary>
     /// Each page's sections and settings whose words have every word typed, the ones named by them first (by them whole,
-    /// as "git" names "Path to git", before by part of a word, as "GitHub Copilot"), then the ones with the words
+    /// as "git" names "Path to Git", before by part of a word, as "GitHub Copilot"), then the ones with the words
     /// together, in the sidebar's order. The page showing follows the first, unless it has one of its own.
     /// </summary>
     partial void OnSearchTextChanged(string value)

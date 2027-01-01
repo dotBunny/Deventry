@@ -28,13 +28,13 @@
     </c:SettingRow>
     <c:SettingRow Key="{Binding PathKey}" IsStacked="True">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-        <TextBox Classes="mono" Text="{Binding ProgramPath, UpdateSourceTrigger=LostFocus}" PlaceholderText="Found automatically"
-                 AutomationProperties.Name="{Binding ProgramPathLabel}" />
+        <c:PrivateTextBox Classes="mono" Text="{Binding ProgramPath, UpdateSourceTrigger=LostFocus}" PlaceholderText="Found automatically"
+                         AutomationProperties.Name="{Binding ProgramPathLabel}" />
         <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseProgramPathCommand}" />
       </Grid>
       <c:SettingRow.Details>
-        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding FoundAtText}"
-                   IsVisible="{Binding FoundAtText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <c:PrivateText Classes="muted small" TextWrapping="Wrap" Prefix="Found at " Value="{Binding FoundAtPath}"
+                      Subject="where the agent was found" IsVisible="{Binding FoundAtPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </c:SettingRow.Details>
     </c:SettingRow>
   </c:SettingsSection>

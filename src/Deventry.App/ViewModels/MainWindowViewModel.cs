@@ -305,7 +305,9 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>
     /// Asks each agent where it stands (DESIGN.md §11, "The start screen"): the first in the list that's ready opens the
     /// tabs, and with none ready, the start screen shows them all. The first, Claude Code, is asked alone, so a launch that
-    /// opens on it runs none of the others' programs before the window is up: they're looked for in the background.
+    /// opens on it runs none of the others' programs before the window is up: they're looked for in the background. A
+    /// <b>Default agent</b> (Settings → Tabs) that's been chosen and isn't the first is asked too, and opens the tabs
+    /// when it's ready, so a folder opened at launch already starts it.
     /// </summary>
     private async Task CheckAgentsAsync()
     {
@@ -313,10 +315,16 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         var agents = AgentsService.AllUis.Select(ui => ui.CreateSetup(this)).ToList();
         await agents[0].CheckAsync();
         await RunLaunchUpdatesAsync();
-        var ready = agents[0].IsReady ? agents[0] : null;
+        var defaultKind = AgentsService.Find(services.Settings.General.DefaultAgent).Kind;
+        var chosen = agents.Skip(1).FirstOrDefault(a => a.Agent.Kind == defaultKind);
+        if (chosen is not null)
+        {
+            await chosen.CheckAsync();
+        }
+        var ready = chosen is { IsReady: true } ? chosen : agents[0].IsReady ? agents[0] : null;
         if (ready is null)
         {
-            await Task.WhenAll(agents.Skip(1).Select(a => a.CheckAsync()));
+            await Task.WhenAll(agents.Skip(1).Where(a => a != chosen).Select(a => a.CheckAsync()));
             ready = agents.FirstOrDefault(a => a.IsReady);
         }
         else
@@ -401,7 +409,7 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         {
             return Task.CompletedTask;
         }
-        services.NewTabAgent = ready.Agent;
+        services.OpenedOnAgent = ready.Agent;
         _shell = new ShellViewModel(services, ShowSignIn);
         _shell.TabStatusChanged += () => _tabsChanged?.Invoke();
         // The header follows the selected tab's account (DESIGN.md §4, "Accounts").

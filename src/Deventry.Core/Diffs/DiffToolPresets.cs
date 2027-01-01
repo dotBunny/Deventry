@@ -146,7 +146,7 @@ public static class DiffToolPresets
 public static class DiffToolDetector
 {
     /// <summary>The presets found on this machine, in <see cref="DiffToolPresets.All"/> order.</summary>
-    /// <param name="gitPath">Settings → Git → <b>Path to git</b>, which the git difftool preset runs; null finds git as the other presets are found.</param>
+    /// <param name="gitPath">Settings → Git → <b>Path to Git</b>, which the git difftool preset runs; null finds git as the other presets are found.</param>
     public static IReadOnlyList<DetectedDiffTool> Detect(IFileProbe probe, string? gitPath = null) => Detect(probe, DiffToolPresets.CurrentPlatform, gitPath);
 
     public static IReadOnlyList<DetectedDiffTool> Detect(IFileProbe probe, DiffToolPlatform platform, string? gitPath = null) =>
@@ -156,7 +156,7 @@ public static class DiffToolDetector
             .ToArray();
 
     /// <summary>One preset, or null when it isn't installed (or doesn't exist on this OS).</summary>
-    /// <param name="gitPath">The git the git difftool preset runs, when one is set (DESIGN.md §14, "Path to git").</param>
+    /// <param name="gitPath">The git the git difftool preset runs, when one is set (DESIGN.md §14, "Path to Git").</param>
     public static DetectedDiffTool? Find(IFileProbe probe, DiffToolPlatform platform, DiffToolPreset preset, string? gitPath = null)
     {
         if (preset.For(platform) is not { } variant)

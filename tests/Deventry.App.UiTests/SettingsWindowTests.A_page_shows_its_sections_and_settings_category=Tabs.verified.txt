@@ -1,5 +1,13 @@
 ﻿"Tabs"
-"What every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in."
+"The agent a new tab starts, what every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in."
+"New tabs"
+"This computer"
+[button] Reset to defaults
+"Which agent a new tab starts. Its model, effort and mode are on that agent's page."
+"Default agent"
+"The agent a new tab starts with in a folder that doesn't have a usual one yet.  "
+[choice] "Claude Code"
+[button] Use the default agent in every folder: Use in every folder…
 "At a usage limit"
 [button] Reset to defaults
 "Continue tasks when a usage limit resets"

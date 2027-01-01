@@ -293,7 +293,7 @@ public class ClaudeProjectsTests
         }
         Assert.Empty(InlineDispatcher.Read(() => h.Shell.Groups.ToArray()));
         using var context = new SettingsContext(h.Services);
-        var page = new TabsPage(context);
+        using var page = new TabsPage(context);
         Assert.Equal("Show 4 again", page.ShowRemovedPastSessionsText);
 
         InlineDispatcher.Run(() => page.ShowRemovedPastSessionsCommand.Execute(null));

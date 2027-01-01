@@ -130,7 +130,7 @@ public sealed partial class DiffToolTests : IDisposable
             detected.Select(d => (d.Preset.Id, d.ExecutablePath)));
     }
 
-    /// <summary>The git difftool preset runs the git Settings → Git → Path to git names, when one is (DESIGN.md §14).</summary>
+    /// <summary>The git difftool preset runs the git Settings → Git → Path to Git names, when one is (DESIGN.md §14).</summary>
     [Fact]
     public void The_git_difftool_preset_runs_the_git_path_set()
     {

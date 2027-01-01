@@ -7,7 +7,7 @@ summary: "Deventry looks for the agents you have, opens on one that's ready, and
 
 # The first launch
 
-When Deventry starts it shows *Looking for your agents…* while it finds the ones you have, asks each for its version and asks whether it's signed in: Claude Code first, then Codex, then GitHub Copilot CLI. It opens on the first that's ready. On macOS and Linux it also reads your login shell's environment first, which can take a few seconds. With no agent ready, you see the start screen.
+When Deventry starts it shows *Looking for your agents…* while it finds the ones you have, asks each for its version and asks whether it's signed in: Claude Code first, then Codex, then GitHub Copilot CLI. It opens on your [default agent](../tabs/opening-tabs.md#the-default-agent) if you've chosen one and it's ready, and otherwise on the first that's ready. On macOS and Linux it also reads your login shell's environment first, which can take a few seconds. With no agent ready, you see the start screen.
 
 ## The start screen
 
@@ -25,7 +25,7 @@ The start screen says *Choose an agent to start with*. Its **Agent** list has ev
 
 Deventry chooses the agent closest to ready, and Claude Code among agents as close. Choose another from the list to set that one up instead. Under the list is the chosen agent's own part: installing it, updating it and signing it in. While it installs or signs in, the list says so and stays on it.
 
-Once an agent is ready, the window opens on it. A folder's new tabs start that agent, until you choose another for the folder: see [Your first tab](your-first-tab.md). You can set up the other agents any time, in Settings → Agents.
+Once an agent is ready, the window opens on it. A folder's new tabs start that agent, or your [default agent](../tabs/opening-tabs.md#the-default-agent) if you've chosen one, until you choose another for the folder: see [Your first tab](your-first-tab.md). You can set up the other agents any time, in Settings → Agents.
 
 **Try the demo**, at the foot, opens Deventry on made-up projects, with stand-ins for the agents, so it needs none at all: see [Trying the demo](trying-the-demo.md).
 
@@ -45,7 +45,7 @@ The buttons under the explanation:
 - **Update now** runs the update command for the way Claude Code was installed, and shows its output. It appears only when Claude Code is too old. When the update works, Deventry checks again.
 - **Install Claude Code** runs Claude Code's own installer, and shows its output. It appears when Claude Code isn't installed: see [Installing Claude Code from the start screen](#installing-claude-code-from-the-start-screen).
 - **Check again** looks for `claude` again, after you've installed or fixed it.
-- **Choose claude…** opens a file picker for the `claude` program. Deventry remembers your choice in Settings → Agents → Claude Code → **Path to claude**.
+- **Choose claude…** opens a file picker for the `claude` program. Deventry remembers your choice in Settings → Agents → Claude Code → **Path to Claude**.
 - **Install instructions** opens Claude Code's [setup page](https://code.claude.com/docs/en/setup).
 
 With Claude Code found but not signed in, its part is its sign-in: see [Signing in](signing-in.md).
@@ -81,9 +81,9 @@ For every agent, Deventry looks at:
 
 - Your `PATH`. On macOS and Linux that is the `PATH` your login shell builds, unless you started Deventry from a terminal.
 - The folders the agent installs to, such as `~/.local/bin` for Claude Code's own installer. Deventry looks there after your `PATH`, so it finds an agent installed while it's open.
-- The path on the agent's page in Settings → Agents (**Path to claude**, **Path to codex** or **Path to copilot**), when you've set one. Leave it empty to find the agent automatically, and the line under it says where it was found. After changing it, choose **Check now** to use that copy for new tabs without restarting Deventry. If **Path to claude** stops working and Deventry then finds Claude Code by looking, from **Check again** or **Install Claude Code**, it clears the path.
+- The path on the agent's page in Settings → Agents (**Path to Claude**, **Path to Codex** or **Path to Copilot**), when you've set one. Leave it empty to find the agent automatically, and the line under it says where it was found. A path shows as dots until you click **Show**, so sharing your screen doesn't share your user name ([Paths stay hidden until you ask](../settings/the-settings-window.md#paths-stay-hidden-until-you-ask)). After changing it, choose **Check now** to use that copy for new tabs without restarting Deventry. If **Path to Claude** stops working and Deventry then finds Claude Code by looking, from **Check again** or **Install Claude Code**, it clears the path.
 
-Deventry never runs the Claude desktop app's files, even when **Path to claude** points at one.
+Deventry never runs the Claude desktop app's files, even when **Path to Claude** points at one.
 
 ## After it's found
 

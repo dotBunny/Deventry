@@ -13,13 +13,13 @@
       </c:SettingRow>
       <c:SettingRow Key="attachments.ffmpegPath" IsStacked="True">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBox Classes="mono" Text="{Binding FfmpegPath, UpdateSourceTrigger=LostFocus}" PlaceholderText="Found by itself" AutomationProperties.Name="Path to ffmpeg" />
+          <c:PrivateTextBox Classes="mono" Text="{Binding FfmpegPath, UpdateSourceTrigger=LostFocus}" PlaceholderText="Found by itself" AutomationProperties.Name="Path to FFmpeg" />
           <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseFfmpegPathCommand}" />
         </Grid>
         <c:SettingRow.Details>
           <StackPanel Spacing="8">
-            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding FfmpegFoundText}"
-                       IsVisible="{Binding FfmpegFoundText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <c:PrivateText Classes="muted small" TextWrapping="Wrap" Prefix="{Binding FfmpegFoundPrefix}" Value="{Binding FfmpegFoundPath}"
+                          Subject="where ffmpeg was found" IsVisible="{Binding FfmpegFoundPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Classes="small warning" TextWrapping="Wrap" Text="{Binding FfmpegProblem}"
                        IsVisible="{Binding FfmpegProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel Orientation="Horizontal" Spacing="8">

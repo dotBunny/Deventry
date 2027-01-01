@@ -96,7 +96,7 @@ public sealed class AttachmentSettings
     /// <summary><b>Make frames from videos</b> dropped on the composer, pasted or picked.</summary>
     public bool VideoFrames { get; set; } = true;
 
-    /// <summary><b>Path to ffmpeg</b>; null finds one, on the user environment's <c>PATH</c> or where installers put it.</summary>
+    /// <summary><b>Path to FFmpeg</b>; null finds one, on the user environment's <c>PATH</c> or where installers put it.</summary>
     public string? FfmpegPath { get; set; }
 
     /// <summary><b>One frame every</b>, in seconds.</summary>
@@ -429,6 +429,13 @@ public sealed class DiffToolSettings
 public sealed class GeneralSettings
 {
     public bool ConfirmCloseWorkingTab { get; set; } = true;
+
+    /// <summary>
+    /// The kind of the agent a new tab starts with where its folder remembers none (DESIGN.md §11, "The default agent"),
+    /// once one has been chosen. Null until then: new tabs start the agent Deventry opened on, Claude Code unless it wasn't
+    /// ready and another was. One that can't start, or a kind this Deventry doesn't know, is passed over for that agent too.
+    /// </summary>
+    public string? DefaultAgent { get; set; }
 
     /// <summary>
     /// Name each tab's session in Claude Code after the tab, its generated name or the user's (DESIGN.md §13, "Session

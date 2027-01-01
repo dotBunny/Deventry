@@ -158,6 +158,9 @@ public class SettingResetUiTests
     private static void PointAt(Window window, SettingRow row)
     {
         var title = Part<TextBlock>(row, "PART_Title");
+        // A page can be longer than the window: the row has to be on screen to be pointed at.
+        title.BringIntoView();
+        UiText.Settle(window);
         var at = title.TranslatePoint(new Point(4, title.Bounds.Height / 2), window)!.Value;
         Assert.Same(row, (UiText.HitTest(window, at) as Visual)?.FindAncestorOfType<SettingRow>(includeSelf: true));
         window.MouseMove(at);

@@ -116,13 +116,13 @@ public class SettingsWindowTests
         var window = new SettingsWindow { DataContext = settings, Width = 900, Height = 700 };
         window.Show();
         UiText.Settle(window);
-        bool Shows() => window.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Found at claude" && t.IsEffectivelyVisible);
-        Assert.True(Shows());
+        PrivateText? Found() => window.GetVisualDescendants().OfType<PrivateText>().SingleOrDefault(t => t.Prefix == "Found at " && t.IsEffectivelyVisible);
+        Assert.Equal("claude", Found()?.Value);
 
         settings.ClaudeCode.ProgramPath = "claude";
         UiText.Settle(window);
 
-        Assert.False(Shows());
+        Assert.Null(Found());
         window.Close();
     }
 

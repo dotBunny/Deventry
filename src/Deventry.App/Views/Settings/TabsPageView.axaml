@@ -6,6 +6,40 @@
              x:DataType="settings:TabsPage">
   <!-- Tabs (DESIGN.md §14): what every tab does, which its Tab settings… can change; the new tab picker -->
   <StackPanel Spacing="32">
+    <!-- The agent a new tab starts with where its folder remembers none (DESIGN.md §11, "The start screen") -->
+    <c:SettingsSection Key="newTabs">
+      <c:SettingRow Key="general.defaultAgent">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ComboBox ItemsSource="{Binding DefaultAgentChoices}" SelectedItem="{Binding DefaultAgent}" MinWidth="200" AutomationProperties.Name="Default agent" />
+          <Button Content="Use in every folder…" Command="{Binding UseDefaultAgentEverywhereCommand}" AutomationProperties.Name="Use the default agent in every folder" />
+        </StackPanel>
+        <c:SettingRow.Details>
+          <StackPanel Spacing="8">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="HasDefaultAgentNote" />
+                <Binding Path="UseEverywhereConfirmation.IsOpen" />
+                <Binding Path="UsedEverywhereText" Converter="{x:Static ObjectConverters.IsNotNull}" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <TextBlock Classes="small warning" TextWrapping="Wrap" Text="{Binding DefaultAgentNote}" IsVisible="{Binding HasDefaultAgentNote}" />
+            <Border Classes="settingsnote" IsVisible="{Binding UseEverywhereConfirmation.IsOpen}">
+              <StackPanel Spacing="8">
+                <TextBlock FontWeight="SemiBold" Text="Use the default agent in every folder?" />
+                <TextBlock TextWrapping="Wrap" Text="{Binding UseEverywhereText}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="accent" Content="Use in every folder" Command="{Binding UseEverywhereConfirmation.ConfirmCommand}" />
+                  <Button Content="Cancel" Command="{Binding UseEverywhereConfirmation.CancelCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding UsedEverywhereText}"
+                       IsVisible="{Binding UsedEverywhereText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </c:SettingRow.Details>
+      </c:SettingRow>
+    </c:SettingsSection>
+
     <!-- DESIGN.md §6, "Continuing after a limit resets" and "Tabs that don't use usage credits" -->
     <c:SettingsSection Key="usageLimits">
       <c:SettingRow Key="usage.continueAfterLimitReset">

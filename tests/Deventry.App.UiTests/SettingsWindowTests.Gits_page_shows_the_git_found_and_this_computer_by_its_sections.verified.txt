@@ -23,12 +23,14 @@
 "This computer"
 [button] Reset to defaults
 "The git Deventry runs to ask about your repositories."
-"Path to git"
+"Path to Git"
 "Empty uses the first git on your PATH, as a terminal does.  "
-[button] Reset Path to git to its default
-[field] "{root}/tools/git"
+[button] Reset Path to Git to its default
+[field] "••••••••"
+  [toggle] Show Path to Git: Show
 [button] Browse…
-"git 2.50.1 at {root}/tools/git"
+"git 2.50.1 at ••••••••"
+  [toggle] Show where Git was found: Show
 "Project Files tab"
 "This computer"
 [button] Reset to defaults

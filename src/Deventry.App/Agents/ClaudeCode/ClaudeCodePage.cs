@@ -140,8 +140,9 @@ public sealed partial class ClaudeCodePage : AgentSettingsPage
 
     public bool HasAccount => Account is not null;
 
+    /// <summary>The version row without <see cref="AgentSettingsPage.Updates"/>. The path isn't in it: the page shows it, hidden until Show, under its path's box.</summary>
     public override string InstalledText => Services.Install is { } install
-        ? $"Claude Code {install.Version} at {install.Path}. Last tested with {ClaudeLocator.LastTestedVersion}"
+        ? $"Claude Code {install.Version}. Last tested with {ClaudeLocator.LastTestedVersion}"
             + (install.Version > ClaudeLocator.LastTestedVersion ? " (this version is newer)."
                 : install.Version < ClaudeLocator.LastTestedVersion ? " (this version is older)."
                 : ".")

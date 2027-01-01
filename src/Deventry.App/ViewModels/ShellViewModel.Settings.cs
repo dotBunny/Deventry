@@ -20,6 +20,15 @@ public sealed partial class ShellViewModel : ISettingsHost
     string? ISettingsHost.SkillFolder => ToolWindows.Session?.Folder ?? Selected?.GroupFolder;
     public event Action? SkillFocusChanged;
 
+    public void UsualAgentsChanged()
+    {
+        foreach (var group in Groups)
+        {
+            RefreshWorktreeOffer(group);
+        }
+        RefreshAgentIcons();
+    }
+
     // ---- A project's settings, in their own window (DESIGN.md §14, "The project's settings") ---------------------------
 
     /// <summary>Set by the view: opens a folder's project settings where the opening says, or brings its window forward.</summary>
