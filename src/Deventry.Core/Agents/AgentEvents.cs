@@ -50,9 +50,10 @@ public static class AgentEvents
     }
 
     /// <summary>The agent's reply, or a subagent's under <paramref name="parent"/>, its call to start it.</summary>
-    public static AssistantMessageReceived Reply(string text, string? model, string? parent = null) =>
+    /// <param name="uuid">The id a copy can go on from after it (<see cref="AgentLaunch.ResumeAt"/>), for an agent that gives one.</param>
+    public static AssistantMessageReceived Reply(string text, string? model, string? parent = null, string? uuid = null) =>
         new(new AssistantMessage(null, model, [new TextBlock(text, new JsonObject { ["type"] = "text", ["text"] = text })], parent, null,
-            new JsonObject { ["type"] = "assistant" }));
+            uuid is null ? new JsonObject { ["type"] = "assistant" } : new JsonObject { ["type"] = "assistant", ["uuid"] = uuid }));
 
     /// <summary>A tool call: its id, the name the agent gives it, its input, and what Deventry reads of it.</summary>
     public static AssistantMessageReceived ToolUse(string id, string name, ToolCall call, JsonObject input, string? model, string? parent = null) =>

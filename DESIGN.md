@@ -5456,7 +5456,7 @@ Built 2026-12-02 as step 7 of [Agents as plugins](#agents-as-plugins), from GitH
 - Its premium requests and quota (`account.getQuota`), for the header's meters.
 - Checking files out of Perforce before Copilot changes them: ACP asks permission only in Agent mode, so a Copilot tab has no gate for file changes yet.
 - ✅ A demo Copilot tab, for the guide's pictures. Built 2026-12-27: `DemoCopilot` writes *Slow motion on near misses*, in the Godot project, on **Auto (Fusion)** at High, and `StandInCopilot` answers as Copilot over its Agent Client Protocol endpoint and its headless one, for the tab, the sign-in (*orbit-studio*) and the month's premium requests (87 of 300), in the app's demo mode and as `fake-copilot` in the tests and `tools/Deventry.Demo`.
-- **To fix:** a message sent while a Copilot tab works, with **Messages sent while the agent works** at its default, sending them into the turn, fails with *Can't send a prompt while the Copilot session is Working*, since Copilot takes one prompt at a time. It should be held until the turn ends, as **Queue them** holds it. Found 2026-12-27, writing the guide.
+- ✅ **Fixed:** a message sent while a Copilot tab works, with **Messages sent while the agent works** at its default, failed with *Can't send a prompt while the Copilot session is Working*, since Copilot takes one prompt at a time. Found 2026-12-27, writing the guide. Since 2027-01-01 it waits in the session until the turn ends ([How it's built: Antigravity](#how-its-built-antigravity)), and can be taken back until then. Nor is a turn of more than 30 minutes shown as failed any more.
 
 #### Syncing Copilot's sessions (looked into, not built)
 

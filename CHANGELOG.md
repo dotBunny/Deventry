@@ -33,6 +33,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **What each agent can do** now says that Codex tabs can run under an API key too, and that only Claude Code's tabs show their MCP servers.
 - **On macOS, clicking an app Claude names shows it in its folder** rather than starting it, as with any other program.
 - **Clicks near the ends of wide rows could do nothing.** A row, tab or section header shrank a little while pressed, away from a pointer near its left or right end, so the click was lost. They now keep their size.
+- **A message sent while a GitHub Copilot tab worked failed.** It now waits until Copilot's turn ends, and goes then. Until it does, you can take it back from its card.
+- **A long GitHub Copilot turn showed as failed after 30 minutes** while Copilot went on with it. A turn now takes as long as it takes.
 
 ## [1.2.0] - 2026-12-20
 
