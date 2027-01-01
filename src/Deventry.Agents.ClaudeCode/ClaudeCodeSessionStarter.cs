@@ -58,6 +58,11 @@ public sealed class ClaudeCodeSessionStarter(IClaudeSessionFactory factory) : IA
     /// <summary>The gate as a PreToolUse hook on the tools that make its kind of call.</summary>
     private static HookRegistration Hook(ToolGate gate) => new("PreToolUse", Matcher(gate.Kind), async (input, cancellationToken) =>
     {
+        // The matcher also takes the tools whose names begin with one of its names.
+        if (gate.Kind == ToolGateKind.Subagent && !SubagentMessages.StartsSubagent(input.ToolName))
+        {
+            return HookOutputs.Continue();
+        }
         var decision = await gate.Decide(Pending(input, gate), cancellationToken).ConfigureAwait(false);
         return decision.Allowed ? HookOutputs.Continue() : HookOutputs.Deny(decision.Reason ?? "");
     }, gate.Timeout);

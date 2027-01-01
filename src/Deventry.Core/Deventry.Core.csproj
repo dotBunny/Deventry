@@ -13,5 +13,6 @@
     <InternalsVisibleTo Include="Deventry.Agents.ClaudeCode" />
     <InternalsVisibleTo Include="Deventry.Agents.Codex" />
     <InternalsVisibleTo Include="Deventry.Agents.Copilot" />
+    <InternalsVisibleTo Include="Deventry.Agents.Antigravity" />
   </ItemGroup>
 </Project>

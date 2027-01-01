@@ -554,7 +554,7 @@ public partial class ToolUseItem : ConversationItem
     /// The file a read or a change worked on, which its detail's <b>Open</b> opens (DESIGN.md §18, "Project files",
     /// "Opening files in the editor"); null for other tools.
     /// </summary>
-    public string? FilePath => Call.Kind is ToolKind.Read || Call.IsFileChange ? Call.Path : null;
+    public string? FilePath => Call.Kind is ToolKind.Read || Call.IsFileChange || Call.IsAgentsOwnFile ? Call.Path : null;
 
     public bool CanOpenFile => FilePath is { Length: > 0 };
 

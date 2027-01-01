@@ -29,6 +29,9 @@ public class AcpSubagents
     {
     }
 
+    /// <summary>The call's subagent works on once the call has its result, so the call is shown running until the turn ends.</summary>
+    public virtual bool GoesOnAfter(string toolCallId) => false;
+
     /// <summary>A call has its result.</summary>
     public virtual void Ended(string toolCallId)
     {

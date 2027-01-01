@@ -1,8 +1,6 @@
-using System.IO.Pipes;
 using System.Text.Json.Nodes;
-using System.Text.Json;
-using System.Text;
 using Deventry.Core.Accounts;
+using Deventry.Core.Agents;
 using Deventry.Core.Protocol;
 
 namespace Deventry.Agents.Codex;
@@ -117,120 +115,6 @@ public static class CodexHooks
     /// <paramref name="pipeName"/>, and returns the tab's answer. With no tab to ask, or none answering in time, it lets
     /// the patch go on (<see cref="Continue"/>): a hook that fails would stop it.
     /// </summary>
-    public static async Task<string> RelayAsync(string input, string? pipeName, TimeProvider time, CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrEmpty(pipeName))
-        {
-            return Continue;
-        }
-        try
-        {
-            // One line each way: the input as Codex wrote it may run over several.
-            var line = (JsonNode.Parse(input) ?? new JsonObject()).ToJsonString();
-            using var deadline = new CancellationTokenSource(Timeout - Margin, time);
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
-            await using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
-            await pipe.ConnectAsync(linked.Token).ConfigureAwait(false);
-            await using var writer = new StreamWriter(pipe, new UTF8Encoding(false), leaveOpen: true) { NewLine = "\n" };
-            await writer.WriteLineAsync(line.AsMemory(), linked.Token).ConfigureAwait(false);
-            await writer.FlushAsync(linked.Token).ConfigureAwait(false);
-            using var reader = new StreamReader(pipe, new UTF8Encoding(false), leaveOpen: true);
-            return await reader.ReadLineAsync(linked.Token).ConfigureAwait(false) is { Length: > 0 } answer ? answer : Continue;
-        }
-        catch (Exception ex) when (ex is IOException or OperationCanceledException or JsonException or UnauthorizedAccessException or TimeoutException)
-        {
-            return Continue;
-        }
-    }
-}
-
-/// <summary>
-/// The tab's end of the pipe its Codex's hook helper reaches it through (<see cref="CodexHooks"/>): each connection is
-/// one hook call, a line of input, answered with a line. Dispose it as the tab's Codex stops.
-/// </summary>
-public sealed class CodexHookPipe : IAsyncDisposable
-{
-    private readonly Func<JsonObject, CancellationToken, Task<JsonObject>> _answer;
-    private readonly CancellationTokenSource _stop = new();
-    private readonly Task _listening;
-
-    /// <param name="answer">The tab's answer to a hook call; called off the UI thread.</param>
-    public CodexHookPipe(Func<JsonObject, CancellationToken, Task<JsonObject>> answer)
-    {
-        _answer = answer;
-        _listening = Task.Run(ListenAsync);
-    }
-
-    /// <summary>
-    /// The pipe's name, for <see cref="CodexHooks.PipeVariable"/>. On macOS and Linux the pipe is a socket at
-    /// <c>$TMPDIR/CoreFxPipe_&lt;name&gt;</c>, whose path macOS keeps to 104 characters, and its <c>TMPDIR</c> takes 49.
-    /// </summary>
-    public string Name { get; } = $"deventry-codex-{Guid.NewGuid().ToString("N")[..16]}";
-
-    private async Task ListenAsync()
-    {
-        while (!_stop.IsCancellationRequested)
-        {
-            NamedPipeServerStream? server = null;
-            try
-            {
-                server = new NamedPipeServerStream(Name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
-                await server.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
-                // The next call can connect while this one is answered.
-                _ = AnswerAsync(server);
-                server = null;
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-            catch (IOException)
-            {
-                // A helper that went away: listen again.
-            }
-            finally
-            {
-                if (server is not null)
-                {
-                    await server.DisposeAsync().ConfigureAwait(false);
-                }
-            }
-        }
-    }
-
-    private async Task AnswerAsync(NamedPipeServerStream server)
-    {
-        await using (server.ConfigureAwait(false))
-        {
-            try
-            {
-                using var reader = new StreamReader(server, new UTF8Encoding(false), leaveOpen: true);
-                var line = await reader.ReadLineAsync(_stop.Token).ConfigureAwait(false);
-                var answer = line is { Length: > 0 } && JsonNode.Parse(line) is JsonObject input
-                    ? await _answer(input, _stop.Token).ConfigureAwait(false)
-                    : [];
-                await using var writer = new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { NewLine = "\n" };
-                await writer.WriteLineAsync(answer.ToJsonString().AsMemory(), _stop.Token).ConfigureAwait(false);
-                await writer.FlushAsync(_stop.Token).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is IOException or OperationCanceledException or JsonException or ObjectDisposedException)
-            {
-                // The helper lets the patch go on without an answer.
-            }
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        await _stop.CancelAsync().ConfigureAwait(false);
-        try
-        {
-            await _listening.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            // Stopped.
-        }
-        _stop.Dispose();
-    }
+    public static async Task<string> RelayAsync(string input, string? pipeName, TimeProvider time, CancellationToken cancellationToken = default) =>
+        await AgentHookRelay.AskAsync(input, pipeName, Timeout - Margin, time, cancellationToken).ConfigureAwait(false) ?? Continue;
 }

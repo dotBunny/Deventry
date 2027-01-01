@@ -8,7 +8,7 @@ namespace Deventry.Core.Agents;
 
 /// <summary>
 /// The newest version of an agent's CLI where its program doesn't say itself (DESIGN.md §12, "Detecting an update"):
-/// a channel on npm, where each of them publishes every release. One request per check, through Deventry's own client;
+/// a channel on npm, where most of them publish every release, or its maker's own list. One request per check, through Deventry's own client;
 /// never in a demo, which is offline (DESIGN.md §11, "Demo mode").
 /// </summary>
 public sealed partial class AgentReleaseFeed(HttpClient http, string userAgent, TimeProvider time)
@@ -28,6 +28,15 @@ public sealed partial class AgentReleaseFeed(HttpClient http, string userAgent, 
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         var json = await ReadAsync(request, cancellationToken).ConfigureAwait(false);
         return json is null ? null : ParseDistTag(json, tag);
+    }
+
+    /// <summary>The version <paramref name="read"/> finds in the JSON at <paramref name="url"/>, a maker's own list of releases; null if it can't say.</summary>
+    public async Task<Version?> JsonVersionAsync(string url, Func<JsonObject, string?> read, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        var json = await ReadAsync(request, cancellationToken).ConfigureAwait(false);
+        return json is not null && ParseObject(json) is { } releases && read(releases) is { } text ? ParseReleaseVersion(text) : null;
     }
 
     private async Task<string?> ReadAsync(HttpRequestMessage request, CancellationToken cancellationToken)

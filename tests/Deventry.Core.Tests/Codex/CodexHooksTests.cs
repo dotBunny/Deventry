@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Deventry.Agents.Codex;
+using Deventry.Core.Agents;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Deventry.Core.Tests.Codex;
@@ -61,7 +62,7 @@ public sealed class CodexHooksTests
     public async Task The_helper_passes_the_call_to_the_tab_and_gives_back_its_answer()
     {
         JsonObject? asked = null;
-        await using var pipe = new CodexHookPipe((input, _) =>
+        await using var pipe = new AgentHookPipe("codex", (input, _) =>
         {
             asked = input;
             return Task.FromResult(new JsonObject { ["decision"] = "ok" });
@@ -77,7 +78,7 @@ public sealed class CodexHooksTests
     [Fact]
     public async Task Its_pipe_fits_in_a_macos_socket_path()
     {
-        await using var pipe = new CodexHookPipe((_, _) => Task.FromResult(new JsonObject()));
+        await using var pipe = new AgentHookPipe("codex", (_, _) => Task.FromResult(new JsonObject()));
 
         // A pipe on macOS is a socket in its TMPDIR, whose path can be 104 characters at most.
         Assert.InRange($"/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/CoreFxPipe_{pipe.Name}".Length, 1, 104);

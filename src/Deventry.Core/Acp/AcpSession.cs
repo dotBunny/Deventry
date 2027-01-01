@@ -47,10 +47,14 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
     private volatile SessionState _state = SessionState.Starting;
     private int _prompts;
     private readonly List<OutgoingMessage> _waiting = [];
-    // The agent refused a message for now: none goes until it has got further.
+    // The agent refused a message for now: none goes until it has got further, which each answer and each finished call is.
     private bool _isHeldBack;
+    private int _progress;
+    // The results of calls whose subagents work on, for the turn's end.
+    private readonly List<(JsonObject Update, UserMessage Result)> _held = [];
     private readonly StringBuilder _message = new();
     private string? _messageId;
+    private string? _lastMessageId;
     private string? _lastReply;
     private string? _turnFailure;
     private UsageCounts? _turnCounts;
@@ -96,7 +100,8 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
 
     /// <summary>A message on its way to the agent, or waiting until it can be taken.</summary>
     /// <param name="IsTold">Its card knows it went: the agent refused it since, and it's on its way again.</param>
-    private sealed record OutgoingMessage(string? Id, string Text, JsonArray Prompt, bool IsTold = false);
+    /// <param name="SentAt">How far the agent had got (<see cref="_progress"/>) as it went.</param>
+    private sealed record OutgoingMessage(string? Id, string Text, JsonArray Prompt, bool IsTold = false, int SentAt = 0);
 
     public IAgentType Agent { get; }
 
@@ -190,14 +195,26 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         usage["cachedReadTokens"].AsWholeNumber() ?? 0,
         0);
 
+    /// <summary>A loaded session's prompts come back whole, one to a chunk, rather than in several.</summary>
+    protected virtual bool PromptsComeWhole => false;
+
     /// <summary>The point a copy can go on from at a message of the agent's, by its id; null for an agent without copies.</summary>
     protected virtual string? PointAt(string? messageId) => null;
+
+    /// <summary>
+    /// The point a copy can go on from once a call of the session's own has its result, for a turn that ends without a reply,
+    /// from the id of the agent's last message before it; null for none.
+    /// </summary>
+    protected virtual string? PointAfterCall(string? lastMessageId) => null;
 
     /// <summary>A notification that isn't ACP's own. False for one it doesn't know. Under the turn's lock.</summary>
     protected virtual bool HandleNotification(string method, JsonObject parameters) => false;
 
     /// <summary>A request of the agent's that isn't ACP's own, or that the agent uses its own way. False leaves it to ACP's handling.</summary>
     protected virtual bool HandleRequest(JsonNode id, string method, JsonObject parameters) => false;
+
+    /// <summary>A finished call's change to a file, for an agent that gives the file whole before and after; null otherwise.</summary>
+    protected virtual WholeFileChange? ChangeIn(JsonObject update) => null;
 
     /// <summary>A call finished, with its last update. Under the turn's lock.</summary>
     protected virtual void CallFinished(JsonObject update, ToolCall? call)
@@ -209,8 +226,8 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
     {
     }
 
-    /// <summary>A turn is ending: what goes before its end. Under the turn's lock.</summary>
-    protected virtual void TurnEnding()
+    /// <summary>A turn is ending, as <paramref name="outcome"/> says: what goes before its end. Under the turn's lock.</summary>
+    protected virtual void TurnEnding(TurnOutcome outcome)
     {
     }
 
@@ -409,7 +426,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
                 {
                     return;
                 }
-                message = _waiting[0];
+                message = _waiting[0] with { SentAt = _progress };
                 _waiting.RemoveAt(0);
                 PromptSending();
                 FlushMessage();
@@ -456,6 +473,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         }
         catch (AcpRequestException ex) when (IsRefusedForNow(ex) && TryPutBack(message))
         {
+            SendWaiting();
             return;
         }
         catch (Exception ex)
@@ -465,7 +483,10 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         EndPrompt(result, error);
     }
 
-    /// <summary>A message the agent couldn't take yet waits again, at the front, while another prompt keeps the turn going.</summary>
+    /// <summary>
+    /// A message the agent couldn't take yet waits again, at the front, while another prompt keeps the turn going. It can go
+    /// again at once when the agent has got further since it went: what it was refused for may be over.
+    /// </summary>
     private bool TryPutBack(OutgoingMessage message)
     {
         lock (_turnLock)
@@ -475,7 +496,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
                 return false;
             }
             _prompts--;
-            _isHeldBack = true;
+            _isHeldBack = message.SentAt == _progress;
             _waiting.Insert(0, message with { Prompt = message.Prompt.DeepClone().AsArray(), IsTold = true });
             return true;
         }
@@ -502,8 +523,12 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             {
                 return;
             }
+            foreach (var (update, held) in _held)
+            {
+                FinishCall(update, held);
+            }
+            _held.Clear();
             FlushMessage();
-            TurnEnding();
             (outcome, var failure) = result?.GetString("stopReason") switch
             {
                 "cancelled" => (TurnOutcome.Stopped, null),
@@ -511,6 +536,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
                 _ when _turnFailure is { } reason => (TurnOutcome.Failed, reason),
                 _ => (TurnOutcome.Completed, (string?)null),
             };
+            TurnEnding(outcome);
             var totals = _turnCounts is { } used ? new ModelUsageTotals(new Dictionary<string, UsageCounts> { [_model ?? "auto"] = used }) : ModelUsageTotals.Empty;
             var completed = AgentEvents.TurnEnded(outcome, _lastReply ?? "", failure, SessionId, totals, result?.DeepClone().AsObject(), _time.GetElapsedTime(_turnStarted));
             var changed = _state == SessionState.Working;
@@ -537,8 +563,13 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         {
             return;
         }
-        var text = _message.ToString();
+        // One after others in its turn can start with the lines between them.
+        var text = _message.ToString().TrimStart('\n', '\r');
         _message.Clear();
+        if (text.Length == 0)
+        {
+            return;
+        }
         _lastReply = text;
         Publish(AgentEvents.Reply(text, _model, uuid: PointAt(_messageId)));
         _messageId = null;
@@ -631,6 +662,13 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
 
     public async Task<string> SetPermissionModeAsync(string mode, CancellationToken cancellationToken = default)
     {
+        var set = await RequestModeAsync(mode, cancellationToken).ConfigureAwait(false);
+        _mode = set;
+        return set;
+    }
+
+    private async Task<string> RequestModeAsync(string mode, CancellationToken cancellationToken)
+    {
         var normalized = Agent.Modes.NormalizeMode(mode) ?? mode;
         if (!AvailableModes.Contains(normalized, StringComparer.Ordinal))
         {
@@ -638,7 +676,6 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         }
         await RequestAsync("session/set_mode", new JsonObject { ["sessionId"] = SessionId, ["modeId"] = normalized }, RequestTimeout, cancellationToken)
             .ConfigureAwait(false);
-        _mode = normalized;
         return normalized;
     }
 
@@ -848,6 +885,10 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
                     break;
                 }
                 var thinking = type == "agent_thought_chunk";
+                if (agentId is null)
+                {
+                    _lastMessageId = update.GetString("messageId") ?? _lastMessageId;
+                }
                 if (agentId is not null)
                 {
                     if (parent is null)
@@ -896,7 +937,10 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
                 }
                 break;
             case "current_mode_update":
-                _mode = update.GetString("currentModeId") ?? _mode;
+                if (update.GetString("currentModeId") is { Length: > 0 } mode)
+                {
+                    TakeMode(mode);
+                }
                 break;
             case "config_option_update":
                 // The agent sends every option with its current value, not just the one that changed.
@@ -916,10 +960,20 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
     /// <summary>A call's result, when the update finished it.</summary>
     private void TakeResult(JsonObject update, string? parent)
     {
-        if (ToolResult(update, parent) is not { } result)
+        if (ToolResult(update, parent, ChangeIn(update), parent is null ? PointAfterCall(_lastMessageId) : null) is not { } result)
         {
             return;
         }
+        if (_state == SessionState.Working && update.GetString("status") == "completed" && Subagents.GoesOnAfter(update.GetString("toolCallId")!))
+        {
+            _held.Add((update, result));
+            return;
+        }
+        FinishCall(update, result);
+    }
+
+    private void FinishCall(JsonObject update, UserMessage result)
+    {
         var callId = update.GetString("toolCallId")!;
         foreach (var reply in Subagents.Finished(callId, _model))
         {
@@ -929,6 +983,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         _toolCalls.TryRemove(callId, out var call);
         Publish(new ToolResultsReceived(result));
         CallFinished(update, call.Call);
+        _progress++;
         if (_isHeldBack)
         {
             _isHeldBack = false;
@@ -1030,6 +1085,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         }
         lock (_turnLock)
         {
+            _progress++;
             _isHeldBack = false;
         }
         SendWaiting();
@@ -1043,19 +1099,12 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             ? known
             : Classify(toolCall);
         var options = parameters.GetArray("options")?.OfType<JsonObject>().ToArray() ?? [];
-        PermissionDecision? decision;
-        if (IsAllowedAlready(call))
+        var request = new PermissionRequest(RequestIdOf(id), toolName, toolCall.GetString("toolCallId"), input, call, parameters.GetString("reason"), ModeAllowing(call));
+        var decision = await AskAsync(request).ConfigureAwait(false);
+        if (decision is AllowDecision allow && AgentCards.ModeAskedFor(allow) is { } mode)
         {
-            decision = new AllowDecision([], null);
-        }
-        else
-        {
-            var request = new PermissionRequest(RequestIdOf(id), toolName, toolCall.GetString("toolCallId"), input, call, parameters.GetString("reason"));
-            decision = await AskAsync(request).ConfigureAwait(false);
-            if (decision is AllowDecision { UpdatedPermissions: not null })
-            {
-                AllowFromNowOn(call);
-            }
+            // Before the answer, so the turn's next call finds it.
+            await SwitchModeSafelyAsync(mode).ConfigureAwait(false);
         }
         var selected = decision switch
         {
@@ -1068,13 +1117,40 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             : new JsonObject { ["outcome"] = new JsonObject { ["outcome"] = "selected", ["optionId"] = selected.GetString("optionId") } }).ConfigureAwait(false);
     }
 
-    /// <summary>The user allowed a call like this for the session, which ACP's agents don't remember.</summary>
-    protected virtual bool IsAllowedAlready(ToolCall call) => false;
+    /// <summary>The mode a permission card offers, by Claude Code's name for it, that wouldn't ask about calls like this; null for none.</summary>
+    protected virtual string? ModeAllowing(ToolCall call) => null;
 
-    /// <summary>The user allowed calls like this for the session.</summary>
-    protected virtual void AllowFromNowOn(ToolCall call)
+    /// <summary>Switches to the mode a card's answer asked for, and tells the tab. One the agent refuses leaves the mode as it was.</summary>
+    private async Task SwitchModeSafelyAsync(string mode)
     {
+        try
+        {
+            var set = await RequestModeAsync(mode, _lifetime.Token).ConfigureAwait(false);
+            lock (_turnLock)
+            {
+                TakeMode(set);
+            }
+        }
+        catch (Exception ex) when (IsRefusal(ex))
+        {
+            Logger.LogWarning(ex, "{Agent} didn't switch to the mode {Mode}.", Agent.Name, mode);
+        }
     }
+
+    /// <summary>The session's mode is another than the tab set, which it's told once. Under the turn's lock.</summary>
+    private void TakeMode(string mode)
+    {
+        if (mode != _mode)
+        {
+            _mode = mode;
+            Publish(AgentEvents.ModeChanged(mode));
+        }
+    }
+
+    /// <summary>A request the agent refused, or couldn't answer any more, rather than a mistake of Deventry's.</summary>
+    protected static bool IsRefusal(Exception ex) =>
+        ex is AcpRequestException or TimeoutException or NotSupportedException or ClaudeSessionExitedException or IOException
+            or ObjectDisposedException or OperationCanceledException or InvalidOperationException;
 
     private async Task RespondSafelyAsync(JsonNode id, JsonObject result)
     {
@@ -1141,7 +1217,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
     }
 
     /// <summary>An ACP <c>tool_call_update</c> that finished the call, as its result; null for one still running.</summary>
-    internal static UserMessage? ToolResult(JsonObject update, string? parent = null)
+    internal static UserMessage? ToolResult(JsonObject update, string? parent = null, WholeFileChange? change = null, string? point = null)
     {
         if (update.GetString("status") is not ("completed" or "failed") || update.GetString("toolCallId") is not { } id)
         {
@@ -1155,7 +1231,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         {
             text = update.GetObject("rawOutput")?.GetString("message") ?? update.GetString("rawOutput") ?? "";
         }
-        return AgentEvents.ToolResult(id, text, failed, parent).Message;
+        return AgentEvents.ToolResult(id, text, failed, parent, failed ? null : change, point).Message;
     }
 
     /// <summary>The agent's plan as the pinned to-do list: a <c>TodoWrite</c> call of the plan's steps, and its result.</summary>
@@ -1314,7 +1390,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
     {
         var events = new List<(SessionEvent, DateTimeOffset?)>();
         var text = new StringBuilder();
-        string? kind = null, id = null, parent = null;
+        string? kind = null, id = null, parent = null, lastMessage = null;
         while (updates.TryDequeue(out var update))
         {
             var next = update.GetString("sessionUpdate");
@@ -1327,10 +1403,11 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
                     continue;
                 }
                 var nextId = update.GetString("messageId");
-                if (next != kind || nextId != id || nextParent != parent)
+                if (next != kind || nextId != id || nextParent != parent || next == "user_message_chunk" && PromptsComeWhole)
                 {
                     Flush();
                     (kind, id, parent) = (next, nextId, nextParent);
+                    lastMessage = next != "user_message_chunk" && nextParent is null && nextId is not null ? nextId : lastMessage;
                 }
                 if (update.GetObject("content") is { } content && content.GetString("type") == "text")
                 {
@@ -1355,11 +1432,12 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             }
         }
         Flush();
+        _lastMessageId = lastMessage;
         return events;
 
         void AddResult(JsonObject update, string? group)
         {
-            if (ToolResult(update, group) is { } result)
+            if (ToolResult(update, group, ChangeIn(update), group is null ? PointAfterCall(lastMessage) : null) is { } result)
             {
                 Flush();
                 subagents.Ended(update.GetString("toolCallId")!);
@@ -1373,11 +1451,15 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             {
                 return;
             }
-            var message = text.ToString();
+            var message = text.ToString().TrimStart('\n', '\r');
             text.Clear();
+            if (message.Length == 0)
+            {
+                return;
+            }
             SessionEvent replayed = kind switch
             {
-                "user_message_chunk" => Prompt(message, id),
+                "user_message_chunk" => Prompt(PromptsComeWhole ? message.Trim() : message, id),
                 "agent_thought_chunk" => new AssistantMessageReceived(new AssistantMessage(id, model, [new ThinkingBlock(message, new JsonObject { ["type"] = "thinking" })], parent, null,
                     new JsonObject { ["type"] = "assistant" })),
                 _ => AgentEvents.Reply(message, model, parent, parent is null ? PointAt(id) : null),

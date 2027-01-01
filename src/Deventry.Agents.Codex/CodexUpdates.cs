@@ -17,7 +17,7 @@ public static class CodexUpdates
 
     public const string NpmCommand = "npm install -g @openai/codex@latest";
 
-    public static AgentProgram Program { get; } = new("Codex", NpmPackage,
+    public static AgentProgram Program { get; } = new("Codex", (releases, token) => releases.NpmVersionAsync(NpmPackage, "latest", token),
         output => CodexLocator.TryParseVersion(output, out var version) ? version : null, PlanFor);
 
     /// <summary>What <c>codex update</c> runs with: its installer's prompts take their defaults, as Install Codex's do.</summary>
