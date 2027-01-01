@@ -604,7 +604,7 @@ public sealed class AntigravityTabTests
 
         await TabTestHarness.Eventually(() => header.SignedIn == true, "the header to know");
         Assert.Equal(("you@example.com", "you@example.com", null, null), (header.AccountName, header.LineText, header.AccountDetail, header.PlanText));
-        Assert.Equal("Deventry reads Antigravity's limits when you open its details in the header.", header.NoLimitsText);
+        Assert.Equal("Deventry reads Antigravity's limits after your next turn, or when you open its details in the header.", header.NoLimitsText);
 
         // A key has no address: how it's signed in goes under it.
         agy.Said = "Signed in via Gemini API key (GEMINI_API_KEY).";
@@ -664,7 +664,7 @@ public sealed class AntigravityTabTests
     private static string In(TabTestHarness h, TimeSpan time) => h.Time.GetUtcNow().Add(time).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
 
     [Fact]
-    public async Task Its_limits_are_read_when_its_details_open_or_the_user_asks_and_never_by_themselves()
+    public async Task Its_limits_are_read_when_its_details_open_or_the_user_asks_and_never_while_nobody_works()
     {
         var agy = new FakeAgy();
         await using var s = await Limits.StartAsync(agy);
@@ -694,6 +694,113 @@ public sealed class AntigravityTabTests
 
         await s.OpenAsync(3);
         Assert.False(s.Header.IsStale);
+    }
+
+    [Fact]
+    public async Task Its_limits_are_read_after_a_turn_the_user_sent_and_not_again_for_a_few_minutes()
+    {
+        var agy = new FakeAgy();
+        await using var s = await Limits.StartAsync(agy);
+        agy.Usage = (FakeAgy.Limits(0.58, 0.88, In(s.H, TimeSpan.FromHours(4))), "");
+        // Finding agy gave its tabs the real thing's sessions: these are scripted.
+        InlineDispatcher.Run(() => s.H.Services.Agents.Antigravity().UseSessionFactory(s.H.AntigravityFactory));
+        var tab = await OpenTabAsync(s.H);
+        Assert.Equal((0, "you@example.com"), (agy.Asked, s.Header.LineText));
+
+        await TurnAsync(1);
+        await s.ReadAsync(1);
+        Assert.Equal(("42%", "W 12%"), (s.Header.BarText, s.Header.WeekText));
+
+        // The next turns come too soon, and nothing waits to read them later, however long nobody sends anything.
+        agy.Usage = (FakeAgy.Limits(0.4, 0.8, In(s.H, TimeSpan.FromHours(4))), "");
+        s.H.Time.Advance(AntigravityHeaderViewModel.ReadAfterTurnEvery - TimeSpan.FromSeconds(1));
+        await TurnAsync(2);
+        Assert.Equal(1, agy.Asked);
+        s.H.Time.Advance(TimeSpan.FromMinutes(30));
+        Assert.Equal((1, "42%"), (agy.Asked, s.Header.BarText));
+
+        await TurnAsync(3);
+        await s.ReadAsync(2);
+        Assert.Equal(("60%", "W 20%"), (s.Header.BarText, s.Header.WeekText));
+
+        // Opening its details is a reading too: the next turn doesn't ask again.
+        s.H.Time.Advance(AntigravityHeaderViewModel.ReadAfterTurnEvery);
+        await s.OpenAsync(3);
+        await TurnAsync(4);
+        Assert.Equal(3, agy.Asked);
+
+        async Task TurnAsync(int number)
+        {
+            await SendAsync(s.H, tab, $"message {number}");
+            s.H.Transport.EmitAntigravityTurn("pong", number);
+            await TabTestHarness.Eventually(() => tab.Items.OfType<TurnSummaryItem>().Count() == number && tab.IsSettled, $"turn {number} to end");
+        }
+    }
+
+    [Fact]
+    public async Task Without_limits_to_show_a_turn_asks_again_only_after_an_hour_and_signed_out_not_at_all()
+    {
+        var agy = new FakeAgy { Usage = ("", "error: usage is not available with a Gemini API key") };
+        await using var s = await Limits.StartAsync(agy);
+        var antigravity = s.H.Services.Agents.Antigravity();
+
+        InlineDispatcher.Run(antigravity.OnUserTurnEnded);
+        await s.ReadAsync(1);
+        s.H.Time.Advance(AntigravityHeaderViewModel.ReadAfterTurnWithoutLimits - TimeSpan.FromSeconds(1));
+        InlineDispatcher.Run(antigravity.OnUserTurnEnded);
+        Assert.Equal(1, agy.Asked);
+
+        // Once it has said some, one it can't say is a hitch: the next turn asks as usual.
+        s.H.Time.Advance(TimeSpan.FromSeconds(1));
+        agy.Usage = (FakeAgy.Limits(0.5, 0.5, In(s.H, TimeSpan.FromHours(4))), "");
+        InlineDispatcher.Run(antigravity.OnUserTurnEnded);
+        await s.ReadAsync(2);
+        agy.Usage = ("", "error: couldn't reach Google");
+        for (var asked = 3; asked <= 4; asked++)
+        {
+            s.H.Time.Advance(AntigravityHeaderViewModel.ReadAfterTurnEvery);
+            InlineDispatcher.Run(antigravity.OnUserTurnEnded);
+            await s.ReadAsync(asked);
+        }
+
+        agy.Said = null;
+        await s.CheckAsync();
+        await TabTestHarness.Eventually(() => s.Header.NeedsSignIn, "the header to know it's signed out");
+        s.H.Time.Advance(TimeSpan.FromHours(2));
+        InlineDispatcher.Run(antigravity.OnUserTurnEnded);
+        Assert.Equal(4, agy.Asked);
+    }
+
+    [Fact]
+    public async Task Only_a_turn_the_user_sent_counts_as_one_to_read_its_limits_after()
+    {
+        await using var h = new TabTestHarness();
+        var ended = 0;
+        h.Services.Agents.Antigravity().UserTurnEnded += () => ended++;
+        var tab = await OpenTabAsync(h);
+
+        // A timed message goes whether or not the user is there.
+        await InlineDispatcher.RunAsync(() => tab.SendTimedAsync("Triage the new issues", "Morning triage"));
+        await EndAsync(1);
+        Assert.Equal(0, ended);
+
+        // From a remote client, they sent it.
+        await InlineDispatcher.RunAsync(() => tab.SendRemoteAsync("How did it go?", [], "Telegram"));
+        await EndAsync(2);
+        Assert.Equal(1, ended);
+
+        // One that fails, as at a limit, is one too.
+        await SendAsync(h, tab, "and now?");
+        var prompt = h.Transport.Sent.Last(m => m["method"]?.GetValue<string>() == "session/prompt");
+        h.Transport.Emit(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = prompt["id"]!.DeepClone(), ["error"] = new JsonObject { ["code"] = -32603, ["message"] = "Quota exhausted" } });
+        await TabTestHarness.Eventually(() => ended == 2 && tab.IsSettled, "the failed turn to count");
+
+        async Task EndAsync(int turns)
+        {
+            await TabTestHarness.Eventually(() => tab.IsInTurn && h.Transport.SentRpcMethods.Count(m => m == "session/prompt") >= turns, "the message to go");
+            h.Transport.EmitAntigravityTurn("pong", turns);
+            await TabTestHarness.Eventually(() => tab.Items.OfType<TurnSummaryItem>().Count() == turns && tab.IsSettled, $"turn {turns} to end");
+        }
     }
 
     [Fact]
@@ -747,7 +854,7 @@ public sealed class AntigravityTabTests
         await using var s = await Limits.StartAsync(agy);
         using var panel = new UsagePanelViewModel(s.H.Services, s.Tracker, s.Main.Usage!, _ => null, headerOf: a => s.Main.HeaderAgents?.For(a));
         panel.Show(AntigravityAgent.Instance);
-        Assert.Equal((false, "Deventry reads Antigravity's limits when you open its details in the header.", null), (panel.HasSession, panel.NoLimitsText, panel.LimitsAsOf));
+        Assert.Equal((false, "Deventry reads Antigravity's limits after your next turn, or when you open its details in the header.", null), (panel.HasSession, panel.NoLimitsText, panel.LimitsAsOf));
 
         agy.Usage = (FakeAgy.Limits(0.58, 0.88, In(s.H, TimeSpan.FromHours(2))), "");
         await s.OpenAsync(1);

@@ -55,7 +55,7 @@ The rest depends on the agent. Claude Code has been in Deventry the longest and 
 | [Use usage credits past a limit](../usage/tabs-that-dont-use-usage-credits.md) | ✓ | — | — | — |
 | [Claude Docs](../plans/claude-docs.md) | ✓ | — | — | — |
 
-GitHub Copilot and Google Antigravity show their limits too, though their tabs can't wait for one to reset. Copilot counts premium requests rather than a session and a week: the header shows [this month's](../copilot/index.md#copilot-tabs), with when they reset. Antigravity's are read [when you open its details in the header](../antigravity/index.md#its-plans-limits).
+GitHub Copilot and Google Antigravity show their limits too, though their tabs can't wait for one to reset. Copilot counts premium requests rather than a session and a week: the header shows [this month's](../copilot/index.md#copilot-tabs), with when they reset. Antigravity's are read [after a turn you send and when you open its details in the header](../antigravity/index.md#its-plans-limits).
 
 The same list is in Deventry, at the end of Settings → Agents → All agents. A tab's menu leaves out what its agent can't do, and ends with a line that says so.
 

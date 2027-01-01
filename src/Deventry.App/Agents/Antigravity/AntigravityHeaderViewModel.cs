@@ -6,14 +6,21 @@ namespace Deventry.App.ViewModels;
 
 /// <summary>
 /// Google Antigravity in the header's agents (DESIGN.md §6, "The header's agents"): who <c>agy</c> says it's signed in as,
-/// and its plan's limits, which it's asked for when the user opens its details and when they say <b>Read again</b> there,
-/// never on a timer: Google allows the one and not the other (DESIGN.md §18, "Google Antigravity CLI, a fourth agent", step
-/// 6). It signs in, from its details, with its panel from the start screen.
+/// and its plan's limits. It's asked for them after a turn the user sent, at most every few minutes, when the user opens its
+/// details, and when they say <b>Read again</b> there; never on a timer, as Google asks that nothing polls them unattended
+/// (DESIGN.md §18, "Google Antigravity CLI, a fourth agent", step 6). It signs in, from its details, with its panel from the
+/// start screen.
 /// </summary>
 public sealed class AntigravityHeaderViewModel : AgentHeaderViewModel
 {
     /// <summary>Opening its details again within this time shows the limits just read, rather than asking for them again.</summary>
     internal static readonly TimeSpan ReadAgainAfter = TimeSpan.FromMinutes(1);
+
+    /// <summary>A turn the user sent reads them when they were last asked for at least this long ago, however that was.</summary>
+    internal static readonly TimeSpan ReadAfterTurnEvery = TimeSpan.FromMinutes(5);
+
+    /// <summary>The same once it said it has none to show: an account without limits, such as an API key's, isn't asked all day.</summary>
+    internal static readonly TimeSpan ReadAfterTurnWithoutLimits = TimeSpan.FromHours(1);
 
     private readonly AsyncRelayCommand _readAgain;
     private bool _isReading;
@@ -29,6 +36,7 @@ public sealed class AntigravityHeaderViewModel : AgentHeaderViewModel
         _readAgain = new AsyncRelayCommand(ReadLimitsAsync);
         _who = Who;
         Runtime.Changed += OnAntigravityChanged;
+        Antigravity.UserTurnEnded += OnUserTurnEnded;
     }
 
     private AntigravityRuntime Antigravity => (AntigravityRuntime)Runtime;
@@ -59,10 +67,10 @@ public sealed class AntigravityHeaderViewModel : AgentHeaderViewModel
         _ => limit.Label,
     };
 
-    public override bool IsReadOnRequest => true;
+    public override bool SaysWhenRead => true;
 
     public override string NoLimitsText => _isReading ? "Reading Antigravity's limits…"
-        : _problem ?? (NeedsSignIn ? "Antigravity says its limits once it's signed in." : "Deventry reads Antigravity's limits when you open its details in the header.");
+        : _problem ?? (NeedsSignIn ? "Antigravity says its limits once it's signed in." : "Deventry reads Antigravity's limits after your next turn, or when you open its details in the header.");
 
     /// <summary>Why they couldn't be read again, under the ones it said before.</summary>
     public override string? LimitsNote => HasLimits ? _problem : null;
@@ -76,6 +84,19 @@ public sealed class AntigravityHeaderViewModel : AgentHeaderViewModel
     {
         base.OnDetailsOpened();
         if (SignedIn == true && !(Services.Time.GetUtcNow() - _readAt < ReadAgainAfter))
+        {
+            _readAgain.Execute(null);
+        }
+    }
+
+    /// <summary>
+    /// A turn the user sent ended, so its limits have moved. One that ends too soon after the last reading reads nothing, and
+    /// nothing waits to read them later: the next turn does.
+    /// </summary>
+    private void OnUserTurnEnded()
+    {
+        var wait = _problem is null || HasLimits ? ReadAfterTurnEvery : ReadAfterTurnWithoutLimits;
+        if (SignedIn == true && !_isReading && !(Services.Time.GetUtcNow() - _readAt < wait))
         {
             _readAgain.Execute(null);
         }
@@ -145,6 +166,7 @@ public sealed class AntigravityHeaderViewModel : AgentHeaderViewModel
     public override void Dispose()
     {
         Runtime.Changed -= OnAntigravityChanged;
+        Antigravity.UserTurnEnded -= OnUserTurnEnded;
         base.Dispose();
     }
 }

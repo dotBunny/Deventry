@@ -170,9 +170,9 @@ public sealed class AntigravityRuntime : IAgentRuntime, IAgentInstallation, IAge
     }
 
     /// <summary>
-    /// Asks Antigravity for its plan's limits (<see cref="AntigravityUsage"/>). Only when the user asks for them: Google
-    /// allows that, and not a program that asks by itself on a timer. When it can't say them, the sign-in may be why, so
-    /// that's asked about again. Null when Antigravity isn't found.
+    /// Asks Antigravity for its plan's limits (<see cref="AntigravityUsage"/>). Only when the user asks for them or a turn
+    /// they sent has ended, never on a timer: Google asks that nothing polls them unattended. When it can't say them, the
+    /// sign-in may be why, so that's asked about again. Null when Antigravity isn't found.
     /// </summary>
     public async Task<AntigravityLimits?> ReadLimitsAsync(CancellationToken cancellationToken = default)
     {
@@ -187,6 +187,12 @@ public sealed class AntigravityRuntime : IAgentRuntime, IAgentInstallation, IAge
         }
         return limits;
     }
+
+    /// <summary>A turn the user sent ended in one of its tabs: the header may read the limits again.</summary>
+    public event Action? UserTurnEnded;
+
+    /// <summary>Says that a turn the user sent ended (<see cref="UserTurnEnded"/>), on the UI thread.</summary>
+    public void OnUserTurnEnded() => UserTurnEnded?.Invoke();
 
     /// <summary>Antigravity signed out: the header follows, on the UI thread.</summary>
     public void ReportSignedOut() => _context.Post(() => Report(false, null));

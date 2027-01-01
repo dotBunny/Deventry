@@ -167,7 +167,7 @@ public sealed partial class UsagePanelViewModel
     [ObservableProperty]
     public partial IReadOnlyList<UsageLimitLine> SessionLimits { get; private set; } = [];
 
-    /// <summary>When the agent said its limits, for one that's only asked when the user opens its details in the header; null for the others.</summary>
+    /// <summary>When the agent said its limits, for one whose limits are read only now and then (<see cref="AgentHeaderViewModel.SaysWhenRead"/>); null for the others.</summary>
     [ObservableProperty]
     public partial string? LimitsAsOf { get; private set; }
 
@@ -228,7 +228,7 @@ public sealed partial class UsagePanelViewModel
         SessionTitle = $"{(several ? $"{agent.Name}: {sessionName}" : Formats.Capitalize(sessionName))} (5-hour window)";
         WeekLimits = reading is null ? [] : [.. reading.Limits.Where(l => l.Kind is not (LimitKind.Session or LimitKind.SessionModel)).Select(l => Line(agent, l, now))];
         SessionLimits = reading is null ? [] : [.. reading.Limits.Where(l => l.Kind == LimitKind.SessionModel).Select(l => Line(agent, l, now))];
-        LimitsAsOf = reading is not null && _headerOf?.Invoke(agent) is { IsReadOnRequest: true, AsOfText: { } said } ? Formats.Capitalize(said) : null;
+        LimitsAsOf = reading is not null && _headerOf?.Invoke(agent) is { SaysWhenRead: true, AsOfText: { } said } ? Formats.Capitalize(said) : null;
         if (reading?.Session is not { } session)
         {
             HasSession = false;
@@ -323,7 +323,7 @@ public sealed partial class UsagePanelViewModel
         var usage = _services.Settings.Usage;
         var level = BurnRate.Level(reading.Percent, usage.WarnPercent, usage.CriticalPercent);
         var reset = reading.ResetsAt is not { } resets ? null
-            : resets <= now && _headerOf?.Invoke(agent)?.IsReadOnRequest == true ? "has reset since"
+            : resets <= now && _headerOf?.Invoke(agent)?.SaysWhenRead == true ? "has reset since"
             : reading.Kind is LimitKind.Session or LimitKind.SessionModel ? $"resets in {BurnRate.FormatCountdown(resets - now)}"
             : $"resets {resets.ToLocalTime():ddd} {resets.ToLocalTime():t}";
         return new UsageLimitLine(reading.Kind == LimitKind.WeeklyAll && name == reading.Label ? "Weekly" : name, Math.Clamp(reading.Percent, 0, 100),

@@ -63,16 +63,22 @@ An Antigravity tab can be a [thread](../threads/index.md), and hand work to sub-
 
 ## Its plan's limits
 
-Click Antigravity's line at the header's right to open its details. Deventry reads your plan's limits as they open, and shows how much of each you've used and when it resets.
+Antigravity's line at the header's right shows how much of your plan's session and week you've used. Click it for its details, which have every limit, with when it resets.
 
 {% include shot.html name="guide/antigravity/limits" alt="Google Antigravity's details: who it's signed in as, then Limits with a Read again link, and a bar, a percent and a reset for Gemini session, Gemini week, Claude/GPT session and Claude/GPT week, when Antigravity said them, its open tabs and version, and the buttons Usage window and Settings" %}
 
-- **Gemini session** and **Gemini week** are the 5-hour and weekly limits of Google's own models. They're what Antigravity's line in the header shows, and its card in [the Usage window](../usage/the-usage-window.md).
+- **Gemini session** and **Gemini week** are the 5-hour and weekly limits of Google's own models. They're what the line in the header shows, and Antigravity's card in [the Usage window](../usage/the-usage-window.md).
 - **Claude/GPT session** and **Claude/GPT week** are those of the other makers' models, which have limits of their own.
 
-Google asks that other programs read them only when you ask, so Deventry never does by itself. The limits stay as they were when you last opened the details, which say when that was. To read them again while the details are open, click **Read again**. An [alert](../usage/alerts.md) about Antigravity's session can only come as you read them.
+Google asks that programs don't keep checking them in the background, so Deventry reads them only:
 
-Some accounts have no limits to show: with a Gemini API key, the details say so in Antigravity's words.
+- **After a turn you send**, here or from a [remote client](../away/remote-clients.md), at most once every five minutes. A [timed message](../away/timed-messages.md)'s turn doesn't count, and nothing is read while you aren't using Antigravity.
+- **When you open the details**, unless it read them in the last minute.
+- **When you click Read again** in the details.
+
+In between, the limits stay as they were, and the details say when that was. Until the first reading, the line says who you're signed in as. An [alert](../usage/alerts.md) about Antigravity's session comes as its limits are read.
+
+Some accounts have no limits to show: with a Gemini API key, the details say so in Antigravity's words, and a turn checks again only once an hour.
 
 [The Usage window](../usage/the-usage-window.md) and the tab's [Tokens tool window](../usage/token-breakdown.md#the-tokens-tool-window) count its tokens and turns with no cost, as Deventry doesn't have Antigravity's prices, and leave out its subagents' tokens, which Antigravity doesn't report.
 

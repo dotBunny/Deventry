@@ -1501,6 +1501,15 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     private bool CanSend() => !IsReadOnly && (Status is not (TabStatus.Starting or TabStatus.Error) || IsWaitingForSignIn)
         && (ComposerText.Trim().Length > 0 || Chips.Count > 0 || Attachments.Count > 0 || PastedTexts.Count > 0 || Videos.Count > 0) && !IsMakingFrames;
 
+    /// <summary>
+    /// The user sent a message, here or from a remote client, that the turn under way or the next one answers: its agent's
+    /// half in the App hears when that turn ends (<see cref="Agents.IAgentUi.UserTurnEnded"/>).
+    /// </summary>
+    private bool _userSentThisTurn;
+
+    /// <summary>A timed message is the user's too, but they needn't be there when it goes: its card has a label (DESIGN.md §18, "Timed messages").</summary>
+    private bool IsTimed(MessageStamp stamp) => Items.OfType<UserMessageItem>().Any(m => m.SentId == stamp.Uuid && m.Label is not null);
+
     /// <summary>A new id for a message, and whether the user typed or chose it (DESIGN.md §13, "Wire format").</summary>
     private static MessageStamp NewStamp(bool fromUser) => new(Guid.NewGuid().ToString(), fromUser);
 
@@ -1536,6 +1545,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             }
             _awaitingReply.Add(pending);
             _sentSinceStart = true;
+            _userSentThisTurn |= stamp.FromUser && !IsTimed(stamp);
             var session = _session;
             await Skills.SendAsync(() => session.SendUserMessageAsync(message, pending.Images, suffix, stamp), _closing.Token);
         }
@@ -2500,6 +2510,12 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 ChangedFiles.EndTurn(Items.LastOrDefault() as TurnSummaryItem);
                 // Bash may have changed files too: the project's Files tab looks at its open ones (DESIGN.md §18, "Project files").
                 _shell.OnTabWroteFiles(this);
+                // Before a held message goes, which is the next turn's.
+                if (_userSentThisTurn)
+                {
+                    _userSentThisTurn = false;
+                    AgentsService.Ui(Agent).UserTurnEnded(_services);
+                }
                 // A thread waiting on this tab hears how the turn ended, before the thread's next message goes (DESIGN.md §18, "Threads").
                 OnTurnEndedForThread(completed.Result);
                 // A message held until the turn ended goes now (DESIGN.md §5, "Queued messages").
@@ -2557,6 +2573,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 SetRunningVersion(null);
                 FollowTaskFolder();
                 _checkIns.TurnEnded();
+                _userSentThisTurn = false;
                 _waitingOnUser.Clear();
                 // Held messages can't go to a Claude Code that's gone: they come back to the composer.
                 TakeBack(TakeAllHeld());

@@ -25,7 +25,7 @@ public sealed class AntigravityUi : IAgentUi
 
     public AgentHeaderViewModel CreateHeaderAgent(MainWindowViewModel window) => new AntigravityHeaderViewModel(window);
 
-    /// <summary>A line of its own, as its limits are asked for only when the user opens its details: who it's signed in as, and its limits as it last said them.</summary>
+    /// <summary>A line of its own, as its limits are read only now and then: who it's signed in as, and its limits as it last said them.</summary>
     public ViewModelBase? HeaderUsage(MainWindowViewModel window, TabViewModel? tab) => window.HeaderAgents?.For(Type);
 
     /// <summary><c>agy login --status</c>, once Antigravity is found.</summary>
@@ -55,6 +55,9 @@ public sealed class AntigravityUi : IAgentUi
         tab.AntigravityStarted(launch, session);
         return Task.CompletedTask;
     }
+
+    /// <summary>The header reads its plan's limits then, unless it did a few minutes ago (<see cref="AntigravityHeaderViewModel"/>).</summary>
+    public void UserTurnEnded(AppServices services) => services.Agents.Antigravity().OnUserTurnEnded();
 
     /// <summary>None: Antigravity doesn't say its plan's limits over ACP, but when it's asked (<see cref="AntigravityHeaderViewModel"/>).</summary>
     public Usage.UsageSnapshot? ReadLimits(System.Text.Json.Nodes.JsonObject raw, DateTimeOffset now) => null;

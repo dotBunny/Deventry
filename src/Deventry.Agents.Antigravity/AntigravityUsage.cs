@@ -12,8 +12,8 @@ public sealed record AntigravityLimits(UsageSnapshot? Reading, string? Problem);
 
 /// <summary>
 /// Google Antigravity's plan limits (DESIGN.md §18, "Google Antigravity CLI, a fourth agent", step 6), as
-/// <c>agy usage --json</c> says them, which asks Google and no model. Google allows it when the user asks and not on a
-/// timer, so nothing here runs it by itself: the header does, when the user opens Antigravity's details there.
+/// <c>agy usage --json</c> says them, which asks Google and no model. Google asks that nothing polls them unattended, so
+/// nothing here runs it by itself: the header does, after a turn the user sent and when they open Antigravity's details.
 /// </summary>
 /// <param name="folder">
 /// The folder it runs in, one of Deventry's own: <c>agy</c> reads the hooks and MCP servers of the folder it's started in.

@@ -212,7 +212,7 @@ A chapter of one page, as GitHub Copilot's is, with pictures of the demo's Antig
 
 | Page | Covers | From |
 |---|---|---|
-| Google Antigravity | Installing it, and its panel on the start screen; Settings → Agents → **Google Antigravity**: the `agy` found and **Check now**, **Path to agy**, **Sign in**, and **Sign out…**, which asks first, with Antigravity's own `agy login`, a Gemini API key, the page's settings, its updates and extra arguments, **Sessions** (they don't sync); **New Google Antigravity tab here**; Antigravity's modes; going back, branching and copies; a tab picking up where it left off; its plan's limits, read when you open its details in the header or click **Read again**; what an Antigravity tab doesn't do. | [Google Antigravity CLI, a fourth agent](DESIGN.md#google-antigravity-cli-a-fourth-agent) |
+| Google Antigravity | Installing it, and its panel on the start screen; Settings → Agents → **Google Antigravity**: the `agy` found and **Check now**, **Path to agy**, **Sign in**, and **Sign out…**, which asks first, with Antigravity's own `agy login`, a Gemini API key, the page's settings, its updates and extra arguments, **Sessions** (they don't sync); **New Google Antigravity tab here**; Antigravity's modes; going back, branching and copies; a tab picking up where it left off; its plan's limits, read after a turn you send, when you open its details in the header and when you click **Read again**; what an Antigravity tab doesn't do. | [Google Antigravity CLI, a fourth agent](DESIGN.md#google-antigravity-cli-a-fourth-agent) |
 
 ### Reviewing changes (`changes/`)
 

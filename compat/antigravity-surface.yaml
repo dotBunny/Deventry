@@ -62,7 +62,7 @@ items:
     usedIn: src/Deventry.Agents.Antigravity/AntigravityUsage.cs
     docs: https://antigravity.google/docs/cli/commands/usage
     test: AntigravityUsageTests
-    fallback: "The details say what agy printed as its error, or that /usage in agy shows the limits. Run only when the user opens them or asks again: Google allows that, and not polling."
+    fallback: "The details say what agy printed as its error, or that /usage in agy shows the limits. Run only when the user opens them or asks again, and after a turn they sent, at most every 5 minutes: Google asks that nothing polls it unattended."
   - id: "agy usage --json: command.data.groups[].{name,buckets[].{id,window,remaining_fraction,reset_time,disabled}}, error"
     kind: field
     status: undocumented

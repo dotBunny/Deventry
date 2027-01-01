@@ -111,11 +111,11 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
     /// <summary>It said them over an hour ago: they're dimmed.</summary>
     public bool IsStale => Reading is { } reading && Services.Time.GetUtcNow() - reading.AsOf > StaleAfter;
 
-    /// <summary>Its limits are only asked for when the user opens its details, so wherever they're shown it says when that was.</summary>
-    public virtual bool IsReadOnRequest => false;
+    /// <summary>Its limits are read only now and then, and may have moved since, so wherever they're shown it says when that was.</summary>
+    public virtual bool SaysWhenRead => false;
 
     /// <summary>Its details say when it said them.</summary>
-    public bool ShowsAsOf => Reading is not null && (IsStale || IsReadOnRequest);
+    public bool ShowsAsOf => Reading is not null && (IsStale || SaysWhenRead);
 
     /// <summary>When it said them, for its details: <i>as of 10:41</i>, or for one that says them itself, <i>as Codex said at 9:12 AM</i>.</summary>
     public string? AsOfText => Reading is not { } reading ? null
@@ -144,7 +144,7 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
             return null;
         }
         var left = at - Services.Time.GetUtcNow();
-        return left <= TimeSpan.Zero ? IsReadOnRequest ? "has reset since" : "resetting"
+        return left <= TimeSpan.Zero ? SaysWhenRead ? "has reset since" : "resetting"
             : left < TimeSpan.FromDays(1) ? $"resets in {Formats.Duration(left)}"
             : $"resets {Formats.Upcoming(at, Services.Time)}";
     }
