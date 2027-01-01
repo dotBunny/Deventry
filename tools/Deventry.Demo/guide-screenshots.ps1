@@ -178,7 +178,7 @@ function Remove-ReadyAgents {
 }
 
 if (Test-Wanted 'getting-started/sign-in') {
-    Use-Deventry @{ FAKE_CLAUDE_LOGGED_IN = '0'; FAKE_CODEX_LOGGED_IN = '0'; FAKE_COPILOT_LOGGED_IN = '0' } {
+    Use-Deventry @{ FAKE_CLAUDE_LOGGED_IN = '0'; FAKE_CODEX_LOGGED_IN = '0'; FAKE_COPILOT_LOGGED_IN = '0'; FAKE_AGY_LOGGED_IN = '0' } {
         Shot 'getting-started/sign-in' {
             param($path)
             Wait-Until { Find-ByText $window 'Choose an agent to start with' -Optional } 'the start screen' 30
@@ -779,6 +779,31 @@ if (Test-Wanted 'copilot/copilot-tab', 'copilot/settings-copilot') {
             $settings = Open-Settings
             Select-ListItem $settings 'GitHub Copilot'
             Wait-Until { Find-ByPrefix $settings 'Signed in as orbit-studio' } "Copilot's sign-in" 20
+            Wait-Settled $settings
+            Save-Window $settings $path
+            Close-Other $settings
+        }
+    }
+}
+
+# Google Antigravity (DESIGN.md §18, "Google Antigravity CLI, a fourth agent"), with fake-agy as the demo's Antigravity: its
+# tab in starfall's group, and its page in Settings.
+if (Test-Wanted 'antigravity/antigravity-tab', 'antigravity/settings-antigravity') {
+    Use-Deventry @{} {
+        Shot 'antigravity/antigravity-tab' {
+            param($path)
+            Select-Tab 'Camera shake on hard landings'
+            # Started as it's shown, which replays its conversation from Antigravity.
+            Wait-Until { Find-ByText $window 'Do that, and give players a way to turn it off.' -Optional } 'its conversation' 30
+            Wait-Settled $window
+            Save-Window $window $path
+        }
+
+        Shot 'antigravity/settings-antigravity' {
+            param($path)
+            $settings = Open-Settings
+            Select-ListItem $settings 'Google Antigravity'
+            Wait-Until { Find-ByPrefix $settings 'Signed in as' } "Antigravity's sign-in" 20
             Wait-Settled $settings
             Save-Window $settings $path
             Close-Other $settings

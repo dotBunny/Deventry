@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Deventry.Agents.Antigravity;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
 using Deventry.Core.Agents;
@@ -83,6 +84,25 @@ public sealed class DemoHomeTests : IDisposable
         Assert.Equal(Path.Combine(_root, "copilot-home"), home);
         Assert.True(File.Exists(DemoCopilot.UpdatesFile(home, copilot.SessionId!)));
         Assert.Contains(state.Agents.Get<AgentState>(CopilotAgent.KindName).KnownModels, m => m.Value == DemoCopilot.Model && m.IsDefault);
+    }
+
+    [Fact]
+    public async Task With_an_antigravity_its_tab_is_in_starfalls_group_and_its_conversations_are_in_History()
+    {
+        var now = new DateTimeOffset(2026, 10, 30, 15, 0, 0, TimeSpan.FromHours(-4));
+
+        var written = await DemoHome.WriteAsync(_root, Path.Combine(_root, "projects"), now, new DemoOptions { ClaudePath = "deventry-itself", Agents = [new AgentDemoChoice(AntigravityDemo.Instance, "deventry-itself")] }, DemoContent.EmptyFolder);
+
+        Assert.Equal("deventry-itself", new JsonFileStore<AppSettings>(written.Paths.SettingsFile).Load().Agents.Antigravity().Path);
+        var state = new JsonFileStore<AppState>(written.Paths.StateFile).Load();
+        Assert.Equal(8, state.Tabs.Count);
+        var antigravity = state.Tabs.Single(t => t.Agent == AntigravityAgent.KindName);
+        Assert.Equal((DemoAntigravity.TabId, state.Tabs.Single(t => t.Id == "tab-grapple").Folder), (antigravity.Id, antigravity.Folder));
+        Assert.Equal("tab-inventory", state.Tabs[state.Tabs.IndexOf(antigravity) + 1].Id);
+        var home = written.Homes[AntigravityAgent.KindName];
+        Assert.Equal(Path.Combine(_root, "antigravity-home"), home);
+        Assert.True(File.Exists(AntigravityHistory.TranscriptOf(home, antigravity.SessionId!)));
+        Assert.Contains(state.Agents.Get<AgentState>(AntigravityAgent.KindName).KnownModels, m => m.Value == DemoAntigravity.Model);
     }
 
     [Theory]
