@@ -23,6 +23,9 @@ public enum AgentSetupState
 
     /// <summary>It was found and is signed in: its tabs can start, and Deventry can open.</summary>
     Ready,
+
+    /// <summary>It was found but couldn't confirm whether it's signed in.</summary>
+    StatusUnavailable,
 }
 
 /// <summary>
@@ -80,17 +83,18 @@ public abstract partial class AgentSetupViewModel(IAgentType agent) : ViewModelB
         AgentSetupState.Unusable => "Can't be used",
         AgentSetupState.NeedsUpdate => "Needs an update",
         AgentSetupState.SignedOut => "Sign-in needed",
+        AgentSetupState.StatusUnavailable => "Status unavailable",
         _ => "Ready",
     };
 
     /// <summary>It's found and waits on the user, to sign in or update, or is busy with them: the list marks it so.</summary>
-    public bool NeedsUser => IsBusy || State is AgentSetupState.SignedOut or AgentSetupState.NeedsUpdate;
+    public bool NeedsUser => IsBusy || State is AgentSetupState.SignedOut or AgentSetupState.NeedsUpdate or AgentSetupState.StatusUnavailable;
 
     /// <summary>It isn't there to use: the list marks it as out of the way.</summary>
     public bool IsMissing => !IsBusy && State is AgentSetupState.Looking or AgentSetupState.NotInstalled or AgentSetupState.Unusable;
 
     /// <summary>How close it is to ready, for the agent the start screen chooses first: the higher, the closer.</summary>
-    public int Closeness => (int)State;
+    public int Closeness => (int)(State == AgentSetupState.StatusUnavailable ? AgentSetupState.SignedOut : State);
 
     /// <summary>How the list reads it out, and a screen reader with it: "Claude Code, Sign-in needed".</summary>
     public override string ToString() => $"{Name}, {StateText}";

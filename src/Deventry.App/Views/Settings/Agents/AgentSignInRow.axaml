@@ -10,6 +10,8 @@
       <Button Content="Sign out…" Command="{Binding SignIn.SignOut.AskCommand, FallbackValue={x:Null}}" IsVisible="{Binding SignIn.CanSignOut, FallbackValue=False}"
               IsEnabled="{Binding !SignIn.SignOut.IsOpen, FallbackValue=True}" />
       <Button Classes="accent" Content="Sign in" Command="{Binding SignIn.SignInCommand, FallbackValue={x:Null}}" IsVisible="{Binding SignIn.CanSignIn, FallbackValue=False}" />
+      <Button Content="Retry" Command="{Binding SignIn.RetrySignInCheck, FallbackValue={x:Null}}"
+              IsVisible="{Binding SignIn.RetrySignInCheck, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
     </StackPanel>
     <c:SettingRow.Details>
       <StackPanel Spacing="8">

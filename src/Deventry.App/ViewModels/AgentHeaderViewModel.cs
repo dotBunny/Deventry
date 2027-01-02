@@ -173,7 +173,7 @@ public abstract partial class AgentHeaderViewModel : ViewModelBase, IDisposable
     public bool NeedsSignIn => SignedIn == false;
 
     /// <summary>Its line's words where it has no limits to draw: who it's signed in as, or <i>Sign in</i>.</summary>
-    public string LineText => NeedsSignIn ? "Sign in" : AccountName ?? (SignedIn == true ? "Signed in" : "Checking…");
+    public virtual string LineText => NeedsSignIn ? "Sign in" : AccountName ?? (SignedIn == true ? "Signed in" : "Checking…");
 
     /// <summary>Its line has words rather than a bar.</summary>
     public bool ShowsLineText => NeedsSignIn || !HasLimits;

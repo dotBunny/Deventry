@@ -22,6 +22,9 @@ public interface IAgentSignIn : INotifyPropertyChanged
     /// <summary>It's found, signed in, and not busy: the row offers <b>Sign out…</b>.</summary>
     bool CanSignOut { get; }
 
+    /// <summary>Checks an unavailable sign-in status again without starting a login.</summary>
+    IAsyncRelayCommand? RetrySignInCheck => null;
+
     IAsyncRelayCommand SignInCommand { get; }
 
     /// <summary><b>Sign out…</b>: the confirmation in place, then signing out.</summary>

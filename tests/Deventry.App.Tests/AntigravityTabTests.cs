@@ -508,6 +508,204 @@ public sealed class AntigravityTabTests
         }
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task A_late_lookup_cant_replace_the_last_agy_checked(bool firstFound, bool secondFound)
+    {
+        var agy = new FakeAgy();
+        await using var h = agy.Harness();
+        var runtime = h.Services.Agents.Antigravity();
+        runtime.UseInstall(new AntigravityInstall("original", new Version(1, 6, 7)));
+        using var setup = new AntigravitySetupViewModel(h.Services);
+        var settings = h.Services.Settings.Agents.Antigravity();
+        var first = new TaskCompletionSource<AntigravityLocateResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var latest = Result("second", secondFound);
+        runtime.Find = path => path == "first" ? first.Task : Task.FromResult(latest);
+        settings.Path = "first";
+        var pending = InlineDispatcher.RunAsync(setup.CheckAsync);
+        settings.Path = "second";
+        await InlineDispatcher.RunAsync(() => runtime.LocateAsync());
+        var sessions = runtime.Sessions;
+        first.SetResult(Result("first", firstFound));
+        await pending.WaitAsync(Waiting.Timeout, TestContext.Current.CancellationToken);
+
+        Assert.Same(latest, runtime.Found);
+        Assert.Equal(latest.Install, runtime.Install);
+        Assert.Equal(secondFound, runtime.IsReady);
+        Assert.Same(sessions, runtime.Sessions);
+        Assert.Empty(agy.Launcher.Started);
+
+        static AntigravityLocateResult Result(string path, bool found) => found
+            ? new(new AntigravityInstall(path, new Version(1, 6, 7)), null, null, path)
+            : new(null, AntigravityInstallProblem.NotFound, "Missing", path);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Canceling_a_lookup_stops_the_version_probe_or_discards_its_queued_result(bool alreadyPosted)
+    {
+        await using var h = new TabTestHarness();
+        var launcher = new FakeLauncher();
+        var posted = new TaskCompletionSource<Action>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var runtime = new AntigravityRuntime(new AgentContext
+        {
+            Launcher = launcher,
+            Time = h.Time,
+            Loggers = h.Services.Loggers,
+            Paths = h.Services.Paths,
+            Settings = () => h.Services.Settings.Agents,
+            State = () => h.Services.State.Agents,
+            SaveState = () => { },
+            Post = action => posted.SetResult(action),
+        });
+        runtime.UseInstall(new AntigravityInstall("original", new Version(1, 6, 7)));
+        var sessions = runtime.Sessions;
+        var path = Path.Combine(h.Root, "other");
+        File.WriteAllText(path, "");
+        h.Services.Settings.Agents.Antigravity().Path = path;
+        using var cancel = new CancellationTokenSource();
+        var pending = runtime.LocateAsync(cancel.Token);
+        var version = Assert.Single(launcher.Processes);
+        Assert.Equal(["--version"], Assert.Single(launcher.Started).Arguments);
+        if (alreadyPosted)
+        {
+            version.WriteOutput("1.6.7");
+            version.Exit(0);
+            var publish = await posted.Task.WaitAsync(Waiting.Timeout, TestContext.Current.CancellationToken);
+            cancel.Cancel();
+            InlineDispatcher.Run(publish);
+        }
+        else
+        {
+            cancel.Cancel();
+        }
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(Waiting.Timeout, TestContext.Current.CancellationToken));
+        Assert.True(version.Disposed);
+        Assert.Null(runtime.Found);
+        Assert.Same(sessions, runtime.Sessions);
+    }
+
+    [Fact]
+    public async Task Canceling_a_status_probe_keeps_the_confirmed_account()
+    {
+        var agy = new FakeAgy();
+        await using var h = agy.Harness();
+        var runtime = h.Services.Agents.Antigravity();
+        await InlineDispatcher.RunAsync(() => runtime.LocateAsync());
+        await InlineDispatcher.RunAsync(() => runtime.CheckSignInAsync());
+        agy.Launcher.OnStart = null;
+        using var cancel = new CancellationTokenSource();
+        var pending = InlineDispatcher.RunAsync(() => runtime.CheckSignInAsync(cancel.Token));
+        await TabTestHarness.Eventually(() => agy.Launcher.Processes.Count == 2, "the next status check");
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.True(runtime.SignedIn);
+        Assert.False(runtime.SignInUnavailable);
+        Assert.Equal("you@example.com", runtime.Account?.Email);
+    }
+
+    [Fact]
+    public async Task A_late_sign_in_check_cant_reopen_a_signed_out_account()
+    {
+        var agy = new FakeAgy();
+        await using var h = agy.Harness();
+        var runtime = h.Services.Agents.Antigravity();
+        await InlineDispatcher.RunAsync(() => runtime.LocateAsync());
+        agy.Launcher.OnStart = null;
+        var earlier = InlineDispatcher.RunAsync(() => runtime.CheckSignInAsync());
+        await TabTestHarness.Eventually(() => agy.Launcher.Processes.Count == 1, "the first sign-in check");
+        var latest = InlineDispatcher.RunAsync(() => runtime.CheckSignInAsync());
+        await TabTestHarness.Eventually(() => agy.Launcher.Processes.Count == 2, "the second sign-in check");
+        agy.Launcher.Processes[1].Exit(1);
+        await latest;
+        agy.Launcher.Processes[0].WriteOutput("Signed in as previous@example.com");
+        agy.Launcher.Processes[0].Exit(0);
+        Assert.Null(await earlier);
+        Assert.False(runtime.SignedIn);
+        Assert.Null(runtime.Account);
+    }
+
+    [Fact]
+    public async Task A_failed_usage_read_doesnt_recheck_a_more_recent_sign_out()
+    {
+        var agy = new FakeAgy();
+        await using var h = agy.Harness();
+        var runtime = h.Services.Agents.Antigravity();
+        await InlineDispatcher.RunAsync(() => runtime.LocateAsync());
+        await InlineDispatcher.RunAsync(() => runtime.CheckSignInAsync());
+        var normal = agy.Launcher.OnStart;
+        agy.Launcher.OnStart = null;
+        var pending = InlineDispatcher.RunAsync(() => runtime.ReadLimitsAsync());
+        await TabTestHarness.Eventually(() => agy.Launcher.Processes.Count == 2, "the limits request");
+        InlineDispatcher.Run(runtime.ReportSignedOut);
+        agy.Launcher.OnStart = normal;
+        agy.Launcher.Processes[1].Exit(2);
+        await pending;
+
+        Assert.False(runtime.SignedIn);
+        Assert.Equal(2, agy.Launcher.Started.Count);
+    }
+
+    [Fact]
+    public async Task A_status_failure_from_the_previous_agy_doesnt_reach_its_replacement()
+    {
+        var agy = new FakeAgy();
+        await using var h = agy.Harness();
+        var runtime = h.Services.Agents.Antigravity();
+        using var setup = new AntigravitySetupViewModel(h.Services);
+        var normal = agy.Launcher.OnStart;
+        agy.Launcher.OnStart = null;
+        var pending = InlineDispatcher.RunAsync(setup.CheckAsync);
+        await TabTestHarness.Eventually(() => agy.Launcher.Processes.Count == 1, "the first sign-in check");
+        agy.Launcher.OnStart = normal;
+        runtime.Find = _ => Task.FromResult(new AntigravityLocateResult(new AntigravityInstall("other", new Version(1, 6, 7)), null, null));
+        await InlineDispatcher.RunAsync(setup.CheckAsync);
+        agy.Launcher.Processes[0].Exit(2);
+        await pending;
+        Assert.True(setup.IsReady);
+        Assert.Null(setup.SignInProblem);
+        Assert.Equal("you@example.com", runtime.Account?.Email);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_inconclusive_sign_in_check_isnt_a_sign_out_and_can_be_retried(bool timeout)
+    {
+        var agy = new FakeAgy();
+        await using var h = agy.Harness();
+        using var setup = new AntigravitySetupViewModel(h.Services);
+        using var header = new AntigravityHeaderViewModel(new MainWindowViewModel(h.Services));
+        var ready = 0;
+        setup.BecameReady += _ => ready++;
+        var normal = agy.Launcher.OnStart;
+        agy.Launcher.OnStart = timeout ? null : (_, process) => process.Exit(2);
+        var check = InlineDispatcher.RunAsync(setup.CheckAsync);
+        if (timeout)
+        {
+            await TabTestHarness.Eventually(() => check.IsCompleted, "the sign-in check to time out",
+                poll: () => h.Time.Advance(TimeSpan.FromSeconds(31)));
+        }
+        await check;
+        Assert.Equal("Status unavailable", setup.StateText);
+        Assert.Equal("Status unavailable", header.LineText);
+        Assert.False(setup.NeedsSignIn || setup.CanSignIn || setup.CanSignOut || setup.IsReady || header.NeedsSignIn);
+        Assert.Equal(0, ready);
+
+        agy.Launcher.OnStart = normal;
+        agy.Said = timeout ? null : "Signed in as you@example.com";
+        await InlineDispatcher.RunAsync(() => setup.CheckSignInAgainCommand.ExecuteAsync(null));
+        Assert.Equal(timeout ? AgentSetupState.SignedOut : AgentSetupState.Ready, setup.State);
+        Assert.Equal(timeout, header.NeedsSignIn);
+        Assert.Equal(timeout ? 0 : 1, ready);
+        Assert.Null(setup.SignInProblem);
+        Assert.Equal(2, agy.Launcher.Started.Count);
+        Assert.All(agy.Launcher.Started, spec => Assert.Equal(["login", "--status"], spec.Arguments));
+    }
+
     [Fact]
     public async Task Its_panel_signs_it_in_and_out()
     {
@@ -822,6 +1020,35 @@ public sealed class AntigravityTabTests
         InlineDispatcher.Run(() => s.Header.LimitsLink!.Command.Execute(null));
         await s.ReadAsync(3);
         Assert.Equal((true, "Antigravity says: usage is not available with a Gemini API key"), (s.Header.HasLimits, s.Header.LimitsNote));
+    }
+
+    [Fact]
+    public async Task Retrying_from_the_header_keeps_the_tab_and_doesnt_read_limits_for_the_new_account()
+    {
+        var agy = new FakeAgy();
+        await using var s = await Limits.StartAsync(agy);
+        var runtime = s.H.Services.Agents.Antigravity();
+        InlineDispatcher.Run(() => runtime.UseSessionFactory(s.H.AntigravityFactory));
+        var tab = await OpenTabAsync(s.H);
+        await s.OpenAsync(1);
+        Assert.True(s.Header.HasLimits);
+
+        var normal = agy.Launcher.OnStart;
+        agy.Launcher.OnStart = (_, process) => process.Exit(2);
+        await s.CheckAsync();
+        Assert.False(s.Header.HasLimits);
+        Assert.Null(s.Header.AccountName);
+        Assert.Contains("Status unavailable", s.Header.AccessibleName, StringComparison.Ordinal);
+        agy.Said = "Signed in as other@example.com";
+        agy.Launcher.OnStart = normal;
+        var retry = Assert.Single(s.Header.Actions, action => action.Text == "Retry");
+        InlineDispatcher.Run(() => retry.Command.Execute(null));
+        await TabTestHarness.Eventually(() => s.Header.AccountName == "other@example.com", "the account after retry");
+        Assert.False(s.Header.HasLimits);
+        Assert.Equal(1, agy.Asked);
+        Assert.Same(tab, s.H.Shell.SelectedTab);
+        Assert.Single(s.H.AntigravityFactory.Launches);
+        Assert.Equal(TabStatus.Idle, tab.Status);
     }
 
     [Fact]

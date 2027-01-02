@@ -25,6 +25,8 @@ Deventry looks for `agy` as it starts: on your `PATH`, and where Google's instal
 
 Under **Accounts**, **Default** is your own sign-in: **Sign in** runs Antigravity's own `agy login`, which opens your browser to sign in with your Google account, as it would in a terminal. **Sign out…** asks first, because it signs Antigravity out on this computer, in a terminal too. Deventry never reads or keeps Antigravity's credentials: Antigravity keeps them.
 
+**Status unavailable** means Antigravity couldn't say whether you're signed in. Choose **Retry** on the start screen, under **Accounts**, or in Antigravity's details in the header. It checks only your sign-in (`agy login --status`), without opening your browser or reading your plan's limits. Your running tabs stay open.
+
 Antigravity can also use a Gemini API key, from a `GEMINI_API_KEY` variable in your environment. Signing out doesn't undo that, and the page says so: remove the variable, then restart Deventry.
 
 **New Google Antigravity tabs** sets the model, effort and mode a new Antigravity tab starts with. **Model** lists the models Antigravity last offered on this computer, with its default first. **Effort** is one of the chosen model's levels.

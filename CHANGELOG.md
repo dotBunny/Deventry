@@ -37,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **Google Antigravity could say you needed to sign in when it couldn't check.** You'll now see **Status unavailable** and **Retry** on the start screen, in Settings and in its details in the header. If you check more than one **Path to Antigravity**, new tabs use the last one you checked, even if an earlier check finishes later. [Adding Antigravity](https://deventry.app/antigravity/#adding-antigravity).
 - **Claude Code's page said Up to date without knowing.** For Claude Code installed with its native installer or npm, Deventry now asks npm which version Claude Code's release channel is on. You can see when a new version is out, even if Claude Code doesn't update itself. See [When Deventry checks](https://deventry.app/updates/agents-updates/#when-deventry-checks).
 - **The header didn't show GitHub Copilot's premium requests.** With a Copilot tab selected, it said Copilot hadn't said them this month even when it had. It now shows them as a meter: how much of the month's allowance you've used, and when it resets. The Usage window's **All agents** shows them on Copilot's card too. See [GitHub Copilot](https://deventry.app/copilot/).
 - **What each agent can do** now says that Codex tabs can run under an API key too, and that only Claude Code's tabs show their MCP servers.

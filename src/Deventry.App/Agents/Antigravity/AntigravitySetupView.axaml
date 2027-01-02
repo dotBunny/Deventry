@@ -29,6 +29,7 @@
       <Button Content="I've already signed in" Command="{Binding CheckSignInAgainCommand}" IsEnabled="{Binding !IsBusy}" />
     </WrapPanel>
 
+    <Button Content="Retry" Command="{Binding RetrySignInCheck}" IsVisible="{Binding RetrySignInCheck, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
     <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Finish signing in in your browser." IsVisible="{Binding IsSigningIn}" />
     <TextBlock Classes="error small" TextWrapping="Wrap" Text="{Binding Problem}"
