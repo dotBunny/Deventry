@@ -1,0 +1,299 @@
+# Everything Deventry relies on from Grok Build (the `grok` CLI) and the Agent Client Protocol it speaks (DESIGN.md §18,
+# "xAI Grok Build, a fifth agent"), as compat/surface.yaml is for Claude Code (DESIGN.md §16), compat/codex-surface.yaml for
+# Codex, compat/copilot-surface.yaml for GitHub Copilot and compat/antigravity-surface.yaml for Google Antigravity.
+#
+# Rule: code that starts using something new from Grok Build adds an entry here in the same change.
+# Read on 2027-01-01 from the documentation at docs.grok.com and the user guide in github.com/xai-org/grok-build, and from the
+# install scripts, which were read and not run. Nothing here has been tried against a real `grok` yet: no version is
+# tested, so there is no `versions` block until the spike (spikes/grok, DESIGN.md §18, "Its spike") has run. An entry's
+# `usedIn` says "none yet" until the code that uses it is built, and its `test` names the shared ACP tests until the
+# agent's own exist.
+#
+# Fields: as compat/surface.yaml's.
+
+items:
+  # --- Finding and installing it -----------------------------------------------------------------------
+  - id: "irm https://x.ai/cli/unified/install.ps1 | iex (Windows PowerShell)"
+    kind: command
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://docs.grok.com/build/overview
+    test: none yet (foundation PR); AcpTurnTests is the shared ACP test
+    fallback: "Deventry shows the command and the install page to run by hand, and finds grok once it's there. The same script is on https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/install.ps1 when x.ai is blocked."
+  - id: "curl -fsSL https://x.ai/cli/unified/install.sh | bash (macOS, Linux with glibc 2.28 or later)"
+    kind: command
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://docs.grok.com/build/overview
+    test: none yet (foundation PR)
+    fallback: "As the Windows command's. Alpine and other musl systems aren't supported, and the card says so when the script does."
+  - id: "the install scripts' environment: GROK_HOME (default ~/.grok, binaries in bin/), GROK_CHANNEL=stable|alpha, GROK_VERSION"
+    kind: env
+    status: undocumented
+    usedIn: none yet (foundation PR)
+    test: none yet (foundation PR)
+    fallback: "Read from the scripts, not from a page. Without them the scripts install the latest stable version into ~/.grok, and Deventry looks there (GrokLocator's known folders) as well as on PATH."
+  - id: "the install scripts add <GROK_HOME>/bin to the user PATH (Windows) or link ~/.local/bin/grok (macOS, Linux) and edit a shell profile"
+    kind: behavior
+    status: undocumented
+    usedIn: none yet (foundation PR)
+    test: none yet (foundation PR)
+    fallback: "Deventry keeps running with the PATH it started with, so it looks in the known folders as well after an install. Said on the install card before the user clicks."
+  - id: "the install scripts give the grok and agent names to Cursor's CLI when its grok-switch.json is active"
+    kind: behavior
+    status: undocumented
+    usedIn: none yet (foundation PR)
+    test: none yet (foundation PR)
+    fallback: "An install that leaves no grok on PATH is reported by what the script printed; Deventry's own install card adds nothing."
+  - id: "WinGet package xAI.GrokBuild"
+    kind: command
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://docs.grok.com/build/overview
+    test: none yet (foundation PR)
+    fallback: "An install Deventry can't place is updated by grok update, which only prints winget upgrade --id xAI.GrokBuild -e for a WinGet one: the card shows that command."
+  - id: "grok --version"
+    kind: command
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://docs.grok.com/build/cli/reference
+    test: none yet (foundation PR)
+    fallback: "The first version number in its output is used. With none, Settings says the version couldn't be read and the agent isn't ready."
+  - id: "grok update [--check] [--version <v>] [--channel unified] [--stable] [--legacy-stable]"
+    kind: command
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://docs.grok.com/build/cli/reference
+    test: none yet (foundation PR)
+    fallback: "What --check prints hasn't been seen: Deventry then can't tell whether a newer version is out and offers Update now, as for any agent whose check couldn't tell."
+  - id: "grok --no-auto-update"
+    kind: flag
+    status: documented
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md
+    test: none yet (sessions PR)
+    fallback: "Documented for a session; whether it's taken before the agent command, or by it, is to be seen. Without it grok checks for updates in the background, as in a terminal: Settings' choice of Off or Tell me stops holding, and nothing else breaks. [cli] auto_update = false in config.toml does the same and is the user's to set, never Deventry's."
+  - id: "a legacy 1.0.x install (x.ai/cli/install.*); grok update --channel unified moves it to 2.x"
+    kind: behavior
+    status: undocumented
+    usedIn: none yet (foundation PR)
+    test: none yet (foundation PR)
+    fallback: "Whether 1.0.x speaks ACP, and which version is the lowest Deventry takes, is the spike's to say. Until then every version that answers --version counts."
+
+  # --- Signing in --------------------------------------------------------------------------------------
+  - id: "grok login; grok login --device-auth (alias --device-code); grok login --oauth; grok logout"
+    kind: command
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md
+    test: none yet (foundation PR)
+    fallback: "What they print hasn't been seen. The sign-in opens the browser and Deventry waits for the command to end; sign-out asks first, since it signs grok out on this computer, in a terminal too."
+  - id: "XAI_API_KEY (an API key from console.x.ai, a fallback when no session token is active; GROK_CODE_XAI_API_KEY is the older name)"
+    kind: env
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md
+    test: none yet (foundation PR)
+    fallback: "Deventry never sets it. One the user's environment has keeps grok signed in after Sign out, so Deventry says it has another way to sign in."
+  - id: "~/.grok/auth.json, mcp_credentials.json (0600; the session token and MCP OAuth tokens)"
+    kind: file
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md
+    test: none yet (foundation PR)
+    fallback: "Never read, written, copied or logged by Deventry (CLAUDE.md, the rule for secrets). Whether grok is signed in comes from grok."
+  - id: "ACP initialize: authMethods (cached_token, xai.api_key, an OIDC method); authenticate {methodId, _meta: {headless}}"
+    kind: field
+    status: undocumented
+    usedIn: none yet (foundation PR)
+    test: none yet (foundation PR); AcpTurnTests is the shared ACP test
+    fallback: "Read from the open source agent, not from a page. Where a handshake can't say, Settings says the sign-in couldn't be checked and doesn't call it signed out, and tabs still start."
+
+  # --- The Agent Client Protocol -----------------------------------------------------------------------
+  - id: "grok agent [--always-approve] [--model <id>] stdio, options before the mode and none after it"
+    kind: command
+    status: documented
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
+    test: AcpTurnTests
+    fallback: "Stop starting the session and report the CLI's output; never fall back to its terminal UI. grok agent serve and headless are other transports, which Deventry doesn't use."
+  - id: "grok <the user's extra arguments> agent stdio"
+    kind: flag
+    status: documented
+    usedIn: none yet (sessions PR)
+    docs: https://docs.grok.com/build/cli/reference
+    test: none yet (sessions PR)
+    fallback: "They're the user's own (Settings → Agents → Grok Build): an argument grok no longer takes is reported with its output as the tab fails to start."
+  - id: "initialize, session/new, session/load, session/prompt, session/cancel, session/set_mode, session/set_model, session/set_config_option, session/request_permission"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Core/Acp/AcpSession.cs
+    docs: https://agentclientprotocol.com
+    test: AcpTurnTests
+    fallback: "ACP's own. A method grok answers with an error is shown as the tab's, and the turn goes on without what it would have set."
+  - id: "session/list, session/resume"
+    kind: message
+    status: experimental
+    usedIn: none yet (sessions PR)
+    docs: https://agentclientprotocol.com
+    test: none yet (sessions PR)
+    fallback: "The agent's advertised capabilities say whether they exist. Without them, History reads grok's own list (grok sessions list) and a tab opens its session with session/load."
+  - id: "session/update: agent_message_chunk, agent_thought_chunk, tool_call, tool_call_update, plan"
+    kind: message
+    status: documented
+    usedIn: src/Deventry.Core/Acp/AcpSession.cs
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
+    test: AcpTurnTests
+    fallback: "An update of another kind is skipped, and a turn never ends on one."
+  - id: "session/new, session/load: configOptions, with configId model and reasoning_effort (levels minimal, low, medium, high, xhigh)"
+    kind: field
+    status: documented
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
+    test: none yet (sessions PR)
+    fallback: "Without them a tab has no model or effort to choose, and runs on grok's own. Whether loading a session keeps them is to be seen."
+  - id: "session/new _meta: rules, systemPromptOverride, agentProfile, yoloMode, autoMode"
+    kind: field
+    status: documented
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
+    test: none yet (sessions PR)
+    fallback: "Deventry's notes go in a folder's AGENTS.md or _meta.rules, whichever the spike shows is read. yoloMode is never set by Deventry: a tab's mode is the user's."
+  - id: "session/new, session/load: mcpServers[].{name,command,args,env}"
+    kind: field
+    status: documented
+    usedIn: none yet (threads PR)
+    docs: https://docs.grok.com/build/cli/headless-scripting
+    test: none yet (threads PR)
+    fallback: "A Grok Build tab can't be a thread. That the server gets the session's environment isn't documented."
+  - id: "x.ai/* extension methods: x.ai/session/fork, x.ai/session/update_mcp_servers, x.ai/rewind/*, x.ai/prompt_history, x.ai/compact_conversation"
+    kind: message
+    status: undocumented
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
+    test: none yet (sessions PR)
+    fallback: "The docs name the prefix and say the set may grow and is found from initialize's answer; they give no parameters. Drop AgentFeatures.Copies and rewind for Grok Build: Edit and resend, Branch from here and Open a copy go from its tabs."
+  - id: "x.ai/fs/*, x.ai/git/*, x.ai/terminal/*, x.ai/search/* and the x.ai/fs_notify notifications, for an IDE as the client"
+    kind: message
+    status: documented
+    usedIn: none yet
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
+    test: none yet
+    fallback: "Not used: Deventry's tabs read files and run commands through grok's own tools, and say so in initialize's client capabilities."
+  - id: "session/prompt's usage and a turn's cost (headless --output-format json: usage.{input_tokens,cache_read_input_tokens,output_tokens,reasoning_tokens}, modelUsage, total_cost_usd)"
+    kind: field
+    status: experimental
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md
+    test: none yet (sessions PR)
+    fallback: "Documented for headless mode; what ACP's turn carries is the spike's to see. A turn without them has no tokens recorded."
+  - id: "tool_call, tool_call_update: the tool's id (run_terminal_command, read_file, search_replace, grep, list_dir, web_search, spawn_subagent) and its arguments"
+    kind: field
+    status: undocumented
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md
+    test: none yet (sessions PR)
+    fallback: "The hooks page names these as the tools a matcher's Claude-style names map to; the update's own fields aren't documented. A call of another name is shown by its kind and title, and its raw input."
+
+  # --- Permissions, rules and hooks --------------------------------------------------------------------
+  - id: "permission modes: ask (default), auto, always-approve (--always-approve, --yolo, bypassPermissions), plan; --allow and --deny rules"
+    kind: flag
+    status: documented
+    usedIn: none yet (sessions PR)
+    docs: https://docs.grok.com/build/features/permissions
+    test: none yet (sessions PR)
+    fallback: "A mode the session doesn't offer isn't set, and the tab says so. Deventry never turns on always-approve for a tab by itself."
+  - id: "--disallowed-tools Agent[(<type>)] (headless only), the Agent entries that turn subagents off"
+    kind: flag
+    status: documented
+    usedIn: none yet (threads PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md
+    test: none yet (threads PR)
+    fallback: "Headless only, so over ACP the hook refuses starting a subagent (spawn_subagent). Without either, Settings → Agents → All agents → Subagents at Don't allow can't be kept for Grok Build, and its page says so."
+  - id: "~/.grok/hooks/*.json and <project>/.grok/hooks/*.json: {hooks: {PreToolUse: [{matcher, hooks: [{type, command, timeout}]}]}}, and the same from ~/.claude/settings.json, ~/.cursor/hooks.json and the project's"
+    kind: file
+    status: documented
+    usedIn: none yet (hooks PR)
+    docs: https://docs.grok.com/build/features/hooks
+    test: none yet (hooks PR)
+    fallback: "With no hook running, files aren't checked out of Perforce before an edit and subagents can't be refused. Whether a hook can be given to one session, without writing in the user's ~/.grok, is the spike's to see."
+  - id: "PreToolUse input: toolName, toolInput, sessionId, cwd, workspaceRoot, permissionMode, toolUseId; decision allow, deny, ask, defer, with reason"
+    kind: field
+    status: documented
+    usedIn: none yet (hooks PR)
+    docs: https://docs.grok.com/build/features/hooks
+    test: none yet (hooks PR)
+    fallback: "An input without a tool it knows is let through."
+  - id: "a hook that times out, crashes or answers wrongly lets the call run (fail-open)"
+    kind: behavior
+    status: documented
+    usedIn: none yet (hooks PR)
+    docs: https://docs.grok.com/build/features/hooks
+    test: none yet (hooks PR)
+    fallback: "Deventry's hook answers with a refusal when it can't decide, and before grok's time is up, so it holds either way."
+  - id: "a project's own hooks, MCP servers, LSP servers, instructions and skills run only once the folder is trusted: ~/.grok/trusted_folders.toml, --trust, GROK_FOLDER_TRUST=0"
+    kind: file
+    status: documented
+    usedIn: none yet (hooks PR)
+    docs: https://docs.grok.com/build/features/hooks
+    test: none yet (hooks PR)
+    fallback: "Read only, to list what a folder would run, and never written: the trust is grok's. What ACP does with an untrusted folder is the spike's to see."
+  - id: "AGENTS.md and the project rules grok reads; --rules <text>"
+    kind: file
+    status: documented
+    usedIn: none yet (sessions PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md
+    test: none yet (sessions PR)
+    fallback: "_meta.rules on session/new, which the docs name as extra rules for the system prompt."
+
+  # --- Sessions and the files it keeps -----------------------------------------------------------------
+  - id: "~/.grok/sessions/: a session's files, for History"
+    kind: file
+    status: undocumented
+    usedIn: none yet (history PR)
+    docs: https://docs.grok.com/build/features/sessions
+    test: none yet (history PR)
+    fallback: "Read and never written. Without them History lists nothing for Grok Build; grok sessions list, search and delete are its documented commands."
+  - id: "grok sessions list; grok sessions search; grok sessions delete <id>"
+    kind: command
+    status: documented
+    usedIn: none yet (history PR)
+    docs: https://docs.grok.com/build/features/sessions
+    test: none yet (history PR)
+    fallback: "History's Delete… goes when it isn't there, as for any agent that can't delete."
+  - id: "grok models; grok inspect --json"
+    kind: command
+    status: documented
+    usedIn: none yet
+    docs: https://docs.grok.com/build/cli/reference
+    test: none yet
+    fallback: "Not used until the spike says what they print. A tab's models come from the session's configOptions."
+  - id: "~/.grok/config.toml, managed_config.toml, requirements.toml (and /etc/grok's): [cli] auto_update, [features] telemetry, [models], [model.<name>], [[hooks.<Event>]]"
+    kind: file
+    status: documented
+    usedIn: none yet (hooks PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/05-configuration.md
+    test: none yet (hooks PR)
+    fallback: "Read only, to list the hooks a user has, and never written: the user's choices, their telemetry's included, are theirs. An unreadable file is left out."
+  - id: "GROK_HOME (where grok keeps everything), GROK_TELEMETRY_ENABLED, GROK_EXTERNAL_OTEL"
+    kind: env
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/24-monitoring-usage.md
+    test: none yet (foundation PR)
+    fallback: "GROK_HOME passes through as the user's own. Deventry sets neither telemetry variable: what the user chose in grok stands. The demo sets GROK_HOME to a folder of its own."
+  - id: "the environment grok sets for a hook or a command it runs: GROK_HOOK_EVENT, GROK_HOOK_NAME, GROK_SESSION_ID, GROK_WORKSPACE_ROOT"
+    kind: env
+    status: undocumented
+    usedIn: none yet (sessions PR)
+    test: none yet (sessions PR)
+    fallback: "Read from the open source agent. Without them in ClaudeEnvironment.SessionVariables, a grok started from inside a grok tab behaves as a child session."
+
+  # --- Hosts -------------------------------------------------------------------------------------------
+  - id: "hosts: x.ai (the install scripts), storage.googleapis.com/grok-build-public-artifacts (their fallback), auth.x.ai (sign-in), api.x.ai and cli-chat-proxy.grok.com (models), code.grok.com"
+    kind: behavior
+    status: documented
+    usedIn: none yet (foundation PR)
+    docs: https://docs.grok.com/build/enterprise
+    test: none yet (foundation PR)
+    fallback: "Deventry's own requests are the update check's and the install's, and none reach grok's hosts itself except through the installer script the user runs. A blocked host is named in the message the install card shows."

@@ -29,6 +29,7 @@ They aren't part of the app or the build, and aren't maintained like production 
 | `dump-statusline.cjs` | A status line command that records its input. Used to check whether status lines run in headless mode (they don't). |
 | `scenarios/*.json` | The scenarios. Each has a `description` field. |
 | `antigravity/*.mjs` | Antigravity CLI over ACP, against a fake Gemini API. See [Antigravity](#antigravity). |
+| `grok/*.mjs` | Grok Build over ACP, against a fake OpenAI-compatible model server. Written, not run yet. See [Grok](#grok). |
 | `discord/user-install.mjs` | Whether a Discord app on your own account, in no server, could be a remote client. See [Discord](#discord-an-app-on-your-account). |
 
 ## Running
@@ -135,3 +136,26 @@ Requests with no tools that mention "title" get `{"title": "Mock session title"}
 `15-history.mjs` prints the files it keeps of its conversations, `16-wire.mjs` the raw messages `fake-agy` follows, and `17-points.mjs` which points a copy can be made from. `18-threads.mjs` gives `agy` a tool of Deventry's through `mcp-send.mjs`, a stand-in MCP server (`slow` takes over three minutes, for a tool's time limit), and `19-own-server.mjs` tries it in Plan mode, with a server that won't run, and with one of the same name in the project. `20-usage.mjs` asks for the plan's limits in a running session and beside it.
 
 The prompts script the fake model: `CALL <tool> <json>` (a line for each call), `SAY`, `THINK`, `SLOW <words>` and `FAIL <status>`.
+
+## Grok
+
+`grok/` checks what Deventry would need from `grok agent stdio`. The scripts are **written and not run yet**: they're run once the user has installed Grok Build through Deventry's own installer, which is the reason that installer comes first ([DESIGN.md §18, "xAI Grok Build, a fifth agent"](../DESIGN.md#xai-grok-build-a-fifth-agent)). Their findings go in that section, in `compat/grok-surface.yaml` and in cleaned fixtures. Only `mock-chat.mjs`, the fake model server, was exercised alone, with plain HTTP requests, and the others have only been checked for syntax (`node --check`).
+
+It uses no account, no tokens and no internet. `grok` runs with a home folder of its own (`HOME`, `USERPROFILE` and `GROK_HOME` all point into the run's folder, so the real `~/.grok` and its `auth.json` are never read), on a made-up `XAI_API_KEY`, with a custom model in the throwaway `config.toml` whose `base_url` is `mock-chat.mjs`, an OpenAI-compatible server. Its telemetry and auto-update are turned off there, in the throwaway config only. `deny-proxy.mjs` refuses and logs every other connection, and each script prints what was refused. No script runs `grok login`, which would open a browser and reach SpaceXSI.
+
+1. Install Grok Build the way a user would, through Deventry's **Install Grok Build**, and set `GROK` to the program's path (the first `grok` on `PATH` is used otherwise). Don't install it from the scripts: they never do.
+2. Run a scenario, such as `node spikes/grok/01-basic.mjs`. Each prints what it found, and keeps the messages in both directions, the fake server's requests and the refused connections in `<temp>/deventry-grok-spike/runs/<number>/logs/`. `SPIKE_ROOT` uses another folder. Don't commit the logs: read them, and clean what a fixture keeps.
+
+| Script | Asks | Spike question (DESIGN.md §18, "Its spike") |
+|---|---|---|
+| `00-isolation` | `--version`, the help, `update --check`, `models`, `sessions list`, `inspect`; what it writes and reaches with nothing started | 7, 8 |
+| `01-basic` | `initialize`, `session/new` (modes, models, config options), a turn, the tools the model is offered | 1, 2 |
+| `02-auth` | signed out; the auth methods; whether `authenticate` takes a key and keeps it; a process without it | 1, 8 |
+| `03-permissions` | each mode, yolo and auto, allowed and denied, always allowed, Plan | 3 |
+| `04-tools` | every tool's call: name, title, kind, input, output, content; calls made together | 4 |
+| `05-sessions` | list, files, load and what it replays, resume, fork, rewind, delete | 5 |
+| `06-instructions` | `AGENTS.md`, an added folder, `_meta.rules`, `--rules`; an MCP server at `session/new` and after | 6 |
+| `07-hooks` | `PreToolUse` in the home, the project (trusted or not), `.claude/settings.json`, an added folder, and from the client | 3, 6 |
+| `08-turns` | a message during a turn, stopping (and a command it started), a failed model call, a second process | 4 |
+
+The prompts script the fake model: `CALL <tool> <json>` (a line for each call), `PARALLEL`, `SAY`, `THINK`, `SLOW <words>`, `FAIL <status>` and `PING`. The tool's name and argument names aren't known until the first request shows them, so `acp.mjs`'s `call()` builds a `CALL` line from a tool's name pattern and the argument names in its schema.

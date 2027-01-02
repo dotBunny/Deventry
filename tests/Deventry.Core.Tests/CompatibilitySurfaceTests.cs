@@ -26,6 +26,7 @@ public partial class CompatibilitySurfaceTests
     [InlineData("codex-surface.yaml")]
     [InlineData("copilot-surface.yaml")]
     [InlineData("antigravity-surface.yaml")]
+    [InlineData("grok-surface.yaml")]
     [InlineData("local-servers-surface.yaml")]
     public void Every_used_in_file_exists(string file)
     {
@@ -44,6 +45,7 @@ public partial class CompatibilitySurfaceTests
     [InlineData("codex-surface.yaml")]
     [InlineData("copilot-surface.yaml")]
     [InlineData("antigravity-surface.yaml")]
+    [InlineData("grok-surface.yaml")]
     [InlineData("local-servers-surface.yaml")]
     public void Undocumented_entries_have_a_fallback(string file)
     {
@@ -62,6 +64,7 @@ public partial class CompatibilitySurfaceTests
     [InlineData("codex-surface.yaml")]
     [InlineData("copilot-surface.yaml")]
     [InlineData("antigravity-surface.yaml")]
+    [InlineData("grok-surface.yaml")]
     [InlineData("local-servers-surface.yaml")]
     public void Every_test_named_exists(string file)
     {
