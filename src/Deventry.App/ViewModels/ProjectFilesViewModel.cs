@@ -74,7 +74,7 @@ public sealed partial class ProjectFilesViewModel : ViewModelBase, IShellTab, IA
     public bool HasUnsaved => UnsavedCount > 0;
 
     /// <summary>The row's tip.</summary>
-    public string RowTip => $"The files in {Folder}";
+    public string RowTip => $"The files in {(Group.IsPrivate ? Group.ShownLabel : Folder)}";
 
     // ---- Selection and panes (DESIGN.md §18, "Split panes") --------------------------------------------------------
 

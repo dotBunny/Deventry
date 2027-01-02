@@ -1,3 +1,4 @@
+using Deventry.App.ViewModels;
 using Deventry.Core.Sessions;
 using Deventry.Core.Settings;
 using Deventry.Platform.Notifications;
@@ -75,6 +76,9 @@ public sealed class NotificationService : IDisposable
     /// <summary>The ids of the tabs on screen: the selected tab, or the tabs side by side (DESIGN.md §18, "Split panes"). Set by the shell.</summary>
     public Func<IReadOnlyCollection<string>> ShownTabIds { get; set; } = () => [];
 
+    /// <summary>Whether a tab, by its id, is private (DESIGN.md §4, "Private tabs"), so its notifications don't say what it's on. Set by the shell.</summary>
+    public Func<string, bool> IsPrivateTab { get; set; } = _ => false;
+
     /// <summary>Raised on the UI thread when the user clicks one of Deventry's notifications.</summary>
     public event Action<NotificationTarget>? Activated;
 
@@ -99,10 +103,26 @@ public sealed class NotificationService : IDisposable
         }
         var id = Id(kind, tabId ?? key);
         _shown[id] = new NotificationTarget(kind, tabId, tabId is null ? key : null);
+        if (tabId is not null && IsPrivateTab(tabId))
+        {
+            (title, body) = (TabViewModel.PrivateName, PrivateBody(kind));
+        }
         // The OS draws it, over whatever screen is shared (DESIGN.md §3, "Privacy mode").
         _notifier.Show(new OsNotification(id, _services.Privacy.Hide(title), _services.Privacy.Hide(body)));
         return true;
     }
+
+    /// <summary>What a private tab's notification says: what happened, and nothing of what it's on.</summary>
+    private static string PrivateBody(NotificationKind kind) => kind switch
+    {
+        NotificationKind.TurnFinished => "Your agent finished.",
+        NotificationKind.NeedsInput => "Waiting for you.",
+        NotificationKind.ProcessError => "Your agent stopped with an error.",
+        NotificationKind.CheckIn => "Your agent has been at this a while, so Deventry asked how it's going.",
+        NotificationKind.ProjectAction => "A project action ended.",
+        NotificationKind.TimedMessage => "A timed message's time came.",
+        _ => "Something changed in it.",
+    };
 
     public bool IsEnabled(NotificationKind kind, CheckInSettings? checkIns = null)
     {

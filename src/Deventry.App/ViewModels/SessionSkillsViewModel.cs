@@ -30,7 +30,7 @@ public sealed partial class SessionSkillsViewModel : ViewModelBase
             {
                 ReloadCommand.NotifyCanExecuteChanged();
             }
-            else if (e.PropertyName == nameof(TabViewModel.DisplayName))
+            else if (e.PropertyName == nameof(TabViewModel.ShownName))
             {
                 OnPropertyChanged(nameof(ReloadLabel));
             }
@@ -40,7 +40,7 @@ public sealed partial class SessionSkillsViewModel : ViewModelBase
     public SkillListViewModel List { get; } = new();
     public bool CanInspect => _session is IHasSkills;
     public bool OffersReload => _services.Demo is null && _session is IHasSkills { CanReloadSkills: true };
-    public string ReloadLabel => $"Reload in {_tab.DisplayName}";
+    public string ReloadLabel => $"Reload in {_tab.ShownName}";
     private SkillPreferences Preferences => _tab.Agent.SettingsIn(_services.Settings.Agents).Skills;
     public bool HasPendingChanges => _profileChanged || _applied is not null && !_applied.Matches(Preferences);
 

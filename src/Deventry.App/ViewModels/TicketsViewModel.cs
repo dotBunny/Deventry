@@ -90,7 +90,7 @@ public sealed partial class TicketsViewModel : ViewModelBase, IShellTab, IMarkdo
     public bool RowIsWarning => ListError is not null && Rows.Count == 0;
 
     /// <summary>The row's tip.</summary>
-    public string RowTip => $"The tickets of {Group.Label}";
+    public string RowTip => $"The tickets of {Group.ShownLabel}";
 
     /// <summary>Tickets opened since the tab last showed them.</summary>
     public int NewCount => State.LastSeen is { } seen ? Rows.Count(r => r.Ticket.Created > seen) : 0;

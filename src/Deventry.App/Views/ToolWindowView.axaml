@@ -10,7 +10,11 @@
              x:DataType="tw:ToolWindowViewModel">
   <Panel>
     <!-- A session's page: its data, the focused tab's or its group's last -->
-    <views:SessionPagesView x:Name="Pages" DataContext="{Binding Content}" IsVisible="{Binding HasSession, RelativeSource={RelativeSource AncestorType=views:ToolWindowView}}" />
+    <Panel IsVisible="{Binding HasSession, RelativeSource={RelativeSource AncestorType=views:ToolWindowView}}">
+      <views:SessionPagesView x:Name="Pages" DataContext="{Binding Content}" IsVisible="{Binding !IsPrivate}" x:DataType="vm:TabViewModel" />
+      <!-- A private tab's are covered as its conversation is (DESIGN.md §4, "Private tabs") -->
+      <views:PrivateCover DataContext="{Binding Content}" />
+    </Panel>
     <TextBlock Classes="muted small" Margin="12" TextWrapping="Wrap" Text="Open a tab to see its work here."
                IsVisible="{Binding HasNoSession, RelativeSource={RelativeSource AncestorType=views:ToolWindowView}}" />
     <!-- The rest show what made them -->

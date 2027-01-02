@@ -451,6 +451,12 @@ public sealed class TabState
     public bool KeepFromRemoteClients { get; set; }
 
     /// <summary>
+    /// <b>Private tab</b>, in the tab's menu (DESIGN.md §4, "Private tabs"): its name, what it's doing and its conversation
+    /// are hidden, for sharing the screen. Still so after Deventry restarts, and in a copy of the tab.
+    /// </summary>
+    public bool IsPrivate { get; set; }
+
+    /// <summary>
     /// Claude finished a turn in the tab and the user hasn't opened it since (DESIGN.md §4, "Sidebar"), kept so the
     /// sidebar still says so after Deventry restarts, when the tab comes back not started.
     /// </summary>

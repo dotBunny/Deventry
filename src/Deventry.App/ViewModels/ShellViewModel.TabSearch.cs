@@ -46,7 +46,9 @@ public sealed partial class ShellViewModel
     internal List<TabSearchEntry> TabSearchEntries() =>
     [
         .. Groups.SelectMany(group => group.Tabs.Select(tab =>
-            new TabSearchEntry(tab, tab.DisplayName, group.Label, group.Brush, tab.Folder, tab.BranchBadge))),
+            // A private tab is listed, but isn't found by what it hides (DESIGN.md §4, "Private tabs").
+            tab.IsPrivate ? new TabSearchEntry(tab, tab.ShownName, group.ShownLabel, group.Brush, "", null)
+                : new TabSearchEntry(tab, tab.DisplayName, group.Label, group.Brush, tab.Folder, tab.BranchBadge))),
     ];
 
     /// <summary>

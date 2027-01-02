@@ -193,6 +193,8 @@ public sealed partial class ShellViewModel
                 Command("Play Pipeline with Joulene", () => tab.PlayGame(GameKind.Pipeline));
             }
             Command("Tab settings…", () => OpenTabSettingsCommand.Execute(tab));
+            // DESIGN.md §4, "Private tabs".
+            Command(tab.IsPrivate ? "Show this private tab" : "Make this tab private", () => tab.TogglePrivateCommand.Execute(null));
             // DESIGN.md §4, "Sidebar": what's under its row.
             if (tab.HasRowsUnder)
             {
@@ -233,7 +235,7 @@ public sealed partial class ShellViewModel
             }
             foreach (var thread in ThreadsFor(tab))
             {
-                Command($"Assign to thread: {thread.DisplayName}", () => AssignToThread(tab, thread));
+                Command($"Assign to thread: {thread.ShownName}", () => AssignToThread(tab, thread));
             }
             if (tab.IsSubThread)
             {
@@ -249,11 +251,11 @@ public sealed partial class ShellViewModel
 
         foreach (var open in AllTabs)
         {
-            entries.Add(new PaletteEntry(open.DisplayName, "Tab", () =>
+            entries.Add(new PaletteEntry(open.ShownName, "Tab", () =>
             {
                 SelectedTab = open;
                 return Task.CompletedTask;
-            }, Detail: open.FolderName));
+            }, Detail: open.IsPrivate ? null : open.FolderName));
         }
         foreach (var openFiles in Groups.Select(g => g.Files).OfType<ProjectFilesViewModel>())
         {
@@ -261,11 +263,12 @@ public sealed partial class ShellViewModel
             {
                 Selected = openFiles;
                 return Task.CompletedTask;
-            }, Detail: openFiles.Group.Label));
+            }, Detail: openFiles.Group.ShownLabel));
         }
 
         var state = _services.State;
-        foreach (var folder in state.FavoriteFolders.Concat(state.RecentFolders.Select(r => r.Path)).Distinct(StringComparer.OrdinalIgnoreCase))
+        foreach (var folder in state.FavoriteFolders.Concat(state.RecentFolders.Select(r => r.Path)).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Where(f => !IsPrivateFolder(f)))
         {
             entries.Add(new PaletteEntry(Formats.FolderName(folder),
                 "Folder", () => OpenFolderAsync(folder), Detail: folder));

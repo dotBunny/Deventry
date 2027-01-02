@@ -259,7 +259,7 @@ public partial class MainWindow : Window
             UnfocusedWindows.Activate(_usageWindow);
             return Task.CompletedTask;
         }
-        var panel = new UsagePanelViewModel(main.Services, tracker, header, id => main.Shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.DisplayName,
+        var panel = new UsagePanelViewModel(main.Services, tracker, header, id => main.Shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.ShownName,
             tab => main.Shell?.ShowTokenBreakdown(tab), a => main.HeaderAgents?.For(a));
         if (agent is not null)
         {

@@ -1,0 +1,16 @@
+<!-- In place of a private tab's conversation, and of what a tool window shows of it (DESIGN.md §4, "Private tabs"): how it
+     stands, and the way back. The tab it's over is its data. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             x:Class="Deventry.App.Views.PrivateCover"
+             x:DataType="vm:TabViewModel"
+             IsVisible="{Binding IsPrivate}">
+  <StackPanel Classes="privatecover">
+    <Path Data="{StaticResource IconPrivacy}" />
+    <TextBlock FontWeight="SemiBold" Text="{x:Static vm:TabViewModel.PrivateName}" />
+    <TextBlock Classes="muted small" Text="{Binding PrivateDetail}" />
+    <Button x:Name="ShowTab" Content="Show" Command="{Binding TogglePrivateCommand}" ToolTip.Tip="Shows the tab again, and its name"
+            AutomationProperties.Name="Show this private tab" />
+  </StackPanel>
+</UserControl>

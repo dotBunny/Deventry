@@ -25,7 +25,8 @@ public class ContextMenuPlacementUiTests
         var tab = await h.OpenTabAsync();
         // A tick and a submenu arrow beside its longest entry: the menu that was cut off.
         tab.SetSyncToLibrary(true);
-        var window = UiText.Show(new ShellView { DataContext = h.Shell });
+        // Tall enough for the whole menu under the row, so that nothing but its anchor decides where it goes.
+        var window = UiText.Show(new ShellView { DataContext = h.Shell }, height: 1000);
         var row = window.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("tabrow"));
         var menu = row.ContextMenu!;
 

@@ -52,6 +52,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
             }
         };
         _services.Notifications.ShownTabIds = () => [.. Panes.Select(t => t.Id)];
+        _services.Notifications.IsPrivateTab = id => AllTabs.Any(t => t.Id == id && t.IsPrivate);
         // The worktrees open tabs work in are never cleaned up (DESIGN.md §4, "Cleaning up worktrees").
         _services.Worktrees.OpenTabs = () => [.. AllTabs.Select(t => t.State)];
         _services.Worktrees.ChangedWorktrees = () => [.. AllTabs.SelectMany(t => t.ChangedFiles.ChangedWorkTrees)];
@@ -258,11 +259,31 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         ProcessTotalsTip = string.Join("\n",
         [
             "Processes of every tab, its agent included",
-            .. sampled.Select(t => $"{t.DisplayName}: {t.ProcessMonitor.LatestSummary}"),
+            .. sampled.Select(t => $"{t.ShownName}: {t.ProcessMonitor.LatestSummary}"),
             .. others == 0 ? Array.Empty<string>()
                 : [$"Not counted: {(others == 1 ? "1 tab" : $"{others} tabs")} not started, or with the process monitor off"],
         ]);
     }
+
+    /// <summary>A tab was made private, or shown again: whatever names it elsewhere follows (DESIGN.md §4, "Private tabs").</summary>
+    internal void OnTabPrivacyChanged(TabViewModel tab)
+    {
+        if (tab.IsPrivate)
+        {
+            // What screen readers were last told is kept, unseen, and may name it.
+            Announcement = "";
+        }
+        OnTabProcessesSampled();
+        UpdateGameCall();
+        foreach (var group in ToolWindows.Groups)
+        {
+            group.OnSessionChanged();
+        }
+        GroupOf(tab)?.Files?.UpdateChanges();
+    }
+
+    /// <summary>The folder's tabs are all private, so lists that name folders leave it out.</summary>
+    private bool IsPrivateFolder(string folder) => Groups.Any(g => g.IsPrivate && FolderHistory.SamePath(g.Folder, folder));
 
     /// <summary>Raised when a tab's status changes, for restarting into a new build once no tab is working.</summary>
     public event Action? TabStatusChanged;
@@ -393,7 +414,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         state.Tabs = snapshot?.Tabs ?? state.Tabs.Where(t => t.IsPinned || restoreUnpinned).ToList();
         foreach (var tabState in state.Tabs)
         {
-            AddTab(new TabViewModel(_services, this, tabState, isRestored: true));
+            AddTab(new TabViewModel(_services, this, tabState, isRestored: true), isSaved: true);
         }
         // Each sub-thread joins its thread again (DESIGN.md §18, "Threads").
         LinkThreads();
@@ -610,10 +631,16 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         SaveTabs();
     }
 
-    private void AddTab(TabViewModel tab)
+    /// <param name="isSaved">One of the tabs Deventry had open when it closed, which stays as it was.</param>
+    private void AddTab(TabViewModel tab, bool isSaved = false)
     {
         // A tab in a worktree is in its main checkout's group (DESIGN.md §4, "Worktree tabs").
         var group = GroupFor(tab.GroupFolder);
+        if (!isSaved && group.IsPrivate)
+        {
+            // Readable, it would name the project its group hides (DESIGN.md §4, "Private tabs").
+            tab.SetPrivate(true);
+        }
         // Pinned tabs sit at the start of their group.
         var index = tab.IsPinned ? group.Tabs.Count(t => t.IsPinned) : group.Tabs.Count;
         group.Tabs.Insert(index, tab);
@@ -796,7 +823,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
         {
             var names = string.Join(", ", running.Take(5).Select(p => $"{p.Name} ({p.Pid})")) + (running.Count > 5 ? $" and {running.Count - 5} more" : "");
             reasons.Add($"It started {(running.Count == 1 ? "a process that is" : $"{running.Count} processes that are")} still running: {names}.");
-            Confirmation = new ConfirmationViewModel($"Close \"{tab.DisplayName}\"?", string.Join(" ", reasons),
+            Confirmation = new ConfirmationViewModel($"Close \"{tab.ShownName}\"?", string.Join(" ", reasons),
                 running.Count == 1 ? "Close and stop it" : "Close and stop them", () => CloseAndTidyAsync(tab), () => Confirmation = null,
                 "Close, leave running", () => CloseAndTidyAsync(tab, killProcesses: false));
             return;
@@ -806,7 +833,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
             await CloseAndTidyAsync(tab);
             return;
         }
-        Confirmation = new ConfirmationViewModel($"Close \"{tab.DisplayName}\"?", string.Join(" ", reasons), "Close", () => CloseAndTidyAsync(tab), () => Confirmation = null);
+        Confirmation = new ConfirmationViewModel($"Close \"{tab.ShownName}\"?", string.Join(" ", reasons), "Close", () => CloseAndTidyAsync(tab), () => Confirmation = null);
     }
 
     /// <summary>Closes the tab, then offers to remove the worktree it worked in, if no other tab does (DESIGN.md §4).</summary>
@@ -1573,7 +1600,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     {
         if (tabs.Length > 0)
         {
-            closing?.StoppingTabs([.. tabs.Select(t => t.DisplayName)], WorkingAgents.Of(tabs.Select(t => t.Agent)).Name);
+            closing?.StoppingTabs([.. tabs.Select(t => t.ShownName)], WorkingAgents.Of(tabs.Select(t => t.Agent)).Name);
         }
         await Task.WhenAll(tabs.Select(async t =>
         {

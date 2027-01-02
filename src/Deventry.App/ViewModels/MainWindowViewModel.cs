@@ -524,7 +524,7 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
             var usage = new UsageViewModel(services, tracker)
             {
                 // The detailed header's busiest tabs, by name (DESIGN.md §6, "Detailed header").
-                TabName = id => _shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.DisplayName,
+                TabName = id => _shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.ShownName,
             };
             tracker.TurnRecorded += id => _shell?.OnTurnRecorded(id);
             // An API key's spend warnings (DESIGN.md §4, "Accounts").

@@ -16,7 +16,7 @@ public sealed record NewTabTrayItem(TabGroupViewModel Group, IAgentType Agent, b
 
     public bool HasAccounts => Accounts.Count > 0;
 
-    public string AccessibleName => $"New {Agent.Name} tab in {Group.Label}";
+    public string AccessibleName => $"New {Agent.Name} tab in {Group.ShownLabel}";
 }
 
 /// <summary>An agent in a group's menu, <b>New Codex tab here</b> (DESIGN.md §18, "A tab's agent").</summary>
@@ -58,7 +58,7 @@ public sealed partial class ShellViewModel
             {
                 var hasAccounts = agent.Features.HasFlag(AgentFeatures.Accounts) && _services.Accounts.HasAccounts;
                 var under = hasAccounts ? $" · {_services.Accounts.NameOf(account)}" : "";
-                var tip = $"New {agent.Name} tab in {group.Label}{under}{(agent.Kind == usual.Kind ? " · its usual" : "")}"
+                var tip = $"New {agent.Name} tab in {group.ShownLabel}{under}{(agent.Kind == usual.Kind ? " · its usual" : "")}"
                     + (hasAccounts ? "\nRight-click for another account" : "");
                 return new NewTabTrayItem(group, agent, agent.Kind == usual.Kind, tip, hasAccounts ? AccountChoice.All(_services.Accounts, account) : []);
             }),

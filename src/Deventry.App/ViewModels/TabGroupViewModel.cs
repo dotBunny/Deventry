@@ -49,18 +49,27 @@ public sealed partial class TabGroupViewModel : ObservableObject
 
     /// <summary>The folder name, or <c>parent/name</c> when two groups would otherwise look the same.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Label))]
+    [NotifyPropertyChangedFor(nameof(Label), nameof(ShownLabel))]
     public partial string FolderLabel { get; set; }
 
     /// <summary>A name the user gave the group, remembered for its folder; null for none.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Label), nameof(HasName))]
+    [NotifyPropertyChangedFor(nameof(Label), nameof(ShownLabel), nameof(HasName))]
     public partial string? Name { get; set; }
 
     public bool HasName => Name is not null;
 
     /// <summary>The user's name for the group, else <see cref="FolderLabel"/>.</summary>
     public string Label => Name ?? FolderLabel;
+
+    /// <summary>
+    /// Every tab in it is private (DESIGN.md §4, "Private tabs"), so the group doesn't say which project it is either: not
+    /// its name, its folder, its project's icon or its past sessions.
+    /// </summary>
+    public bool IsPrivate => Tabs.Count > 0 && Tabs.All(t => t.IsPrivate);
+
+    /// <summary>The group's name as Deventry shows it: <see cref="Label"/>, or <i>Private</i> while every tab in it is.</summary>
+    public string ShownLabel => IsPrivate ? "Private" : Label;
 
     /// <summary>
     /// The folder's usual agent, which its <b>+</b> opens, on its label while more than one agent is set up (DESIGN.md
@@ -86,7 +95,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasLabelAccountTag))]
     public partial AccountTag? LabelAccountTag { get; set; }
 
-    public bool HasLabelAccountTag => LabelAccountTag is not null;
+    public bool HasLabelAccountTag => LabelAccountTag is not null && !IsPrivate;
 
     /// <summary><b>Account ▸</b> in the group's menu, which the shell keeps current; empty while there's only Default.</summary>
     [ObservableProperty]
@@ -121,6 +130,9 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// </summary>
     public ProjectToolsViewModel? ProjectTools => ProjectTab?.ProjectTools ?? (FolderTools ??= MakeFolderTools?.Invoke(this));
 
+    /// <summary>The project's icon shows on the group's row: its engine and its tip would say which project a private group is.</summary>
+    public bool ShowsProjectTools => !IsPrivate && ProjectTools is not null;
+
     /// <summary>The folder's project tools while no tab is open; null until they're first asked for.</summary>
     internal ProjectToolsViewModel? FolderTools { get; private set; }
 
@@ -140,6 +152,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
         _usedTab = tab;
         OnPropertyChanged(nameof(ProjectTab));
         OnPropertyChanged(nameof(ProjectTools));
+        OnPropertyChanged(nameof(ShowsProjectTools));
     }
 
     /// <summary>
@@ -221,10 +234,10 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// The fold's row, <i>12 past sessions</i>, under a group's tabs. A group with nothing open has no tabs to fold
     /// its sessions under, so lists them straight away instead.
     /// </summary>
-    public bool ShowsPastSessionsFold => HasPastSessions && !IsProjectOnly;
+    public bool ShowsPastSessionsFold => HasPastSessions && !IsProjectOnly && !IsPrivate;
 
     /// <summary>The latest sessions are listed: unfolded, or in a group with nothing open.</summary>
-    public bool ShowsPastSessionList => HasPastSessions && (IsPastSessionsExpanded || IsProjectOnly);
+    public bool ShowsPastSessionList => HasPastSessions && (IsPastSessionsExpanded || IsProjectOnly) && !IsPrivate;
 
     /// <summary><b>Show all in History…</b> shows under the listed sessions, when there are more.</summary>
     public bool ShowsMorePastSessions => ShowsPastSessionList && HasMorePastSessions;
@@ -297,7 +310,7 @@ public sealed partial class TabGroupViewModel : ObservableObject
     /// <summary>The most urgent status among the group's tabs, shown when it's collapsed.</summary>
     public string UrgentGlyph => RowUrgencies.Glyph(Tabs.Select(t => RowUrgencies.Of(t.Status)).DefaultIfEmpty().Max());
 
-    public string Summary => $"{Tabs.Count} tab{(Tabs.Count == 1 ? "" : "s")} in {Folder}";
+    public string Summary => $"{Tabs.Count} {(IsPrivate ? "private " : "")}tab{(Tabs.Count == 1 ? "" : "s")}{(IsPrivate ? "" : $" in {Folder}")}";
 
     private void OnTabsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -312,10 +325,9 @@ public sealed partial class TabGroupViewModel : ObservableObject
             tab.PropertyChanged -= OnTabPropertyChanged;
         }
         OnPropertyChanged(nameof(UrgentGlyph));
-        OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(ProjectTab));
         OnPropertyChanged(nameof(ProjectTools));
-        OnProjectOnlyChanged();
+        OnPrivacyChanged();
     }
 
     partial void OnFilesChanged(ProjectFilesViewModel? value) => OnProjectOnlyChanged();
@@ -339,6 +351,21 @@ public sealed partial class TabGroupViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(UrgentGlyph));
         }
+        else if (e.PropertyName == nameof(TabViewModel.IsPrivate))
+        {
+            OnPrivacyChanged();
+        }
+    }
+
+    /// <summary>A tab came or went, or was made private or shown again: what the group says of itself may change.</summary>
+    private void OnPrivacyChanged()
+    {
+        OnPropertyChanged(nameof(IsPrivate));
+        OnPropertyChanged(nameof(ShownLabel));
+        OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(HasLabelAccountTag));
+        OnPropertyChanged(nameof(ShowsProjectTools));
+        OnProjectOnlyChanged();
     }
 
     /// <summary>A color as it's saved and typed: <c>#RRGGBB</c>. Group colors are opaque.</summary>

@@ -189,6 +189,20 @@ public class MessagingTests
     }
 
     [Fact]
+    public async Task An_at_leaves_out_a_private_tab()
+    {
+        await using var h = new TabTestHarness();
+        var (plan, art) = await TwoTabsAsync(h);
+        Assert.Contains(plan.MentionTargets(), t => t.Name == art.DisplayName);
+
+        InlineDispatcher.Run(() => art.TogglePrivateCommand.Execute(null));
+
+        Assert.DoesNotContain(plan.MentionTargets(), t => t.Name.Contains(art.DisplayName, StringComparison.Ordinal));
+        InlineDispatcher.Run(() => art.TogglePrivateCommand.Execute(null));
+        Assert.Contains(plan.MentionTargets(), t => t.Name == art.DisplayName);
+    }
+
+    [Fact]
     public async Task An_at_names_only_what_the_tabs_agent_can_message()
     {
         await using var h = new TabTestHarness();

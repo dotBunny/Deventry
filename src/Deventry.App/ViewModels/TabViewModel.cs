@@ -284,6 +284,11 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     [RelayCommand]
     private void StartRename()
     {
+        // A private tab's name would show as it's typed (DESIGN.md §4, "Private tabs").
+        if (IsPrivate)
+        {
+            return;
+        }
         RenameText = DisplayName;
         IsRenaming = true;
     }
@@ -315,6 +320,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     private void NameChanged()
     {
         OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(ShownName));
         OnPropertyChanged(nameof(HasUserName));
         Remote.OnTabChanged(this);
         _services.SaveState();
@@ -349,7 +355,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PermissionModeName), nameof(IsBypassMode), nameof(BypassWarning))]
-    [NotifyPropertyChangedFor(nameof(StatusGlyph), nameof(StatusTip), nameof(InfoRows), nameof(IsWorking), nameof(NeedsInput), nameof(IsBusyStatus), nameof(IsAlertStatus), nameof(ShowsWorkBar), nameof(ShowsWaitBlink), nameof(ShowsDoneBar), nameof(ShowsStatusGlyph), nameof(ShowsErrorBar), nameof(ShowsStartingShimmer), nameof(IsErrorStatus), nameof(IsUnread), nameof(RowDetail), nameof(ShowTaskBadge), nameof(CanSyncNow), nameof(SyncNowTip))]
+    [NotifyPropertyChangedFor(nameof(StatusGlyph), nameof(StatusTip), nameof(PrivateDetail), nameof(InfoRows), nameof(IsWorking), nameof(NeedsInput), nameof(IsBusyStatus), nameof(IsAlertStatus), nameof(ShowsWorkBar), nameof(ShowsWaitBlink), nameof(ShowsDoneBar), nameof(ShowsStatusGlyph), nameof(ShowsErrorBar), nameof(ShowsStartingShimmer), nameof(IsErrorStatus), nameof(IsUnread), nameof(RowDetail), nameof(ShowTaskBadge), nameof(CanSyncNow), nameof(SyncNowTip))]
     [NotifyCanExecuteChangedFor(nameof(StopCommand), nameof(SendCommand), nameof(RestartCommand), nameof(CompactCommand), nameof(SyncNowCommand))]
     public partial TabStatus Status { get; set; }
 
@@ -408,6 +414,10 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     {
         get
         {
+            if (IsPrivate)
+            {
+                return [new("Hidden", "Untick Private tab in its menu to show it")];
+            }
             var rows = new List<InfoRow> { new("Folder", Folder) };
             if (GitInfo.TryGetBranch(Folder) is { } branch)
             {
@@ -2044,6 +2054,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         OnPropertyChanged(nameof(WorktreeName));
         OnPropertyChanged(nameof(WorktreeTip));
         OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(ShownName));
         _services.Usage?.OnTabRenamed(Id, DisplayName);
         OnPropertyChanged(nameof(InfoRows));
         ChangedFiles.OnFolderChanged();

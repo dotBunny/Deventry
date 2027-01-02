@@ -12,7 +12,7 @@
     <!-- The tab info card (DESIGN.md §4), used as the tab tooltip. -->
     <DataTemplate x:Key="InfoCard" DataType="vm:TabViewModel">
       <StackPanel Spacing="4" MaxWidth="480">
-        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding ShownName}" FontWeight="SemiBold" />
         <ItemsControl ItemsSource="{Binding InfoRows}">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:InfoRow">
@@ -564,7 +564,7 @@
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
                       <!-- Group label: click to collapse; right-click for group actions -->
                       <Button Classes="flat grouplabel" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,4"
-                              ToolTip.Tip="{Binding Summary}" AutomationProperties.Name="{Binding Label}"
+                              ToolTip.Tip="{Binding Summary}" AutomationProperties.Name="{Binding ShownLabel}"
                               Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).ToggleGroupCollapsedCommand}" CommandParameter="{Binding}">
                         <DockPanel>
                           <Panel DockPanel.Dock="Left" Width="12" Margin="0,0,4,0">
@@ -574,12 +574,25 @@
                                   IsVisible="{Binding IsCollapsed}" VerticalAlignment="Center" />
                           </Panel>
                           <!-- The group's dot, or the project's own icon in its place, centered where the dot is (DESIGN.md §4, "Grouped by folder") -->
-                          <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,7,0"
-                                   IsVisible="{Binding !ProjectTools.HasGroupIcon, FallbackValue=True}" />
+                          <!-- Always the dot while its tabs are all private: the icon is the project's (DESIGN.md §4, "Private tabs") -->
+                          <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,7,0">
+                            <Ellipse.IsVisible>
+                              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                <Binding Path="IsPrivate" />
+                                <Binding Path="!ProjectTools.HasGroupIcon" FallbackValue="True" />
+                              </MultiBinding>
+                            </Ellipse.IsVisible>
+                          </Ellipse>
                           <Image x:Name="GroupIcon" DockPanel.Dock="Left" Width="14" Height="14" VerticalAlignment="Center" Margin="-3,0,4,0"
                                  RenderOptions.BitmapInterpolationMode="HighQuality"
-                                 Source="{Binding ProjectTools.GroupIcon, Converter={x:Static services:ImageFiles.GroupIcon}, FallbackValue={x:Null}}"
-                                 IsVisible="{Binding ProjectTools.HasGroupIcon, FallbackValue=False}" />
+                                 Source="{Binding ProjectTools.GroupIcon, Converter={x:Static services:ImageFiles.GroupIcon}, FallbackValue={x:Null}}">
+                            <Image.IsVisible>
+                              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!IsPrivate" />
+                                <Binding Path="ProjectTools.HasGroupIcon" FallbackValue="False" />
+                              </MultiBinding>
+                            </Image.IsVisible>
+                          </Image>
                           <TextBlock DockPanel.Dock="Right" Classes="status alert" Text="{Binding UrgentGlyph}" IsVisible="{Binding IsCollapsed}" VerticalAlignment="Center" Margin="6,0,0,0" />
                           <!-- The account the group's new tabs use, when it isn't Default (DESIGN.md §4, "Accounts") -->
                           <Border x:Name="GroupAccountTag" DockPanel.Dock="Right" Classes="accounttag" Margin="6,0,0,0" IsVisible="{Binding HasLabelAccountTag}"
@@ -591,7 +604,7 @@
                           <Path x:Name="GroupAgentIcon" DockPanel.Dock="Left" Classes="agenticon" Margin="0,0,5,0" VerticalAlignment="Center"
                                 IsVisible="{Binding HasUsualAgent}" ToolTip.Tip="{Binding UsualAgentTip}"
                                 Data="{Binding UsualAgent.IconKey, Converter={x:Static conversation:ToolIcons.Geometry}, FallbackValue={x:Null}}" />
-                          <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding ShownLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </DockPanel>
                         <Button.ContextMenu>
                           <ContextMenu Classes="sectioned" Opening="OnGroupMenuOpening" Opened="OnGroupMenuOpened">
@@ -667,7 +680,7 @@
                         <!-- The project's tools and links (DESIGN.md §18, "Project tools"), from the group's tab used last, or
                            with no tab open, the folder's own: a click opens its menu -->
                       <Button x:Name="ProjectButton" Grid.Column="1" Classes="flat" Padding="5" VerticalAlignment="Center"
-                              IsVisible="{Binding ProjectTools, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              IsVisible="{Binding ShowsProjectTools}"
                               ToolTip.Tip="{Binding ProjectTools.ButtonTip, FallbackValue={x:Null}}" AutomationProperties.Name="Project tools">
                         <ContentControl Content="{Binding ProjectTools}" ContentTemplate="{StaticResource ProjectIcon}" />
                         <Button.Flyout>
@@ -731,7 +744,39 @@
                                 <Border Classes="rowglow errorglow" IsVisible="{Binding ShowsErrorBar}" />
                                 <!-- Just found with Find a tab (DESIGN.md §4, "Find a tab"): a few soft pulses of the accent -->
                                 <Border Classes="rowglow attentionglow" Classes.attention="{Binding IsDrawingAttention}" />
-                                <Grid ColumnSpacing="{Binding RowLeadSpacing}" RowDefinitions="Auto,Auto" RowSpacing="1">
+                                <!-- A private tab's row (DESIGN.md §4, "Private tabs"): how it stands and the user's own mark, and nothing
+                                     of what it is. Made only while the tab is private, so the others' rows don't carry it. -->
+                                <ContentControl x:Name="PrivateRow" Content="{Binding PrivateSelf}">
+                                  <ContentControl.DataTemplates>
+                                    <DataTemplate DataType="vm:TabViewModel">
+                                      <Grid ColumnSpacing="{Binding RowLeadSpacing}" RowDefinitions="Auto,Auto" RowSpacing="1">
+                                        <Grid.ColumnDefinitions>
+                                          <ColumnDefinition Width="{Binding RowLeadWidth}" />
+                                          <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.RowSpan="2" Classes="status" Classes.busy="{Binding IsBusyStatus}" Classes.alert="{Binding IsAlertStatus}"
+                                                   Classes.failed="{Binding IsErrorStatus}" Classes.unread="{Binding IsUnread}" Text="{Binding StatusGlyph}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Top" IsVisible="{Binding ShowsStatusGlyph}" />
+                                        <Border Grid.Row="1" Background="Transparent" IsVisible="{Binding ShowsMarkIcon}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                ToolTip.Tip="{Binding MarkTip}" AutomationProperties.Name="{Binding MarkTip}">
+                                          <views:MarkIcon Mark="{Binding Mark}" IsReviewed="{Binding AllFilesReviewed}" />
+                                        </Border>
+                                        <Grid Grid.Column="{Binding NameLineColumn}" Grid.ColumnSpan="{Binding NameLineSpan}" ColumnDefinitions="Auto,*,Auto">
+                                          <Path Classes="privateicon" Data="{StaticResource IconPrivacy}" />
+                                          <TextBlock Grid.Column="1" Classes="tabname" Text="{Binding ShownName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                          <Button Grid.Column="2" Classes="flat closetab" Padding="4" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                  ToolTip.Tip="Close tab" AutomationProperties.Name="Close tab"
+                                                  Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
+                                            <Path Data="{StaticResource IconClose}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" Width="8" Height="8" Stretch="Uniform" />
+                                          </Button>
+                                        </Grid>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted small" Classes.warning="{Binding IsAlertStatus}" Classes.error="{Binding IsErrorStatus}"
+                                                   Text="{Binding PrivateDetail}" TextTrimming="CharacterEllipsis" />
+                                      </Grid>
+                                    </DataTemplate>
+                                  </ContentControl.DataTemplates>
+                                </ContentControl>
+                                <Grid IsVisible="{Binding !IsPrivate}" ColumnSpacing="{Binding RowLeadSpacing}" RowDefinitions="Auto,Auto" RowSpacing="1">
                                   <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="{Binding RowLeadWidth}" />
                                     <ColumnDefinition Width="*" />
@@ -912,7 +957,7 @@
                                     <!-- In sections, as Themes/MenuStyles.axaml draws them (DESIGN.md §4, "Sidebar"): the tab, how it shows, its session,
                                          and reaching it from other devices -->
                                     <MenuItem Classes="menusection" Header="Tab" IsEnabled="False" />
-                                    <MenuItem Header="Rename" Command="{Binding StartRenameCommand}">
+                                    <MenuItem Header="Rename" Command="{Binding StartRenameCommand}" IsVisible="{Binding !IsPrivate}">
                                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconToolEdit}" /></MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Reset name" Command="{Binding ResetNameCommand}" IsVisible="{Binding HasUserName}" />
@@ -953,6 +998,11 @@
                                     </MenuItem>
                                     <MenuItem Header="Close pane" Command="{Binding ClosePaneCommand}" IsVisible="{Binding IsInSplit}"
                                               ToolTip.Tip="Takes this tab off the screen; it stays open in the sidebar" />
+                                    <!-- For sharing the screen (DESIGN.md §4, "Private tabs") -->
+                                    <MenuItem Header="{x:Static vm:TabViewModel.PrivateName}" ToggleType="CheckBox" IsChecked="{Binding IsPrivate, Mode=OneWay}"
+                                              Command="{Binding TogglePrivateCommand}" ToolTip.Tip="{x:Static vm:TabViewModel.PrivateMenuTip}">
+                                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPrivacy}" /></MenuItem.Icon>
+                                    </MenuItem>
                                     <!-- Folding each chain of steps in this tab, or Settings → Conversation's default (DESIGN.md §18, "Conversation cards") -->
                                     <MenuItem Header="Steps">
                                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconToolTodo}" /></MenuItem.Icon>
@@ -1314,14 +1364,26 @@
               <DataTemplate DataType="vm:TabGroupViewModel">
                 <StackPanel Margin="0,6,0,0" Spacing="1">
                   <Button Classes="flat grouplabel" Width="38" Padding="0,5" HorizontalAlignment="Center" HorizontalContentAlignment="Center"
-                          ToolTip.Tip="{Binding Label}" ToolTip.Placement="Right" AutomationProperties.Name="{Binding Label}"
+                          ToolTip.Tip="{Binding ShownLabel}" ToolTip.Placement="Right" AutomationProperties.Name="{Binding ShownLabel}"
                           Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).ToggleGroupCollapsedCommand}" CommandParameter="{Binding}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                      <Border Width="16" Height="4" CornerRadius="2" Background="{Binding Brush}" VerticalAlignment="Center"
-                              IsVisible="{Binding !ProjectTools.HasGroupIcon, FallbackValue=True}" />
+                      <Border Width="16" Height="4" CornerRadius="2" Background="{Binding Brush}" VerticalAlignment="Center">
+                        <Border.IsVisible>
+                          <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="IsPrivate" />
+                            <Binding Path="!ProjectTools.HasGroupIcon" FallbackValue="True" />
+                          </MultiBinding>
+                        </Border.IsVisible>
+                      </Border>
                       <Image Width="16" Height="16" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"
-                             Source="{Binding ProjectTools.GroupIcon, Converter={x:Static services:ImageFiles.GroupIcon}, FallbackValue={x:Null}}"
-                             IsVisible="{Binding ProjectTools.HasGroupIcon, FallbackValue=False}" />
+                             Source="{Binding ProjectTools.GroupIcon, Converter={x:Static services:ImageFiles.GroupIcon}, FallbackValue={x:Null}}">
+                        <Image.IsVisible>
+                          <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="!IsPrivate" />
+                            <Binding Path="ProjectTools.HasGroupIcon" FallbackValue="False" />
+                          </MultiBinding>
+                        </Image.IsVisible>
+                      </Image>
                       <TextBlock Classes="status alert small" Text="{Binding UrgentGlyph}" IsVisible="{Binding IsCollapsed}" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button.ContextMenu>
@@ -1406,14 +1468,15 @@
                         <Button Classes="tab" Classes.selected="{Binding IsSelected}" Classes.bypass="{Binding IsBypassMode}" IsVisible="{Binding !IsFoldedAway}" Margin="0,0,0,2"
                                 Width="38" Height="34" Padding="0" HorizontalAlignment="Center" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                 Command="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
-                                ToolTip.ShowDelay="300" ToolTip.Placement="Right" AutomationProperties.Name="{Binding DisplayName}">
+                                ToolTip.ShowDelay="300" ToolTip.Placement="Right" AutomationProperties.Name="{Binding ShownName}">
                           <ToolTip.Tip>
                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InfoCard}" />
                           </ToolTip.Tip>
                           <Panel>
                             <Border Classes="rowglow attentionglow" Classes.attention="{Binding IsDrawingAttention}" />
                             <TextBlock Text="{Binding DisplayName, Converter={x:Static vm:Converters.Initial}}" FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsPrivate}" />
+                            <Path Classes="privateicon" Data="{StaticResource IconPrivacy}" Margin="0" HorizontalAlignment="Center" IsVisible="{Binding IsPrivate}" />
                             <TextBlock Classes="status small" Classes.busy="{Binding IsBusyStatus}" Classes.alert="{Binding IsAlertStatus}"
                                        Classes.failed="{Binding IsErrorStatus}" Classes.unread="{Binding IsUnread}"
                                        Text="{Binding StatusGlyph}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,4,0" />
@@ -1427,7 +1490,7 @@
                               <!-- In sections, as Themes/MenuStyles.axaml draws them (DESIGN.md §4, "Sidebar"): the tab, how it shows, its session,
                                    and reaching it from other devices -->
                               <MenuItem Classes="menusection" Header="Tab" IsEnabled="False" />
-                              <MenuItem Header="Rename" Command="{Binding StartRenameCommand}">
+                              <MenuItem Header="Rename" Command="{Binding StartRenameCommand}" IsVisible="{Binding !IsPrivate}">
                                 <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconToolEdit}" /></MenuItem.Icon>
                               </MenuItem>
                               <!-- Its folder's project settings, in their own window (DESIGN.md §14, "The project's settings") -->
@@ -1467,6 +1530,11 @@
                               </MenuItem>
                               <MenuItem Header="Close pane" Command="{Binding ClosePaneCommand}" IsVisible="{Binding IsInSplit}"
                                         ToolTip.Tip="Takes this tab off the screen; it stays open in the sidebar" />
+                              <!-- For sharing the screen (DESIGN.md §4, "Private tabs") -->
+                              <MenuItem Header="{x:Static vm:TabViewModel.PrivateName}" ToggleType="CheckBox" IsChecked="{Binding IsPrivate, Mode=OneWay}"
+                                        Command="{Binding TogglePrivateCommand}" ToolTip.Tip="{x:Static vm:TabViewModel.PrivateMenuTip}">
+                                <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPrivacy}" /></MenuItem.Icon>
+                              </MenuItem>
                               <!-- Folding each chain of steps in this tab, or Settings → Conversation's default (DESIGN.md §18, "Conversation cards") -->
                               <MenuItem Header="Steps">
                                 <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconToolTodo}" /></MenuItem.Icon>
@@ -1827,7 +1895,10 @@
           <ItemsControl.DataTemplates>
             <DataTemplate DataType="vm:TabViewModel">
               <Border Classes="island">
-                <views:TabView />
+                <Panel>
+                  <views:TabView IsVisible="{Binding !IsPrivate}" />
+                  <views:PrivateCover />
+                </Panel>
               </Border>
             </DataTemplate>
             <DataTemplate DataType="vm:ProjectFilesViewModel">

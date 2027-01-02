@@ -117,9 +117,13 @@ public partial class TabViewModel
             if (tab.OwnLiveSession is { } entry)
             {
                 claimed.Add(entry);
-                targets.Add(new MentionTarget(tab.DisplayName, entry.Name, MentionKind.Tab, SessionId: tab.State.SessionId));
+                // A private tab isn't listed: what @ puts in the message is its name (DESIGN.md §4, "Private tabs").
+                if (!tab.IsPrivate)
+                {
+                    targets.Add(new MentionTarget(tab.DisplayName, entry.Name, MentionKind.Tab, SessionId: tab.State.SessionId));
+                }
             }
-            else if (tab._session is not null && tab._claudeName is { } name)
+            else if (!tab.IsPrivate && tab._session is not null && tab._claudeName is { } name)
             {
                 // Running under the tab's name, and Claude Code's entry for it can't be read.
                 targets.Add(new MentionTarget(tab.DisplayName, name, MentionKind.Tab, SessionId: tab.State.SessionId));

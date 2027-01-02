@@ -31,8 +31,8 @@ public sealed partial class ShellViewModel
         return later switch
         {
             [] => null,
-            [var only] => $"{only.Tab.AgentShortName} in {only.Tab.DisplayName}",
-            [var latest, ..] => $"{latest.Tab.AgentShortName} in {latest.Tab.DisplayName} and {(later.Length == 2 ? "1 other tab" : $"{later.Length - 1} other tabs")}",
+            [var only] => $"{only.Tab.AgentShortName} in {only.Tab.ShownName}",
+            [var latest, ..] => $"{latest.Tab.AgentShortName} in {latest.Tab.ShownName} and {(later.Length == 2 ? "1 other tab" : $"{later.Length - 1} other tabs")}",
         };
     }
 }

@@ -369,6 +369,7 @@ public sealed partial class TabViewModel
             SyncToLibrary = State.SyncToLibrary,
             RemoteControl = OffersRemoteControl && _services.Settings.Agents.ClaudeCode().ConnectNewTabsToClaudeApp,
             KeepFromRemoteClients = State.KeepFromRemoteClients,
+            IsPrivate = State.IsPrivate,
             Overrides = Copy(State.Overrides) ?? new TabOverrides(),
             // On the same account, so carrying the conversation on doesn't read it again (DESIGN.md §4, "Accounts").
             AccountId = Account?.Id,

@@ -356,6 +356,35 @@
         </Animation>
       </Style.Animations>
     </Style>
+    <!-- A private tab (DESIGN.md §4, "Private tabs"): the eye on its row, and the cover in place of its conversation. -->
+    <Style Selector="Path.privateicon, StackPanel.privatecover > Path">
+      <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+      <Setter Property="StrokeThickness" Value="1.2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Width" Value="11" />
+      <Setter Property="Height" Value="11" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="StackPanel.privatecover">
+      <Setter Property="Spacing" Value="6" />
+      <Setter Property="Margin" Value="12" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.privatecover > :is(Control)">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.privatecover > Path">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="StackPanel.privatecover > Button">
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
     <!-- A row's close button shows on hover and on the selected tab, so the list stays quiet and names get the room. -->
     <Style Selector="Button.tab Button.closetab">
       <Setter Property="IsVisible" Value="False" />
@@ -698,6 +727,8 @@
       <StreamGeometry x:Key="IconMedia">M3.5,1.5 L10.5,1.5 L10.5,8 M1.5,3.5 L8.5,3.5 L8.5,10.5 L1.5,10.5 Z M1.5,9 L3.8,6.7 L5.5,8.4 L6.6,7.3 L8.5,9.2</StreamGeometry>
       <StreamGeometry x:Key="IconVideo">M1,2.5 L11,2.5 L11,9.5 L1,9.5 Z M5,4.5 L7.8,6 L5,7.5 Z</StreamGeometry>
       <StreamGeometry x:Key="IconAudio">M4,7.5 A1.5,1.5 0 1 0 4,10.5 A1.5,1.5 0 1 0 4,7.5 M5.5,9 L5.5,1.5 L9.5,3</StreamGeometry>
+      <!-- An eye with a line through it: Privacy mode (DESIGN.md §3) and a private tab (§4) -->
+      <StreamGeometry x:Key="IconPrivacy">M1,6 C2.5,3.6 4.2,2.5 6,2.5 C7.8,2.5 9.5,3.6 11,6 C9.5,8.4 7.8,9.5 6,9.5 C4.2,9.5 2.5,8.4 1,6 Z M6,4.5 A1.5,1.5 0 1 1 6,7.5 A1.5,1.5 0 1 1 6,4.5 M2,10.5 L10,1.5</StreamGeometry>
       <!-- Three lines: the header's menu (DESIGN.md §3). -->
       <StreamGeometry x:Key="IconMenu">M1.5,3 L10.5,3 M1.5,6 L10.5,6 M1.5,9 L10.5,9</StreamGeometry>
       <!-- Three dots down: a tool window's options (DESIGN.md §3, "Tool windows"). Filled. -->
@@ -728,8 +759,6 @@
       <!-- Three dots: a message's menu (DESIGN.md §5, "Rewind and branch"). Filled. -->
       <StreamGeometry x:Key="IconMore">M1.5,6 A1,1 0 1 0 3.5,6 A1,1 0 1 0 1.5,6 Z M5,6 A1,1 0 1 0 7,6 A1,1 0 1 0 5,6 Z M8.5,6 A1,1 0 1 0 10.5,6 A1,1 0 1 0 8.5,6 Z</StreamGeometry>
       <!-- A line wrapping back under itself: Wrap on a code block. -->
-      <!-- An eye with a line through it: Privacy mode (DESIGN.md §3) -->
-      <StreamGeometry x:Key="IconPrivacy">M1,6 C2.5,3.6 4.2,2.5 6,2.5 C7.8,2.5 9.5,3.6 11,6 C9.5,8.4 7.8,9.5 6,9.5 C4.2,9.5 2.5,8.4 1,6 Z M6,4.5 A1.5,1.5 0 1 1 6,7.5 A1.5,1.5 0 1 1 6,4.5 M2,10.5 L10,1.5</StreamGeometry>
       <StreamGeometry x:Key="IconWrap">M1.5,2.5 L10.5,2.5 M1.5,6 L9,6 A2,2 0 0 1 9,10 L6,10 M7.5,8.5 L6,10 L7.5,11.5 M1.5,10 L3.5,10</StreamGeometry>
       <!-- A picture: an image in a reply that waits to load (DESIGN.md §18, "Images in Claude's replies"). -->
       <StreamGeometry x:Key="IconImage">M1,2 L11,2 L11,10 L1,10 Z M1,8.6 L4.2,5.4 L6.8,8 L8.3,6.5 L11,9.2 M8.2,3.4 A0.9,0.9 0 1 1 8.2,5.2 A0.9,0.9 0 1 1 8.2,3.4</StreamGeometry>
