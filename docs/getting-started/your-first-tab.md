@@ -7,7 +7,7 @@ summary: "A tab is one session with your agent, in a folder you pick."
 
 # Your first tab
 
-A tab is one session with your agent, Claude Code, Codex, GitHub Copilot or Google Antigravity, in a folder you pick. You can have as many as you like, and several can share a folder.
+A tab is one session with your agent, Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build, in a folder you pick. You can have as many as you like, and several can share a folder.
 
 ## Opening a tab
 
@@ -54,7 +54,7 @@ Click the message box, which says *Message Claude…*, or your agent's name, and
 
 ## Settings
 
-- Settings → Agents, on each agent's page: the model, effort and mode its new tabs start with, under **New Claude Code tabs**, **New Codex tabs**, **New GitHub Copilot tabs** or **New Google Antigravity tabs**.
+- Settings → Agents, on each agent's page: the model, effort and mode its new tabs start with, under **New Claude Code tabs**, **New Codex tabs**, **New GitHub Copilot tabs**, **New Google Antigravity tabs** or **New Grok Build tabs**.
 - Settings → Tabs: **Recent folders to keep**, **Clear recent folders**, and your **Favorite folders**.
 - Settings → Agents → All agents → **Ask before using a new folder's own configuration** turns the trust question off.
 

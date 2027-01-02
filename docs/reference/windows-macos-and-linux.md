@@ -14,7 +14,7 @@ Deventry runs on all three, and almost everything works the same. This page coll
 - **Windows**: an MSIX package for x64 or Arm64.
 - **macOS**: a `.dmg` for Apple silicon or Intel, on macOS 12 or later.
 - **Linux**: a desktop on x64, with X11 or Wayland. There's no package yet, so you build Deventry from source, in a few commands. Every change to Deventry is built and tested on Linux, as on Windows and macOS.
-- **Everywhere**: an agent, [Claude Code, Codex, GitHub Copilot or Google Antigravity](../getting-started/choosing-an-agent.md). Deventry can install Claude Code and Codex for you.
+- **Everywhere**: an agent, [Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build](../getting-started/choosing-an-agent.md). Deventry can install Claude Code, Codex and Grok Build for you.
 
 See [What you need](../getting-started/what-you-need.md), [Installing](../getting-started/installing.md), [Installing on Linux](../getting-started/installing-on-linux.md) and [Running from source](../getting-started/running-from-source.md).
 

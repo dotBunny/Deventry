@@ -2,7 +2,7 @@
 
 > This was made for our own usage, it's not meant for everyone and is opinionated. The core pillar is to minimize token usage by default.
 
-**An agentic development environment (ADE) for your desktop**, formerly Claudette. Deventry runs the coding agents you already use, Anthropic's [Claude Code](https://deventry.app/getting-started/how-deventry-uses-claude-code/), OpenAI's [Codex](https://deventry.app/codex/), [GitHub Copilot CLI](https://deventry.app/copilot/) and [Google Antigravity CLI](https://deventry.app/antigravity/), in a real desktop window: every session in its own tab, every change ready to review, and your usage on screen the whole time. Any one of them is enough, and tabs on different agents sit side by side. It's light on tokens out of the box: it asks your agent for little on its own, and whatever else would spend them waits for you to turn it on.
+**An agentic development environment (ADE) for your desktop**, formerly Claudette. Deventry runs the coding agents you already use, Anthropic's [Claude Code](https://deventry.app/getting-started/how-deventry-uses-claude-code/), OpenAI's [Codex](https://deventry.app/codex/), [GitHub Copilot CLI](https://deventry.app/copilot/), [Google Antigravity CLI](https://deventry.app/antigravity/) and SpaceXSI's [Grok Build](https://deventry.app/grok/), in a real desktop window: every session in its own tab, every change ready to review, and your usage on screen the whole time. Any one of them is enough, and tabs on different agents sit side by side. It's light on tokens out of the box: it asks your agent for little on its own, and whatever else would spend them waits for you to turn it on.
 
 It isn't a reimplementation. Each tab runs the real `claude`, `codex`, `copilot` or `agy`, with your own sign-in, settings, instructions and MCP servers, and Deventry draws it as proper native UI instead of a terminal. It runs on Windows, macOS and Linux (from source for now), and every change is built and tested on all three. Built with .NET 10 and Avalonia.
 
@@ -22,6 +22,7 @@ The [website](https://deventry.app) has the tour, and [the guide](https://devent
 | **[Codex](https://deventry.app/codex/)** | OpenAI's GPT models | Your ChatGPT plan, or an OpenAI API key |
 | **[GitHub Copilot](https://deventry.app/copilot/)** | The models your Copilot plan has, or Auto, which picks one for each turn | Your GitHub account |
 | **[Google Antigravity](https://deventry.app/antigravity/)** | Google's Gemini models, and the others your plan has | Your Google account, or a Gemini API key |
+| **[Grok Build](https://deventry.app/grok/)** | The models Grok Build offers | Your Grok account, or an xAI API key |
 
 Each folder remembers its agent, a thread can hand work to tabs on any of them, and a tab stopped at one agent's limit can offer to carry on in another. Claude Code has the most features in Deventry so far: [what each agent can do →](https://deventry.app/getting-started/choosing-an-agent/)
 
@@ -92,7 +93,7 @@ Joulene, the app's pixel mascot, stands on the message box while you work: she h
 
 ## Getting started
 
-You need one agent: Claude Code, Codex, GitHub Copilot CLI or Google Antigravity CLI. Deventry finds the ones you have on your `PATH`; with none, its start screen installs Claude Code or Codex for you, or gives you Copilot's or Antigravity's command, and signs you in. The guide's [Getting started](https://deventry.app/getting-started/) takes you through it.
+You need one agent: Claude Code, Codex, GitHub Copilot CLI, Google Antigravity CLI or Grok Build. Deventry finds the ones you have on your `PATH`; with none, its start screen installs Claude Code, Codex or Grok Build for you, or gives you Copilot's or Antigravity's command, and signs you in. The guide's [Getting started](https://deventry.app/getting-started/) takes you through it.
 
 - **Windows:** the MSIX from the [Downloads page](https://deventry.app/downloads/).
 - **macOS:** the `.dmg` from the [Downloads page](https://deventry.app/downloads/).

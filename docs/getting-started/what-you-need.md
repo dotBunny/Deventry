@@ -7,7 +7,7 @@ summary: "A computer with Windows, macOS or Linux, one of the agents Deventry ru
 
 # What you need
 
-Deventry needs a computer it runs on, one agent to run in its tabs, and your account with that agent's maker. The agent can be Claude Code, Codex, GitHub Copilot or Google Antigravity: [Choosing an agent](choosing-an-agent.md) compares them.
+Deventry needs a computer it runs on, one agent to run in its tabs, and your account with that agent's maker. The agent can be Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build: [Choosing an agent](choosing-an-agent.md) compares them.
 
 ## A computer
 
@@ -31,6 +31,7 @@ Any one of these is enough, and you can add the others later. If you have none y
 | **Codex** | Deventry can, or as [Adding Codex](../codex/adding-codex.md#installing-codex) says | [Codex](../codex/index.md) |
 | **GitHub Copilot CLI** | Deventry gives you the command for your system, or see [GitHub's docs](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) | [GitHub Copilot](../copilot/index.md) |
 | **Google Antigravity CLI** | Deventry gives you the command for your system, or see [Google's docs](https://antigravity.google/docs/install). Version 1.5.28 or later | [Google Antigravity](../antigravity/index.md) |
+| **Grok Build** | Deventry can, with SpaceXSI's own installer, or see [SpaceXSI's docs](https://docs.grok.com/build/overview). On Linux it needs glibc 2.28 or later | [Grok Build](../grok/index.md) |
 
 Deventry finds an agent's program on your `PATH`, or where its installer puts it. On macOS and Linux it reads the `PATH` your login shell sets up, so a Deventry started from the Dock still finds Homebrew's tools. You can also point it at one somewhere else, on the agent's page in Settings → Agents.
 
@@ -51,6 +52,7 @@ Your agent has to be signed in, with your own account:
 - **Codex** with a ChatGPT account, or an OpenAI API key.
 - **GitHub Copilot** with a GitHub account that has Copilot.
 - **Google Antigravity** with a Google account, or a Gemini API key.
+- **Grok Build** with a Grok account, or an xAI API key in an `XAI_API_KEY` variable.
 
 If you're signed in already in a terminal, Deventry uses that. If you aren't, it signs you in from its own screen: see [Signing in](signing-in.md).
 

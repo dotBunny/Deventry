@@ -59,9 +59,9 @@ public class NewTabStartWithTests
         picker.Selected = picker.All.Single(f => f.Name == "web");
         Assert.Same(ClaudeCodeAgent.Instance, picker.StartAgent?.Agent);
         Assert.Equal("web's usual", picker.UsualText);
-        Assert.Equal(["Claude Code", "Codex", "GitHub Copilot", "Google Antigravity"], picker.AgentOptions.Select(o => o.Name));
+        Assert.Equal(["Claude Code", "Codex", "GitHub Copilot", "Google Antigravity", "Grok Build"], picker.AgentOptions.Select(o => o.Name));
         Assert.All(picker.AgentOptions, o => Assert.True(o.IsReady));
-        Assert.EndsWith("Alt+1–4 the agent", picker.KeysHint, StringComparison.Ordinal);
+        Assert.EndsWith("Alt+1–5 the agent", picker.KeysHint, StringComparison.Ordinal);
         picker.PickAgent(4);
         Assert.Equal("Google Antigravity", picker.StartAgent?.Name);
         _ = web;
@@ -151,8 +151,8 @@ public class NewTabStartWithTests
 
         var tray = h.Shell.NewTabTray(group);
 
-        Assert.Equal(["Codex", "Claude Code", "GitHub Copilot", "Google Antigravity"], tray.Select(i => i.Agent.Name));
-        Assert.Equal([true, false, false, false], tray.Select(i => i.IsUsual));
+        Assert.Equal(["Codex", "Claude Code", "GitHub Copilot", "Google Antigravity", "Grok Build"], tray.Select(i => i.Agent.Name));
+        Assert.Equal([true, false, false, false, false], tray.Select(i => i.IsUsual));
         Assert.StartsWith("New Codex tab in web · its usual", tray[0].Tip, StringComparison.Ordinal);
         // No accounts besides Default: nothing to right-click for.
         Assert.All(tray, i => Assert.False(i.HasAccounts));
@@ -188,7 +188,7 @@ public class NewTabStartWithTests
     {
         await using var h = new TabTestHarness();
 
-        Assert.Equal([true, true, false, false], AgentsService.AllTypes.Select(agent => agent.SupportsSessionSync));
+        Assert.Equal([true, true, false, false, false], AgentsService.AllTypes.Select(agent => agent.SupportsSessionSync));
         using var settings = new SettingsViewModel(h.Services, null);
         Assert.All(settings.AgentPages.Where(p => !p.Agent.SupportsSessionSync),
             page => Assert.Contains(page.Groups.SelectMany(g => g.Items), i => i.Key == $"agents.{page.Agent.Kind}.sessions" && i.Description!.Contains("don't sync", StringComparison.Ordinal)));

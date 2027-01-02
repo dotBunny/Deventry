@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Copilot;
+using Deventry.Agents.Grok;
 using Deventry.App.Controls;
 using Deventry.App.Services;
 using Deventry.App.Tests.Support;
@@ -59,6 +60,24 @@ public class SettingsWindowTests
             Assert.True(Shows("Refresh"));
             Assert.True(hide.IsEffectivelyVisible);
         }
+        window.Close();
+    }
+
+    /// <summary>Grok's page while there's no <c>grok</c> (DESIGN.md §18, "xAI Grok Build, a fifth agent"): its sections, and its own installer offered.</summary>
+    [AvaloniaFact]
+    public async Task The_Grok_page_offers_its_installer_while_grok_is_missing()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        await h.Services.Agents.Grok().LocateGrokAsync();
+        using var settings = new SettingsViewModel(h.Services, null) { SelectedCategory = GrokAgent.Instance.Name };
+        var window = new SettingsWindow { DataContext = settings, Width = 900, Height = 700 };
+        window.Show();
+        UiText.Settle(window);
+
+        var page = window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "PageScroller");
+
+        Assert.Contains(page.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && Equals(b.Content, "Install Grok Build") && b.IsEnabled);
+        Assert.Contains("accounts", page.GetVisualDescendants().OfType<SettingsSection>().Where(s => s.IsEffectivelyVisible).Select(s => s.Key));
         window.Close();
     }
 

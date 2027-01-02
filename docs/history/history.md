@@ -7,7 +7,7 @@ summary: "History lists your past sessions, grouped by project, so you can pick 
 
 # History
 
-History lists your past sessions, grouped by project, so you can pick one up again in a new tab. It shows the sessions your agents kept on this computer (Claude Code's, Codex's, GitHub Copilot's and Google Antigravity's), including ones you started in a terminal, and the sessions in the [session library](the-session-library.md), which can come from your other machines.
+History lists your past sessions, grouped by project, so you can pick one up again in a new tab. It shows the sessions your agents kept on this computer (Claude Code's, Codex's, GitHub Copilot's and Google Antigravity's; Grok Build's aren't listed yet), including ones you started in a terminal, and the sessions in the [session library](the-session-library.md), which can come from your other machines.
 
 {% include shot.html name="history-standard" alt="History narrowed to the starfall project by its chip: its sessions in a list, each with its agent's icon, and the selected one's details beside the list, with its folder, when it was last used, its prompts, its last reply and the buttons Go to its tab, as it is open in one, Show its folder, Copy its ID and Delete…." %}
 

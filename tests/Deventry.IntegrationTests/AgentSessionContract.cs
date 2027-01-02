@@ -2,10 +2,12 @@ using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
+using Deventry.Agents.Grok;
 using Deventry.Core.Agents;
 using Deventry.Core.Processes;
 using Deventry.Core.Protocol;
 using Deventry.Core.Sessions;
+using Deventry.Core.Settings;
 using Deventry.IntegrationTests.Support;
 
 namespace Deventry.IntegrationTests;
@@ -145,6 +147,130 @@ public sealed class CopilotSessionContract : AgentSessionContract
         Assert.Equal(Version.Parse(StandInCopilot.Version), located.Install?.Version);
         Assert.Equal((true, DemoCopilot.Login, DemoCopilot.Offered.Count), (account.SignedIn, account.Login, account.Models.Count));
         Assert.NotNull(await auth.GetQuotaAsync(_home.Path, ct));
+    }
+}
+
+/// <summary>xAI's Grok Build session, against <c>fake-grok</c>, in a Grok folder of its own.</summary>
+public sealed class GrokSessionContract : AgentSessionContract
+{
+    private readonly TempFolder _home = new();
+
+    protected override IAgentType Agent => GrokAgent.Instance;
+
+    protected override IAgentSessionFactory Factory => Starter();
+
+    protected override IReadOnlyDictionary<string, string?> Environment => EnvironmentWith();
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _home.Dispose();
+    }
+
+    private GrokSessionStarter Starter() => new(new GrokSessionFactory(FakeGrok.Path, new ProcessLauncher(), TimeProvider.System));
+
+    /// <summary>Its folder, and no key or sign-in from the user's own environment, with what a test says over them.</summary>
+    private Dictionary<string, string?> EnvironmentWith(params (string Name, string? Value)[] more)
+    {
+        var environment = new Dictionary<string, string?> { ["GROK_HOME"] = _home.Path, ["XAI_API_KEY"] = null, ["FAKE_GROK_LOGGED_IN"] = "1" };
+        foreach (var (name, value) in more)
+        {
+            environment[name] = value;
+        }
+        return environment;
+    }
+
+    private Task<IAgentSession> StartAsync(AgentLaunch launch) => Starter().StartAsync(launch, TestContext.Current.CancellationToken);
+
+    private AgentLaunch LaunchWith(Dictionary<string, string?> environment) => new() { WorkingDirectory = _home.Path, Environment = environment };
+
+    [Fact]
+    public async Task Its_found_by_its_version_and_says_its_signed_in()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var located = await new GrokLocator(new ProcessLauncher(), TimeProvider.System).LocateAsync(FakeGrok.Path, ct);
+
+        var status = await new GrokAuth(FakeGrok.Path, _home.Path, new ProcessLauncher(), TimeProvider.System, variables: Environment).GetStatusAsync(ct);
+
+        Assert.True(located.IsUsable, located.Detail);
+        Assert.Equal(new Version(2, 0, 31), located.Install!.Version);
+        Assert.Equal((true, "Signed in"), (status.SignedIn, status.Text));
+    }
+
+    [Fact]
+    public async Task Signing_out_and_in_is_what_its_own_commands_do()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var auth = new GrokAuth(FakeGrok.Path, _home.Path, new ProcessLauncher(), TimeProvider.System, variables: Environment);
+
+        Assert.True((await auth.SignOutAsync(ct)).Succeeded);
+        Assert.False((await auth.GetStatusAsync(ct)).SignedIn);
+        await Assert.ThrowsAsync<GrokSignInRequiredException>(() => StartAsync(LaunchWith(EnvironmentWith(("FAKE_GROK_LOGGED_IN", null)))));
+
+        Assert.True((await auth.SignInAsync(ct)).Succeeded);
+        Assert.True((await auth.GetStatusAsync(ct)).SignedIn);
+        await using var session = await StartAsync(LaunchWith(EnvironmentWith(("FAKE_GROK_LOGGED_IN", null))));
+        Assert.NotEqual(SessionState.Exited, session.State);
+    }
+
+    [Fact]
+    public async Task A_key_in_its_environment_signs_a_session_in_without_a_sign_in()
+    {
+        var environment = EnvironmentWith(("FAKE_GROK_LOGGED_IN", "0"));
+        await Assert.ThrowsAsync<GrokSignInRequiredException>(() => StartAsync(LaunchWith(environment)));
+
+        environment["XAI_API_KEY"] = "xai-not-a-key";
+        await using var session = await StartAsync(LaunchWith(environment));
+
+        Assert.NotEqual(SessionState.Exited, session.State);
+    }
+
+    [Theory]
+    [InlineData(true, "allow")]
+    [InlineData(false, "reject")]
+    public async Task What_it_asks_is_answered_with_allow_or_reject_and_never_with_allow_always(bool allow, string chosen)
+    {
+        await using var session = await StartAsync(LaunchWith(EnvironmentWith()));
+
+        await session.SendUserMessageAsync("RUN_BASH ls", [], null, null, TestContext.Current.CancellationToken);
+        var (asked, _) = await session.ReadUntilAsync<PermissionRequested>();
+        Assert.Equal("ls", asked.Request.Call.Command);
+        if (allow)
+        {
+            asked.Request.Allow();
+        }
+        else
+        {
+            asked.Request.Deny("No.");
+        }
+        var (done, seen) = await session.ReadUntilAsync<TurnCompleted>();
+
+        Assert.Equal(TurnOutcome.Completed, done.Result.Outcome);
+        Assert.Equal($"chose: {chosen}", string.Concat(seen.OfType<TextDelta>().Select(d => d.Text)));
+    }
+
+    [Fact]
+    public async Task A_file_it_writes_is_a_write_in_the_conversation()
+    {
+        await using var session = await StartAsync(LaunchWith(EnvironmentWith()));
+
+        await session.SendUserMessageAsync("WRITE_FILE notes.md", [], null, null, TestContext.Current.CancellationToken);
+        var (_, seen) = await session.ReadUntilAsync<TurnCompleted>();
+
+        var call = Assert.Single(seen.OfType<AssistantMessageReceived>().SelectMany(m => m.Message.Content.OfType<ToolUseBlock>()));
+        Assert.Equal("Write file", call.Name);
+    }
+
+    [Theory]
+    [InlineData(SubagentUse.ClaudeDecides, "--no-auto-update agent --no-leader stdio")]
+    [InlineData(SubagentUse.DontAllow, "--no-auto-update --no-subagents agent --no-leader stdio")]
+    public async Task It_starts_with_its_own_update_off_and_its_own_agent(SubagentUse subagents, string expected)
+    {
+        var log = _home.Combine("args.log");
+
+        await using var session = await StartAsync(LaunchWith(EnvironmentWith(("FAKE_GROK_ARGS_LOG", log))) with { Subagents = subagents });
+
+        Assert.Equal(expected, (await File.ReadAllTextAsync(log, TestContext.Current.CancellationToken)).Trim());
     }
 }
 

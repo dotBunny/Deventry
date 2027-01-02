@@ -7,7 +7,7 @@ summary: "The header's right end shows each agent you're using, with its service
 
 # Your agents in the header
 
-The header's right end shows each agent you're using: Claude Code, Codex, GitHub Copilot, Google Antigravity. Each has its provider's service status, what's left of its limits, its week among them, and its details a click away. They come first, before the processes' totals. The meters at the header's left are still the selected tab's, as [the usage header](the-usage-header.md) describes.
+The header's right end shows each agent you're using: Claude Code, Codex, GitHub Copilot, Google Antigravity, Grok Build. Each has its provider's service status, what's left of its limits, its week among them, and its details a click away. They come first, before the processes' totals. The meters at the header's left are still the selected tab's, as [the usage header](the-usage-header.md) describes.
 
 {% include shot.html name="guide/usage/header-agents" alt="The header's right end with four agents in two columns: Claude's line, outlined as the selected tab's, with its session's bar at 61% and W 41%, Codex's under it at 35% and W 12%, then Copilot's with its month at 29%, and Antigravity's under it at 22% and W 31%" %}
 
@@ -46,7 +46,7 @@ Click an agent's line, or the card, for its details.
 
 When an agent is signed out, its details sign it in. Claude Code opens its sign-in, as at [the start](../getting-started/signing-in.md); the others show the same sign-in as the start screen.
 
-Not every agent reports its limits. Codex's are its sessions' windows, as its tabs report them. Copilot's is its premium requests this month: Deventry asks Copilot for them while it's signed in, and every five minutes after, and its bar and its details show how much of the month's allowance you've used and when it resets. An unlimited allowance has no bar. A Copilot that can't say them, an older one, keeps its line of who it's signed in as, and its details link to your Copilot settings on GitHub. Google Antigravity's are read after a turn you send, at most every five minutes, and when you open its details: until the first time, its line says who it's signed in as, and after that it shows them as they were last read ([its plan's limits](../antigravity/index.md#its-plans-limits)).
+Not every agent reports its limits. Codex's are its sessions' windows, as its tabs report them. Copilot's is its premium requests this month: Deventry asks Copilot for them while it's signed in, and every five minutes after, and its bar and its details show how much of the month's allowance you've used and when it resets. An unlimited allowance has no bar. A Copilot that can't say them, an older one, keeps its line of who it's signed in as, and its details link to your Copilot settings on GitHub. Google Antigravity's are read after a turn you send, at most every five minutes, and when you open its details: until the first time, its line says who it's signed in as, and after that it shows them as they were last read ([its plan's limits](../antigravity/index.md#its-plans-limits)). Grok Build's line says whether it's signed in, and how, and its details say that Grok Build doesn't say its limits to Deventry yet.
 
 ## In a narrow window
 
@@ -59,4 +59,4 @@ Settings → General → **Show the agents' service status**, on by default, sho
 ## See also
 
 - [The usage header](the-usage-header.md), for the meters at the left.
-- [Codex](../codex/index.md), [GitHub Copilot](../copilot/index.md) and [Google Antigravity](../antigravity/index.md), the agents besides Claude Code.
+- [Codex](../codex/index.md), [GitHub Copilot](../copilot/index.md), [Google Antigravity](../antigravity/index.md) and [Grok Build](../grok/index.md), the agents besides Claude Code.

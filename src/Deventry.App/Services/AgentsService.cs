@@ -2,11 +2,13 @@ using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
+using Deventry.Agents.Grok;
 using Deventry.App.Agents;
 using Deventry.App.Agents.Antigravity;
 using Deventry.App.Agents.ClaudeCode;
 using Deventry.App.Agents.Codex;
 using Deventry.App.Agents.Copilot;
+using Deventry.App.Agents.Grok;
 using Deventry.Core.Agents;
 using Deventry.Core.Settings;
 
@@ -14,13 +16,13 @@ namespace Deventry.App.Services;
 
 /// <summary>
 /// The agents a tab can run (DESIGN.md §18, "Codex, a second agent"), as <c>ProjectToolsService.AllTypes</c> lists the
-/// project types: Claude Code, the one Deventry is made for, then Codex, GitHub Copilot and Google Antigravity, in the
-/// order they came. A folder remembers the agent its last new tab used. This and each agent's folder in <c>Agents/</c>
+/// project types: Claude Code, the one Deventry is made for, then Codex, GitHub Copilot, Google Antigravity and Grok Build,
+/// in the order they came. A folder remembers the agent its last new tab used. This and each agent's folder in <c>Agents/</c>
 /// are the only places that name an agent (DESIGN.md §13, "Agents as plugins").
 /// </summary>
 public static class AgentsService
 {
-    public static IReadOnlyList<IAgentType> AllTypes { get; } = [ClaudeCodeAgent.Instance, CodexAgent.Instance, CopilotAgent.Instance, AntigravityAgent.Instance];
+    public static IReadOnlyList<IAgentType> AllTypes { get; } = [ClaudeCodeAgent.Instance, CodexAgent.Instance, CopilotAgent.Instance, AntigravityAgent.Instance, GrokAgent.Instance];
 
     /// <summary>
     /// The agent a tab runs when it names none, as in a state saved before agents: Claude Code. What a new tab starts with
@@ -29,7 +31,7 @@ public static class AgentsService
     public static IAgentType Default => ClaudeCodeAgent.Instance;
 
     /// <summary>Each agent's half in the App, in the same order (DESIGN.md §13, "Agents as plugins").</summary>
-    public static IReadOnlyList<IAgentUi> AllUis { get; } = [new ClaudeCodeUi(), new CodexUi(), new CopilotUi(), new AntigravityUi()];
+    public static IReadOnlyList<IAgentUi> AllUis { get; } = [new ClaudeCodeUi(), new CodexUi(), new CopilotUi(), new AntigravityUi(), new GrokUi()];
 
     /// <summary>The App's half of <paramref name="agent"/>.</summary>
     public static IAgentUi Ui(IAgentType agent) => AllUis.FirstOrDefault(ui => ui.Type.Kind == agent.Kind) ?? AllUis[0];

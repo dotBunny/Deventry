@@ -39,6 +39,15 @@ public sealed partial class AgentReleaseFeed(HttpClient http, string userAgent, 
         return json is not null && ParseObject(json) is { } releases && read(releases) is { } text ? ParseReleaseVersion(text) : null;
     }
 
+    /// <summary>The version on the first line of the page at <paramref name="url"/>, a maker's own pointer to its newest release (<c>2.0.31</c>); null if it can't say.</summary>
+    public async Task<Version?> TextVersionAsync(string url, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/plain"));
+        var text = await ReadAsync(request, cancellationToken).ConfigureAwait(false);
+        return text is null ? null : ParseReleaseVersion(text.Trim().Split('\n', 2)[0].Trim());
+    }
+
     private async Task<string?> ReadAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         using var deadline = new CancellationTokenSource(RequestTimeout, time);

@@ -172,6 +172,15 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
     /// <summary>The model a session started on.</summary>
     protected virtual string? CurrentModelOf(JsonObject started) => started.GetObject("models")?.GetString("currentModelId");
 
+    /// <summary>The agent's version, from its <c>initialize</c> answer.</summary>
+    protected virtual string? VersionIn(JsonObject initialized) => initialized.GetObject("agentInfo")?.GetString("version");
+
+    /// <summary>The mode a session started in, by its id; null when the agent doesn't say, and the mode asked for is taken as its.</summary>
+    protected virtual string? StartingModeOf(JsonObject started) => started.GetObject("modes")?.GetString("currentModeId");
+
+    /// <summary>The modes a session can be set to, by their ids, for an agent that doesn't list them as it starts; null to read its list.</summary>
+    protected virtual IReadOnlyList<string>? ModesOf(JsonObject started) => null;
+
     /// <summary>Whether a model's effort is a config option, which can change as the session goes.</summary>
     protected virtual bool TakesEffort(string? model) => true;
 
@@ -281,7 +290,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
             ["clientInfo"] = new JsonObject { ["name"] = "deventry", ["title"] = "Deventry", ["version"] = options.ClientVersion },
             ["clientCapabilities"] = ClientCapabilities(),
         }, StartTimeout, cancellationToken).ConfigureAwait(false);
-        Version = initialized.GetObject("agentInfo")?.GetString("version");
+        Version = VersionIn(initialized);
         await InitializedAsync(initialized, options, cancellationToken).ConfigureAwait(false);
 
         var parameters = new JsonObject { ["cwd"] = options.WorkingDirectory, ["mcpServers"] = McpServers(options) };
@@ -301,7 +310,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
 
         SessionId = started.GetString("sessionId") ?? options.Resume
             ?? throw new InvalidDataException($"{Agent.Name}'s answer to session/new had no session id.");
-        _mode = started.GetObject("modes")?.GetString("currentModeId") ?? _mode;
+        _mode = StartingModeOf(started) ?? _mode;
         var currentModel = CurrentModelOf(started);
         _model = currentModel ?? _model;
         if (options.Resume is null)
@@ -312,7 +321,7 @@ public abstract class AcpSession : IAgentSession, IReplaysConversation
         {
             _replayed = Replayed(_replay, _model, NewSubagents());
         }
-        AvailableModes = started.GetObject("modes")?.GetArray("availableModes")?.OfType<JsonObject>()
+        AvailableModes = ModesOf(started) ?? started.GetObject("modes")?.GetArray("availableModes")?.OfType<JsonObject>()
             .Select(mode => mode.GetString("id"))
             .OfType<string>()
             .ToArray() ?? (_mode is { } currentMode ? [currentMode] : []);

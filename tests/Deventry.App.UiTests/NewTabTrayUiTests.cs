@@ -29,7 +29,7 @@ public class NewTabTrayUiTests
 
         var tray = Assert.IsType<NewTabTrayView>(view.OpenTray!.Content);
         var agents = tray.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("trayagent")).ToList();
-        Assert.Equal(["New Claude Code tab in work", "New Codex tab in work", "New GitHub Copilot tab in work", "New Google Antigravity tab in work"], agents.Select(AutomationProperties.GetName));
+        Assert.Equal(["New Claude Code tab in work", "New Codex tab in work", "New GitHub Copilot tab in work", "New Google Antigravity tab in work", "New Grok Build tab in work"], agents.Select(AutomationProperties.GetName));
         Assert.Contains("usual", agents[0].Classes);
 
         // A click on Codex's: the tray goes, and a Codex tab opens in the folder. The pointer goes to the tray to click it, as

@@ -2,7 +2,7 @@
   An icon for the landing page and the guide's header, drawn inline so the page loads nothing from elsewhere:
   {% include icon.html name="book" %}.
   From Lucide (lucide.dev, ISC license), the GitHub mark from Octicons (MIT license) and Discord's from Simple Icons
-  (simpleicons.org, CC0). The agents' (claude-code, codex, copilot, antigravity) are the app's own marks for them, from App.axaml's
+  (simpleicons.org, CC0). The agents' (claude-code, codex, copilot, antigravity, grok) are the app's own marks for them, from App.axaml's
   IconAgent geometries, not their makers' logos. The engines' and Perforce's logos have includes of their own (godot-logo.html and so on).
 {%- endcomment -%}
 {%- case include.name -%}
@@ -18,6 +18,8 @@
 <svg class="icon icon-agent" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c0-2.2 1.6-3.5 4-3.5S10 2.8 10 5v3c0 1.7-1.6 2.5-4 2.5S2 9.7 2 8ZM3.2 4.3h2.2v2H3.2ZM6.6 4.3h2.2v2H6.6ZM4.6 8.3h2.8"/></svg>
 {%- when "antigravity" -%}
 <svg class="icon icon-agent" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.2a2.8 2.8 0 1 1 0 5.6a2.8 2.8 0 1 1 0-5.6M4.3 8.8h3.4M2 10.8h8"/></svg>
+{%- when "grok" -%}
+<svg class="icon icon-agent" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2h9v8h-9ZM3.6 4.4 5.6 6 3.6 7.6M6.6 7.8h2"/></svg>
 {%- else -%}
 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 {%- case include.name -%}

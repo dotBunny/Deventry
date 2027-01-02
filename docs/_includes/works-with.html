@@ -3,7 +3,7 @@
   from its front matter or, for most chapters, _config.yml's defaults, which name every agent. agents_note says what's
   different in one of them, in a few words. The same as the app's Settings → All agents → What each agent can do.
 {%- endcomment -%}
-{%- assign all_agents = "claude-code,codex,copilot,antigravity" | split: "," -%}
+{%- assign all_agents = "claude-code,codex,copilot,antigravity,grok" | split: "," -%}
 <div class="works-with"><span class="works-with-label">Works with</span>
 {%- for agent in all_agents -%}
   {%- if page.agents contains agent -%}<span class="works-with-agent">{% include icon.html name=agent %}{% include agent-name.html agent=agent %}</span>{%- endif -%}

@@ -9,7 +9,7 @@ summary: "Deventry keeps the secrets you give it, Perforce passwords, API keys a
 
 Deventry keeps the secrets you give it, Perforce passwords, API keys and your bots' tokens, in your operating system's credential store and nowhere else. They're not in settings, in state, in logs, in an environment variable or on a command line, and they're never synced. The one exception is a cloud provider's own key, which Claude Code reads only from its environment: see [A cloud provider's key](#a-cloud-providers-key).
 
-Your agents' own sign-ins are theirs: Claude Code's, Codex's, GitHub Copilot's and Google Antigravity's. Deventry never reads or stores them. It only runs each agent's own sign-in and asks whether you're signed in.
+Your agents' own sign-ins are theirs: Claude Code's, Codex's, GitHub Copilot's, Google Antigravity's and Grok Build's. Deventry never reads or stores them. It only runs each agent's own sign-in and asks whether you're signed in.
 
 ## The credential store
 

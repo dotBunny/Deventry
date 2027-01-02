@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             x:Class="Deventry.App.Views.GrokSetupView"
+             x:DataType="vm:GrokSetupViewModel">
+  <!-- Grok Build's panel on the start screen (DESIGN.md §11, "The start screen"; §18, "xAI Grok Build, a fifth agent"):
+       SpaceXSI's own installer, shown before it runs and run only on a click, and its own sign-in -->
+  <StackPanel Spacing="10">
+    <TextBlock Classes="setupstate" TextWrapping="Wrap" Text="{Binding Summary}" />
+    <SelectableTextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Detail}"
+                         IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <!-- Not installed: its own installer, shown before it runs -->
+    <StackPanel Spacing="10" IsVisible="{Binding IsNotInstalled}">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="muted small" TextWrapping="Wrap"
+                   Text="Install Grok Build runs SpaceXSI's own installer, the command from its install page, and shows what it prints. It installs Grok in your home folder with no admin rights, and adds it to your PATH:" />
+        <Border Classes="setupcommand">
+          <SelectableTextBlock Text="{Binding InstallCommandText}" FontFamily="{DynamicResource MonoFont}" TextWrapping="Wrap" />
+        </Border>
+      </StackPanel>
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button Classes="accent" Content="Install Grok Build" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}" />
+        <Button Content="Cancel" Command="{Binding CancelInstallCommand}" IsVisible="{Binding IsInstalling}" />
+        <Button Content="Look again" Command="{Binding LookAgainCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Content="Choose grok…" Command="{Binding BrowseCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Content="Install instructions" Command="{Binding OpenInstallDocsCommand}" />
+      </WrapPanel>
+    </StackPanel>
+
+    <!-- Found, signed out: its own sign-in, in the browser -->
+    <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding NeedsSignIn}">
+      <Button Classes="accent" Content="Sign in" Command="{Binding SignInCommand}" IsEnabled="{Binding CanSignIn}" />
+      <Button Content="I've already signed in" Command="{Binding CheckSignInAgainCommand}" IsEnabled="{Binding !IsBusy}" />
+    </WrapPanel>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Finish signing in in your browser." IsVisible="{Binding IsSigningIn}" />
+    <TextBlock Classes="small mono" TextWrapping="Wrap" Text="{Binding InstallOutput}"
+               IsVisible="{Binding InstallOutput, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Classes="error small" TextWrapping="Wrap" Text="{Binding Problem}"
+               IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+  </StackPanel>
+</UserControl>

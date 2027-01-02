@@ -16,6 +16,7 @@ When an agent's provider has trouble, tabs fail in ways that look like Deventry'
 | GitHub Copilot | githubstatus.com | Copilot and Copilot's model providers. |
 | Codex | status.openai.com | Nothing yet: OpenAI's page has no summary Deventry can rely on, so Codex's dot stays grey, *Status unknown*, and its details link to the page. |
 | Google Antigravity | None | Nothing: Google has no status page for it that Deventry can read, so its dot stays grey. |
+| Grok Build | None | Nothing: Deventry knows of no status page for it, so its dot stays grey. |
 
 ## The dot
 
