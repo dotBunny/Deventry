@@ -29,6 +29,13 @@ public class PrivacyFilterTests
     [InlineData("file:///D:/My Games/Night Owl/Assets/Player.cs", "file:///•••••/Player.cs")]
     [InlineData("/d/My Games/Night Owl/Assets/Player.cs", "•••••/Player.cs")]
     [InlineData("/mnt/d/My Games/Night Owl/Assets/Player.cs", "•••••/Player.cs")]
+    // Ones Deventry doesn't know of, with the slashes prose has too: in quotes a space is the name's, and out of them a folder's words read as a title's do.
+    [InlineData("""& "C:/Program Files/Epic Games/UE_5.6/Engine/Build.bat" Editor Win64""", """& "•••••/Build.bat" Editor Win64""")]
+    [InlineData("ls 'E:/client work/acme and co/plan.md' b/c", "ls '•••••/plan.md' b/c")]
+    [InlineData("\"E:/a very long name of a folder/plan.md", "\"•••••/plan.md")]
+    [InlineData("C:/Program Files (x86)/Epic Games/UE 5.6/Build.bat", "•••••/Build.bat")]
+    [InlineData("Copy E:/b/a.cs Tests/b.cs", "Copy •••••/a.cs Tests/b.cs")]
+    [InlineData("It's in E:/b/app and/or D:/c/app", "It's in •••••/app and/or •••••/app")]
     // A neighbor of a folder Deventry knows is in the same folder.
     [InlineData("D:/My Games/Day Owl.zip", "•••••/Day Owl.zip")]
     // The home folder's own name is the user's, so it goes too; another folder keeps its name.
@@ -50,6 +57,8 @@ public class PrivacyFilterTests
     [InlineData("/Volumes/Work/Acme/plan.md", "•••••/plan.md")]
     [InlineData("/private/var/folders/x1/T/out.txt", "•••••/out.txt")]
     [InlineData("/Users/samdoe", "•••••")]
+    [InlineData("/Volumes/Work Drive/Acme - 2027/plan.md", "•••••/plan.md")]
+    [InlineData("/opt/Application Support/Acme/log.txt is new", "•••••/log.txt is new")]
     // Deventry knows the project's folder, so its odd place and its space don't matter.
     [InlineData("/code/Night Owl/Assets/Player.cs", "•••••/Player.cs")]
     [InlineData("/code/Night Owl", "•••••/Night Owl")]

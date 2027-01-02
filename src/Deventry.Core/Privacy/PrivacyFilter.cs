@@ -116,7 +116,9 @@ public sealed partial class PrivacyFilter
         foreach (var match in start.EnumerateMatches(text))
         {
             var name = match.Index + match.Length;
-            while (AfterFolder(text, name) is { } next)
+            // In quotes, the path runs to the closing one, spaces and all.
+            var quote = match.Index > 0 && text[match.Index - 1] is '"' or '\'' or '`' ? text[match.Index - 1] : '\0';
+            while (AfterFolder(text, name, quote) is { } next)
             {
                 name = next;
             }
@@ -137,8 +139,10 @@ public sealed partial class PrivacyFilter
     }
 
     /// <summary>Where the name after the folder at <paramref name="at"/> starts; null when what's there is the path's last name.</summary>
-    private static int? AfterFolder(ReadOnlySpan<char> text, int at)
+    /// <param name="quote">The quote the path is in, or <c>\0</c>.</param>
+    private static int? AfterFolder(ReadOnlySpan<char> text, int at, char quote)
     {
+        var quoted = quote != '\0';
         var spaces = 0;
         for (var i = at; i < text.Length && i - at <= MaxNameLength; i++)
         {
@@ -150,7 +154,7 @@ public sealed partial class PrivacyFilter
                     i++;
                     break;
                 // Words before a slash are more often prose than a folder's name; before a backslash, the other way round.
-                case '/' when spaces > 0:
+                case '/' when spaces > 0 && !quoted && !ReadsAsFolder(text[at..i]):
                     return null;
                 case '\\' or '/':
                     var end = i + 1;
@@ -159,15 +163,37 @@ public sealed partial class PrivacyFilter
                         end++;
                     }
                     return end;
-                case ' ' when ++spaces > MaxSpacesInName:
+                case ' ' when ++spaces > MaxSpacesInName && !quoted:
                     return null;
-                case ',' or ';' or '.' or '\'' or ')' when next == ' ' && !IsOpen(text[at..i], text[i]):
+                case '\'' when quote == '\'':
+                    return null;
+                case ',' or ';' or '.' or '\'' or ')' when next == ' ' && !quoted && !IsOpen(text[at..i], text[i]):
                     return null;
                 case ':' or '*' or '?' or '"' or '<' or '>' or '|' or '`' or (< ' '):
                     return null;
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// A name with spaces in it reads as a folder's, as <i>Program Files (x86)</i> and <i>Application Support</i> do, rather
+    /// than as a file and the words after it (<c>a.cs and/or</c>): each word after the first starts as a title's do, and none
+    /// before the last ends as a file's name does.
+    /// </summary>
+    private static bool ReadsAsFolder(ReadOnlySpan<char> name)
+    {
+        while (name.IndexOf(' ') is >= 0 and var space)
+        {
+            var word = name[..space];
+            name = name[(space + 1)..];
+            if (name.IsEmpty || !(char.IsUpper(name[0]) || char.IsDigit(name[0]) || name[0] is '(' or '&' or '-')
+                || (word.LastIndexOf('.') is >= 0 and var dot && dot + 1 < word.Length && char.IsAsciiLetter(word[dot + 1])))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <summary><c>)</c> closes a bracket the name opened, as <i>Games (old) 2</i>'s does.</summary>
