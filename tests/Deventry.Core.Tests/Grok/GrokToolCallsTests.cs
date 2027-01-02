@@ -133,6 +133,46 @@ public sealed class GrokToolCallsTests
     }
 
     [Fact]
+    public void Each_model_says_what_it_takes_for_reasoning_in_its_meta()
+    {
+        var state = new JsonObject
+        {
+            ["currentModelId"] = "grok-build",
+            ["availableModels"] = new JsonArray(
+                new JsonObject
+                {
+                    ["modelId"] = "grok-build",
+                    ["_meta"] = new JsonObject
+                    {
+                        ["supportsReasoningEffort"] = true,
+                        ["reasoningEfforts"] = new JsonArray("low", new JsonObject { ["id"] = "deep", ["value"] = "high", ["default"] = true }, new JsonObject { ["value"] = "xhigh" }, new JsonObject { ["label"] = "no value" }),
+                    },
+                },
+                new JsonObject { ["modelId"] = "grok-plain", ["_meta"] = new JsonObject { ["supportsReasoningEffort"] = true } },
+                new JsonObject { ["modelId"] = "grok-quiet", ["_meta"] = new JsonObject { ["supportsReasoningEffort"] = false, ["reasoningEfforts"] = new JsonArray("low") } },
+                new JsonObject { ["modelId"] = "grok-bare" }),
+        };
+
+        var listed = GrokModels.FromList(new JsonObject { ["result"] = state });
+
+        Assert.Equal(
+            [
+                ("grok-build", true, "low,deep,xhigh", "deep", true),
+                ("grok-plain", true, "minimal,low,medium,high,xhigh", null, false),
+                ("grok-quiet", false, "", null, false),
+                ("grok-bare", false, "", null, false),
+            ],
+            listed.Select(m => (m.Value, m.SupportsEffort, string.Join(',', m.SupportedEffortLevels), m.DefaultEffort, m.IsDefault)));
+    }
+
+    [Theory]
+    [InlineData("""{"result":null,"error":"boom"}""")]
+    [InlineData("""{"error":{"code":-32601,"message":"no"}}""")]
+    [InlineData("""{"result":{"currentModelId":"grok-build"}}""")]
+    public void A_list_that_failed_or_is_empty_offers_no_models(string reply) =>
+        Assert.Empty(GrokModels.FromList(JsonNode.Parse(reply)!.AsObject()));
+
+    [Fact]
     public void A_model_offered_again_keeps_what_was_learned_of_it()
     {
         var known = new[] { new ModelInfo("grok-build", null, "Grok Build", null, true, ["low", "high"]) { IsDefault = true } };

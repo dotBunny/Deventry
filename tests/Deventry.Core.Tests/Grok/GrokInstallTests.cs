@@ -217,6 +217,53 @@ public sealed class GrokInstallTests : IDisposable
     }
 
     [Fact]
+    public async Task It_lists_its_models_with_a_request_of_its_own_and_no_session()
+    {
+        var listed = new JsonObject
+        {
+            ["jsonrpc"] = "2.0",
+            ["id"] = 2,
+            ["result"] = new JsonObject
+            {
+                ["result"] = new JsonObject
+                {
+                    ["currentModelId"] = "grok-build",
+                    ["availableModels"] = new JsonArray(
+                        new JsonObject
+                        {
+                            ["modelId"] = "grok-build",
+                            ["name"] = "Grok Build",
+                            ["_meta"] = new JsonObject { ["supportsReasoningEffort"] = true, ["reasoningEfforts"] = new JsonArray("low", "high") },
+                        },
+                        new JsonObject { ["modelId"] = "grok-mini" }),
+                },
+            },
+        }.ToJsonString();
+        var launcher = Answering(0, Initialized("cached_token") + "\n" + listed);
+
+        var models = await new GrokAuth("grok", _temp.Path, launcher, new FakeTimeProvider()).GetModelsAsync(Token);
+
+        Assert.Equal([("grok-build", true, true, "low,high"), ("grok-mini", false, false, "")],
+            models.Select(m => (m.Value, m.IsDefault, m.SupportsEffort, string.Join(',', m.SupportedEffortLevels))));
+        Assert.Equal(["--no-auto-update", "agent", "--no-leader", "stdio"], Assert.Single(launcher.Started).Arguments);
+        // Grok's extension to ACP goes with its underscore, and nothing is signed in or started.
+        var sent = Assert.Single(launcher.Processes).Input.Select(line => JsonNode.Parse(line)!["method"]!.GetValue<string>());
+        Assert.Equal(["initialize", "_x.ai/models/list"], sent);
+    }
+
+    [Fact]
+    public async Task A_grok_that_cant_list_its_models_offers_none_and_one_that_ends_is_said()
+    {
+        var refused = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = 2, ["error"] = new JsonObject { ["code"] = -32601, ["message"] = "no such method" } }.ToJsonString();
+
+        var none = await new GrokAuth("grok", _temp.Path, Answering(0, Initialized("cached_token") + "\n" + refused), new FakeTimeProvider()).GetModelsAsync(Token);
+
+        Assert.Empty(none);
+        await Assert.ThrowsAsync<EndOfStreamException>(() =>
+            new GrokAuth("grok", _temp.Path, Answering(1, Initialized("cached_token")), new FakeTimeProvider()).GetModelsAsync(Token));
+    }
+
+    [Fact]
     public void A_tabs_command_line_keeps_its_options_before_agent_and_turns_subagents_off_when_told_to()
     {
         Assert.Equal(["--no-auto-update", "agent", "--no-leader", "stdio"], GrokArguments.ForSession([], SubagentUse.ClaudeDecides));

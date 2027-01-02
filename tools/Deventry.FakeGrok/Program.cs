@@ -126,6 +126,10 @@ internal sealed class FakeGrok(bool signedIn, Stream input, Stream output)
                     Fail(id, AuthRequired, "authentication required");
                 }
                 break;
+            case "_x.ai/models/list":
+                // Grok's extension for its models, which answers with no session and no sign-in step.
+                Respond(id, new JsonObject { ["result"] = Models() });
+                break;
             case "session/new":
                 if (!_authenticated)
                 {
@@ -210,7 +214,15 @@ internal sealed class FakeGrok(bool signedIn, Stream input, Stream output)
         ["currentModelId"] = "grok-build",
         ["availableModels"] = new JsonArray
         {
-            new JsonObject { ["modelId"] = "grok-build", ["name"] = "Grok Build", ["description"] = "The default coding model." },
+            new JsonObject
+            {
+                ["modelId"] = "grok-build", ["name"] = "Grok Build", ["description"] = "The default coding model.",
+                ["_meta"] = new JsonObject
+                {
+                    ["supportsReasoningEffort"] = true,
+                    ["reasoningEfforts"] = new JsonArray("low", new JsonObject { ["value"] = "medium", ["default"] = true }, "high"),
+                },
+            },
             new JsonObject { ["modelId"] = "grok-build-fast", ["name"] = "Grok Build Fast", ["description"] = "Quicker, for small changes." },
         },
     };

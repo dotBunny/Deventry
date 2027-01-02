@@ -23,7 +23,8 @@ public sealed record GrokAccountStatus(bool SignedIn, string Text)
 /// opens the browser, and <c>grok logout</c>. Whether it's signed in comes from a short ACP <c>initialize</c> that
 /// <c>grok agent stdio</c> answers with the sign-in methods it has, without signing anything in. There's one sign-in on a
 /// computer, which a terminal's <c>grok</c> shares. Deventry never reads or keeps its credentials, which are in its own
-/// folder.
+/// folder. Its models come from a second short ACP run (<see cref="GetModelsAsync"/>), so Settings can list them before
+/// a tab has.
 /// </summary>
 /// <param name="grokPath">Grok's program.</param>
 /// <param name="workingDirectory">A folder of Deventry's own to ask from, so no project's configuration is read.</param>
@@ -81,29 +82,66 @@ public sealed class GrokAuth(
         using var timeout = new CancellationTokenSource(GrokCommand.Timeout, timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
         await using var process = launcher.Start(spec);
-        var request = new JsonObject
-        {
-            ["jsonrpc"] = "2.0",
-            ["id"] = 1,
-            ["method"] = "initialize",
-            ["params"] = new JsonObject { ["protocolVersion"] = 1, ["clientCapabilities"] = new JsonObject(), ["clientInfo"] = new JsonObject { ["name"] = "deventry", ["title"] = "Deventry", ["version"] = "0.0.0" } },
-        };
         try
         {
-            await process.WriteLineAsync(request.ToJsonString(), linked.Token).ConfigureAwait(false);
-            await foreach (var line in process.StandardOutput.ReadAllAsync(linked.Token).ConfigureAwait(false))
-            {
-                if (JsonNode.Parse(line) is JsonObject reply && reply.GetLong("id") == 1)
-                {
-                    return StatusIn(reply.GetObject("result") ?? throw new InvalidDataException("Grok refused to say whether it's signed in."));
-                }
-            }
-            throw new EndOfStreamException("Grok ended before it said whether it's signed in.");
+            await process.WriteLineAsync(Request(1, "initialize", InitializeParameters()), linked.Token).ConfigureAwait(false);
+            await using var lines = process.StandardOutput.ReadAllAsync(linked.Token).GetAsyncEnumerator(linked.Token);
+            var reply = await ReplyAsync(lines, 1, "whether it's signed in").ConfigureAwait(false);
+            return StatusIn(reply.GetObject("result") ?? throw new InvalidDataException("Grok refused to say whether it's signed in."));
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
             throw new TimeoutException("Grok didn't say whether it's signed in in time.");
         }
+    }
+
+    /// <summary>
+    /// The models Grok offers and what each takes for reasoning, from <c>_x.ai/models/list</c>: the request <c>grok models</c>
+    /// makes, an extension of ACP that Grok answers after <c>initialize</c> with no session and no sign-in step, so it opens no
+    /// browser. Settings lists them before any tab has started one. Empty when it says none.
+    /// </summary>
+    /// <exception cref="TimeoutException">It didn't answer in time.</exception>
+    /// <exception cref="EndOfStreamException">It ended without answering.</exception>
+    public async Task<IReadOnlyList<ModelInfo>> GetModelsAsync(CancellationToken cancellationToken = default)
+    {
+        var spec = await _command.SpecAsync([GrokArguments.Agent, GrokArguments.NoLeader, GrokArguments.Stdio], workingDirectory, cancellationToken).ConfigureAwait(false);
+        using var timeout = new CancellationTokenSource(GrokCommand.Timeout, timeProvider);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+        await using var process = launcher.Start(spec);
+        try
+        {
+            await process.WriteLineAsync(Request(1, "initialize", InitializeParameters()), linked.Token).ConfigureAwait(false);
+            await using var lines = process.StandardOutput.ReadAllAsync(linked.Token).GetAsyncEnumerator(linked.Token);
+            await ReplyAsync(lines, 1, "its models").ConfigureAwait(false);
+            await process.WriteLineAsync(Request(2, ModelsMethod, []), linked.Token).ConfigureAwait(false);
+            return GrokModels.FromList((await ReplyAsync(lines, 2, "its models").ConfigureAwait(false)).GetObject("result"));
+        }
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            throw new TimeoutException("Grok didn't list its models in time.");
+        }
+    }
+
+    /// <summary>Grok's extension to ACP that lists its models: its own name, which ACP sends with a leading underscore.</summary>
+    internal const string ModelsMethod = "_x.ai/models/list";
+
+    private static string Request(long id, string method, JsonObject parameters) =>
+        new JsonObject { ["jsonrpc"] = "2.0", ["id"] = id, ["method"] = method, ["params"] = parameters }.ToJsonString();
+
+    private static JsonObject InitializeParameters() =>
+        new() { ["protocolVersion"] = 1, ["clientCapabilities"] = new JsonObject(), ["clientInfo"] = new JsonObject { ["name"] = "deventry", ["title"] = "Deventry", ["version"] = "0.0.0" } };
+
+    /// <summary>The answer to request <paramref name="id"/>, past anything else Grok prints.</summary>
+    private static async Task<JsonObject> ReplyAsync(IAsyncEnumerator<string> lines, long id, string about)
+    {
+        while (await lines.MoveNextAsync().ConfigureAwait(false))
+        {
+            if (JsonNode.Parse(lines.Current) is JsonObject reply && reply.GetLong("id") == id)
+            {
+                return reply;
+            }
+        }
+        throw new EndOfStreamException($"Grok ended before it said {about}.");
     }
 
     /// <summary>The sign-in <paramref name="initialized"/>'s methods say: a cached one, or an API key.</summary>

@@ -181,7 +181,13 @@ items:
     usedIn: src/Deventry.Agents.Grok/GrokSession.cs, src/Deventry.Agents.Grok/GrokModels.cs
     docs: https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
     test: GrokSessionTests
-    fallback: "Without them a tab has no model or effort to choose, and runs on grok's own. Whether loading a session keeps them, and whether each model has levels of its own, is to be seen."
+    fallback: "Without them a tab has no model or effort to choose, and runs on grok's own. Whether loading a session keeps them is to be seen. The levels a model takes are its own _meta's (below), and this option says them again for the model the session is on."
+  - id: "_x.ai/models/list, Grok's extension to ACP (sent with a leading underscore, as grok models sends it after initialize): { result: { currentModelId, availableModels[] } }, and each model's _meta: supportsReasoningEffort, reasoningEfforts (levels as strings, or objects with id, value, label and default)"
+    kind: message
+    status: undocumented
+    usedIn: src/Deventry.Agents.Grok/GrokAuth.cs, src/Deventry.Agents.Grok/GrokModels.cs, src/Deventry.Agents.Grok/GrokRuntime.cs
+    test: GrokInstallTests, GrokToolCallsTests, GrokSessionContract
+    fallback: "Read from the open source agent, not from a page, and not yet from a run. Deventry asks once grok is found and signed in, and when it doesn't answer, answers an error or lists no model, nothing changes: a tab's own session lists the models too, and Settings offers only grok's default until one does. A model that takes an effort and lists no levels gets grok's own five (minimal, low, medium, high, xhigh)."
   - id: "session/new, session/load: modes, default and plan"
     kind: field
     status: undocumented
@@ -308,7 +314,7 @@ items:
     usedIn: none yet
     docs: https://docs.grok.com/build/cli/reference
     test: none yet
-    fallback: "Not used until the spike says what they print. A tab's models come from the session's configOptions."
+    fallback: "Not used until the spike says what they print. The models come from _x.ai/models/list over ACP, which grok models itself sends, and from a tab's session."
   - id: "~/.grok/config.toml, managed_config.toml, requirements.toml (and /etc/grok's): [cli] auto_update, [features] telemetry, [models], [model.<name>], [[hooks.<Event>]]"
     kind: file
     status: documented

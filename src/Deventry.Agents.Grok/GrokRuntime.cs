@@ -1,6 +1,7 @@
 using Deventry.Core.Agents;
 using Deventry.Core.ProjectTools;
 using Deventry.Core.Sessions;
+using Microsoft.Extensions.Logging;
 
 namespace Deventry.Agents.Grok;
 
@@ -12,6 +13,7 @@ namespace Deventry.Agents.Grok;
 public sealed class GrokRuntime : IAgentRuntime, IAgentInstallation, IAgentSignIn
 {
     private readonly AgentContext _context;
+    private int _loadingModels;
 
     public GrokRuntime(AgentContext context)
     {
@@ -153,7 +155,51 @@ public sealed class GrokRuntime : IAgentRuntime, IAgentInstallation, IAgentSignI
                 Report(status.SignedIn, status.Account);
             }
         });
+        if (status.SignedIn)
+        {
+            // Not waited for: Grok can take a while to fetch its catalog, and the sign-in is already known.
+            _ = LoadModelsAsync();
+        }
         return status;
+    }
+
+    /// <summary>
+    /// Asks Grok for its models and what each takes for reasoning (<see cref="GrokAuth.GetModelsAsync"/>), and remembers them
+    /// for Settings and the composer, which would otherwise have none until a tab had started a session. Nothing changes when it
+    /// can't say: a tab's own session lists them too.
+    /// </summary>
+    public async Task LoadModelsAsync(CancellationToken cancellationToken = default)
+    {
+        if (Auth is not { } auth || Interlocked.Exchange(ref _loadingModels, 1) == 1)
+        {
+            return;
+        }
+        try
+        {
+            IReadOnlyList<ModelInfo> models;
+            try
+            {
+                models = await auth.GetModelsAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (GrokCommand.IsRunFailure(ex) || ex is System.Text.Json.JsonException)
+            {
+                _context.Loggers.CreateLogger<GrokRuntime>().LogInformation(ex, "Grok Build didn't list its models.");
+                return;
+            }
+            _context.Post(() =>
+            {
+                if (models.Count > 0 && ReferenceEquals(auth, Auth))
+                {
+                    Models.Remember(models);
+                    // Settings lists them as the new tabs' models.
+                    Changed?.Invoke();
+                }
+            });
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _loadingModels, 0);
+        }
     }
 
     /// <summary>Grok signed out: the header follows, on the UI thread.</summary>

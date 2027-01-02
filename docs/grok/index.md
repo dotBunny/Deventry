@@ -24,7 +24,7 @@ Deventry looks for `grok` as it starts: on your `PATH`, and in the folder `GROK_
 
 Under **Accounts**, **Default** is your own sign-in: **Sign in** runs Grok's own `grok login`, which opens your browser, as it would in a terminal. **Sign out…** asks first, because it signs Grok Build out on this computer, in a terminal too. Deventry never reads or keeps Grok's credentials: Grok Build keeps them. An `XAI_API_KEY` variable in your environment signs it in as well, and signing out doesn't undo that: the page says so. Remove the variable, then restart Deventry.
 
-**New Grok Build tabs** sets the model, effort and mode a new tab starts with. **Model** lists the models Grok Build last offered on this computer, with its default first. **Effort** is one of the chosen model's levels.
+**New Grok Build tabs** sets the model, effort and mode a new tab starts with. **Model** lists the models Grok Build last offered on this computer, with its default first: Deventry asks Grok for them once it has found it and checked that it's signed in, so they're there before you've opened a tab. **Effort** is one of the chosen model's levels.
 
 Set **Updates** to **Tell me when there's one** (the default), **Install them automatically** or **Don't check**. See [Your agents' updates](../updates/agents-updates.md#grok-build).
 

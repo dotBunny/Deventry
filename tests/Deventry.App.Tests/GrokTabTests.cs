@@ -90,6 +90,27 @@ public sealed class GrokTabTests
                     }
                     methods.Add(new JsonObject { ["id"] = "grok.com" });
                     process.WriteOutput(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["result"] = new JsonObject { ["authMethods"] = methods } }.ToJsonString());
+                    // What _x.ai/models/list answers, for a run that asks it after initialize.
+                    process.WriteOutput(new JsonObject
+                    {
+                        ["jsonrpc"] = "2.0",
+                        ["id"] = 2,
+                        ["result"] = new JsonObject
+                        {
+                            ["result"] = new JsonObject
+                            {
+                                ["currentModelId"] = "grok-build",
+                                ["availableModels"] = new JsonArray(
+                                    new JsonObject
+                                    {
+                                        ["modelId"] = "grok-build",
+                                        ["name"] = "Grok Build",
+                                        ["_meta"] = new JsonObject { ["supportsReasoningEffort"] = true, ["reasoningEfforts"] = new JsonArray("low", "medium", "high") },
+                                    },
+                                    new JsonObject { ["modelId"] = "grok-build-mini", ["name"] = "Grok Build Mini" }),
+                            },
+                        },
+                    }.ToJsonString());
                     process.Exit(0);
                     break;
                 case ["--no-auto-update", "login"]:
@@ -251,6 +272,29 @@ public sealed class GrokTabTests
 
         await TabTestHarness.Eventually(() => page.SignIn.CanSignOut, "the sign-in of the grok just found");
         Assert.Equal("Signed in", page.SignIn.SignInText);
+    }
+
+    [Fact]
+    public async Task Its_page_lists_the_models_and_efforts_grok_offers_once_its_signed_in_with_no_tab_started()
+    {
+        var grok = new FakeGrokProgram();
+        await using var h = grok.Harness();
+        using var settings = new SettingsViewModel(h.Services, null);
+        var page = settings.AgentPages.OfType<GrokPage>().Single();
+        Assert.Equal(["Grok's default"], page.ModelChoices.Select(c => c.Label));
+
+        await InlineDispatcher.RunAsync(() => h.Services.Agents.Grok().LocateGrokAsync());
+        await InlineDispatcher.RunAsync(() => h.Services.Agents.Grok().CheckSignInAsync());
+
+        await TabTestHarness.Eventually(() => h.Services.KnownModels(GrokAgent.Instance).Count == 2, "Grok's models, asked for without a session");
+        Assert.Empty(h.Shell.AllTabs);
+        await TabTestHarness.Eventually(() => page.ModelChoices.Count == 3, "the page to read them");
+        Assert.Equal(["Grok's default", "Grok Build", "Grok Build Mini"], page.ModelChoices.Select(c => c.Label));
+
+        page.DefaultModel = page.ModelChoices.Single(c => c.Value == "grok-build");
+        Assert.Equal(["The model's default", "Low", "Medium", "High"], page.EffortChoices.Select(c => c.Label));
+        page.DefaultModel = page.ModelChoices.Single(c => c.Value == "grok-build-mini");
+        Assert.Equal(["The model's default"], page.EffortChoices.Select(c => c.Label));
     }
 
     [Fact]

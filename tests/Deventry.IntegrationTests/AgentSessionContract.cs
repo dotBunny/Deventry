@@ -198,6 +198,18 @@ public sealed class GrokSessionContract : AgentSessionContract
     }
 
     [Fact]
+    public async Task Its_models_and_their_efforts_are_asked_for_without_a_session()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var auth = new GrokAuth(FakeGrok.Path, _home.Path, new ProcessLauncher(), TimeProvider.System, variables: Environment);
+
+        var models = await auth.GetModelsAsync(ct);
+
+        Assert.Equal([("grok-build", true, "low,medium,high", "medium"), ("grok-build-fast", false, "", null)],
+            models.Select(m => (m.Value, m.IsDefault, string.Join(',', m.SupportedEffortLevels), m.DefaultEffort)));
+    }
+
+    [Fact]
     public async Task Signing_out_and_in_is_what_its_own_commands_do()
     {
         var ct = TestContext.Current.CancellationToken;
