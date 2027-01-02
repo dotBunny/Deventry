@@ -34,7 +34,7 @@ At the bottom of the picker:
 
 The **Start with** bar under the folders says what the new tab starts with:
 
-- **Agent**: Claude Code, Codex, GitHub Copilot or Google Antigravity. One that isn't set up is listed greyed; its tip says to set it up in Settings → Agents.
+- **Agent**: Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build. One that isn't set up is listed greyed; its tip says to set it up in Settings → Agents.
 - **Account**, for Claude Code, once you have an account besides Default: Default, or an [API key, cloud provider, Ollama or llama.cpp account](../accounts/index.md).
 - **Model**, once the agent has offered its models on this computer: **Default**, which is the one its Settings page says, or another.
 
@@ -48,7 +48,7 @@ Whatever you open with becomes the folder's usual: its next new tab, from the pi
 
 {% include unreleased.html %}
 
-A folder's usual is what its last new tab started with. A folder that has none yet, such as one you've never opened a tab in, starts the **default agent**. Until you choose one, that's the agent Deventry opened with: Claude Code when it's ready, otherwise the first agent that is. If you work in Codex, GitHub Copilot or Google Antigravity, choose it once in Settings → Tabs → **New tabs** → **Default agent**, and every folder that hasn't got a usual starts it, even while Claude Code is ready too. The list has every agent Deventry knows, so one added later is there to choose.
+A folder's usual is what its last new tab started with. A folder that has none yet, such as one you've never opened a tab in, starts the **default agent**. Until you choose one, that's the agent Deventry opened with: Claude Code when it's ready, otherwise the first agent that is. If you work in Codex, GitHub Copilot, Google Antigravity or Grok Build, choose it once in Settings → Tabs → **New tabs** → **Default agent**, and every folder that hasn't got a usual starts it, even while Claude Code is ready too. The list has every agent Deventry knows, so one added later is there to choose.
 
 - **A folder's usual still wins.** The default doesn't change a folder that remembers an agent. Choosing another agent in the picker, or from the tray on a group's **+**, still makes that the folder's usual.
 - **When it isn't found.** While Deventry can't find the agent you chose, new tabs start the agent Deventry opened with, so a tab always starts. The setting says so under it: *Codex wasn't found, so new tabs start Claude Code until it is.*
@@ -105,7 +105,7 @@ All in Settings → Tabs → New tab picker:
 - **Clear recent folders**: empties the recent list. Favorites are kept.
 - **Favorite folders**: your favorites in order, with **Add folder…**, a move up and move down arrow and **Remove** for each.
 
-**Default agent**, which chooses the agent a folder with no usual starts, is in Settings → Tabs → **New tabs** ([above](#the-default-agent)). What else a new tab starts with, its **Model**, **Effort** and mode, is on its agent's page, under *New Claude Code tabs*, *New Codex tabs*, *New GitHub Copilot tabs* or *New Google Antigravity tabs* in Settings → Agents. A tab can have its own: see [Tab settings](tab-settings.md).
+**Default agent**, which chooses the agent a folder with no usual starts, is in Settings → Tabs → **New tabs** ([above](#the-default-agent)). What else a new tab starts with, its **Model**, **Effort** and mode, is on its agent's page, under *New Claude Code tabs*, *New Codex tabs*, *New GitHub Copilot tabs*, *New Google Antigravity tabs* or *New Grok Build tabs* in Settings → Agents. A tab can have its own: see [Tab settings](tab-settings.md).
 
 ## Shortcuts
 

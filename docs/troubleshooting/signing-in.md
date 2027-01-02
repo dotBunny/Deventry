@@ -2,12 +2,12 @@
 title: Signing in
 parent: Troubleshooting
 nav_order: 2
-summary: "When signing in to Claude Code, Codex, GitHub Copilot or Google Antigravity doesn't work: a browser that doesn't come back, a code, another account."
+summary: "When signing in to Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build doesn't work: a browser that doesn't come back, a code, another account."
 ---
 
 # Signing in
 
-[Signing in](../getting-started/signing-in.md) describes each agent's sign-in. This page is for when it doesn't work: [Claude Code's](#claude-code), [Codex's](#codex), [GitHub Copilot's](#github-copilot) or [Google Antigravity's](#google-antigravity).
+[Signing in](../getting-started/signing-in.md) describes each agent's sign-in. This page is for when it doesn't work: [Claude Code's](#claude-code), [Codex's](#codex), [GitHub Copilot's](#github-copilot), [Google Antigravity's](#google-antigravity) or [Grok Build's](#grok-build).
 
 ## Claude Code
 
@@ -83,7 +83,17 @@ They aren't lost. They're held, with their images, and sent in order once you're
 - ***Antigravity still has another way to sign in, such as an API key in your environment.*** **Sign out…** signed your Google account out, but a `GEMINI_API_KEY` variable keeps Antigravity signed in. Remove it where it's set, then restart Deventry.
 - **A tab says *Google Antigravity isn't signed in*.** Sign in from Settings or Antigravity's line in the header, then **Restart** the tab.
 
+## Grok Build
+
+{% include unreleased.html %}
+
+**Sign in**, on the start screen or in Settings → Agents → **Grok Build**, runs `grok login`.
+
+- ***Grok couldn't say whether it's signed in.*** Try again, or run `grok login` in a terminal, then choose **Check now**.
+- ***Grok still has another way to sign in, such as an XAI_API_KEY in your environment.*** **Sign out…** signed your Grok account out, but an `XAI_API_KEY` variable keeps Grok Build signed in. Remove it where it's set, then restart Deventry.
+- **A tab says *Grok Build isn't signed in*.** Sign in from Settings or Grok Build's line in the header, then **Restart** the tab. Grok Build gets 30 seconds to take a sign-in it already has: one that has expired can leave it waiting for a browser, which a tab can't show.
+
 ## See also
 
-- [Your Claude sign-in](../accounts/your-claude-sign-in.md), [Adding Codex](../codex/adding-codex.md#signing-in), [GitHub Copilot](../copilot/index.md#adding-copilot) and [Google Antigravity](../antigravity/index.md#adding-antigravity)
+- [Your Claude sign-in](../accounts/your-claude-sign-in.md), [Adding Codex](../codex/adding-codex.md#signing-in), [GitHub Copilot](../copilot/index.md#adding-copilot), [Google Antigravity](../antigravity/index.md#adding-antigravity) and [Grok Build](../grok/index.md#adding-grok-build)
 - [Diagnostics and logs](diagnostics-and-logs.md)

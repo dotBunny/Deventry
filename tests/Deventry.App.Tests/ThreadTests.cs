@@ -52,14 +52,14 @@ public class ThreadTests
 
         // Every agent is ready: each is offered, the folder's usual ticked.
         Assert.True(plan.OffersSubThreadAgents);
-        Assert.Equal(["Claude Code", "Codex", "GitHub Copilot", "Google Antigravity"], plan.SubThreadAgents.Select(a => a.Name));
-        Assert.Equal([true, false, false, false], plan.SubThreadAgents.Select(a => a.IsNext));
+        Assert.Equal(["Claude Code", "Codex", "GitHub Copilot", "Google Antigravity", "Grok Build"], plan.SubThreadAgents.Select(a => a.Name));
+        Assert.Equal([true, false, false, false, false], plan.SubThreadAgents.Select(a => a.IsNext));
 
         await InlineDispatcher.RunAsync(() => plan.NewSubThreadWithCommand.ExecuteAsync(CodexAgent.Instance));
 
         var worker = Assert.Single(plan.SubThreads);
         Assert.Same(CodexAgent.Instance, worker.Agent);
-        Assert.Equal([false, true, false, false], plan.SubThreadAgents.Select(a => a.IsNext));
+        Assert.Equal([false, true, false, false, false], plan.SubThreadAgents.Select(a => a.IsNext));
         Assert.Contains("Codex", plan.NewSubThreadTip, StringComparison.Ordinal);
         // The folder's own new tabs still start Claude Code.
         Assert.Same(ClaudeCodeAgent.Instance, h.Shell.UsualAgentFor(plan.State.Folder));

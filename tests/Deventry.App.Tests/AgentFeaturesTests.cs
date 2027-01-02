@@ -62,14 +62,14 @@ public sealed class AgentFeaturesTests
         var rows = settings.AllAgents.Features;
         Assert.Equal(AgentFeatureList.All.Count, rows.Count);
         var copies = rows[0];
-        Assert.Equal(["Claude Code can", "Codex can", "GitHub Copilot can't", "Google Antigravity can"], copies.Cells.Select(c => c.Tip));
-        Assert.Equal(["✓", "✓", "—", "✓"], copies.Cells.Select(c => c.Mark));
+        Assert.Equal(["Claude Code can", "Codex can", "GitHub Copilot can't", "Google Antigravity can", "Grok Build can't"], copies.Cells.Select(c => c.Tip));
+        Assert.Equal(["✓", "✓", "—", "✓", "—"], copies.Cells.Select(c => c.Mark));
         Assert.Equal("https://deventry.app/conversation/rewind-and-branch/", copies.GuideUrl);
         Assert.Equal("Go back to an earlier message, branch and open a copy", copies.Name);
         // Codex runs under an API key too, but on no cloud provider or local model
-        Assert.Equal(["✓", "✓", "—", "—"], rows.Single(r => r.Name == "Run a folder or a tab under an API key").Cells.Select(c => c.Mark));
-        Assert.Equal(["✓", "—", "—", "—"], rows.Single(r => r.Name == "Run on a cloud provider or a local model").Cells.Select(c => c.Mark));
-        Assert.Equal(["✓", "—", "—", "—"], rows.Single(r => r.Name == "Show its MCP servers, and sign in to them").Cells.Select(c => c.Mark));
+        Assert.Equal(["✓", "✓", "—", "—", "—"], rows.Single(r => r.Name == "Run a folder or a tab under an API key").Cells.Select(c => c.Mark));
+        Assert.Equal(["✓", "—", "—", "—", "—"], rows.Single(r => r.Name == "Run on a cloud provider or a local model").Cells.Select(c => c.Mark));
+        Assert.Equal(["✓", "—", "—", "—", "—"], rows.Single(r => r.Name == "Show its MCP servers, and sign in to them").Cells.Select(c => c.Mark));
         // The rows describe the agents: search finds their section, not a feature before the settings it shares a word with
         settings.SearchText = "worktree";
         Assert.NotEqual(SettingsCategory.AllAgents, settings.SearchResults[0].Category);

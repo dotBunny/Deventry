@@ -311,7 +311,7 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
         .. Agent.SupportsSessionSync
             ? Array.Empty<SettingItem>()
             : [Info($"agents.{Kind}.sessions", "Syncing",
-                $"{Agent.Name} keeps its sessions itself, on this machine. History lists them here, but they don't sync to your other machines through the session library, and a {Agent.Name} tab has no Sync to other machines.",
+                $"{Agent.Name} keeps its sessions itself, on this machine. {(ListedInHistory ? "History lists them here, but they" : "They")} don't sync to your other machines through the session library, and a {Agent.Name} tab has no Sync to other machines.",
                 keywords: ["sync", "session library", "other machines", "history"])],
         Setting($"agents.{Kind}.extraArguments", ExtraArgumentsTitle, s => Agent.SettingsIn(s.Agents).ExtraArguments, (s, v) => Agent.SettingsIn(s.Agents).ExtraArguments = v,
             "Added after Deventry's own. Spaces separate them, except inside double quotes.",
@@ -320,6 +320,9 @@ public abstract partial class AgentSettingsPage : SettingsPage, IDisposable
     ], description);
 
     public string SyncingKey => $"agents.{Kind}.sessions";
+
+    /// <summary>History lists the agent's sessions, which the <b>Syncing</b> line says; false for an agent it doesn't read yet.</summary>
+    protected virtual bool ListedInHistory => true;
 
     /// <summary>The agent's sessions stay on this machine: the <b>Syncing</b> line says so.</summary>
     public bool ShowsSyncing => !Agent.SupportsSessionSync;

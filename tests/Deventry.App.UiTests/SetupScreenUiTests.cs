@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using Deventry.Agents.ClaudeCode;
+using Deventry.Agents.Grok;
 using Deventry.App.Services;
 using Deventry.App.Tests.Support;
 using Deventry.App.ViewModels;
@@ -47,5 +48,24 @@ public class SetupScreenUiTests
         UiText.Settle(window);
 
         await Verify($"{claude}\n---- Codex chosen ----\n{UiText.Describe(window)}");
+    }
+
+    /// <summary>Grok Build's panel with no <c>grok</c> to run: its installer's command, then what a failed install says.</summary>
+    [AvaloniaFact]
+    public async Task Grok_missing_shows_its_installer_and_a_failed_install_says_why()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        h.GrokInstaller.Fails = true;
+        h.GrokInstaller.Output = ["Downloading Grok Build..."];
+        await h.Services.Agents.Grok().LocateGrokAsync();
+        using var setup = new GrokSetupViewModel(h.Services);
+        var window = UiText.Show(new GrokSetupView { DataContext = setup }, 900, 700);
+        UiText.Settle(window);
+        var before = UiText.Describe(window);
+
+        await setup.InstallCommand.ExecuteAsync(null);
+        UiText.Settle(window);
+
+        await Verify($"{before}\n---- After a failed install ----\n{UiText.Describe(window)}");
     }
 }

@@ -5,6 +5,7 @@ using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Antigravity;
 using Deventry.Agents.Copilot;
+using Deventry.Agents.Grok;
 using Deventry.App.Services;
 using Deventry.App.ViewModels;
 using Deventry.Core;
@@ -207,6 +208,45 @@ internal sealed class ScriptedTransport : IClaudeTransport
                 ["usage"] = new JsonObject { ["inputTokens"] = 1200, ["outputTokens"] = 40, ["cachedReadTokens"] = 800, ["totalTokens"] = 1240 },
             },
         });
+    }
+
+    /// <summary>
+    /// A Grok Build session's answers, where they aren't <see cref="RpcAnswers"/>' (DESIGN.md §18, "xAI Grok Build, a fifth
+    /// agent"): ACP as GitHub Copilot's is, with its sign-in methods, its version in <c>_meta</c> and no modes of its own.
+    /// </summary>
+    public ConcurrentDictionary<string, Func<JsonObject, JsonObject?>> GrokAnswers { get; } = new()
+    {
+        ["initialize"] = _ => new JsonObject
+        {
+            ["agentInfo"] = new JsonObject { ["name"] = "grok-build" },
+            ["agentCapabilities"] = new JsonObject { ["loadSession"] = true },
+            ["authMethods"] = new JsonArray(new JsonObject { ["id"] = "cached_token" }, new JsonObject { ["id"] = "grok.com" }),
+            ["_meta"] = new JsonObject { ["agentVersion"] = "2.0.31", ["defaultAuthMethodId"] = "cached_token" },
+        },
+        ["authenticate"] = _ => [],
+        ["session/new"] = _ => new JsonObject
+        {
+            ["sessionId"] = GrokSession,
+            ["models"] = new JsonObject
+            {
+                ["currentModelId"] = "grok-build",
+                ["availableModels"] = new JsonArray(new JsonObject { ["modelId"] = "grok-build", ["name"] = "Grok Build" }, new JsonObject { ["modelId"] = "grok-build-fast", ["name"] = "Grok Build Fast" }),
+            },
+        },
+    };
+
+    /// <summary>The session a Grok tab's scripted session starts.</summary>
+    public const string GrokSession = "grok-session-1";
+
+    /// <summary>A Grok update, as ACP's <c>session/update</c> sends it.</summary>
+    public void EmitGrokUpdate(JsonObject update, string sessionId = GrokSession) => EmitCopilotUpdate(update, sessionId);
+
+    /// <summary>A complete Grok turn: its reply, then the answer to its <c>session/prompt</c>, which ends it.</summary>
+    public void EmitGrokTurn(string reply = "ok")
+    {
+        EmitGrokUpdate(new JsonObject { ["sessionUpdate"] = "agent_message_chunk", ["content"] = new JsonObject { ["type"] = "text", ["text"] = reply } });
+        var prompt = Sent.Last(m => m["method"]?.GetValue<string>() == "session/prompt");
+        Emit(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = prompt["id"]!.DeepClone(), ["result"] = new JsonObject { ["stopReason"] = "end_turn" } });
     }
 
     /// <summary>An answer to <see cref="RpcAnswers"/> that refuses the request, as Codex refuses one it can't carry out.</summary>
@@ -550,6 +590,43 @@ internal sealed class ScriptedAntigravityFactory(ScriptedTransport transport, Ti
             await Tools.ListToolsAsync();
         }
         var session = new AntigravitySession(connection, time);
+        try
+        {
+            await session.StartAsync(options.Start, cancellationToken);
+        }
+        catch
+        {
+            await session.DisposeAsync();
+            throw;
+        }
+        return session;
+    }
+}
+
+/// <summary>Starts Grok Build tabs' sessions on the scripted transport, which answers their ACP requests.</summary>
+internal sealed class ScriptedGrokFactory(ScriptedTransport transport, TimeProvider time) : IGrokSessionFactory
+{
+    private readonly List<GrokLaunchOptions> _launches = [];
+
+    public IReadOnlyList<GrokLaunchOptions> Launches
+    {
+        get
+        {
+            lock (_launches)
+            {
+                return [.. _launches];
+            }
+        }
+    }
+
+    public async Task<GrokSession> StartAsync(GrokLaunchOptions options, CancellationToken cancellationToken = default)
+    {
+        var connection = transport.ForSession(transport.GrokAnswers);
+        lock (_launches)
+        {
+            _launches.Add(options);
+        }
+        var session = new GrokSession(connection, time);
         try
         {
             await session.StartAsync(options.Start, cancellationToken);
@@ -977,6 +1054,8 @@ internal sealed class TabTestHarness : IAsyncDisposable
         Services.Agents.Copilot().Find = _ => Task.FromResult(new CopilotLocateResult(null, CopilotInstallProblem.NotFound, "GitHub Copilot CLI wasn't found."));
         // Nor Google Antigravity CLI (DESIGN.md §18, "Google Antigravity CLI, a fourth agent").
         Services.Agents.Antigravity().Find = _ => Task.FromResult(new AntigravityLocateResult(null, AntigravityInstallProblem.NotFound, "Google Antigravity CLI (agy) wasn't found."));
+        // Nor Grok Build (DESIGN.md §18, "xAI Grok Build, a fifth agent").
+        Services.Agents.Grok().Find = _ => Task.FromResult(new GrokLocateResult(null, GrokInstallProblem.NotFound, "Grok Build (grok) wasn't found."));
         // Ollama's and llama-server's programs aren't found, whatever this machine has, unless a test says where they are.
         Services.LocalServers.FileExists = _ => false;
         // Nor is ffmpeg, unless a test uses FakeFfmpeg (DESIGN.md §18, "Videos as frames").
@@ -997,6 +1076,7 @@ internal sealed class TabTestHarness : IAsyncDisposable
         // Never the real installer: it would install Claude Code on the machine running the tests.
         Services.InstallerFactory = () => Installer;
         Services.Agents.Codex().InstallerFactory = () => CodexInstaller;
+        Services.Agents.Grok().InstallerFactory = () => GrokInstaller;
         Services.UpdaterFactory = (agent, _) => agent == ClaudeCodeAgent.Instance ? updater : null;
         if (updater is not null)
         {
@@ -1012,6 +1092,8 @@ internal sealed class TabTestHarness : IAsyncDisposable
         Services.Agents.Copilot().UseSessionFactory(CopilotFactory);
         AntigravityFactory = new ScriptedAntigravityFactory(Transport, Time);
         Services.Agents.Antigravity().UseSessionFactory(AntigravityFactory);
+        GrokFactory = new ScriptedGrokFactory(Transport, Time);
+        Services.Agents.Grok().UseSessionFactory(GrokFactory);
         Shell = new ShellViewModel(Services, () => OnAuthenticationRequired());
     }
 
@@ -1032,6 +1114,9 @@ internal sealed class TabTestHarness : IAsyncDisposable
 
     /// <summary>Codex's installer, for Settings → Agents → Codex (DESIGN.md §18, "Installing and signing in").</summary>
     public FakeCodexInstaller CodexInstaller { get; } = new();
+
+    /// <summary>Grok Build's installer, for Settings → Agents → Grok Build (DESIGN.md §18, "xAI Grok Build, a fifth agent").</summary>
+    public FakeGrokInstaller GrokInstaller { get; } = new();
 
     /// <summary>
     /// Stands in for the user environment each tab's <c>claude</c> starts from, as far as Deventry reads it (DESIGN.md
@@ -1098,6 +1183,8 @@ internal sealed class TabTestHarness : IAsyncDisposable
     public ScriptedCopilotFactory CopilotFactory { get; }
 
     public ScriptedAntigravityFactory AntigravityFactory { get; }
+
+    public ScriptedGrokFactory GrokFactory { get; }
 
     public AppServices Services { get; }
 

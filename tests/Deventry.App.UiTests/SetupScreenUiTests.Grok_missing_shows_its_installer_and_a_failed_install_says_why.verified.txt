@@ -1,0 +1,17 @@
+﻿"Grok Build isn't installed."
+"Install Grok Build runs SpaceXSI's own installer, the command from its install page, and shows what it prints. It installs Grok in your home folder with no admin rights, and adds it to your PATH:"
+"irm https://x.ai/cli/unified/install.ps1 | iex"
+[button] Install Grok Build
+[button] Look again
+[button] Choose grok…
+[button] Install instructions
+
+---- After a failed install ----
+"Grok Build isn't installed."
+"Install Grok Build runs SpaceXSI's own installer, the command from its install page, and shows what it prints. It installs Grok in your home folder with no admin rights, and adds it to your PATH:"
+"irm https://x.ai/cli/unified/install.ps1 | iex"
+[button] Install Grok Build
+[button] Look again
+[button] Choose grok…
+[button] Install instructions
+"Downloading Grok Build...⏎'irm https://x.ai/cli/unified/install.ps1 | iex' failed (exit code 1). Couldn't download grok"

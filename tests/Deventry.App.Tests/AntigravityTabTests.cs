@@ -386,9 +386,9 @@ public sealed class AntigravityTabTests
         await h.OpenTabAsync();
         var group = h.Shell.Groups.Single();
 
-        Assert.Equal(["New Claude Code tab here", "New Codex tab here", "New GitHub Copilot tab here", "New Google Antigravity tab here"], h.Shell.NewAgentTabEntries.Select(e => e.Header));
+        Assert.Equal(["New Claude Code tab here", "New Codex tab here", "New GitHub Copilot tab here", "New Google Antigravity tab here", "New Grok Build tab here"], h.Shell.NewAgentTabEntries.Select(e => e.Header));
 
-        await InlineDispatcher.RunAsync(() => h.Shell.NewAgentTabEntries[^1].Command.ExecuteAsync(group));
+        await InlineDispatcher.RunAsync(() => h.Shell.NewAgentTabEntries[3].Command.ExecuteAsync(group));
 
         Assert.Same(AntigravityAgent.Instance, h.Shell.SelectedTab!.Agent);
         // The folder's next new tab too.
@@ -422,6 +422,9 @@ public sealed class AntigravityTabTests
                 break;
             case AntigravityRuntime antigravity:
                 antigravity.UseInstall(new AntigravityInstall("agy", new Version(1, 6, 7)));
+                break;
+            case Deventry.Agents.Grok.GrokRuntime grok:
+                grok.UseInstall(new Deventry.Agents.Grok.GrokInstall("grok", new Version(2, 0, 31)));
                 break;
         }
         return h.Services.Agents.For(agent);

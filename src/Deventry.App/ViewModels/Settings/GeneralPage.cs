@@ -59,7 +59,7 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         [
             Setting("general.showServiceStatus", "Show the agents' service status", s => s.General.ShowServiceStatus, (s, v) => s.General.ShowServiceStatus = v,
                 "A dot on each agent in the header, and a banner while its provider has an incident.",
-                "Read from each agent's status page every 5 minutes once it's in use: status.claude.com for Claude Code, the Claude API and claude.ai, and githubstatus.com for Copilot. OpenAI's has no feed Deventry can read yet, and Google has no page for Antigravity. Off, none is checked at all.",
+                "Read from each agent's status page every 5 minutes once it's in use: status.claude.com for Claude Code, the Claude API and claude.ai, and githubstatus.com for Copilot. OpenAI's has no feed Deventry can read yet, and Google and SpaceXSI have no page for Antigravity or Grok Build. Off, none is checked at all.",
                 ["outage", "incident", "status page", "claude", "github", "copilot"]),
             Setting("general.checkForAppUpdates", "Check for Deventry updates automatically", s => s.General.CheckForAppUpdates, (s, v) => s.General.CheckForAppUpdates = v,
                 "From Deventry's releases on GitHub, at launch and every few hours.", keywords: ["version", "upgrade"]),

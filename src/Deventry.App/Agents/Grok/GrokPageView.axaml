@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:Deventry.App.ViewModels.Settings"
+             xmlns:vm="using:Deventry.App.ViewModels"
+             xmlns:pages="using:Deventry.App.Views.Settings"
+             xmlns:c="using:Deventry.App.Controls"
+             x:Class="Deventry.App.Views.Settings.GrokPageView" ClipToBounds="False"
+             x:DataType="settings:GrokPage">
+  <!-- Grok Build, in Agents (DESIGN.md §18, "xAI Grok Build, a fifth agent"), in the sections every agent's page shares
+       (DESIGN.md §14) -->
+  <UserControl.DataTemplates>
+    <!-- While Grok isn't found: why, and Install Grok Build, which runs SpaceXSI's own installer, shown first -->
+    <DataTemplate DataType="vm:GrokSetupViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="small" TextWrapping="Wrap" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Install Grok Build runs SpaceXSI's own installer, which installs it in your home folder with no admin rights and adds it to your PATH:" />
+        <Border Classes="settingsnote" Padding="8,6">
+          <SelectableTextBlock Classes="output" Text="{Binding InstallCommandText}" />
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="accent" Content="Install Grok Build" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}" />
+          <Button Content="Cancel" Command="{Binding CancelInstallCommand}" IsVisible="{Binding IsInstalling}" />
+          <Button Classes="settingslink" Content="Install instructions" Command="{Binding OpenInstallDocsCommand}" ToolTip.Tip="{x:Static vm:GrokSetupViewModel.InstallDocsUrl}" />
+        </StackPanel>
+        <TextBlock Classes="small mono" TextWrapping="Wrap" Text="{Binding InstallOutput}"
+                   IsVisible="{Binding InstallOutput, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <StackPanel Spacing="32">
+    <pages:AgentInstalledSection />
+
+    <c:SettingsSection Key="accounts">
+      <pages:AgentSignInRow />
+    </c:SettingsSection>
+
+    <pages:AgentNewTabsSection />
+
+    <!-- Its sessions stay on this machine: Grok doesn't sync through the session library (DESIGN.md §18) -->
+    <c:SettingsSection Key="sessions">
+      <c:SettingRow Key="{Binding SyncingKey}" IsVisible="{Binding ShowsSyncing}" />
+      <pages:AgentExtraArgumentsRow />
+    </c:SettingsSection>
+  </StackPanel>
+</UserControl>

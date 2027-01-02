@@ -89,7 +89,7 @@ It shows, under a line, only while one of these does.
 
 | Icon | What it means | More |
 |---|---|---|
-| An agent's update badge, one for each agent | A newer Claude Code, Codex, GitHub Copilot or Google Antigravity is out, or installed while an open tab runs an older one | [Your agents' updates](../updates/agents-updates.md) |
+| An agent's update badge, one for each agent | A newer Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build is out, or installed while an open tab runs an older one | [Your agents' updates](../updates/agents-updates.md) |
 | A Deventry update badge | A new Deventry release is available | [Deventry's updates](../updates/deventrys-updates.md) |
 | **New build ready** | A source build of Deventry has a new build to restart into | [Running from source](../getting-started/running-from-source.md) |
 | *3 new commits on origin/main* | A source build's checkout is behind the branch it tracks | [Running from source](../getting-started/running-from-source.md#when-there-are-new-commits) |

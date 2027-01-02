@@ -60,7 +60,7 @@ The library is where a tab that syncs copies its session, in the `library` folde
 
 ## The agents' own files
 
-Each tab runs the real `claude`, `codex`, `copilot` or `agy`, so each agent's files are the ones it uses in a terminal:
+Each tab runs the real `claude`, `codex`, `copilot`, `agy` or `grok`, so each agent's files are the ones it uses in a terminal:
 
 | Agent | Its folder |
 |---|---|
@@ -68,8 +68,9 @@ Each tab runs the real `claude`, `codex`, `copilot` or `agy`, so each agent's fi
 | Codex | `~/.codex`, or the folder `CODEX_HOME` names |
 | GitHub Copilot | `~/.copilot`, or the folder `COPILOT_HOME` names |
 | Google Antigravity | `~/.gemini/antigravity-cli` |
+| Grok Build | `~/.grok`, or the folder `GROK_HOME` names |
 
-Deventry reads their sessions, for History and to show a session's earlier conversation. It never reads or stores a sign-in: the agent keeps it, and Deventry only asks the agent whether you're signed in.
+Deventry reads their sessions, for History and to show a session's earlier conversation, except Grok Build's, which it doesn't read yet. It never reads or stores a sign-in: the agent keeps it, and Deventry only asks the agent whether you're signed in.
 
 Claude Code keeps its sign-in, its settings and its transcripts of your sessions in its folder.
 

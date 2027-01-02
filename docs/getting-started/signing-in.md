@@ -2,7 +2,7 @@
 title: Signing in
 parent: Getting started
 nav_order: 6
-summary: "Each agent keeps its own sign-in, and Deventry runs it for you: Claude Code's, Codex's, GitHub Copilot's and Google Antigravity's."
+summary: "Each agent keeps its own sign-in, and Deventry runs it for you: Claude Code's, Codex's, GitHub Copilot's, Google Antigravity's and Grok Build's."
 ---
 
 # Signing in
@@ -56,6 +56,12 @@ If you signed in from a terminal, choose **I've already signed in**. Deventry as
 {% include unreleased.html %}
 
 **Sign in** on the start screen, or in Settings → Agents → **Google Antigravity**, runs Antigravity's own `agy login`: your browser opens, and you sign in with your Google account. With a `GEMINI_API_KEY` variable in your environment, Antigravity is signed in already. See [Google Antigravity](../antigravity/index.md#adding-antigravity).
+
+## Grok Build
+
+{% include unreleased.html %}
+
+**Sign in** on the start screen, or in Settings → Agents → **Grok Build**, runs Grok's own `grok login`: your browser opens, and you sign in with your Grok account. With an `XAI_API_KEY` variable in your environment, Grok Build is signed in already, and **Sign out…** doesn't change that. See [Grok Build](../grok/index.md#adding-grok-build).
 
 ## Without an account
 

@@ -73,6 +73,8 @@ They get your environment as it is, so what you set for them in a terminal holds
 | `COPILOT_HOME` | Passes through, and Deventry reads that folder for Copilot's past sessions. |
 | `GH_TOKEN` | Passes through. A GitHub Copilot signed in with it, or through GitHub CLI, is signed out there rather than in Deventry. |
 | `GEMINI_API_KEY` | Passes through. Google Antigravity is signed in while it's set, whatever **Sign out…** does. |
+| `XAI_API_KEY` | Passes through. Grok Build is signed in while it's set, whatever **Sign out…** does. |
+| `GROK_HOME` | Passes through, and Deventry looks in that folder for `grok`, where its installer puts it, before `.grok` in your home folder. |
 
 Google Antigravity has no variable for its folder. Deventry starts it with `AGY_CLI_DISABLE_AUTO_UPDATE`, so a tab doesn't change under you: see [Your agents' updates](../updates/agents-updates.md).
 

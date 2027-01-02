@@ -463,6 +463,7 @@
           "Deventry.Agents.ClaudeCode": "[1.3.0, )",
           "Deventry.Agents.Codex": "[1.3.0, )",
           "Deventry.Agents.Copilot": "[1.3.0, )",
+          "Deventry.Agents.Grok": "[1.3.0, )",
           "Deventry.Core": "[1.3.0, )",
           "Deventry.Platform": "[1.3.0, )",
           "Deventry.Usage": "[1.3.0, )",
@@ -499,6 +500,13 @@
         }
       },
       "deventry.agents.copilot": {
+        "type": "Project",
+        "dependencies": {
+          "Deventry.Core": "[1.3.0, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[11.0.1, )"
+        }
+      },
+      "deventry.agents.grok": {
         "type": "Project",
         "dependencies": {
           "Deventry.Core": "[1.3.0, )",

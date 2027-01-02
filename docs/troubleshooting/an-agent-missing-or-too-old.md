@@ -3,12 +3,12 @@ title: An agent missing or too old
 redirect_from: /troubleshooting/claude-code-missing-or-too-old/
 parent: Troubleshooting
 nav_order: 1
-summary: "What to do when Deventry can't find or use Claude Code, Codex, GitHub Copilot or Google Antigravity, or an install or update fails."
+summary: "What to do when Deventry can't find or use Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build, or an install or update fails."
 ---
 
 # An agent missing or too old
 
-Deventry runs the agents you have installed, so it can't start a tab on one that's missing, too old or won't answer. The agent's page in Settings → Agents says so, and when no other agent is ready, so does the start screen. [The first launch](../getting-started/the-first-launch.md) describes that screen; this page is for fixing what it says, an agent at a time: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot) and [Google Antigravity](#google-antigravity).
+Deventry runs the agents you have installed, so it can't start a tab on one that's missing, too old or won't answer. The agent's page in Settings → Agents says so, and when no other agent is ready, so does the start screen. [The first launch](../getting-started/the-first-launch.md) describes that screen; this page is for fixing what it says, an agent at a time: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot), [Google Antigravity](#google-antigravity) and [Grok Build](#grok-build).
 
 For any of them:
 
@@ -114,6 +114,25 @@ The start screen and Settings → Agents → **Google Antigravity** say what Dev
 - **It's the Antigravity editor you have.** That's another program. Deventry needs the CLI, `agy`.
 - **Google Antigravity CLI *version* is too old.** Deventry needs 1.5.28 or later: an earlier one lets a second `agy` take over a conversation that's running. Run `agy update` in a terminal, then choose **Look again** or **Check now**.
 - **Running `agy --version` failed, or its version couldn't be read.** Run `agy --version` in a terminal. If that fails too, reinstall it.
+
+## Grok Build
+
+{% include unreleased.html %}
+
+The start screen and Settings → Agents → **Grok Build** say what Deventry found:
+
+- **Grok Build isn't installed.** Choose **Install Grok Build**: it runs SpaceXSI's own installer and shows what it prints. Or run the command yourself in a terminal (PowerShell on Windows), then choose **Look again** there, or **Check now** in Settings:
+
+  | System | The command |
+  |---|---|
+  | Windows | `irm https://x.ai/cli/unified/install.ps1 \| iex`, in PowerShell |
+  | macOS and Linux | `curl -fsSL https://x.ai/cli/unified/install.sh \| bash` |
+- **The install failed.** The panel shows the last lines the installer printed, and what to try:
+  - *Grok Build doesn't run on Alpine or another musl system.* It needs macOS, or Linux with glibc 2.28 or later.
+  - *If x.ai is blocked on this network, the script's files are also at* a Google Cloud Storage address, which the message gives. Download the script from there and run it by hand.
+  - **The install was cancelled** is what **Cancel** does, and an install that hasn't finished after 15 minutes is stopped the same way. Choose **Install Grok Build** again.
+- **Grok Build is installed, but Deventry can't find it.** The installer puts it in `.grok` in your home folder, or in the folder `GROK_HOME` names, and Deventry looks there. If you put it somewhere else, choose **Choose grok…**, or type its path in **Path to Grok** in Settings, then **Check now**.
+- **Running `grok --version` failed, or its version couldn't be read.** Run `grok --version` in a terminal. If that fails too, reinstall it. An older Grok Build, from before the unified installer, may need `grok update --channel unified` in a terminal; Deventry hasn't been tried against one.
 
 ## See also
 

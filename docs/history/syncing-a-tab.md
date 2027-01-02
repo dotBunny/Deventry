@@ -8,7 +8,7 @@ agents: [claude-code, codex]
 
 # Syncing a tab
 
-Syncing is a choice each tab makes. A tab that syncs copies its session to the [session library](the-session-library.md) after every turn, so you can continue it on another machine. Claude Code and Codex tabs can sync; GitHub Copilot and Google Antigravity keep their sessions themselves, so their tabs can't. A tab that doesn't sync never writes to the library: no copy, no record and no claim on the session. That way you only bring over the work you know you'll pick up elsewhere.
+Syncing is a choice each tab makes. A tab that syncs copies its session to the [session library](the-session-library.md) after every turn, so you can continue it on another machine. Claude Code and Codex tabs can sync; GitHub Copilot, Google Antigravity and Grok Build keep their sessions themselves, so their tabs can't. A tab that doesn't sync never writes to the library: no copy, no record and no claim on the session. That way you only bring over the work you know you'll pick up elsewhere.
 
 A tab that syncs has a small icon of two arrows chasing round a circle on its row, with the tip *Synced to the session library*, and once its session is there, how much it takes: *Synced to the session library · 312 MB*.
 

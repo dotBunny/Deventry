@@ -1,13 +1,13 @@
 ---
 title: Overview
 nav_order: 1
-description: How to use every part of Deventry, the desktop app that runs Claude Code, Codex, GitHub Copilot and Google Antigravity in tabs.
+description: How to use every part of Deventry, the desktop app that runs Claude Code, Codex, GitHub Copilot, Google Antigravity and Grok Build in tabs.
 permalink: /guide/
 ---
 
 # The Deventry guide
 
-Deventry is an agentic development environment, an ADE, for your desktop. It puts the coding agent you use, Claude Code, Codex, GitHub Copilot or Google Antigravity, in a real desktop window: every session in its own tab, every change ready to review, and your usage on screen the whole time. Each tab runs the real thing, with your own sign-in, settings and instructions. This guide shows how to use every part of it.
+Deventry is an agentic development environment, an ADE, for your desktop. It puts the coding agent you use, Claude Code, Codex, GitHub Copilot, Google Antigravity or Grok Build, in a real desktop window: every session in its own tab, every change ready to review, and your usage on screen the whole time. Each tab runs the real thing, with your own sign-in, settings and instructions. This guide shows how to use every part of it.
 
 {% include shot.html name="standard" alt="Deventry's window: ten tabs over three game projects in the sidebar, one each on Codex, GitHub Copilot and Google Antigravity, a conversation with tool calls and a code block, the Changed files tool window, each agent's usage in the header, and Joulene standing on the message box" %}
 
@@ -28,7 +28,7 @@ Deventry is an agentic development environment, an ADE, for your desktop. It put
 |---|---|
 | [Getting started](../getting-started/) | Choosing an agent, what you need, installing, signing in, your first tab, and a tour of the window. |
 | [Sessions](sessions.md) | [Tabs and sessions](../tabs/), [The conversation](../conversation/), [The composer](../composer/), [Permissions and prompts](../permissions/), [History and syncing](../history/). |
-| [Agents and threads](agents-and-threads.md) | [Plans, tasks and agents](../plans/), [Threads](../threads/), [Codex](../codex/), [GitHub Copilot](../copilot/), [Google Antigravity](../antigravity/). |
+| [Agents and threads](agents-and-threads.md) | [Plans, tasks and agents](../plans/), [Threads](../threads/), [Codex](../codex/), [GitHub Copilot](../copilot/), [Google Antigravity](../antigravity/), [Grok Build](../grok/). |
 | [Code and changes](code-and-changes.md) | [Reviewing changes](../changes/), [Project files](../project-files/), [Project tools](../project-tools/). |
 | [Usage and accounts](usage-and-accounts.md) | [Usage and limits](../usage/), [Accounts](../accounts/). |
 | [Make it yours](make-it-yours.md) | [Settings](../settings/), [Away from your desk](../away/), [Deventry](../joulene/). |

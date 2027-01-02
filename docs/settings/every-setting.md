@@ -119,7 +119,7 @@ The notification for a check-in is **Notify me when a check-in is sent**, on the
 
 ## Tabs
 
-Which agent a new tab starts, what every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What else a new tab starts with is its agent's: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot) and [Google Antigravity](#google-antigravity) have their own.
+Which agent a new tab starts, what every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What else a new tab starts with is its agent's: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot), [Google Antigravity](#google-antigravity) and [Grok Build](#grok-build) have their own.
 
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
@@ -272,6 +272,24 @@ Laid out as every agent's page is, without **Skills & plugins**. Only what a new
 | **Extra arguments when a tab starts agy** | Sessions | Empty | No | No | [Advanced](advanced.md#extra-arguments) |
 
 The page also shows the Google Antigravity CLI Deventry found and how it was installed, with **Check now**, **Update now** unless it's up to date, and **What's new in Google Antigravity** ([Your agents' updates](../updates/agents-updates.md#google-antigravity)), or the command that installs or updates it while it isn't found or is too old, and under **Sessions** that its sessions stay on this computer.
+
+## Grok Build
+
+{% include unreleased.html %}
+
+Laid out as every agent's page is, without **Skills & plugins**. Only what a new Grok Build tab starts with syncs.
+
+| Setting | Section | Default | Syncs | Per tab | Explained in |
+|---|---|---|---|---|---|
+| **Updates** | Grok Build | Tell me when there's one | No | No | [Your agents' updates](../updates/agents-updates.md#tell-me-or-install-them-automatically) |
+| **Path to Grok** | Grok Build | Found automatically | No | No | [Grok Build](../grok/index.md#adding-grok-build) |
+| Default, Grok's own sign-in, with **Sign in** and **Sign out…** | Accounts | | No | No | [Grok Build](../grok/index.md#adding-grok-build) |
+| **Model** | New Grok Build tabs | Grok Build's default | Yes | Yes (Tab settings) | [Grok Build](../grok/index.md#adding-grok-build) |
+| **Effort** | New Grok Build tabs | The model's default | Yes | Yes (Tab settings) | [Grok Build](../grok/index.md#adding-grok-build) |
+| **Mode** | New Grok Build tabs | Agent | Yes | No | [Grok Build](../grok/index.md#grok-build-tabs) |
+| **Extra arguments when a tab starts grok** | Sessions | Empty | No | No | [Advanced](advanced.md#extra-arguments) |
+
+The page also shows the Grok Build Deventry found and how it was installed, with **Check now** and **Update now** unless it's up to date ([Your agents' updates](../updates/agents-updates.md#grok-build)), or **Install Grok Build** while it isn't found, and under **Sessions** that its sessions stay on this computer.
 
 ## Sessions
 

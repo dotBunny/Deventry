@@ -1,8 +1,8 @@
 # Deventry's user guide (GUIDE.md). GitHub Pages builds it from docs/ on main and publishes it at the domain in CNAME.
 # So only GitHub Pages' own plugins (https://pages.github.com/versions/) and no build scripts of ours.
 title: Deventry
-tagline: Claude Code, Codex, GitHub Copilot and Google Antigravity in one desktop app
-description: Deventry runs Claude Code, Codex, GitHub Copilot and Google Antigravity in tabs of one desktop app, for Windows, macOS and Linux.
+tagline: Claude Code, Codex, GitHub Copilot, Google Antigravity and Grok Build in one desktop app
+description: Deventry runs Claude Code, Codex, GitHub Copilot, Google Antigravity and Grok Build in tabs of one desktop app, for Windows, macOS and Linux.
 url: https://deventry.app
 lang: en
 

@@ -2,6 +2,7 @@ using Deventry.Agents.Antigravity;
 using Deventry.Agents.ClaudeCode;
 using Deventry.Agents.Codex;
 using Deventry.Agents.Copilot;
+using Deventry.Agents.Grok;
 using Deventry.App.Demo;
 using Deventry.App.Services;
 using Deventry.App.Tests.Support;
@@ -41,7 +42,11 @@ public class DemoModeTests
         Assert.DoesNotContain(environment.Keys, k => k is StandInClaude.Variable or StandInCodex.Variable or StandInCopilot.Variable or StandInAntigravity.Variable);
         // Its claude is the Deventry it started, and the stand-in has the demo's plan usage to answer with.
         var settings = new JsonFileStore<AppSettings>(AppPaths.Under(Path.Combine(folder, "home")).SettingsFile).Load();
-        Assert.All(AgentsService.AllTypes, agent => Assert.Equal(spec.FileName, agent.SettingsIn(settings.Agents).Path));
+        var withoutDemo = AgentsService.AllUis.Skip(1).Where(ui => ui.Demo(spec.FileName) is null).Select(ui => ui.Type).ToList();
+        Assert.Equal([GrokAgent.Instance], withoutDemo);
+        Assert.All(AgentsService.AllTypes.Except(withoutDemo), agent => Assert.Equal(spec.FileName, agent.SettingsIn(settings.Agents).Path));
+        // An agent the demo has nothing of names a file that isn't there, so the demo never runs the user's own.
+        Assert.All(withoutDemo, agent => Assert.False(File.Exists(agent.SettingsIn(settings.Agents).Path)));
         Assert.Equal(Path.Combine(folder, "copilot-home"), environment["COPILOT_HOME"]);
         Assert.Equal(Path.Combine(folder, "antigravity-home"), environment[AntigravityDemo.Home]);
         // A tab of each agent's.
