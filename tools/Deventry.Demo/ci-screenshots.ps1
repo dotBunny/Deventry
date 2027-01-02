@@ -122,7 +122,8 @@ foreach ($style in 'standard', 'claude', 'codex') {
 
             # Settings on Appearance, whose preview shows the style and theme, at its own size, which macOS cut to the
             # screen as it opened.
-            Send-Command $pipe @{ verb = 'click'; name = 'Settings' } | Out-Null
+            Send-Command $pipe @{ verb = 'click'; name = 'Menu' } | Out-Null
+            Send-WhenReady $pipe @{ verb = 'click'; name = "Settings$([char] 0x2026)" } 'the menu' | Out-Null
             Send-WhenReady $pipe @{ verb = 'click'; title = 'Settings'; name = 'Appearance'; type = 'ListItem' } 'Settings' | Out-Null
             Send-Command $pipe @{ verb = 'resize'; title = 'Settings'; width = 920; height = 720 } | Out-Null
             Start-Sleep -Seconds 2

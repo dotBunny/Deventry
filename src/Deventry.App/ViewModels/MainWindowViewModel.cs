@@ -100,8 +100,8 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>Claude's service status: the header's dot and the banner (DESIGN.md §18, "Service status").</summary>
     public ServiceStatusesViewModel ServiceStatus { get; } = new(services);
 
-    /// <summary>The header's remote clients icon, beside the cup (DESIGN.md §18, "Remote clients").</summary>
-    public RemoteClientsIndicatorViewModel RemoteClients { get; } = new(services);
+    /// <summary>The remote clients in the header's menu, and the dot on it when one needs the user (DESIGN.md §18, "Remote clients").</summary>
+    public RemoteClientsMenuViewModel RemoteClients { get; } = new(services);
 
     /// <summary>The header's <b>Privacy mode</b>, in its menu and beside it while it's on (DESIGN.md §3, "Privacy mode").</summary>
     public PrivacyService Privacy { get; } = services.Privacy;

@@ -124,9 +124,9 @@ function Select-Tab([string] $tab) {
     Wait-Settled $window
 }
 
-# Opens Settings, which is a window of its own, from its button in the header, and returns it.
+# Opens Settings, which is a window of its own, from the header's menu, and returns it.
 function Open-Settings {
-    Invoke-ByText $window 'Settings'
+    Open-SettingsWindow $deventry $window
     $settings = Get-OtherWindow $deventry $window 'the Settings window' -size 920, 720
     Wait-Settled $settings
     $settings

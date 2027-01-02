@@ -1,7 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Deventry.App.ViewModels"
-        xmlns:conversation="using:Deventry.App.Conversation"
         xmlns:controls="using:Deventry.App.Controls"
         xmlns:local="using:Deventry.App.Views"
         xmlns:settings="using:Deventry.Core.Settings"
@@ -80,31 +79,6 @@
     <Style Selector="ToggleButton.keepawake:checked Path">
       <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
     </Style>
-    <!-- The remote clients' icon (DESIGN.md §18, "The header's indicator"): muted while messages wait, the accent while they
-         go to the phone, dimmed while connecting, the caution color while a client needs the user. While a message goes or
-         comes, the arcs not lit dim and the lit ones take the accent, so they read as a wave outward. -->
-    <Style Selector="Button.remoteclients Path">
-      <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
-      <Setter Property="StrokeThickness" Value="1.3" />
-      <Setter Property="StrokeLineCap" Value="Round" />
-      <Setter Property="Stretch" Value="None" />
-    </Style>
-    <Style Selector="Button.remoteclients.away Path">
-      <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
-    </Style>
-    <Style Selector="Button.remoteclients.connecting Panel">
-      <Setter Property="Opacity" Value="0.45" />
-    </Style>
-    <Style Selector="Button.remoteclients.trouble Path">
-      <Setter Property="Stroke" Value="{DynamicResource WarningTextBrush}" />
-    </Style>
-    <Style Selector="Button.remoteclients.flicking Path.arc">
-      <Setter Property="Opacity" Value="0.3" />
-    </Style>
-    <Style Selector="Button.remoteclients.flicking Path.arc.lit">
-      <Setter Property="Opacity" Value="1" />
-      <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
-    </Style>
     <!-- The detailed header's charts (DESIGN.md §6, "Detailed header") -->
     <Style Selector="controls|UsageDetailChart">
       <Setter Property="LineBrush" Value="{DynamicResource MeterBrush}" />
@@ -162,18 +136,19 @@
       <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
     </Style>
-    <!-- The menu, Privacy mode's eye and Settings (DESIGN.md §3): squares as big as the strip's icons -->
-    <Style Selector="Button#SettingsButton, Button#MainMenu, Button#PrivacyButton">
+    <!-- The menu and Privacy mode's eye (DESIGN.md §3): squares as big as the strip's icons -->
+    <Style Selector="Button#MainMenu, Button#PrivacyButton">
       <Setter Property="Width" Value="30" />
       <Setter Property="Height" Value="30" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <!-- Under the system's title bar, Settings is over the strip: as far in from the window's edge as its icons, 5 pixels,
-         past the header's padding of 10. With the header as the title bar, the window's buttons are there. -->
-    <Style Selector="Window:not(.merged) Button#SettingsButton">
-      <Setter Property="Margin" Value="0,0,-5,0" />
+    <!-- Under the system's title bar, the cup, the header's last icon, is over the strip, its middle on theirs: they're 30 wide and 5
+         pixels in from the window's edge, and it's 28, past the header's padding of 10. With the header as the title bar,
+         the window's buttons are there. -->
+    <Style Selector="Window:not(.merged) StackPanel#HeaderEnd">
+      <Setter Property="Margin" Value="0,0,-4,0" />
     </Style>
     <!-- The header as the window's title bar (DESIGN.md §3, "Window frame"): its gaps drag the window, so each of its
          controls says it takes its own clicks, and the meters and totals their hover, for their tips -->
@@ -215,13 +190,19 @@
                 <Image x:Name="HeaderLogo" Source="/Assets/deventry.ico" AutomationProperties.Name="Deventry" Width="18" Height="18"
                        IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality" />
               </Border>
-              <Button Name="MainMenu" Classes="flat" VerticalAlignment="Center" ToolTip.Tip="Menu" AutomationProperties.Name="Menu"
+              <Button Name="MainMenu" Classes="flat" VerticalAlignment="Center" ToolTip.Tip="{Binding RemoteClients.MenuTip}" AutomationProperties.Name="{Binding RemoteClients.MenuName}"
                       IsVisible="{Binding Shell, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-                <Path Data="{StaticResource IconMenu}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" StrokeLineCap="Round" Stretch="Uniform"
-                      MaxWidth="13" MaxHeight="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Panel>
+                  <Path Data="{StaticResource IconMenu}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" StrokeLineCap="Round" Stretch="Uniform"
+                        MaxWidth="13" MaxHeight="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <!-- A remote client needs the user (DESIGN.md §18, "In the header's menu"), off the lines' corner: which and why
+                       are in the tip and the menu -->
+                  <Ellipse Name="MenuAlert" Width="6" Height="6" Fill="{DynamicResource WarningTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                           Margin="0,-5,-6,0" IsVisible="{Binding RemoteClients.NeedsUser}" />
+                </Panel>
                 <Button.Flyout>
                   <!-- In sections, as Themes/MenuStyles.axaml draws them -->
-                  <MenuFlyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="sectioned">
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="sectioned" Opening="OnMainMenuOpening">
                     <MenuItem Classes="menusection" Header="Help" IsEnabled="False" />
                     <MenuItem Header="User Guide" Command="{Binding Shell.OpenGuideCommand, FallbackValue={x:Null}}">
                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconGuide}" /></MenuItem.Icon>
@@ -233,7 +214,19 @@
                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconBug}" /></MenuItem.Icon>
                     </MenuItem>
                     <Separator />
+                    <!-- The clients that are on and their quiet come first, which OnMainMenuOpening puts there (DESIGN.md §18, "In the header's menu") -->
+                    <MenuItem Classes="menusection" Header="Remote clients" IsEnabled="False" />
+                    <MenuItem Name="RemoteClientsEntry" Header="Remote clients settings…" Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}"
+                              CommandParameter="{x:Static vm:RemoteClientsMenuViewModel.AllClientsTarget}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSettingsRemoteClients}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
                     <MenuItem Classes="menusection" Header="Deventry" IsEnabled="False" />
+                    <!-- Settings (DESIGN.md §14) -->
+                    <MenuItem Header="Settings…" Command="{Binding Shell.OpenSettingsCommand, FallbackValue={x:Null}}"
+                              ToolTip.Tip="{Binding Shell.Tips.Settings, FallbackValue={x:Null}}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSettings}" /></MenuItem.Icon>
+                    </MenuItem>
                     <!-- The item ticks itself as it's clicked, then runs the command, so the binding stays one-way -->
                     <MenuItem Header="Privacy mode" ToggleType="CheckBox" IsChecked="{Binding Privacy.IsOn, Mode=OneWay}" Command="{Binding Privacy.ToggleCommand}"
                               ToolTip.Tip="{Binding Shell.Tips.PrivacyMode, FallbackValue={x:Null}}">
@@ -383,7 +376,7 @@
                          IsVisible="{Binding UsageNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <!-- The agents in use (DESIGN.md §6, "The header's agents"): a card for one, a stack of lines for more, each with
                    its provider's status dot and its usage, and its details on a click. First at the right end, before what's
-                   Deventry's own: the processes, the cup and the remote clients. -->
+                   Deventry's own: the processes and the cup. -->
               <local:HeaderAgentsView Name="HeaderAgents" DataContext="{Binding HeaderAgents}" VerticalAlignment="Center" Margin="0,0,6,0"
                                       IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <!-- Every tab's processes together, Claude Code included, while the process monitor is on (DESIGN.md §4,
@@ -432,75 +425,6 @@
                   </ContextMenu>
                 </ToggleButton.ContextMenu>
               </ToggleButton>
-              <!-- The remote clients (DESIGN.md §18, "Remote clients", "The header's indicator"): one icon while any is on, each
-                   client's state in the tooltip and its menu, which a click or a right-click opens. A click never turns one off. -->
-              <Button Name="RemoteClientsIndicator" Classes="header remoteclients" Padding="8" VerticalAlignment="Center"
-                      IsVisible="{Binding RemoteClients.IsVisible}" Classes.away="{Binding RemoteClients.IsAway}"
-                      Classes.connecting="{Binding RemoteClients.IsConnecting}" Classes.trouble="{Binding RemoteClients.IsTrouble}"
-                      Classes.flicking="{Binding RemoteClients.IsFlicking}" ContextRequested="OnRemoteClientsContextRequested"
-                      ToolTip.Tip="{Binding RemoteClients.Tooltip}" AutomationProperties.Name="{Binding RemoteClients.AccessibleName}">
-                <Panel Width="12" Height="12">
-                  <Path Data="{StaticResource IconRemoteDot}" />
-                  <Path Classes="arc" Classes.lit="{Binding RemoteClients.InnerLit}" Data="{StaticResource IconRemoteInner}" />
-                  <Path Classes="arc" Classes.lit="{Binding RemoteClients.OuterLit}" Data="{StaticResource IconRemoteOuter}" />
-                </Panel>
-                <Button.Flyout>
-                  <!-- Drawn as a menu in sections (Themes/MenuStyles.axaml): a section for each client that's on, then the quiet -->
-                  <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="sectioned">
-                    <StackPanel Width="300">
-                      <ItemsControl ItemsSource="{Binding RemoteClients.Clients}">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="vm:RemoteIndicatorClient">
-                            <StackPanel>
-                              <TextBlock Classes="menusection" Text="{Binding Name}" />
-                              <TextBlock Classes="small muted" Text="{Binding Status}" TextWrapping="Wrap" Margin="39,0,12,4" />
-                              <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" AutomationProperties.Name="{Binding SettingsText}"
-                                      Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).Shell.OpenSettingCommand, FallbackValue={x:Null}}"
-                                      CommandParameter="{Binding SettingsTarget}">
-                                <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                                  <Path Classes="menuicon" Data="{Binding IconKey, Converter={x:Static conversation:ToolIcons.Geometry}}" />
-                                  <TextBlock Grid.Column="1" Text="{Binding SettingsText}" />
-                                </Grid>
-                              </Button>
-                            </StackPanel>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
-                      <Separator />
-                      <TextBlock Classes="menusection" Text="All clients" />
-                      <TextBlock Classes="small muted" Text="{Binding RemoteClients.SharedLine}" TextWrapping="Wrap" Margin="39,0,12,4" />
-                      <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" IsVisible="{Binding RemoteClients.IsNotQuiet}"
-                              Command="{Binding RemoteClients.QuietForAnHourCommand}" AutomationProperties.Name="Quiet for an hour">
-                        <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                          <Path Classes="menuicon" Data="{StaticResource IconMarkPause}" />
-                          <TextBlock Grid.Column="1" Text="Quiet for an hour" />
-                        </Grid>
-                      </Button>
-                      <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" IsVisible="{Binding RemoteClients.IsQuiet}"
-                              Command="{Binding RemoteClients.ResumeCommand}" AutomationProperties.Name="Resume messages">
-                        <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                          <Path Classes="menuicon" Data="{StaticResource IconSettingsRemoteClients}" />
-                          <TextBlock Grid.Column="1" Text="Resume messages" />
-                        </Grid>
-                      </Button>
-                      <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" AutomationProperties.Name="Remote clients settings…"
-                              Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}" CommandParameter="{x:Static vm:RemoteClientsIndicatorViewModel.AllClientsTarget}">
-                        <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                          <Path Classes="menuicon" Data="{StaticResource IconSettings}" />
-                          <TextBlock Grid.Column="1" Text="Remote clients settings…" />
-                        </Grid>
-                      </Button>
-                    </StackPanel>
-                  </Flyout>
-                </Button.Flyout>
-              </Button>
-              <!-- Settings (DESIGN.md §14) -->
-              <Button Name="SettingsButton" Classes="flat" VerticalAlignment="Center" AutomationProperties.Name="Settings"
-                      ToolTip.Tip="{Binding Shell.Tips.Settings, FallbackValue=Settings}" Command="{Binding Shell.OpenSettingsCommand, FallbackValue={x:Null}}"
-                      IsVisible="{Binding Shell, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-                <Path Data="{StaticResource IconSettings}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" StrokeLineCap="Round" Stretch="Uniform"
-                      MaxWidth="13" MaxHeight="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Button>
             </StackPanel>
 
             <!-- The detailed header (DESIGN.md §6): charts of the session and the week, the burn rate and the busiest

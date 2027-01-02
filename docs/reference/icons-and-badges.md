@@ -107,8 +107,8 @@ It shows, under a line, only while one of these does.
 | A red dot | A service is in an outage | |
 | A grey dot | The status is unknown, or hasn't been checked yet | |
 | Deventry's logo, first | The window's icon: on Windows a click opens the window menu, and a double-click closes the window; on a Mac it drags the window | [A tour of the window](../getting-started/a-tour-of-the-window.md#the-header) |
-| Three lines, after the logo | The menu: **User Guide**, **Ask on Discord**, **Report an issue** and **About Deventry** | [A tour of the window](../getting-started/a-tour-of-the-window.md#the-header) |
-| Sliders, last | **Settings** | [The Settings window](../settings/the-settings-window.md) |
+| Three lines, after the logo | The menu: **User Guide**, **Ask on Discord**, **Report an issue**, your remote clients, **Settings…**, **Privacy mode** and **About Deventry** | [A tour of the window](../getting-started/a-tour-of-the-window.md#the-header) |
+| A dot on the three lines | A remote client has stopped, or has no account paired. Point at the menu to see which | [Remote clients](../away/remote-clients.md#in-the-menu) |
 
 A banner under the header says what's wrong while an agent's provider has an incident. A line under the meters says so when usage is on pace to hit a limit.
 

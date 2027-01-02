@@ -136,7 +136,7 @@ foreach ($style in $Styles) {
 
             # Settings on Appearance, whose preview shows the style and theme.
             Set-Step 'Settings'
-            Invoke-ByText $window 'Settings'
+            Open-SettingsWindow $deventry $window
             $settings = Get-OtherWindow $deventry $window 'the Settings window' -size 920, 720
             Start-Sleep -Seconds 2
             Select-Page $settings 'Appearance'

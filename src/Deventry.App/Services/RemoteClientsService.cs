@@ -117,19 +117,12 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
     /// <summary>When the client of <paramref name="kind"/> last sent the user a message, this run; null before it has.</summary>
     public DateTimeOffset? LastSent(string kind) => _lastSent.TryGetValue(kind, out var at) ? at : null;
 
-    /// <summary>
-    /// Raised on the UI thread when a client sends the user a message or gets one from a paired account: the header's
-    /// indicator lights up.
-    /// </summary>
-    public event Action<string, RemoteActivity>? ActivityHappened;
-
     private void OnActivity(string kind, RemoteActivity activity)
     {
         if (activity == RemoteActivity.Sent)
         {
             _lastSent[kind] = _services.Time.GetUtcNow();
         }
-        ActivityHappened?.Invoke(kind, activity);
     }
 
     // ---- Quiet --------------------------------------------------------------------------------------------------

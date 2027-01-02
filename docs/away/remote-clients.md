@@ -172,7 +172,7 @@ The bot's commands are in the **/** menu, in Telegram and in Discord. In Discord
 | `/to` | Picks the tab your plain messages go to. |
 | `/stop` | Stops the agent in a tab, asking which when several are working. |
 | `/usage` | Your plan's usage and when it resets, and your accounts' spend today. |
-| `/quiet` | No messages for an hour; `/quiet 30` for 30 minutes, `/quiet off` to end it. Answers to what you do from your phone still come, silently, and the prompts still waiting when it ends come then. It's the same as the header's **Quiet for an hour**. |
+| `/quiet` | No messages for an hour; `/quiet 30` for 30 minutes, `/quiet off` to end it. Answers to what you do from your phone still come, silently, and the prompts still waiting when it ends come then. It's the same as **Quiet for an hour** in the **≡** menu. |
 | `/new` | Opens a tab in a favorite or recent folder, when **Open new tabs** is on. With more than one agent set up, it then asks which, the folder's usual first. |
 | `/help` | What the bot can do. |
 | `/pair` | Pairs your Discord account, with the code Settings shows. In Telegram, it's `/start` and the code. |
@@ -192,24 +192,17 @@ Choose **Always** to have every message come, silently while you're at the desk,
 
 A tab you sent a message to from your phone always answers, away or not, and a tab whose status you're following sends you its prompts.
 
-## The icon in the header
+## In the menu
 
-While a remote client is on, the header has an icon for it beside the [cup](keeping-the-computer-awake.md): a dot with two arcs on each side. It's one icon however many clients are on, and it shows the state that most needs you:
+**≡**, the menu at the header's left, has a **Remote clients** section:
 
-- **Muted**: connected, and you're at the desk, so messages wait (or come silently, with **Always**). Also while messages are quiet.
-- **In the accent color**: connected, and you're away, so messages go to your phone.
-- **Dimmed**: a client is connecting, or trying again after a network problem.
-- **In the warning color**: a client has stopped and needs you, for example because Telegram or Discord didn't accept its token or another program uses the bot, or no account is paired yet.
+- Each client that's on, with its settings, such as **Telegram settings…**, and what it's doing under it: *Connected, last sent 14:09*, *Connecting…*, or in the warning color, what it needs from you.
+- **Quiet for an hour**, which holds messages from every client as `/quiet` does; while they're quiet, **Resume messages** ends it. The line under it says whether messages go to your phone now: they do while you're away, and wait while you're at the desk (or come silently, with **Always**).
+- **Remote clients settings…**, which opens **All clients**. It's there before you've set one up too.
 
-Its arcs light up outward when a client sends you a message or gets one from you. With motion reduced, they only take the accent color for a moment.
+A dot on **≡** means a client needs you: it has stopped, for example because Telegram or Discord didn't accept its token or another program uses the bot, or no account is paired yet. Point at **≡** to see which, and why.
 
-Point at it to see each client and what it's doing, such as *Telegram (@deventry_bot): connected, last sent 14:09*, and whether you count as away. Click it, or right-click it, for its menu:
-
-- Each client that's on, with its state and its settings, such as **Telegram settings…**.
-- **Quiet for an hour**, which holds messages from every client as `/quiet` does; while they're quiet, **Resume messages** ends it.
-- **Remote clients settings…**, which opens **All clients**.
-
-A click never turns a client off: do that on its page in Settings.
+Nothing in the menu turns a client off: do that on its page in Settings.
 
 ## What remote clients can do
 
@@ -274,5 +267,5 @@ All this computer's: none of them sync.
 
 - [The Claude app](the-claude-app.md), Claude Code's own way to one tab from your phone.
 - [Notifications](notifications.md), the ones on this computer.
-- [Keeping the computer awake](keeping-the-computer-awake.md), the cup beside the icon.
+- [Keeping the computer awake](keeping-the-computer-awake.md), so your tabs can reach you while you're away.
 - [Permission cards](../permissions/permission-cards.md), the cards the bot's buttons answer.

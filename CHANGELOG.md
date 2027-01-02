@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **Settings and the remote clients are in the ≡ menu**, at the header's left, in place of their icons at the right. **Settings…** opens Settings, as `Ctrl+,` (`Cmd+,` on macOS) still does. **Remote clients** has each bot that's on with its state and settings, and **Quiet for an hour**. A dot on **≡** says when a bot needs you.
 - **Every agent's Settings page is laid out the same.** Claude Code's, Codex's and GitHub Copilot's pages start with the agent Deventry found, its version, how it was installed and its updates, with its path, and where it was found, under it, then its accounts, what its new tabs start with, and its sessions. After changing a path with **Browse…**, choose **Check now** to find the program and check it for updates. This replaces **Look again** and lets you switch copies of Claude Code without restarting Deventry. Claude Code's **Starting a session** is now **Sessions**.
 - **Update now goes away when an agent is up to date.** Each agent's page leaves out **Update now**, **Update on next launch** and the command to update it yourself once Deventry knows there's nothing newer. When it couldn't find out, as when you're offline, it says so and still lets you try the update.
 - **Signing out of Codex or GitHub Copilot asks first**, as Claude Code's **Sign out…** does.

@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Media;
 using Deventry.Platform.Shell.Windows;
 using Deventry.App.Services;
@@ -283,19 +282,63 @@ public partial class MainWindow : Window
         return Task.CompletedTask;
     }
 
-    /// <summary>A right-click on the remote clients' icon opens its menu, as a click does (DESIGN.md §18, "The header's indicator").</summary>
-    private void OnRemoteClientsContextRequested(object? sender, ContextRequestedEventArgs e)
+    /// <summary>The remote clients' entries in the header's menu, as they were last made.</summary>
+    private readonly List<MenuItem> _remoteMenuItems = [];
+
+    /// <summary>
+    /// The header's menu opens: makes its section of the remote clients that are on (DESIGN.md §18, "In the header's menu"),
+    /// each with its settings and its state under them, then the quiet, before <b>Remote clients settings…</b>.
+    /// </summary>
+    private void OnMainMenuOpening(object? sender, EventArgs e)
     {
-        if (sender is Button { Flyout: { } menu } icon)
+        if (sender is not MenuFlyout menu || _viewModel is not { Shell: { } shell, RemoteClients: var remote })
         {
-            menu.ShowAt(icon);
-            e.Handled = true;
+            return;
+        }
+        foreach (var item in _remoteMenuItems)
+        {
+            menu.Items.Remove(item);
+        }
+        _remoteMenuItems.Clear();
+        var clients = remote.Clients;
+        foreach (var client in clients)
+        {
+            _remoteMenuItems.Add(Entry(client.SettingsText, client.IconKey, shell.OpenSettingCommand, client.SettingsTarget));
+            _remoteMenuItems.Add(Note(client.StatusText, client.NeedsUser));
+        }
+        if (clients.Count > 0)
+        {
+            _remoteMenuItems.Add(remote.IsQuiet
+                ? Entry("Resume messages", "IconSettingsActions", remote.ResumeCommand)
+                : Entry("Quiet for an hour", "IconMarkPause", remote.QuietForAnHourCommand));
+            if (remote.SharedLine is { } shared)
+            {
+                _remoteMenuItems.Add(Note(shared));
+            }
+        }
+        var at = menu.Items.IndexOf(RemoteClientsEntry);
+        foreach (var item in _remoteMenuItems)
+        {
+            menu.Items.Insert(at++, item);
+        }
+
+        MenuItem Entry(string text, string icon, System.Windows.Input.ICommand command, object? parameter = null) => new()
+        {
+            Header = text,
+            Command = command,
+            CommandParameter = parameter,
+            Icon = new Avalonia.Controls.Shapes.Path { Classes = { "menuicon" }, Data = this.FindResource(icon) as Geometry },
+        };
+
+        static MenuItem Note(string text, bool warns = false)
+        {
+            var words = new TextBlock { Text = text };
+            words.Classes.Set("warning", warns);
+            var note = new MenuItem { Classes = { "menunote", "under" }, Header = words, IsEnabled = false };
+            Avalonia.Automation.AutomationProperties.SetName(note, text);
+            return note;
         }
     }
-
-    /// <summary>An entry of the remote clients' menu was picked: the menu closes, as a menu does, once its command has run.</summary>
-    private void OnRemoteClientsEntryClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => RemoteClientsIndicator.Flyout?.Hide());
 
     /// <summary>The timed messages' section of the cup's menu, as it was last made.</summary>
     private readonly List<object> _timedMenuItems = [];

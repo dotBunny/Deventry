@@ -15,7 +15,6 @@
   [meter 38%]
   "38%"
 [toggle] Keep this computer awake
-[button] Settings
 [button] New tab
 [button] Find a tab
 [button] History

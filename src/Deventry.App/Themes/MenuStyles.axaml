@@ -59,6 +59,10 @@
     <Setter Property="Focusable" Value="False" />
     <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
+  <!-- One that says how the entry over it stands, such as a remote client's state: nearer it than the next. -->
+  <Style Selector="MenuItem.menunote.under">
+    <Setter Property="Padding" Value="12,0,12,8" />
+  </Style>
   <Style Selector="MenuItem.menunote TextBlock">
     <Setter Property="TextWrapping" Value="Wrap" />
     <Setter Property="MaxWidth" Value="260" />
