@@ -186,6 +186,7 @@ public static class KeyboardShortcuts
     public const string ZoomIn = "view.zoomIn";
     public const string ZoomOut = "view.zoomOut";
     public const string ResetZoom = "view.zoomReset";
+    public const string PrivacyMode = "view.privacyMode";
     public const string GoToFile = "files.goTo";
     public const string FindInFiles = "files.findInFiles";
     public const string ReplaceInFiles = "files.replaceInFiles";
@@ -218,6 +219,7 @@ public static class KeyboardShortcuts
         new(ZoomIn, "Zoom in", Chord("Primary+OemPlus")),
         new(ZoomOut, "Zoom out", Chord("Primary+OemMinus")),
         new(ResetZoom, "Reset zoom", Chord("Primary+D0")),
+        new(PrivacyMode, "Turn Privacy mode on or off", Chord("Primary+Shift+OemPeriod")),
         new(GoToFile, "Go to file", Chord("Primary+P")),
         new(FindInFiles, "Find in files", Chord("Primary+Shift+F")),
         new(ReplaceInFiles, "Replace in files", Chord("Primary+Shift+R")),

@@ -29,7 +29,7 @@ Or install Claude Code yourself:
 1. Install Claude Code with [Claude Code's setup instructions](https://code.claude.com/docs/en/setup). **Install instructions** on the screen opens them.
 2. Choose **Check again**.
 
-If Claude Code is installed but Deventry can't find it, use **Choose claude…** on the start screen to pick the `claude` program. Deventry remembers it in Settings → Agents → Claude Code → **Path to claude**.
+If Claude Code is installed but Deventry can't find it, use **Choose claude…** on the start screen to pick the `claude` program. Deventry remembers it in Settings → Agents → Claude Code → **Path to Claude**.
 
 ### Install Claude Code didn't work
 
@@ -43,7 +43,7 @@ The screen shows the installer's output, and its last lines under it.
 
 The Claude desktop app isn't Claude Code. It keeps a copy of Claude Code for its own use, which it replaces whenever it updates, and Deventry doesn't run it. When Claude Code isn't installed and the desktop app is, Claude Code's part of the start screen says so: choose **Install Claude Code**, which installs it beside the desktop app.
 
-If **Path to claude**, or a file you chose with **Choose claude…**, is one of the desktop app's, the screen says *That's the Claude desktop app, not Claude Code*, or *That's the copy of Claude Code the Claude desktop app keeps for its own use*, with the path. On Windows the app is `C:\Program Files\WindowsApps\Claude_…\app\claude.exe`, which is easy to find when you search for `claude.exe`. Choose **Install Claude Code**, or use **Choose claude…** to pick Claude Code's own `claude`.
+If **Path to Claude**, or a file you chose with **Choose claude…**, is one of the desktop app's, the screen says *That's the Claude desktop app, not Claude Code*, or *That's the copy of Claude Code the Claude desktop app keeps for its own use*, with the path. On Windows the app is `C:\Program Files\WindowsApps\Claude_…\app\claude.exe`, which is easy to find when you search for `claude.exe`. Choose **Install Claude Code**, or use **Choose claude…** to pick Claude Code's own `claude`.
 
 ### Claude Code needs an update
 
@@ -78,7 +78,7 @@ The start screen and Settings → Agents → **Codex** say what Deventry found:
 - **Codex isn't installed.** Choose **Install Codex**. It runs Codex's own installer and shows what it prints. If it fails, its last lines are under it: it may not have reached `chatgpt.com`, through a proxy or a firewall for example, and on macOS and Linux it needs `curl`. Run the command [Adding Codex](../codex/adding-codex.md#installing-codex) gives in a terminal to see more, or install Codex another way its docs describe, then choose **Check now**.
 - **Codex *version* is installed. Deventry needs a later one.** The message names both versions. Choose **Update now** if it's offered, or update Codex the way you installed it: [Your agents' updates](../updates/agents-updates.md#codex) has the command for each.
 - **Running `codex --version` failed, or its version couldn't be read.** Run `codex --version` in a terminal. If that fails too, reinstall Codex.
-- **The wrong Codex.** With two of them, such as npm's and the installer's, Deventry uses the first on your `PATH`. The line under **Path to codex** says which. Type the other's path to use that one.
+- **The wrong Codex.** With two of them, such as npm's and the installer's, Deventry uses the first on your `PATH`. The line under **Path to Codex** says which. Type the other's path to use that one.
 
 On Windows, Codex tabs that ask before every command and edit aren't broken: no Codex sandbox is ready. See [Codex's sandbox on Windows](../codex/adding-codex.md#codexs-sandbox-on-windows).
 

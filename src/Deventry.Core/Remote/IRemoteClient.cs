@@ -17,7 +17,7 @@ public enum RemoteClientStatus
 /// <param name="Explanation">What it does, and what it changes elsewhere.</param>
 public sealed record RemoteClientFix(string Label, string Explanation, Func<CancellationToken, Task> ApplyAsync);
 
-/// <summary>A message a client sent the user, or one it got from a paired account: the header's indicator lights up for each.</summary>
+/// <summary>A message a client sent the user, or one it got from a paired account. The header's menu says when it last sent one.</summary>
 public enum RemoteActivity
 {
     Sent,

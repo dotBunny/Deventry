@@ -17,7 +17,7 @@ Once Codex is [added](adding-codex.md), right-click a folder group's header and 
 
 {% include shot.html name="guide/codex/new-codex-tab" alt="A folder group's menu, its Tabs section listing New tab here, New Claude Code tab here, New Codex tab here, New GitHub Copilot tab here, New Google Antigravity tab here, New tab in a worktree and Add a timed message." %}
 
-A folder remembers the agent its last new tab used: after a Codex tab, the group's next **New tab** opens Codex too, until you open a Claude Code tab there. A folder that has had none starts the agent Deventry opened with, Claude Code when it's ready.
+A folder remembers the agent its last new tab used: after a Codex tab, the group's next **New tab** opens Codex too, until you open a Claude Code tab there. A folder that has had none starts your [default agent](../tabs/opening-tabs.md#the-default-agent), Claude Code when it's ready unless you choose another in Settings → Tabs. If Deventry can't find an agent you chose, it starts the agent Deventry opened with.
 
 Once more than one agent is set up, a folder group's label shows the agent its **+** opens, and a tab's row shows its agent's icon only when it isn't that one: see [Agent icons](../tabs/the-sidebar.md#agent-icons).
 

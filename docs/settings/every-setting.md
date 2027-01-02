@@ -17,6 +17,8 @@ The columns:
 - **Syncs** says whether **Sync Deventry's settings through the library** carries it to your other machines ([Settings sync](../history/settings-sync.md)). **No** means it stays on this machine, and Settings marks it **This computer**.
 - **Per tab** says whether [Tab settings…](../tabs/tab-settings.md) can change it for one tab, and under what name. **Own switch** means each tab has a switch of its own, which this setting sets for tabs you open from now on. **No** means every tab uses it.
 
+While **Privacy mode** is on, the settings that hold a path show it as dots until you click **Show** ([Sharing your screen](sharing-your-screen.md#paths-in-settings)).
+
 ## General
 
 None of this page syncs, and a tab can't change it for itself.
@@ -32,6 +34,7 @@ None of this page syncs, and a tab can't change it for itself.
 | **When**: **Only while an agent has work to finish** or **Whenever Deventry is running** | Keeping the computer awake | Only while the agent has work to finish | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
 | **Also while tabs are connected to the Claude app** | Keeping the computer awake | On | [The Claude app](../away/the-claude-app.md) |
 | **Also while a remote client is on** | Keeping the computer awake | On | [Remote clients](../away/remote-clients.md#keeping-the-computer-awake) |
+| **Privacy mode** | Privacy | Off | [Sharing your screen](sharing-your-screen.md) |
 | **Show the agents' service status** | Updates and status | On | [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md) |
 | **Check for Deventry updates automatically** | Updates and status | On | [Deventry's updates](../updates/deventrys-updates.md) |
 | **Include pre-releases** | Updates and status | Off | [Deventry's updates](../updates/deventrys-updates.md) |
@@ -116,10 +119,12 @@ The notification for a check-in is **Notify me when a check-in is sent**, on the
 
 ## Tabs
 
-What every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What a new tab starts with is its agent's: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot) and [Google Antigravity](#google-antigravity) have their own.
+Which agent a new tab starts, what every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in. What else a new tab starts with is its agent's: [Claude Code](#claude-code), [Codex](#codex), [GitHub Copilot](#github-copilot) and [Google Antigravity](#google-antigravity) have their own.
 
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
+| **Default agent** | New tabs | The agent Deventry opened with | No | No | [The default agent](../tabs/opening-tabs.md#the-default-agent) |
+| **Use in every folder…** | New tabs | | No | No | [The default agent](../tabs/opening-tabs.md#the-default-agent) |
 | **Continue tasks when a usage limit resets** | At a usage limit | On | Yes | Yes | [When a limit stops a task](../usage/when-a-limit-stops-a-task.md) |
 | **Use usage credits once a limit is used up** | At a usage limit | Off | Yes | Yes (**Use usage credits**, and the tab's menu) | [Tabs that don't use usage credits](../usage/tabs-that-dont-use-usage-credits.md) |
 | **Check in on long turns** | Check-ins on long turns | On | Yes | Yes (**Use different check-ins for this tab**, and the tab's menu) | [Check-ins on long turns](../composer/check-ins-on-long-turns.md) |
@@ -136,7 +141,7 @@ What every tab does at a usage limit, on a long turn and with its processes, and
 | **Show Claude Code's projects in the sidebar** | Claude Code's projects | Off | No | No | [Folder groups](../tabs/folder-groups.md#claude-codes-projects) |
 | **Past sessions removed from the sidebar**, with **Show 12 again** | Claude Code's projects | None | No | No | [Folder groups](../tabs/folder-groups.md#removing-past-sessions) |
 
-Your favorite and recent folders, and the past sessions you removed from the sidebar, belong to this machine. They stay put when settings sync is on, and **Reset to defaults** leaves them.
+Your favorite and recent folders, and the past sessions you removed from the sidebar, belong to this machine. They stay put when settings sync is on, and **Reset to defaults** leaves them. **Default agent** belongs to this machine too, since each machine may have different agents, but **Reset to defaults** puts it back.
 
 ## Usage
 
@@ -189,7 +194,7 @@ Only what a new Claude Code tab starts with syncs. The rest of the page stays on
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
 | **Updates** | Claude Code | Tell me when there's one | No | No | [Your agents' updates](../updates/agents-updates.md#tell-me-or-install-them-automatically) |
-| **Path to claude** | Claude Code | Found automatically | No | No | [The first launch](../getting-started/the-first-launch.md) |
+| **Path to Claude** | Claude Code | Found automatically | No | No | [The first launch](../getting-started/the-first-launch.md) |
 | Default, Claude Code's own sign-in, with **Sign in** and **Sign out…** | Accounts | | No | No | [Your Claude sign-in](../accounts/your-claude-sign-in.md) |
 | An account's name and tag color | Accounts | Chosen when you add it | No | No | [API-key accounts](../accounts/api-key-accounts.md) |
 | **Warn when today's estimated spend passes ($)** and **Warn when this month's estimated spend passes ($)** | Accounts | No warning | No | No | [Spend and its warnings](../accounts/spend-and-its-warnings.md) |
@@ -221,7 +226,7 @@ Laid out as every agent's page is ([The Settings window](the-settings-window.md)
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
 | **Updates** | Codex | Tell me when there's one | No | No | [Your agents' updates](../updates/agents-updates.md#tell-me-or-install-them-automatically) |
-| **Path to codex** | Codex | Found automatically | No | No | [Adding Codex](../codex/adding-codex.md) |
+| **Path to Codex** | Codex | Found automatically | No | No | [Adding Codex](../codex/adding-codex.md) |
 | Default, Codex's own sign-in, with **Sign in** and **Sign out…** | Accounts | | No | No | [Adding Codex](../codex/adding-codex.md#signing-in) |
 | **Add an account**: its kind (**OpenAI API key** or **Another ChatGPT sign-in**), a name and the key | Add an account | No accounts besides Default | No | Yes (**Account ▸**) | [Codex accounts](../codex/codex-accounts.md) |
 | **Model**, a dropdown of the models Codex offered | New Codex tabs | Codex's own default | Yes | Yes (Tab settings) | [Adding Codex](../codex/adding-codex.md#settings) |
@@ -239,7 +244,7 @@ Laid out as every agent's page is. Only what a new GitHub Copilot tab starts wit
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
 | **Updates** | GitHub Copilot | Tell me when there's one | No | No | [Your agents' updates](../updates/agents-updates.md#tell-me-or-install-them-automatically) |
-| **Path to copilot** | GitHub Copilot | Found automatically | No | No | [GitHub Copilot](../copilot/index.md#adding-copilot) |
+| **Path to Copilot** | GitHub Copilot | Found automatically | No | No | [GitHub Copilot](../copilot/index.md#adding-copilot) |
 | Default, Copilot's own sign-in, with **Sign in** and **Sign out…** | Accounts | | No | No | [GitHub Copilot](../copilot/index.md#adding-copilot) |
 | **GitHub host** | Accounts | github.com | No | No | [GitHub Copilot](../copilot/index.md#adding-copilot) |
 | **Model** | New GitHub Copilot tabs | Copilot's default | Yes | Yes (Tab settings) | [GitHub Copilot](../copilot/index.md#adding-copilot) |
@@ -259,7 +264,7 @@ Laid out as every agent's page is, without **Skills & plugins**. Only what a new
 | Setting | Section | Default | Syncs | Per tab | Explained in |
 |---|---|---|---|---|---|
 | **Updates** | Google Antigravity | Tell me when there's one | No | No | [Your agents' updates](../updates/agents-updates.md#tell-me-or-install-them-automatically) |
-| **Path to agy** | Google Antigravity | Found automatically | No | No | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
+| **Path to Antigravity** | Google Antigravity | Found automatically | No | No | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
 | Default, Antigravity's own sign-in, with **Sign in** and **Sign out…** | Accounts | | No | No | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
 | **Model** | New Google Antigravity tabs | Antigravity's default | Yes | Yes (Tab settings) | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
 | **Effort** | New Google Antigravity tabs | The model's default | Yes | Yes (Tab settings) | [Google Antigravity](../antigravity/index.md#adding-antigravity) |
@@ -307,7 +312,7 @@ None of this page syncs, and a tab can't change it for itself. **Keep attachment
 | Setting | Section | Default | Explained in |
 |---|---|---|---|
 | **Make frames from videos** | Videos | On | [Videos](../composer/videos.md) |
-| **Path to ffmpeg**, with **Install ffmpeg**, **Get ffmpeg** and **Look again** | Videos | Found by itself | [Videos](../composer/videos.md#ffmpeg) |
+| **Path to FFmpeg**, with **Install ffmpeg**, **Get ffmpeg** and **Look again** | Videos | Found by itself | [Videos](../composer/videos.md#ffmpeg) |
 | **One frame every** | Videos | 1 second (or 0.5, 2, 5 or 10 seconds) | [Videos](../composer/videos.md#how-the-frames-are-chosen) |
 | **At most** | Videos | 40 frames (or 10, 20, 60 or 100) | [Videos](../composer/videos.md#how-the-frames-are-chosen) |
 | **Largest side** | Videos | 1280 pixels (or 640, 960 or 1920) | [Videos](../composer/videos.md#how-the-frames-are-chosen) |
@@ -369,7 +374,7 @@ The first page under **Source control**. A tab can't change any of it for itself
 | **Show the git branch** | Tab rows | On | Yes | [Styles and themes](styles-and-themes.md#what-the-tab-rows-show) |
 | **Remove worktrees once everything in them is merged** | Worktrees | Off | No | [Worktree tabs](../tabs/worktree-tabs.md) |
 | **Remove worktrees no tab has used for** | Worktrees | Never (or 7, 14, 30 or 90 days), with **Clean up now** | No | [Worktree tabs](../tabs/worktree-tabs.md) |
-| **Path to git**, with **Browse…** | Git | Empty: the first git on your `PATH` | No | [Git](git.md) |
+| **Path to Git**, with **Browse…** | Git | Empty: the first git on your `PATH` | No | [Git](git.md) |
 | **New Files tabs show** | Project Files tab | The agent's changes (or Changes against git HEAD) | No | [Agents' changes in the editor](../project-files/agents-changes-in-the-editor.md#what-the-changes-are-against) |
 
 ## Perforce

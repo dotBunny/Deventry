@@ -104,43 +104,71 @@ public class RemoteClientsUiTests
     private static Color Brush(Window window, string key) =>
         Assert.IsAssignableFrom<ISolidColorBrush>(window.FindResource(window.ActualThemeVariant, key)).Color;
 
+    /// <summary>
+    /// The header's menu (DESIGN.md §18, "In the header's menu"): each client that's on with its state, the quiet, and a dot
+    /// on the menu's button while one needs the user. With none on, only the way to their settings.
+    /// </summary>
     [AvaloniaFact]
-    public async Task The_header_shows_the_icon_while_a_client_is_on_in_the_accent_while_away()
+    public async Task The_headers_menu_has_the_clients_that_are_on_and_a_dot_while_one_needs_you()
     {
         var h = new TabTestHarness(settings => settings.RemoteClients.SetEnabled("telegram", true), dispatcher: new AvaloniaUiDispatcher());
         await using var _ = h;
         h.Services.RemoteClients.Credentials = new FakeCredentialStore { Secrets = { [h.Services.RemoteClients.CredentialKeyOf("telegram")] = "123456789:token" } };
         h.Services.RemoteClients.ClientFactory = (_, _, _) => new FakeRemoteClient();
-        var pairing = h.Services.RemoteClients.PairingOf("telegram");
-        Assert.Equal(PairingOutcome.Paired, pairing.TryPair(pairing.Start().Code, 11, "Matt", null));
         await h.OpenTabAsync();
-        var main = new MainWindowViewModel(h.Services) { CurrentPage = h.Shell };
+        var main = new MainWindowViewModel(h.Services);
+        main.UseShell(h.Shell);
         var window = new MainWindow { DataContext = main, Width = 1100, Height = 700 };
         window.Show();
         h.Services.RemoteClients.Start(h.Shell);
-        await UiText.SettleUntilAsync(window, () => HeaderIcon(window).IsEffectivelyVisible && h.Services.RemoteClients.IsActive, "the icon");
 
-        // Deventry at the back: the window's own activation has come and gone by now.
-        h.Services.Notifications.SetAppActive(false);
-        await UiText.SettleUntilAsync(window, () => main.RemoteClients.IsAway, $"away, not {main.RemoteClients.Level}");
-        var icon = HeaderIcon(window);
-        Assert.Contains("away", icon.Classes);
-        Assert.Equal("Remote clients: messages go to your phone", Avalonia.Automation.AutomationProperties.GetName(icon));
-        Assert.All(icon.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>(),
-            arc => Assert.Equal(Brush(window, "AccentStatusBrush"), Assert.IsAssignableFrom<ISolidColorBrush>(arc.Stroke).Color));
+        // Connected, with no account to send to.
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "MainMenu");
+        await UiText.SettleUntilAsync(window, () => button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>().Any(e => e.IsEffectivelyVisible), "the dot");
+        var dot = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>().Single();
+        Assert.Equal(Brush(window, "WarningTextBrush"), Assert.IsAssignableFrom<ISolidColorBrush>(dot.Fill).Color);
+        Assert.Equal("Menu, a remote client needs you", Avalonia.Automation.AutomationProperties.GetName(button));
+        Assert.Equal("Menu\nTelegram: connected, but no account is paired", ToolTip.GetTip(button));
+        var (entries, notes) = Open(window, button);
+        Assert.Equal(["Telegram settings…", "Connected, but no account is paired", "Quiet for an hour", "Remote clients settings…"], entries.Select(Words));
+        Assert.Equal([Brush(window, "WarningTextBrush")], notes);
+        Assert.Equal("Telegram#telegram", entries[0].CommandParameter);
+        Assert.Same(h.Shell.OpenSettingCommand, entries[0].Command);
+        Assert.All(entries.Where(e => e.Header is string), e => Assert.NotNull(Assert.IsType<Avalonia.Controls.Shapes.Path>(e.Icon).Data));
 
-        h.Services.Notifications.SetAppActive(true);
-        UiText.Settle(window);
-        Assert.DoesNotContain("away", icon.Classes);
-        Assert.All(icon.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>(),
-            arc => Assert.Equal(Brush(window, "MutedTextBrush"), Assert.IsAssignableFrom<ISolidColorBrush>(arc.Stroke).Color));
+        // Paired, nothing needs the user; and quiet, the menu resumes messages.
+        var pairing = h.Services.RemoteClients.PairingOf("telegram");
+        Assert.Equal(PairingOutcome.Paired, pairing.TryPair(pairing.Start().Code, 11, "Matt", null));
+        entries[2].Command!.Execute(null);
+        await UiText.SettleUntilAsync(window, () => !dot.IsEffectivelyVisible && main.RemoteClients.IsQuiet, "the account paired, and the quiet");
+        Assert.Equal("Menu", ToolTip.GetTip(button));
+        (entries, notes) = Open(window, button);
+        Assert.Equal(["Telegram settings…", "Connected", "Resume messages", main.RemoteClients.SharedLine, "Remote clients settings…"], entries.Select(Words));
+        Assert.All(notes, n => Assert.Equal(Brush(window, "MutedTextBrush"), n));
 
+        // None on.
         h.Services.Settings.RemoteClients.SetEnabled("telegram", false);
         h.Services.SaveSettings();
-        UiText.Settle(window);
-        Assert.False(icon.IsEffectivelyVisible);
+        entries = Open(window, button).Entries;
+        Assert.Equal(["Remote clients settings…"], entries.Select(Words));
         window.Close();
     }
 
-    private static Button HeaderIcon(Window window) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "RemoteClientsIndicator");
+    /// <summary>Opens the header's menu, reads its remote clients' section (its entries, and the colors of the lines under them), and closes it.</summary>
+    private static (List<MenuItem> Entries, List<Color> Notes) Open(Window window, Button button)
+    {
+        var menu = Assert.IsType<MenuFlyout>(button.Flyout);
+        menu.ShowAt(button);
+        UiText.Settle(window);
+        var items = menu.Items.ToList();
+        var title = items.FindIndex(i => i is MenuItem { Header: "Remote clients" });
+        var section = items.Skip(title + 1).TakeWhile(i => i is not Separator).Cast<MenuItem>().ToList();
+        Assert.All(section, i => Assert.True(i.IsEffectivelyVisible));
+        // Read while it's open: closed, its styles are gone.
+        var notes = section.Select(i => i.Header).OfType<TextBlock>().Select(t => Assert.IsAssignableFrom<ISolidColorBrush>(t.Foreground).Color).ToList();
+        menu.Hide();
+        return (section, notes);
+    }
+
+    private static string? Words(MenuItem item) => item.Header is TextBlock words ? words.Text : item.Header as string;
 }

@@ -35,7 +35,7 @@ public sealed partial class ShellViewModel
         var others = waiting.Where(t => !ReferenceEquals(t, SelectedTab)).ToList();
         if (others is [var only])
         {
-            _services.Games.SetCall($"{only.AgentShortName} needs you in {only.DisplayName}", () => SelectTab(only.Id));
+            _services.Games.SetCall($"{only.AgentShortName} needs you in {only.ShownName}", () => SelectTab(only.Id));
         }
         else if (others.Count > 1)
         {

@@ -43,7 +43,7 @@ public sealed partial class GitPage : SettingsPage, IDisposable
         ], description: "The worktrees of worktree tabs that no open tab works in.");
         Section("git", "Git",
         [
-            Setting("git.path", "Path to git", s => s.Git.Path, (s, v) => s.Git.Path = v,
+            Setting("git.path", "Path to Git", s => s.Git.Path, (s, v) => s.Git.Path = v,
                 "Empty uses the first git on your PATH, as a terminal does.",
                 "Deventry runs it for Changed files, worktrees, the @ list, what the Files tab dims and a source build's new commits, and for the git difftool. The agents' own git commands run the git each of them finds, whatever this says.",
                 ["git.exe", "executable", "binary", "location", "version"]),
@@ -155,7 +155,7 @@ public sealed partial class GitPage : SettingsPage, IDisposable
         }
     }
 
-    // ---- The git Deventry runs (DESIGN.md §14, "Path to git") -------------------------------------------------------
+    // ---- The git Deventry runs (DESIGN.md §14, "Path to Git") -------------------------------------------------------
 
     /// <summary>Empty for the first git on the user environment's PATH. Applies to the next git Deventry runs.</summary>
     public string GitPath
@@ -183,9 +183,16 @@ public sealed partial class GitPage : SettingsPage, IDisposable
         }
     }
 
-    /// <summary>The git found and its version, under the box: "git 2.47.1 at C:\Program Files\Git\cmd\git.exe". Null until it's checked, and with a problem.</summary>
+    /// <summary>
+    /// The git found and its version, under the box, as "git 2.47.1 at " and then the path, which the page hides until its
+    /// <b>Show</b> is pressed (DESIGN.md §14, "Private text"). Null until it's checked, and with a problem.
+    /// </summary>
     [ObservableProperty]
-    public partial string? GitFoundText { get; private set; }
+    public partial string? GitFoundPrefix { get; private set; }
+
+    /// <summary>Where the git found is: <c>C:\Program Files\Git\cmd\git.exe</c>. Null with <see cref="GitFoundPrefix"/>.</summary>
+    [ObservableProperty]
+    public partial string? GitFoundPath { get; private set; }
 
     /// <summary>Why the git set can't be used: there's nothing at the path, or it isn't git. Null while it can.</summary>
     [ObservableProperty]
@@ -222,7 +229,8 @@ public sealed partial class GitPage : SettingsPage, IDisposable
         {
             return;
         }
-        GitFoundText = check.Problem is null ? $"git {check.Version} at {check.Path}" : null;
+        GitFoundPrefix = check.Problem is null ? $"git {check.Version} at " : null;
+        GitFoundPath = check.Problem is null ? check.Path : null;
         GitProblem = check.Problem;
     }
 

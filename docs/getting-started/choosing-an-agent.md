@@ -62,7 +62,7 @@ The same list is in Deventry, at the end of Settings → Agents → All agents. 
 ## Using more than one
 
 - **Open a tab on another agent.** Set it up in Settings → Agents, then right-click a project's group in the sidebar and choose **New Codex tab here**, or whichever you want. The [new tab picker](../tabs/opening-tabs.md#choosing-the-agent-account-and-model) has the agent under its list of folders.
-- **Each folder remembers.** A folder's next new tab starts the agent its last one did. A tab keeps its agent: a conversation can't move to another.
+- **Each folder remembers.** A folder's next new tab starts the agent its last one did, and a folder with none yet starts your [default agent](../tabs/opening-tabs.md#the-default-agent), Claude Code when it's ready unless you choose another in Settings → Tabs. A tab keeps its agent: a conversation can't move to another.
 - **See them all in the header.** Each agent you use has a line at the [header's right](../usage/your-agents-in-the-header.md), with what's left of its limits, and the meters at the left are the selected tab's agent's.
 - **Share a job out.** A [thread](../threads/index.md) on Claude Code, Codex or Google Antigravity hands work to its sub-threads, and those can be any agent's tabs.
 - **Carry on at a limit.** With Settings → Agents → All agents → **Offer to continue in the other agent** on, a tab that stops at its agent's limit offers to [continue in another](../codex/codex-and-usage.md#continuing-in-the-other-agent).

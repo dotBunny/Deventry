@@ -9,7 +9,7 @@ summary: "Installing Codex, signing in to it, and what Deventry sets up for it."
 
 Deventry runs the Codex you have installed, signed in with your own ChatGPT account. It can install Codex for you, and sign you in the way Codex's own `codex login` does.
 
-{% include shot.html name="guide/codex/settings-codex" alt="Settings → Agents → Codex: Codex 0.169.0, Check now and What's new in Codex, Updates set to Don't check, Path to codex and Browse…, and Accounts with Default signed in using ChatGPT and Sign out…." %}
+{% include shot.html name="guide/codex/settings-codex" alt="Settings → Agents → Codex: Codex 0.169.0, Check now and What's new in Codex, Updates set to Don't check, Path to Codex with its path, and Browse…, and Accounts with Default signed in using ChatGPT and Sign out…." %}
 
 ## Installing Codex
 
@@ -21,7 +21,7 @@ Deventry looks for Codex as it starts: on your `PATH`, and where Codex's install
 
 The start screen offers the same, when no agent is ready yet: choose **Codex** in its **Agent** list for **Install Codex**, then **Sign in to Codex** ([The first launch](../getting-started/the-first-launch.md#the-start-screen)). Once Codex is signed in, Deventry opens on it, with or without Claude Code, and a folder's new tabs start Codex.
 
-If Codex is somewhere Deventry doesn't look, type its path in **Path to codex**, or **Browse…** to it, then click **Check now**.
+If Codex is somewhere Deventry doesn't look, type its path in **Path to Codex**, or **Browse…** to it, then click **Check now**.
 
 ## Signing in
 
@@ -43,7 +43,7 @@ In a Perforce workspace, files are read-only until they're checked out. With Set
 Settings → Agents → **Codex**:
 
 - **Updates**: **Tell me when there's one** (the default), **Install them automatically** or **Don't check**. **Check now** looks for Codex again and checks for a newer version even with automatic checks off. See [Your agents' updates](../updates/agents-updates.md#codex).
-- **Path to codex**: empty finds Codex by itself, and the line under it says where.
+- **Path to Codex**: empty finds Codex by itself, and the line under it says where.
 - **Model**: the model new Codex tabs start with; **Codex's default** leaves the choice to Codex. It's a dropdown of the models Codex last offered on this machine (they're known once a Codex tab has started): pick one.
 - **Effort**: how hard the chosen model thinks in a new Codex tab, one of the levels it offers; empty uses the model's own. It applies to new sessions only, not to one picked up where it was left, and each tab can change it ([Tab settings](../tabs/tab-settings.md)).
 - **Mode**: what Codex may do without asking in a new tab: **Read only**, **Auto** (the default) or **Full access**, or **Plan**. Each tab can change it; see [Codex tabs](codex-tabs.md#modes).

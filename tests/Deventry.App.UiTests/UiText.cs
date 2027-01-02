@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
+using Deventry.App.Controls;
 
 namespace Deventry.App.UiTests;
 
@@ -96,6 +97,14 @@ public static class UiText
         // several parts (a tab's row, the usage header) goes on to list them.
         if (line is not null && (visual is TextBox or TextBlock or ProgressBar or ComboBox || visual is ContentControl control && SingleText(control) is not null))
         {
+            // Private text is listed as it's drawn, with the Show beside it, which is what the user presses to see more.
+            if (visual is PrivateTextBox or PrivateText)
+            {
+                foreach (var show in visual.GetVisualDescendants().OfType<ToggleButton>().Where(t => t.IsEffectivelyVisible))
+                {
+                    Walk(show, depth, builder);
+                }
+            }
             return;
         }
         foreach (var child in visual.GetVisualChildren())
@@ -106,6 +115,9 @@ public static class UiText
 
     private static string? Line(Visual visual) => visual switch
     {
+        // Hidden, what the user sees is bullets, not the text behind them. Listed as the one mask, so a snapshot doesn't
+        // depend on how long the path is on the machine that runs it.
+        PrivateTextBox { PasswordChar: not '\0', Text.Length: > 0 } => $"[field] {Quote(PrivateText.Mask)}",
         TextBox box => $"[field] {Quote(box.Text is { Length: > 0 } text ? text : box.PlaceholderText)}",
         ComboBox combo => $"[choice] {Quote(combo.SelectionBoxItem?.ToString())}",
         CheckBox check => $"[{(check.IsChecked == true ? "x" : " ")}] {Label(check)}",
@@ -115,7 +127,7 @@ public static class UiText
         ProgressBar bar => $"[meter {bar.Value:0}%]",
         TextEditor editor => EditorLine(editor),
         Image image => AutomationProperties.GetName(image) is { Length: > 0 } name ? $"[image] {Quote(name)}" : "[image]",
-        TextBlock block when !IsInside<TextBox>(visual) && TextOf(block) is { Length: > 0 } text => Quote(text),
+        TextBlock block when !IsInside<TextBox>(visual) && TextOf(block) is { Length: > 0 } text => Quote(block is PrivateText ? text.TrimEnd() : text),
         _ => null,
     };
 

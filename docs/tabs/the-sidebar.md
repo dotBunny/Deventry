@@ -19,6 +19,7 @@ The first line holds the tab's name, with small icons before it. The second line
 - Right-click a row for the [tab's menu](the-tabs-menu.md).
 - Hover a row for a moment to see the [tab info card](the-tab-info-card.md).
 - The close button shows on the row you hover and on the selected tab.
+- A row that says *Private tab*, with a crossed-out eye, is one you've hidden for sharing your screen. See [Private tabs](../settings/sharing-your-screen.md#private-tabs).
 - A tab in Bypass permissions mode has a thin outline around its row. See [Permission modes](../permissions/permission-modes.md).
 
 ## What the tab is doing

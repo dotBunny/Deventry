@@ -149,6 +149,12 @@ public sealed class ShortcutTips(AppSettings settings) : ObservableObject
 
     public string NextChange => Tip("Next change", KeyboardShortcuts.NextMessage);
 
+    /// <summary>The header's menu entry for Privacy mode (DESIGN.md §3, "Privacy mode").</summary>
+    public string PrivacyMode => Tip("Hide paths, email addresses and your names, for sharing your screen", KeyboardShortcuts.PrivacyMode);
+
+    /// <summary>The header's crossed-out eye, which shows while Privacy mode is on.</summary>
+    public string TurnOffPrivacyMode => Tip("Privacy mode is on. Click to turn it off", KeyboardShortcuts.PrivacyMode);
+
     public string CollapseSidebar => Tip("Collapse the sidebar", KeyboardShortcuts.ToggleSidebar);
 
     public string ExpandSidebar => Tip("Expand the sidebar", KeyboardShortcuts.ToggleSidebar);

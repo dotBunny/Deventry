@@ -20,8 +20,8 @@
     <DataTemplate DataType="settings:ProjectTypePathRow">
       <c:SettingRow Key="{Binding Key}" IsEnabled="{Binding IsAvailable}" IsStacked="True">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-          <TextBox Classes="mono" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Placeholder}"
-                   AutomationProperties.Name="{Binding Item.Title}" />
+          <c:PrivateTextBox Classes="mono" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Placeholder}"
+                            AutomationProperties.Name="{Binding Item.Title}" />
           <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseCommand}" />
           <Button Grid.Column="2" Content="Detect" Command="{Binding DetectCommand}" IsVisible="{Binding CanDetect}"
                   ToolTip.Tip="Look where it's usually installed" />

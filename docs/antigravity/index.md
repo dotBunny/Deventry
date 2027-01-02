@@ -19,9 +19,9 @@ Install Google Antigravity CLI as [Google's docs](https://antigravity.google/doc
 
 When no agent is ready yet, the start screen gives the command for your system: choose **Google Antigravity** in its **Agent** list, run the command in a terminal (PowerShell on Windows), then click **Look again**, and **Sign in** once it's found ([The first launch](../getting-started/the-first-launch.md#the-start-screen)). Once Antigravity is signed in, Deventry opens on it, with or without another agent.
 
-Deventry looks for `agy` as it starts: on your `PATH`, and where Google's installer puts it. Settings → Agents → **Google Antigravity** says what it found, with the version, how it was installed and where it is. If it's somewhere Deventry doesn't look, type its path in **Path to agy**, or **Browse…** to it, then click **Check now**.
+Deventry looks for `agy` as it starts: on your `PATH`, and where Google's installer puts it. Settings → Agents → **Google Antigravity** says what it found, with the version, how it was installed and where it is. If it's somewhere Deventry doesn't look, type its path in **Path to Antigravity**, or **Browse…** to it, then click **Check now**.
 
-{% include shot.html name="guide/antigravity/settings-antigravity" alt="Settings → Agents → Google Antigravity: the version found, Check now and What's new in Google Antigravity, Updates, Path to agy with Browse…, and Accounts with Default signed in and Sign out…." %}
+{% include shot.html name="guide/antigravity/settings-antigravity" alt="Settings → Agents → Google Antigravity: the version found, Check now and What's new in Google Antigravity, Updates, Path to Antigravity with its path, and Browse…, and Accounts with Default signed in and Sign out…." %}
 
 Under **Accounts**, **Default** is your own sign-in: **Sign in** runs Antigravity's own `agy login`, which opens your browser to sign in with your Google account, as it would in a terminal. **Sign out…** asks first, because it signs Antigravity out on this computer, in a terminal too. Deventry never reads or keeps Antigravity's credentials: Antigravity keeps them.
 

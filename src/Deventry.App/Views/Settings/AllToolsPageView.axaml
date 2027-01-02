@@ -12,7 +12,7 @@
         <c:SettingRow.Details>
           <c:SettingRow Key="projectTools.customIdePath" IsStacked="True" IsVisible="{Binding IsCustomIde}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Classes="mono" Text="{Binding CustomIdePath, UpdateSourceTrigger=LostFocus}" PlaceholderText="The program's path"
+              <c:PrivateTextBox Classes="mono" Text="{Binding CustomIdePath, UpdateSourceTrigger=LostFocus}" PlaceholderText="The program's path"
                        AutomationProperties.Name="Program to open solutions with" />
               <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseCustomIdeCommand}" />
             </Grid>

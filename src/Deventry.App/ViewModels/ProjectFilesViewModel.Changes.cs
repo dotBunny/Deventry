@@ -135,7 +135,7 @@ public sealed partial class ProjectFilesViewModel
         {
             return;
         }
-        _changes = ProjectChanges.Merge(Group.Tabs.Select(t => new TabChanges(t.Id, t.DisplayName, t.ChangedFiles.ClaudeChanges, t.AgentShortName)));
+        _changes = ProjectChanges.Merge(Group.Tabs.Select(t => new TabChanges(t.Id, t.ShownName, t.ChangedFiles.ClaudeChanges, t.AgentShortName)));
         if (AgainstGitHead && _inRepository)
         {
             var changes = await _services.Git.GetChangesAsync(Folder);

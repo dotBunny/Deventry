@@ -86,6 +86,7 @@ public sealed partial class TabViewModel
             OnPropertyChanged(nameof(Folder));
             OnPropertyChanged(nameof(FolderName));
             OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(ShownName));
             ChangedFiles.OnFolderChanged();
             ProjectTools.ReloadCustomActions();
             OnScratchPadFolderChanged();
@@ -166,6 +167,7 @@ public sealed partial class TabViewModel
         OnPropertyChanged(nameof(Folder));
         OnPropertyChanged(nameof(FolderName));
         OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(ShownName));
         OnPropertyChanged(nameof(IsInWorktree));
         OnPropertyChanged(nameof(WorktreeName));
         OnPropertyChanged(nameof(WorktreeTip));

@@ -144,11 +144,11 @@ public class MainWindowTests
 
     /// <summary>
     /// The header as Rider's (DESIGN.md §3, "Window frame"): Deventry's logo and the menu first, the user guide first in
-    /// the menu, and Settings last; on Windows and macOS it's the window's title bar, its controls taking their own clicks,
-    /// unless Settings → Appearance → Use the system's title bar is on, when Settings sits over the strip of icons.
+    /// the menu, and Settings in it; on Windows and macOS it's the window's title bar, its controls taking their own clicks,
+    /// unless Settings → Appearance → Use the system's title bar is on, when its last icon sits over the strip's.
     /// </summary>
     [AvaloniaFact]
-    public async Task The_header_has_the_logo_and_menu_first_and_Settings_last_and_is_the_title_bar_unless_the_systems_is_used()
+    public async Task The_header_has_the_logo_and_menu_first_with_Settings_in_it_and_is_the_title_bar_unless_the_systems_is_used()
     {
         await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
         await h.OpenTabAsync();
@@ -164,14 +164,11 @@ public class MainWindowTests
         // The header's agents: Claude Code's card alone (DESIGN.md §6, "The header's agents").
         var plan = window.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("card") && b.IsEffectivelyVisible);
         var meters = window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Usage details");
-        var settings = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "SettingsButton");
         double Left(Control c) => c.TranslatePoint(default, window)!.Value.X;
 
-        // The menu at the left, and Settings after the agents.
-        Assert.True(Left(menu) < Left(plan) && Left(plan) < Left(settings));
-        Assert.Equal("Settings", AutomationProperties.GetName(settings));
-        Assert.Same(h.Shell.OpenSettingsCommand, settings.Command);
-        Assert.Equal(menu.Bounds.Size, settings.Bounds.Size);
+        // The menu at the left, the agents after it, and Settings in the menu alone.
+        Assert.True(Left(menu) < Left(plan));
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Settings");
         Assert.Equal("Menu", AutomationProperties.GetName(menu));
         // Its three lines, wider than tall, in the middle of it, not drawn from its top.
         var lines = menu.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
@@ -181,19 +178,26 @@ public class MainWindowTests
         // Its sections under small titles, which can't be picked, and an icon before each entry.
         var entries = Assert.IsType<MenuFlyout>(menu.Flyout).Items.OfType<MenuItem>().ToList();
         var sections = entries.Where(e => e.Classes.Contains("menusection")).ToList();
-        var items = entries.Except(sections).ToList();
-        Assert.Equal(["Help", "Deventry"], sections.Select(s => s.Header as string));
+        var items = entries.Except(sections).Where(e => !e.Classes.Contains("menunote")).ToList();
+        Assert.Equal(["Help", "Remote clients", "This computer", "Deventry"], sections.Select(s => s.Header as string));
         Assert.All(sections, s => Assert.False(s.IsEnabled));
-        Assert.Equal(["User Guide", "Ask on Discord", "Report an issue", "About Deventry"], items.Select(i => i.Header as string));
         Assert.All(items, i => Assert.IsType<Avalonia.Controls.Shapes.Path>(i.Icon));
         menu.Flyout!.ShowAt(menu);
         await UiText.SettleUntilAsync(window, () => items[0].Command is not null && items[0].IsEffectivelyVisible, "the open menu");
+        Assert.Equal(["User Guide", "Ask on Discord", "Report an issue", "Remote clients settings…", "Keep awake", "When Claude is done", "Timed messages", "Settings…", "Privacy mode", "About Deventry"],
+            items.Select(i => i.Header as string));
         Assert.Same(h.Shell.OpenGuideCommand, items[0].Command);
-        Assert.Same(h.Shell.OpenAboutCommand, items[3].Command);
-        // The line between them runs from edge to edge.
+        Assert.Same(h.Shell.OpenSettingCommand, items[3].Command);
+        Assert.Equal(RemoteClientsMenuViewModel.AllClientsTarget, items[3].CommandParameter);
+        Assert.Same(h.Shell.OpenSettingsCommand, items[7].Command);
+        Assert.Equal(h.Shell.Tips.Settings, ToolTip.GetTip(items[7]));
+        Assert.Same(h.Services.Privacy.ToggleCommand, items[8].Command);
+        Assert.Same(h.Shell.OpenAboutCommand, items[9].Command);
+        // The lines between them run from edge to edge.
         var presenter = items[0].GetVisualAncestors().OfType<MenuFlyoutPresenter>().First();
-        var line = presenter.GetVisualDescendants().OfType<Separator>().Single();
-        Assert.Equal(presenter.Bounds.Width - presenter.BorderThickness.Left - presenter.BorderThickness.Right, line.Bounds.Width, 1);
+        var separators = presenter.GetVisualDescendants().OfType<Separator>().ToList();
+        Assert.Equal(3, separators.Count);
+        Assert.All(separators, line => Assert.Equal(presenter.Bounds.Width - presenter.BorderThickness.Left - presenter.BorderThickness.Right, line.Bounds.Width, 1));
         menu.Flyout.Hide();
         var sidebar = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Sidebar");
         Assert.DoesNotContain(sidebar.GetVisualDescendants().OfType<Button>(), b => AutomationProperties.GetName(b) is "Settings" or "User Guide");
@@ -216,87 +220,77 @@ public class MainWindowTests
         {
             Assert.False(icon.IsHitTestVisible);
         }
-        Assert.Equal(WindowDecorationsElementRole.User, Avalonia.Controls.Chrome.WindowDecorationProperties.GetElementRole(settings));
+        Assert.Equal(WindowDecorationsElementRole.User, Avalonia.Controls.Chrome.WindowDecorationProperties.GetElementRole(menu));
         Assert.Equal(WindowDecorationsElementRole.User, Avalonia.Controls.Chrome.WindowDecorationProperties.GetElementRole(meters));
 
-        // The system's title bar: no logo, and Settings over the strip of icons, as wide as one, its middle on theirs.
+        // The system's title bar: no logo.
         h.Services.Settings.Appearance.SystemTitleBar = true;
         h.Services.SaveSettings();
         await UiText.SettleUntilAsync(window, () => !logo.IsEffectivelyVisible, "the system's title bar");
         Assert.False(window.ExtendClientAreaToDecorationsHint);
-        var stripIcon = window.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("stripicon") && b.IsEffectivelyVisible);
-        double Middle(Control c) => c.TranslatePoint(new Point(c.Bounds.Width / 2, 0), window)!.Value.X;
-        Assert.Equal(stripIcon.Bounds.Width, settings.Bounds.Width);
-        Assert.Equal(Middle(stripIcon), Middle(settings), 0.5);
         window.Close();
     }
 
     /// <summary>
-    /// The header's cup after the processes' total turns Keep this computer awake on and off, and steams while the
-    /// computer is kept awake (DESIGN.md §9, "Keeping the computer awake").
+    /// The header's cup shows beside the menu only while the computer is kept awake, and a click lets it sleep; the menu
+    /// chooses when (DESIGN.md §9, "Keeping the computer awake").
     /// </summary>
     [AvaloniaFact]
-    public async Task The_cup_after_the_processes_keeps_the_computer_awake_and_steams_while_it_does()
+    public async Task The_cup_shows_while_the_computer_is_kept_awake_and_a_click_lets_it_sleep()
     {
-        await using var h = new TabTestHarness(s =>
-        {
-            s.Processes.ShowMonitor = true;
-            s.General.KeepAwakeWhen = KeepAwakeWhen.DeventryRuns;
-        }, dispatcher: new AvaloniaUiDispatcher());
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
         await h.OpenTabAsync();
-        h.Trees.Trees[4242].Children.Add((5001, "node"));
-        h.Time.Advance(Deventry.Platform.Processes.ProcessSampler.SummaryInterval);
         var main = new MainWindowViewModel(h.Services);
         main.UseShell(h.Shell);
         main.Account.Status = new AuthStatus(true, "claude.ai", null, "me@example.com", null, "max", null, null);
-
         var window = new MainWindow { DataContext = main, Width = 1200, Height = 800 };
         window.Show();
-        await UiText.SettleUntilAsync(window, () => window.GetVisualDescendants().OfType<TextBlock>().Any(t => t is { Name: "ProcessTotals", IsEffectivelyVisible: true }), "the total");
-        var totals = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "ProcessTotals");
-        var cup = window.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "KeepAwakeToggle");
-        var steam = cup.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.Name == "KeepAwakeSteam");
+        await UiText.SettleUntilAsync(window, () => window.GetVisualDescendants().OfType<Button>().Any(b => b is { Name: "MainMenu", IsEffectivelyVisible: true }), "the menu");
+        var menu = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "MainMenu");
+        var cup = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "KeepAwakeButton");
+        Assert.False(cup.IsEffectivelyVisible);
 
-        // Off, it's there to turn on, after the total.
-        Assert.True(cup.IsEffectivelyVisible);
-        Assert.True(cup.TranslatePoint(default, window)!.Value.X > totals.TranslatePoint(default, window)!.Value.X);
-        Assert.False(cup.IsChecked);
-        Assert.False(steam.IsEffectivelyVisible);
-        Assert.Equal("Keep this computer awake", AutomationProperties.GetName(cup));
-        Assert.Equal("This computer can sleep.\nClick to keep it awake while Deventry runs.\nRight-click to choose when.", ToolTip.GetTip(cup));
+        // Off, the menu's choices: one turns it on.
+        var flyout = Assert.IsType<MenuFlyout>(menu.Flyout);
+        flyout.ShowAt(menu);
+        UiText.Settle(window);
+        var entries = flyout.Items.OfType<MenuItem>().ToList();
+        var when = entries.Single(i => i.Header as string == "Keep awake").Items.OfType<MenuItem>().ToList();
+        Assert.Equal(["Off", "Only while Claude has work to finish", "Whenever Deventry is running", "Keep-awake settings…"], when.Select(i => i.Header as string));
+        Assert.Equal([true, false, false, false], when.Select(i => i.IsChecked));
+        Assert.Equal("General#keepAwake", when[3].CommandParameter);
+        var done = entries.Single(i => i.Header as string == "When Claude is done").Items.OfType<MenuItem>().ToList();
+        Assert.Equal(["Shut down", "Sleep"], done.Select(i => i.Header as string));
+        Assert.All(done, i => Assert.Equal(MenuItemToggleType.CheckBox, i.ToggleType));
+        var note = entries.Single(i => i.Header is TextBlock { DataContext: MainWindowViewModel } && i.Classes.Contains("menunote"));
+        Assert.False(note.IsVisible);
 
-        Click(window, cup);
+        // Only while Claude has work, which this tab has none of: no cup, and the menu says so.
+        when[1].Command!.Execute(when[1].CommandParameter);
+        UiText.Settle(window);
+        Assert.Equal(KeepAwakeWhen.ClaudeHasWork, h.Services.Settings.General.KeepAwakeWhen);
+        Assert.False(cup.IsEffectivelyVisible);
+        Assert.True(note.IsVisible);
+        Assert.Equal("This computer can sleep: Claude has no work to finish.", Assert.IsType<TextBlock>(note.Header).Text);
 
-        Assert.True(h.Services.Settings.General.KeepAwake);
+        // Whenever Deventry runs: the cup, beside the menu, in the accent.
+        when[2].Command!.Execute(when[2].CommandParameter);
+        flyout.Hide();
+        UiText.Settle(window);
         Assert.True(h.SleepBlocker.IsBlocking);
-        Assert.True(cup.IsChecked);
-        Assert.True(steam.IsEffectivelyVisible);
-        Assert.Equal("Keep this computer awake: keeping it awake", AutomationProperties.GetName(cup));
+        Assert.True(cup.IsEffectivelyVisible);
+        Assert.True(cup.TranslatePoint(default, window)!.Value.X > menu.TranslatePoint(default, window)!.Value.X);
+        var accent = Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(window.FindResource(window.ActualThemeVariant, "AccentStatusBrush")).Color;
+        Assert.All(cup.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>(), p => Assert.Equal(accent, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(p.Stroke).Color));
+        Assert.Equal("Let this computer sleep", AutomationProperties.GetName(cup));
         Assert.StartsWith("Keeping this computer awake.", ToolTip.GetTip(cup) as string, StringComparison.Ordinal);
 
-        // Its menu chooses when: only while Claude has work, which this tab has none of.
-        var menu = Assert.IsType<ContextMenu>(cup.ContextMenu);
-        menu.Open(cup);
-        UiText.Settle(window);
-        // In sections: the timed messages (DESIGN.md §18), none yet, then keeping awake, then what happens when Claude is done.
-        Assert.Equal(["Timed messages", "Keep awake", "When Claude is done"], menu.Items.OfType<MenuItem>().Where(i => i.Classes.Contains("menusection")).Select(i => i.Header as string));
-        var items = menu.Items.OfType<MenuItem>().Where(i => !i.Classes.Contains("menusection")).ToArray();
-        Assert.Equal(["Add a timed message…", "Only while Claude has work to finish", "Whenever Deventry is running", "Shut down", "Sleep", "Keep-awake settings…", "Timed messages settings…"],
-            items.Select(i => i.Header as string));
-        Assert.Equal([false, false, true, false, false, false, false], items.Select(i => i.IsChecked));
-        Assert.All(items[3..5], i => Assert.Equal(MenuItemToggleType.CheckBox, i.ToggleType));
-        Assert.Equal("General#keepAwake", items[5].CommandParameter);
-        ClickMenuItem(window, items[1]);
-        menu.Close();
-
-        Assert.Equal(KeepAwakeWhen.ClaudeHasWork, h.Services.Settings.General.KeepAwakeWhen);
-        Assert.True(cup.IsChecked);
-        Assert.False(h.SleepBlocker.IsBlocking);
-        Assert.False(steam.IsEffectivelyVisible);
-
         Click(window, cup);
+
         Assert.False(h.Services.Settings.General.KeepAwake);
-        Assert.False(cup.IsChecked);
+        Assert.False(h.SleepBlocker.IsBlocking);
+        Assert.False(cup.IsEffectivelyVisible);
+        window.Close();
     }
 
     /// <summary>
@@ -669,7 +663,7 @@ public class MainWindowTests
         var sparkline = window.GetVisualDescendants().OfType<UsageChart>().Single(c => c.Name == "Sparkline");
         var meters = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "UsageMeters");
         var chevron = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "UsageDetailsToggle");
-        var cup = window.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "KeepAwakeToggle");
+        var agents = window.GetVisualDescendants().OfType<HeaderAgentsView>().Single();
         Point At(Control c) => c.TranslatePoint(default, window)!.Value;
 
         Assert.True(compact.IsEffectivelyVisible);
@@ -684,7 +678,7 @@ public class MainWindowTests
         Assert.Single(bars.Select(b => At(b).Y).Distinct());
         var gap = At(chevron).X - (At(meters).X + meters.Bounds.Width);
         Assert.InRange(gap, 0, 4);
-        Assert.True(At(chevron).X + chevron.Bounds.Width < At(cup).X, "The chevron should be at the left, before the header's buttons");
+        Assert.True(At(chevron).X + chevron.Bounds.Width < At(agents).X, "The chevron should be at the left, before the header's right end");
 
         // Turned off, the full meters are back, with the chevron still after them.
         h.Services.Settings.Usage.CompactHeader = false;

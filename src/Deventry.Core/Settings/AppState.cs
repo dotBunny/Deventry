@@ -88,7 +88,7 @@ public sealed class AppState : IJsonOnDeserialized
     /// </summary>
     public Dictionary<string, DateTimeOffset> TimedMessagesHandled { get; set; } = [];
 
-    /// <summary>The time each timed message was last skipped for, by its id, until it's next sent: the cup's menu says so.</summary>
+    /// <summary>The time each timed message was last skipped for, by its id, until it's next sent: the header's menu says so.</summary>
     public Dictionary<string, DateTimeOffset> TimedMessagesSkipped { get; set; } = [];
 
     /// <summary>The account a folder opened for the first time uses; null for the Default account.</summary>
@@ -449,6 +449,12 @@ public sealed class TabState
     /// the clients hear nothing of this tab and can't reach it. Off unless the user chose it; a copy of the tab keeps it.
     /// </summary>
     public bool KeepFromRemoteClients { get; set; }
+
+    /// <summary>
+    /// <b>Private tab</b>, in the tab's menu (DESIGN.md §4, "Private tabs"): its name, what it's doing and its conversation
+    /// are hidden, for sharing the screen. Still so after Deventry restarts, and in a copy of the tab.
+    /// </summary>
+    public bool IsPrivate { get; set; }
 
     /// <summary>
     /// Claude finished a turn in the tab and the user hasn't opened it since (DESIGN.md §4, "Sidebar"), kept so the

@@ -40,7 +40,7 @@ public sealed record GitCheck(string? Path, string? Version, string? Problem);
 /// <summary>
 /// The "working tree vs HEAD" view of a repository (DESIGN.md §8), which also shows changes made by Bash commands or by
 /// the user, and the one way Deventry runs git: everything it asks git goes through its <c>RunAsync</c>.
-/// Runs the git Settings → Git → <b>Path to git</b> names (<see cref="ConfiguredPath"/>), or <c>git</c> from <c>PATH</c>.
+/// Runs the git Settings → Git → <b>Path to Git</b> names (<see cref="ConfiguredPath"/>), or <c>git</c> from <c>PATH</c>.
 /// Every call has a timeout, and returns null or empty instead of throwing when git is missing, times out, or the folder
 /// isn't in a repository.
 /// </summary>
@@ -67,7 +67,7 @@ public sealed partial class GitWorkingTree(IProcessLauncher launcher, TimeProvid
     public TimeSpan Timeout { get; init; } = DefaultTimeout;
 
     /// <summary>
-    /// Settings → Git → <b>Path to git</b> (DESIGN.md §14), read each time git runs, so a change applies to the next run;
+    /// Settings → Git → <b>Path to Git</b> (DESIGN.md §14), read each time git runs, so a change applies to the next run;
     /// null or empty runs <c>gitExecutable</c>.
     /// </summary>
     public Func<string?>? ConfiguredPath { get; init; }
@@ -78,7 +78,7 @@ public sealed partial class GitWorkingTree(IProcessLauncher launcher, TimeProvid
     private IFileProbe Probe => environment?.Probe ?? FileProbe.Instance;
 
     /// <summary>
-    /// The git a run starts and its version, for Settings → Git → <b>Path to git</b> (DESIGN.md §14): where it is, from the
+    /// The git a run starts and its version, for Settings → Git → <b>Path to Git</b> (DESIGN.md §14): where it is, from the
     /// path set or the user environment's <c>PATH</c>, and what <c>git --version</c> says. A path to nothing, to a folder,
     /// or to a program that doesn't answer as git does has a problem instead. Never throws.
     /// </summary>

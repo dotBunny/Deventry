@@ -211,7 +211,7 @@
                       <DataTemplate DataType="vm:TabViewModel">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                           <TextBlock Classes="small muted" Text="Tab on it:" VerticalAlignment="Center" />
-                          <TextBlock Classes="small" Text="{Binding DisplayName}" VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small" Text="{Binding ShownName}" VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis" />
                           <Button Classes="flat small" Content="Go to tab" CommandParameter="{Binding}"
                                   Command="{Binding $parent[UserControl].((vm:TicketsViewModel)DataContext).GoToTabCommand, FallbackValue={x:Null}}" />
                         </StackPanel>

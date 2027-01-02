@@ -13,7 +13,8 @@ no tokens) four times:
 - as the demo is, after visiting every tab so each shows its model and any reviewed icon, for the shots that leave it
   alone: the new tab picker, the sidebar, a tab's info card, the command palette, a Tool calls card, the composer, the
   Changed files, Scratch pad, Media and Project tool windows, a Files tab, the Usage window, the Settings window on General,
-  Appearance, Remote clients' Telegram, a search, Unreal Engine's page in Project tools, About and Accounts, and a tab's Tab settings;
+  Appearance, Remote clients' Telegram, a search, Unreal Engine's page in Project tools, About and Accounts, a tab's Tab settings,
+  and Privacy mode with a private tab;
 - with a stand-in for the Unreal editor open on starfall (deventry-demo --stand-in-editor, run as UnrealEditor.exe),
   for its log under the tab and in the main area;
 - and last, for the shots that change it by sending prompts: a usage limit (LIMIT), a turn that changed files (EDIT_FILE),
@@ -123,9 +124,9 @@ function Select-Tab([string] $tab) {
     Wait-Settled $window
 }
 
-# Opens Settings, which is a window of its own, from its button in the header, and returns it.
+# Opens Settings, which is a window of its own, from the header's menu, and returns it.
 function Open-Settings {
-    Invoke-ByText $window 'Settings'
+    Open-SettingsWindow $deventry $window
     $settings = Get-OtherWindow $deventry $window 'the Settings window' -size 920, 720
     Wait-Settled $settings
     $settings
@@ -192,7 +193,7 @@ if (Test-Wanted 'getting-started/sign-in') {
 # As the demo is.
 if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'tabs/command-palette', 'conversation/tool-calls',
     'conversation/scratch-pad', 'conversation/media', 'conversation/media-cleared', 'composer/composer', 'changes/changed-files', 'project-tools/project-page', 'usage/usage-window', 'usage/usage-window-agents', 'usage/token-breakdown', 'usage/header-agents', 'usage/agent-details',
-    'usage/tokens-window', 'settings/settings-window', 'settings/appearance', 'settings/search', 'settings/project-tools', 'settings/attachments', 'settings/about', 'accounts/settings-accounts', 'accounts/ollama-account', 'away/remote-clients', 'away/remote-clients-discord',
+    'usage/tokens-window', 'settings/settings-window', 'settings/appearance', 'settings/search', 'settings/project-tools', 'settings/attachments', 'settings/about', 'settings/privacy-mode', 'accounts/settings-accounts', 'accounts/ollama-account', 'away/remote-clients', 'away/remote-clients-discord',
     'tabs/tab-settings', 'project-files/files-tab', 'project-files/markdown-preview') {
     Use-Deventry @{} {
         Show-Tabs
@@ -411,6 +412,28 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $about = Get-OtherWindow $deventry $window 'the About window' -size 720, 720
             Save-Window $about $path
             Close-Other $about
+        }
+
+        # Privacy mode (DESIGN.md §3) with a private tab (§4) beside it: the eye in the header, the folders in the
+        # conversation's paths as dots, and a row that says nothing of its tab. Both are turned off again for the shots after.
+        Shot 'settings/privacy-mode' {
+            param($path)
+            Hide-ToolWindows $window
+            Select-Tab 'Grappling hook'
+            Send-RightClick (Find-ByText $window 'Stamina drains twice on clients')
+            $menu = Get-OtherWindow $deventry $window 'the tab menu'
+            Send-Click (Find-ByText $menu 'Private tab')
+            Wait-Until { -not (Find-ByText $window 'Stamina drains twice on clients' -Optional) } 'the tab to be covered' 20
+            $menu = Open-Menu $deventry $window (Find-ByText $window 'Menu') 'Privacy mode'
+            Send-Click (Find-ByText $menu 'Privacy mode')
+            Wait-Until { Find-ByText $window 'Turn off Privacy mode' -Optional } 'the eye in the header' 20
+            Wait-Settled $window 1000
+            Save-Window $window $path
+            Invoke-ByText $window 'Turn off Privacy mode'
+            Send-RightClick (Find-ByText $window 'Private tab')
+            $menu = Get-OtherWindow $deventry $window 'the tab menu'
+            Send-Click (Find-ByText $menu 'Private tab')
+            Wait-Until { Find-ByText $window 'Stamina drains twice on clients' -Optional } 'the tab to show again' 20
         }
 
         Shot 'accounts/settings-accounts' {
@@ -692,8 +715,8 @@ if (Test-Wanted 'usage/limit', 'conversation/turn-end', 'permissions/permission-
 }
 
 # A timed message (DESIGN.md §18, "Timed messages"), made as starfall's group menu makes one: Settings opens on the
-# editor, with the group's folder in it. Then the cup's menu, which lists it.
-if (Test-Wanted 'away/timed-messages', 'away/timed-messages-cup') {
+# editor, with the group's folder in it. Then the header's menu, whose Timed messages lists it.
+if (Test-Wanted 'away/timed-messages', 'away/timed-messages-menu') {
     Use-Deventry @{} {
         Shot 'away/timed-messages' {
             param($path)
@@ -714,14 +737,17 @@ if (Test-Wanted 'away/timed-messages', 'away/timed-messages-cup') {
             Close-Other $settings
         }
 
-        Shot 'away/timed-messages-cup' {
+        Shot 'away/timed-messages-menu' {
             param($path)
-            Send-RightClick (Find-ByText $window 'Keep this computer awake')
-            $menu = Get-OtherWindow $deventry $window "the cup's menu"
-            Wait-Until { Find-ByText $menu 'Timed messages' -Optional } 'the timed messages in the menu' 20
-            Wait-Settled $menu
-            Save-Window $menu $path
-            Send-WindowKey $menu 'Escape'
+            $add = "Add a timed message$([char] 0x2026)"
+            $menu = Open-Menu $deventry $window (Find-ByText $window 'Menu') 'Timed messages'
+            Send-Click (Find-ByText $menu 'Timed messages')
+            $under = Get-OtherWindow $deventry $menu 'the timed messages'
+            Wait-Until { Find-ByText $under $add -Optional } 'the timed messages in the menu' 20
+            Wait-Settled $under
+            Save-Window $under $path
+            Send-WindowKey $under 'Escape'
+            Send-WindowKey $window 'Escape'
         }
     }
 }

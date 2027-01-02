@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Media;
 using Deventry.Platform.Shell.Windows;
 using Deventry.App.Services;
@@ -259,7 +258,7 @@ public partial class MainWindow : Window
             UnfocusedWindows.Activate(_usageWindow);
             return Task.CompletedTask;
         }
-        var panel = new UsagePanelViewModel(main.Services, tracker, header, id => main.Shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.DisplayName,
+        var panel = new UsagePanelViewModel(main.Services, tracker, header, id => main.Shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.ShownName,
             tab => main.Shell?.ShowTokenBreakdown(tab), a => main.HeaderAgents?.For(a));
         if (agent is not null)
         {
@@ -283,59 +282,80 @@ public partial class MainWindow : Window
         return Task.CompletedTask;
     }
 
-    /// <summary>A right-click on the remote clients' icon opens its menu, as a click does (DESIGN.md §18, "The header's indicator").</summary>
-    private void OnRemoteClientsContextRequested(object? sender, ContextRequestedEventArgs e)
-    {
-        if (sender is Button { Flyout: { } menu } icon)
-        {
-            menu.ShowAt(icon);
-            e.Handled = true;
-        }
-    }
-
-    /// <summary>An entry of the remote clients' menu was picked: the menu closes, as a menu does, once its command has run.</summary>
-    private void OnRemoteClientsEntryClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => RemoteClientsIndicator.Flyout?.Hide());
-
-    /// <summary>The timed messages' section of the cup's menu, as it was last made.</summary>
-    private readonly List<object> _timedMenuItems = [];
-
-    /// <summary>The section was made for the menu open now: a right-click makes it as the menu opens.</summary>
-    private bool _timedMenuMade;
+    /// <summary>The remote clients' entries in the header's menu, as they were last made.</summary>
+    private readonly List<MenuItem> _remoteMenuItems = [];
 
     /// <summary>
-    /// The menu opened without a right-click, as the command channel and tests open it, which doesn't say it's opening:
-    /// its section is made now.
+    /// The header's menu opens: makes its section of the remote clients that are on (DESIGN.md §18, "In the header's menu"),
+    /// each with its settings and its state under them, then the quiet, before <b>Remote clients settings…</b>.
     /// </summary>
-    private void OnKeepAwakeMenuOpened(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void OnMainMenuOpening(object? sender, EventArgs e)
     {
-        if (!_timedMenuMade)
-        {
-            OnKeepAwakeMenuOpening(sender, new CancelEventArgs());
-        }
-    }
-
-    private void OnKeepAwakeMenuClosed(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => _timedMenuMade = false;
-
-    /// <summary>
-    /// The cup's menu opens (DESIGN.md §18, "Timed messages", "The header's cup"): first the timed messages, each opening
-    /// <b>Edit…</b> and <b>Clear…</b>, with a skipped one's reason under it; then <b>Clear all…</b> with more than one, and
-    /// <b>Add a timed message…</b>; then keeping awake. Made again each time, from the messages as they are.
-    /// </summary>
-    private void OnKeepAwakeMenuOpening(object? sender, CancelEventArgs e)
-    {
-        if (sender is not ContextMenu menu || _viewModel is not { Shell: { } shell } main)
+        if (sender is not MenuFlyout menu || _viewModel is not { Shell: { } shell, RemoteClients: var remote })
         {
             return;
         }
-        _timedMenuMade = true;
-        foreach (var item in _timedMenuItems)
+        FillTimedMessages(_viewModel, shell);
+        foreach (var item in _remoteMenuItems)
         {
             menu.Items.Remove(item);
         }
+        _remoteMenuItems.Clear();
+        var clients = remote.Clients;
+        foreach (var client in clients)
+        {
+            _remoteMenuItems.Add(Entry(client.SettingsText, client.IconKey, shell.OpenSettingCommand, client.SettingsTarget));
+            _remoteMenuItems.Add(Note(client.StatusText, client.NeedsUser));
+        }
+        if (clients.Count > 0)
+        {
+            _remoteMenuItems.Add(remote.IsQuiet
+                ? Entry("Resume messages", "IconSettingsActions", remote.ResumeCommand)
+                : Entry("Quiet for an hour", "IconMarkPause", remote.QuietForAnHourCommand));
+            if (remote.SharedLine is { } shared)
+            {
+                _remoteMenuItems.Add(Note(shared));
+            }
+        }
+        var at = menu.Items.IndexOf(RemoteClientsEntry);
+        foreach (var item in _remoteMenuItems)
+        {
+            menu.Items.Insert(at++, item);
+        }
+
+        MenuItem Entry(string text, string icon, System.Windows.Input.ICommand command, object? parameter = null) => new()
+        {
+            Header = text,
+            Command = command,
+            CommandParameter = parameter,
+            Icon = new Avalonia.Controls.Shapes.Path { Classes = { "menuicon" }, Data = this.FindResource(icon) as Geometry },
+        };
+
+        static MenuItem Note(string text, bool warns = false)
+        {
+            var words = new TextBlock { Text = text };
+            words.Classes.Set("warning", warns);
+            var note = new MenuItem { Classes = { "menunote", "under" }, Header = words, IsEnabled = false };
+            Avalonia.Automation.AutomationProperties.SetName(note, text);
+            return note;
+        }
+    }
+
+    /// <summary>The timed messages in the header's menu, as they were last made.</summary>
+    private readonly List<MenuItem> _timedMenuItems = [];
+
+    /// <summary>
+    /// The timed messages in the header's menu (DESIGN.md §18, "Timed messages"), each opening <b>Edit…</b> and <b>Clear…</b>,
+    /// with a skipped one's reason under it; then <b>Clear all…</b> with more than one. Made again each time it opens.
+    /// </summary>
+    private void FillTimedMessages(MainWindowViewModel main, ShellViewModel shell)
+    {
+        foreach (var item in _timedMenuItems)
+        {
+            TimedMessagesEntry.Items.Remove(item);
+        }
         _timedMenuItems.Clear();
         var rows = main.TimedMessages.Rows;
-        _timedMenuItems.Add(new MenuItem { Classes = { "menusection" }, Header = "Timed messages", IsEnabled = false });
         foreach (var row in rows)
         {
             var entry = new MenuItem { Header = row.MenuText };
@@ -351,16 +371,9 @@ public partial class MainWindow : Window
         {
             _timedMenuItems.Add(new MenuItem { Header = "Clear all…", Command = shell.ClearAllTimedMessagesCommand });
         }
-        _timedMenuItems.Add(new MenuItem
-        {
-            Header = "Add a timed message…",
-            Command = shell.NewTimedMessageCommand,
-            Icon = new Avalonia.Controls.Shapes.Path { Classes = { "menuicon" }, Data = this.FindResource("IconClock") as Geometry },
-        });
-        _timedMenuItems.Add(new Separator());
         for (var i = 0; i < _timedMenuItems.Count; i++)
         {
-            menu.Items.Insert(i, _timedMenuItems[i]);
+            TimedMessagesEntry.Items.Insert(i, _timedMenuItems[i]);
         }
     }
 }

@@ -11,7 +11,7 @@ namespace Deventry.App.ViewModels;
 public sealed partial class ShellViewModel : ISettingsHost
 {
     public IReadOnlyList<string> TabsWithOwn(string overrideKey) =>
-        [.. AllTabs.Where(t => TabOverrideKeys.Has(t.State.Overrides, overrideKey)).Select(t => t.DisplayName)];
+        [.. AllTabs.Where(t => TabOverrideKeys.Has(t.State.Overrides, overrideKey)).Select(t => t.ShownName)];
 
     /// <summary>The page Settings showed when it last closed, this run; it opens there next.</summary>
     public string? LastSettingsPage { get; set; }
@@ -19,6 +19,15 @@ public sealed partial class ShellViewModel : ISettingsHost
     TabViewModel? ISettingsHost.SkillTab => ToolWindows.Session;
     string? ISettingsHost.SkillFolder => ToolWindows.Session?.Folder ?? Selected?.GroupFolder;
     public event Action? SkillFocusChanged;
+
+    public void UsualAgentsChanged()
+    {
+        foreach (var group in Groups)
+        {
+            RefreshWorktreeOffer(group);
+        }
+        RefreshAgentIcons();
+    }
 
     // ---- A project's settings, in their own window (DESIGN.md §14, "The project's settings") ---------------------------
 

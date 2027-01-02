@@ -4,6 +4,7 @@ using Deventry.App.Services;
 using Deventry.App.Tests.Support;
 using Deventry.App.ViewModels;
 using Deventry.Core.Accounts;
+using Deventry.Core.Agents;
 
 namespace Deventry.App.Tests;
 
@@ -72,7 +73,7 @@ public class StartScreenTests
     [Fact]
     public async Task Claude_Code_first_in_the_list_opens_Deventry_on_it_though_Codex_is_ready_too()
     {
-        var agents = new FakeAgents { CodexInstalled = true, CodexSignedIn = true };
+        var agents = new FakeAgents { CodexInstalled = true, CodexSignedIn = true, CodexSignInHangs = true };
         await using var h = agents.Harness();
         // Claude Code signed out, with an Ollama account, is ready (DESIGN.md §18, "Without a Claude account").
         await h.Services.Accounts.AddLocalAccountAsync("Home", LocalServers.Ollama,
@@ -85,6 +86,67 @@ public class StartScreenTests
         Assert.Same(AgentsService.Default, h.Services.NewTabAgent);
         // Codex is still looked for, in the background, for its tabs.
         await TabTestHarness.Eventually(() => h.Services.Agents.Codex().Install is not null, "Codex to be found");
+    }
+
+    [Fact]
+    public async Task A_default_agent_that_is_found_starts_new_tabs_though_Claude_Code_is_ready_too_and_its_sign_in_isnt_waited_for()
+    {
+        var agents = new FakeAgents { CodexInstalled = true, CodexSignedIn = true };
+        await using var h = agents.Harness();
+        // Claude Code signed out, with an Ollama account, is ready (DESIGN.md §18, "Without a Claude account").
+        await h.Services.Accounts.AddLocalAccountAsync("Home", LocalServers.Ollama,
+            new LocalServerSettings { Address = FakeLocalServers.OllamaAddress, Model = "qwen3:8b" }, null);
+        // Settings → Tabs → Default agent (DESIGN.md §11, "The default agent").
+        h.Services.Settings.General.DefaultAgent = CodexAgent.Instance.Kind;
+        var main = new MainWindowViewModel(h.Services);
+
+        // Codex never says whether it's signed in, and the window is up all the same.
+        await main.StartAsync().WaitAsync(Waiting.Timeout, TimeProvider.System, TestContext.Current.CancellationToken);
+
+        Assert.IsType<ShellViewModel>(main.CurrentPage);
+        Assert.Same(CodexAgent.Instance, h.Services.NewTabAgent);
+        // Asked once, in the background, for the header.
+        await TabTestHarness.Eventually(() => agents.Runs.Contains("codex login status"), "the sign-in check");
+        Assert.Single(agents.Runs, r => r == "codex login status");
+    }
+
+    [Fact]
+    public async Task A_default_agent_that_is_not_ready_leaves_Deventry_opening_on_the_first_that_is()
+    {
+        var agents = new FakeAgents { CodexInstalled = true };
+        await using var h = agents.Harness();
+        await h.Services.Accounts.AddLocalAccountAsync("Home", LocalServers.Ollama,
+            new LocalServerSettings { Address = FakeLocalServers.OllamaAddress, Model = "qwen3:8b" }, null);
+        h.Services.Settings.General.DefaultAgent = CodexAgent.Instance.Kind;
+        var main = new MainWindowViewModel(h.Services);
+
+        await main.StartAsync();
+
+        // Codex is installed but signed out, so it isn't ready: Claude Code, which is, opens it.
+        Assert.IsType<ShellViewModel>(main.CurrentPage);
+        Assert.Same(AgentsService.Default, h.Services.OpenedOnAgent);
+    }
+
+    [Fact]
+    public async Task While_no_default_is_chosen_new_tabs_start_the_agent_Deventry_opened_on_though_Claude_Code_is_found()
+    {
+        var agents = new FakeAgents { CodexInstalled = true, CodexSignedIn = true };
+        await using var h = agents.Harness();
+        var main = new MainWindowViewModel(h.Services);
+
+        await main.StartAsync();
+
+        // Claude Code is installed but signed out, so it isn't ready: Codex, which is, opens Deventry and its new tabs.
+        Assert.IsType<ShellViewModel>(main.CurrentPage);
+        Assert.Null(h.Services.Settings.General.DefaultAgent);
+        Assert.Same(CodexAgent.Instance, h.Services.OpenedOnAgent);
+        Assert.Same(CodexAgent.Instance, h.Services.NewTabAgent);
+
+        // Choosing Claude Code says what to start, though it needs a sign-in; Reset goes back to following what opened.
+        h.Services.Settings.General.DefaultAgent = AgentKinds.ClaudeCode;
+        Assert.Same(AgentsService.Default, h.Services.NewTabAgent);
+        h.Services.Settings.General.DefaultAgent = null;
+        Assert.Same(CodexAgent.Instance, h.Services.NewTabAgent);
     }
 
     [Fact]

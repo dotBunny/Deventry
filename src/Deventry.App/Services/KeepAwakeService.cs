@@ -22,8 +22,8 @@ public readonly record struct ClaudeWork(int Working, int Background, int Waitin
 /// <summary>
 /// Keeps the computer from sleeping (DESIGN.md §9, "Keeping the computer awake"): while Settings → General's <b>Keep
 /// this computer awake</b> is on, only while Claude has work to finish or whenever Deventry runs, and while tabs are
-/// connected to the Claude app (DESIGN.md §18). Only system sleep: the screen can still turn off. The header's cup
-/// shows it and turns the setting on and off. Owns the <see cref="ISleepBlocker"/>. Use on the UI thread.
+/// connected to the Claude app (DESIGN.md §18). Only system sleep: the screen can still turn off. The header has
+/// a cup while it does, and its menu the setting. Owns the <see cref="ISleepBlocker"/>. Use on the UI thread.
 /// </summary>
 public sealed partial class KeepAwakeService : ObservableObject, IDisposable
 {
@@ -41,11 +41,16 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     private ClaudeWork _work;
     private bool _timedDue;
     private int _timedWorking;
-    private string? _nextTimedMessage;
     private int _connectedTabs;
     private bool _remoteClientOn;
     private WhenDone _whenDone;
     private string? _whenDoneLine;
+
+    /// <summary>The user said to let it sleep, whatever holds it off: nothing does until something new asks to.</summary>
+    private bool _released;
+
+    /// <summary>What Settings say about it, as last seen: a change is something new asking.</summary>
+    private (bool On, KeepAwakeWhen When, bool Connected, bool RemoteClient) _asked;
 
     public KeepAwakeService(AppServices services, ISleepBlocker sleep)
     {
@@ -54,15 +59,16 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
         _grace = new UiTimeout(services.Time, services.Dispatcher);
         _timedGrace = new UiTimeout(services.Time, services.Dispatcher);
         _lettingSleep = new UiTimeout(services.Time, services.Dispatcher);
+        _asked = Asked;
         Update();
     }
 
     private GeneralSettings Settings => _services.Settings.General;
 
-    /// <summary>
-    /// <b>Keep this computer awake</b>, which the header's cup turns on and off. Saved, so it holds at the next launch
-    /// too.
-    /// </summary>
+    private (bool On, KeepAwakeWhen When, bool Connected, bool RemoteClient) Asked =>
+        (Settings.KeepAwake, Settings.KeepAwakeWhen, _services.Settings.Agents.ClaudeCode().KeepAwakeWhileConnected, _services.Settings.RemoteClients.KeepAwake);
+
+    /// <summary><b>Keep this computer awake</b> (Settings → General, and the header's menu). Saved, so it holds at the next launch too.</summary>
     public bool IsOn
     {
         get => Settings.KeepAwake;
@@ -79,11 +85,14 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     /// <summary>When it holds sleep off, while it's on.</summary>
     public KeepAwakeWhen When => Settings.KeepAwakeWhen;
 
-    public bool WhileClaudeHasWork => When == KeepAwakeWhen.ClaudeHasWork;
+    /// <summary>The header menu's <b>Keep awake</b>: which of its three is chosen.</summary>
+    public bool IsOff => !IsOn;
 
-    public bool WhileDeventryRuns => When == KeepAwakeWhen.DeventryRuns;
+    public bool WhileClaudeHasWork => IsOn && When == KeepAwakeWhen.ClaudeHasWork;
 
-    /// <summary>The cup's menu: when to keep the computer awake, which turns it on too.</summary>
+    public bool WhileDeventryRuns => IsOn && When == KeepAwakeWhen.DeventryRuns;
+
+    /// <summary>The header menu's <b>Keep awake</b>: when to keep the computer awake, which turns it on too.</summary>
     [RelayCommand]
     private void Choose(KeepAwakeWhen when)
     {
@@ -92,46 +101,43 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
         _services.SaveSettings();
     }
 
-    /// <summary>Sleep is held off now, for whatever reason: the cup steams.</summary>
+    /// <summary>
+    /// The header's cup, clicked, and the menu's <b>Off</b>: the computer may sleep, whatever held it off. Turns <b>Keep this
+    /// computer awake</b> off, and lets go for the rest (a remote client, tabs connected to the Claude app, a timed message's
+    /// tab) until something new asks: one of them starting, a change in Settings, or Deventry starting again.
+    /// </summary>
+    public void Release()
+    {
+        _grace.Cancel();
+        _timedGrace.Cancel();
+        IsOn = false;
+        _released = true;
+        Update();
+    }
+
+    /// <summary>Sleep is held off now, for whatever reason: the header has its cup.</summary>
     public bool IsKeepingAwake => _sleep.IsBlocking;
 
-    /// <summary>This machine can be kept awake. When it can't, the cup is disabled and says why.</summary>
+    /// <summary>This machine can be kept awake. When it can't, the menu's <b>Keep awake</b> is disabled and says why.</summary>
     public bool IsAvailable => _sleep.UnavailableReason is null;
 
-    /// <summary>What the cup's tip says: what's happening and why, and what a click does.</summary>
-    public string Tooltip => string.Join("\n", TooltipLines());
+    /// <summary>Why this machine can't be kept awake, for the menu and Settings; null when it can.</summary>
+    public string? UnavailableText => _sleep.UnavailableReason is { } reason ? $"Deventry can't keep this computer awake here: {reason}" : null;
 
-    /// <summary>The cup's name for screen readers, with its state.</summary>
-    public string AccessibleName => IsKeepingAwake ? "Keep this computer awake: keeping it awake" : "Keep this computer awake";
+    /// <summary>
+    /// The line under the menu's <b>Keep awake</b>: why it can't be, or that it's on with no work to hold sleep off for, when
+    /// the header has no cup to say so. Null while it's off, and while the cup says the rest.
+    /// </summary>
+    public string? MenuNote => UnavailableText
+        ?? (WhileClaudeHasWork && !IsKeepingAwake ? $"This computer can sleep: {Who.Has} no work to finish." : null);
 
-    private IEnumerable<string> TooltipLines()
-    {
-        if (_sleep.UnavailableReason is { } reason)
-        {
-            yield return $"Deventry can't keep this computer awake here: {reason}";
-            yield break;
-        }
-        if (IsKeepingAwake)
-        {
-            yield return "Keeping this computer awake. The screen can still turn off.";
-            foreach (var why in Reasons())
-            {
-                yield return why;
-            }
-        }
-        else
-        {
-            yield return IsOn ? $"This computer can sleep: {Who.Has} no work to finish." : "This computer can sleep.";
-        }
-        yield return IsOn
-            ? "Click to let it sleep."
-            : WhileClaudeHasWork ? $"Click to keep it awake while {Who.Has} work to finish." : "Click to keep it awake while Deventry runs.";
-        yield return "Right-click to choose when.";
-        if (_nextTimedMessage is { } next)
-        {
-            yield return next;
-        }
-    }
+    /// <summary>What the cup's tip says: why the computer is kept awake, and what a click does.</summary>
+    public string Tooltip => string.Join("\n",
+    [
+        "Keeping this computer awake. The screen can still turn off.",
+        .. Reasons(),
+        _whenDone == WhenDone.Nothing ? "Click to let it sleep." : "Click to cancel that and let it sleep.",
+    ]);
 
     /// <summary>Who has the work, as the tip says it: the tabs' agents (<see cref="WorkingAgents"/>), which the shell keeps current.</summary>
     public WorkingAgents Who
@@ -143,32 +149,23 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
             {
                 field = value;
                 OnPropertyChanged(nameof(Tooltip));
+                OnPropertyChanged(nameof(MenuNote));
                 OnPropertyChanged(nameof(WhileWorkText));
                 OnPropertyChanged(nameof(WhenDoneText));
             }
         }
     } = WorkingAgents.Default;
 
-    /// <summary>The cup's menu's first choice: "Only while Claude has work to finish", "Only while the agents have…".</summary>
+    /// <summary>The header menu's first choice of when: "Only while Claude has work to finish", "Only while the agents have…".</summary>
     public string WhileWorkText => $"Only while {Who.Has} work to finish";
 
-    /// <summary>The title of the cup's menu's section for shutting down or sleeping: "When Claude is done", "When the agents are done".</summary>
+    /// <summary>The header menu's entry for shutting down or sleeping: "When Claude is done", "When the agents are done".</summary>
     public string WhenDoneText => $"When {Who.IsDone}";
-
-    /// <summary>The next timed message, for the end of the tip (DESIGN.md §18, "Timed messages", "The header's cup").</summary>
-    public void SetNextTimedMessage(string? line)
-    {
-        if (line != _nextTimedMessage)
-        {
-            _nextTimedMessage = line;
-            OnPropertyChanged(nameof(Tooltip));
-        }
-    }
 
     /// <summary>Why sleep is held off, a line each.</summary>
     private IEnumerable<string> Reasons()
     {
-        if (IsOn && WhileDeventryRuns)
+        if (WhileDeventryRuns)
         {
             yield return "While Deventry runs, as Settings → General says.";
         }
@@ -248,6 +245,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     {
         if (count != _connectedTabs)
         {
+            _released &= count < _connectedTabs;
             _connectedTabs = count;
             Update();
         }
@@ -261,6 +259,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     {
         if (on != _remoteClientOn)
         {
+            _released &= !on;
             _remoteClientOn = on;
             Update();
         }
@@ -280,7 +279,8 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
         {
             return;
         }
-        if (_timedWorking > 0 && working == 0)
+        _released &= !((due && !_timedDue) || working > _timedWorking);
+        if (_timedWorking > 0 && working == 0 && !_released)
         {
             _timedGrace.Restart(Grace, Update);
         }
@@ -304,14 +304,23 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     {
         if (choice != _whenDone || line != _whenDoneLine)
         {
+            _released &= choice == _whenDone || choice == WhenDone.Nothing;
             _whenDone = choice;
             _whenDoneLine = choice == WhenDone.Nothing ? null : line;
             Update();
         }
     }
 
-    /// <summary>Settings → General, or Settings → Agents → Claude Code's <b>Keep this computer awake while tabs are connected</b>, may have changed.</summary>
-    public void OnSettingsChanged() => Update();
+    /// <summary>Settings → General's <b>Keeping the computer awake</b> may have changed.</summary>
+    public void OnSettingsChanged()
+    {
+        if (Asked != _asked)
+        {
+            _asked = Asked;
+            _released = false;
+        }
+        Update();
+    }
 
     /// <summary>
     /// <b>Sleep</b> when Claude is done is putting the computer to sleep (DESIGN.md §9, "When Claude is done"): for
@@ -324,7 +333,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
         Update();
     }
 
-    private bool Wanted => !_lettingSleep.IsPending && (
+    private bool Wanted => !_lettingSleep.IsPending && !_released && (
         (IsOn && (WhileDeventryRuns || _work.Any || _grace.IsPending))
         || (_connectedTabs > 0 && _services.Settings.Agents.ClaudeCode().KeepAwakeWhileConnected)
         || WhileRemoteClient
@@ -334,7 +343,7 @@ public sealed partial class KeepAwakeService : ObservableObject, IDisposable
     private void Update()
     {
         _sleep.SetBlocking(Wanted);
-        // The cup follows: its state, its tip and its menu's checks.
+        // The cup follows, its tip, and the menu's checks.
         OnPropertyChanged(string.Empty);
     }
 

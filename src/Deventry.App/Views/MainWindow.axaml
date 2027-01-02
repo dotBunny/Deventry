@@ -1,7 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Deventry.App.ViewModels"
-        xmlns:conversation="using:Deventry.App.Conversation"
         xmlns:controls="using:Deventry.App.Controls"
         xmlns:local="using:Deventry.App.Views"
         xmlns:settings="using:Deventry.Core.Settings"
@@ -62,49 +61,6 @@
     <Style Selector="Button#UsageMeters.compact">
       <Setter Property="Padding" Value="8,4" />
     </Style>
-    <!-- The header's cup (DESIGN.md §9, "Keeping the computer awake"): a switch that stays flat when it's on. The cup
-         takes the accent while the setting is on, and steams while the computer is kept awake. -->
-    <Style Selector="ToggleButton.header:checked /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="ToggleButton.header:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
-    </Style>
-    <!-- Disabled where the computer can't be kept awake: just the muted cup, not Fluent's grey pill -->
-    <Style Selector="ToggleButton.header:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="ToggleButton.keepawake Path">
-      <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
-    </Style>
-    <Style Selector="ToggleButton.keepawake:checked Path">
-      <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
-    </Style>
-    <!-- The remote clients' icon (DESIGN.md §18, "The header's indicator"): muted while messages wait, the accent while they
-         go to the phone, dimmed while connecting, the caution color while a client needs the user. While a message goes or
-         comes, the arcs not lit dim and the lit ones take the accent, so they read as a wave outward. -->
-    <Style Selector="Button.remoteclients Path">
-      <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
-      <Setter Property="StrokeThickness" Value="1.3" />
-      <Setter Property="StrokeLineCap" Value="Round" />
-      <Setter Property="Stretch" Value="None" />
-    </Style>
-    <Style Selector="Button.remoteclients.away Path">
-      <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
-    </Style>
-    <Style Selector="Button.remoteclients.connecting Panel">
-      <Setter Property="Opacity" Value="0.45" />
-    </Style>
-    <Style Selector="Button.remoteclients.trouble Path">
-      <Setter Property="Stroke" Value="{DynamicResource WarningTextBrush}" />
-    </Style>
-    <Style Selector="Button.remoteclients.flicking Path.arc">
-      <Setter Property="Opacity" Value="0.3" />
-    </Style>
-    <Style Selector="Button.remoteclients.flicking Path.arc.lit">
-      <Setter Property="Opacity" Value="1" />
-      <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
-    </Style>
     <!-- The detailed header's charts (DESIGN.md §6, "Detailed header") -->
     <Style Selector="controls|UsageDetailChart">
       <Setter Property="LineBrush" Value="{DynamicResource MeterBrush}" />
@@ -162,18 +118,19 @@
       <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
     </Style>
-    <!-- The menu and Settings (DESIGN.md §3): squares as big as the strip's icons -->
-    <Style Selector="Button#SettingsButton, Button#MainMenu">
+    <!-- The menu, and what's on beside it (DESIGN.md §3): squares as big as the strip's icons. Each of the latter is there only
+         while it's on, in the accent, and a click turns it off. -->
+    <Style Selector="Button#MainMenu, Button.ison">
       <Setter Property="Width" Value="30" />
       <Setter Property="Height" Value="30" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <!-- Under the system's title bar, Settings is over the strip: as far in from the window's edge as its icons, 5 pixels,
-         past the header's padding of 10. With the header as the title bar, the window's buttons are there. -->
-    <Style Selector="Window:not(.merged) Button#SettingsButton">
-      <Setter Property="Margin" Value="0,0,-5,0" />
+    <Style Selector="Button.ison Path">
+      <Setter Property="Stroke" Value="{DynamicResource AccentStatusBrush}" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
     </Style>
     <!-- The header as the window's title bar (DESIGN.md §3, "Window frame"): its gaps drag the window, so each of its
          controls says it takes its own clicks, and the meters and totals their hover, for their tips -->
@@ -215,13 +172,19 @@
                 <Image x:Name="HeaderLogo" Source="/Assets/deventry.ico" AutomationProperties.Name="Deventry" Width="18" Height="18"
                        IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality" />
               </Border>
-              <Button Name="MainMenu" Classes="flat" VerticalAlignment="Center" ToolTip.Tip="Menu" AutomationProperties.Name="Menu"
+              <Button Name="MainMenu" Classes="flat" VerticalAlignment="Center" ToolTip.Tip="{Binding RemoteClients.MenuTip}" AutomationProperties.Name="{Binding RemoteClients.MenuName}"
                       IsVisible="{Binding Shell, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-                <Path Data="{StaticResource IconMenu}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" StrokeLineCap="Round" Stretch="Uniform"
-                      MaxWidth="13" MaxHeight="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Panel>
+                  <Path Data="{StaticResource IconMenu}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" StrokeLineCap="Round" Stretch="Uniform"
+                        MaxWidth="13" MaxHeight="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <!-- A remote client needs the user (DESIGN.md §18, "In the header's menu"), off the lines' corner: which and why
+                       are in the tip and the menu -->
+                  <Ellipse Name="MenuAlert" Width="6" Height="6" Fill="{DynamicResource WarningTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                           Margin="0,-5,-6,0" IsVisible="{Binding RemoteClients.NeedsUser}" />
+                </Panel>
                 <Button.Flyout>
                   <!-- In sections, as Themes/MenuStyles.axaml draws them -->
-                  <MenuFlyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="sectioned">
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="sectioned" Opening="OnMainMenuOpening">
                     <MenuItem Classes="menusection" Header="Help" IsEnabled="False" />
                     <MenuItem Header="User Guide" Command="{Binding Shell.OpenGuideCommand, FallbackValue={x:Null}}">
                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconGuide}" /></MenuItem.Icon>
@@ -233,12 +196,83 @@
                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconBug}" /></MenuItem.Icon>
                     </MenuItem>
                     <Separator />
+                    <!-- The clients that are on and their quiet come first, which OnMainMenuOpening puts there (DESIGN.md §18, "In the header's menu") -->
+                    <MenuItem Classes="menusection" Header="Remote clients" IsEnabled="False" />
+                    <MenuItem Name="RemoteClientsEntry" Header="Remote clients settings…" Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}"
+                              CommandParameter="{x:Static vm:RemoteClientsMenuViewModel.AllClientsTarget}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSettingsRemoteClients}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <!-- Keeping the computer awake (DESIGN.md §9) and the timed messages (§18) -->
+                    <MenuItem Classes="menusection" Header="This computer" IsEnabled="False" />
+                    <MenuItem Header="Keep awake" IsEnabled="{Binding KeepAwake.IsAvailable}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconCup}" /></MenuItem.Icon>
+                      <MenuItem Header="Off" ToggleType="Radio" IsChecked="{Binding KeepAwake.IsOff, Mode=OneWay}" Command="{Binding LetSleepCommand}" />
+                      <MenuItem Header="{Binding KeepAwake.WhileWorkText}" ToggleType="Radio" IsChecked="{Binding KeepAwake.WhileClaudeHasWork, Mode=OneWay}"
+                                Command="{Binding KeepAwake.ChooseCommand}" CommandParameter="{x:Static settings:KeepAwakeWhen.ClaudeHasWork}" />
+                      <MenuItem Header="Whenever Deventry is running" ToggleType="Radio" IsChecked="{Binding KeepAwake.WhileDeventryRuns, Mode=OneWay}"
+                                Command="{Binding KeepAwake.ChooseCommand}" CommandParameter="{x:Static settings:KeepAwakeWhen.DeventryRuns}" />
+                      <Separator />
+                      <MenuItem Header="Keep-awake settings…" Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}" CommandParameter="General#keepAwake" />
+                    </MenuItem>
+                    <MenuItem Classes="menunote under" IsEnabled="False" IsVisible="{Binding KeepAwake.MenuNote, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <MenuItem.Header><TextBlock Text="{Binding KeepAwake.MenuNote}" /></MenuItem.Header>
+                    </MenuItem>
+                    <!-- Once only, after a minute's countdown (DESIGN.md §9, "When Claude is done"); one clears the other -->
+                    <MenuItem Header="{Binding KeepAwake.WhenDoneText}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPower}" /></MenuItem.Icon>
+                      <MenuItem Header="Shut down" ToggleType="CheckBox" IsChecked="{Binding WhenDone.ShutsDown, Mode=OneWay}"
+                                Command="{Binding WhenDone.ToggleShutDownCommand}" />
+                      <MenuItem Header="Sleep" ToggleType="CheckBox" IsChecked="{Binding WhenDone.Sleeps, Mode=OneWay}"
+                                Command="{Binding WhenDone.ToggleSleepCommand}" />
+                    </MenuItem>
+                    <!-- The messages come first, which OnMainMenuOpening puts there -->
+                    <MenuItem Name="TimedMessagesEntry" Header="Timed messages">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconClock}" /></MenuItem.Icon>
+                      <MenuItem Header="Add a timed message…" Command="{Binding Shell.NewTimedMessageCommand, FallbackValue={x:Null}}" />
+                      <Separator />
+                      <MenuItem Header="Timed messages settings…" Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}" CommandParameter="Timed messages" />
+                    </MenuItem>
+                    <Separator />
                     <MenuItem Classes="menusection" Header="Deventry" IsEnabled="False" />
+                    <!-- Settings (DESIGN.md §14) -->
+                    <MenuItem Header="Settings…" Command="{Binding Shell.OpenSettingsCommand, FallbackValue={x:Null}}"
+                              ToolTip.Tip="{Binding Shell.Tips.Settings, FallbackValue={x:Null}}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconSettings}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <!-- The item ticks itself as it's clicked, then runs the command, so the binding stays one-way -->
+                    <MenuItem Header="Privacy mode" ToggleType="CheckBox" IsChecked="{Binding Privacy.IsOn, Mode=OneWay}" Command="{Binding Privacy.ToggleCommand}"
+                              ToolTip.Tip="{Binding Shell.Tips.PrivacyMode, FallbackValue={x:Null}}">
+                      <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconPrivacy}" /></MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="About Deventry" Command="{Binding Shell.OpenAboutCommand, FallbackValue={x:Null}}">
                       <MenuItem.Icon><Path Classes="menuicon" Data="{StaticResource IconInfo}" /></MenuItem.Icon>
                     </MenuItem>
                   </MenuFlyout>
                 </Button.Flyout>
+              </Button>
+              <!-- Privacy mode is on (DESIGN.md §3, "Privacy mode"): said where a shared screen's owner sees it, and a click turns it off -->
+              <Button Name="PrivacyButton" Classes="flat ison" VerticalAlignment="Center" IsVisible="{Binding Privacy.IsOn}" Command="{Binding Privacy.ToggleCommand}"
+                      ToolTip.Tip="{Binding Shell.Tips.TurnOffPrivacyMode, FallbackValue=Turn off Privacy mode}" AutomationProperties.Name="Turn off Privacy mode">
+                <Path Data="{StaticResource IconPrivacy}" StrokeThickness="1.4"
+                      Stretch="Uniform" MaxWidth="15" MaxHeight="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Button>
+              <!-- The computer is kept awake (DESIGN.md §9, "Keeping the computer awake"), for whatever reason, which the tip says -->
+              <Button Name="KeepAwakeButton" Classes="flat ison" VerticalAlignment="Center" IsVisible="{Binding KeepAwake.IsKeepingAwake}" Command="{Binding LetSleepCommand}"
+                      ToolTip.Tip="{Binding KeepAwake.Tooltip}" AutomationProperties.Name="Let this computer sleep">
+                <!-- As big as the icons beside it, its two parts scaled as one -->
+                <Viewbox Width="16" Height="16">
+                  <Panel Width="12" Height="12">
+                    <Path Data="{StaticResource IconCup}" StrokeThickness="1" Stretch="None" />
+                    <Path Data="{StaticResource IconSteam}" StrokeThickness="0.9" Stretch="None" />
+                  </Panel>
+                </Viewbox>
+              </Button>
+              <!-- Timed messages are still to be sent (DESIGN.md §18, "Timed messages"): which, in the tip -->
+              <Button Name="TimedMessagesButton" Classes="flat ison" VerticalAlignment="Center" IsVisible="{Binding TimedMessages.HasAny}"
+                      Command="{Binding TimedMessages.TurnAllOffCommand}" ToolTip.Tip="{Binding TimedMessages.ClockTip}" AutomationProperties.Name="Turn off timed messages">
+                <Path Data="{StaticResource IconClock}" StrokeThickness="1.3" Stretch="Uniform" MaxWidth="13" MaxHeight="13" HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
               </Button>
             </StackPanel>
 
@@ -372,7 +406,7 @@
                          IsVisible="{Binding UsageNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <!-- The agents in use (DESIGN.md §6, "The header's agents"): a card for one, a stack of lines for more, each with
                    its provider's status dot and its usage, and its details on a click. First at the right end, before what's
-                   Deventry's own: the processes, the cup and the remote clients. -->
+                   Deventry's own: the processes' totals. -->
               <local:HeaderAgentsView Name="HeaderAgents" DataContext="{Binding HeaderAgents}" VerticalAlignment="Center" Margin="0,0,6,0"
                                       IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <!-- Every tab's processes together, Claude Code included, while the process monitor is on (DESIGN.md §4,
@@ -386,110 +420,6 @@
                   </MultiBinding>
                 </TextBlock.IsVisible>
               </TextBlock>
-              <!-- Keeping the computer awake (DESIGN.md §9): the switch for Settings → General's Keep this computer awake,
-                   with when in its menu. The cup steams while sleep is held off, for whatever reason, which the tip says. -->
-              <ToggleButton Name="KeepAwakeToggle" Classes="header keepawake" Padding="8" VerticalAlignment="Center"
-                            IsChecked="{Binding KeepAwake.IsOn}" IsEnabled="{Binding KeepAwake.IsAvailable}"
-                            ToolTip.Tip="{Binding KeepAwake.Tooltip}" AutomationProperties.Name="{Binding KeepAwake.AccessibleName}">
-                <Panel Width="12" Height="12">
-                  <Path Data="{StaticResource IconCup}" StrokeThickness="1.3" StrokeJoin="Round" Stretch="None" />
-                  <Path Name="KeepAwakeSteam" Data="{StaticResource IconSteam}" StrokeThickness="1.1" StrokeLineCap="Round" Stretch="None"
-                        IsVisible="{Binding KeepAwake.IsKeepingAwake}" />
-                  <!-- A clock's hands in its body while a timed message is on (DESIGN.md §18, "Timed messages") -->
-                  <Path Name="KeepAwakeClock" Data="{StaticResource IconCupClock}" StrokeThickness="1.1" StrokeLineCap="Round" StrokeJoin="Round"
-                        Stretch="None" IsVisible="{Binding TimedMessages.HasAny}" />
-                </Panel>
-                <ToggleButton.ContextMenu>
-                  <!-- In sections: the timed messages, which OnKeepAwakeMenuOpening puts first, then keeping awake -->
-                  <ContextMenu Name="KeepAwakeMenu" Classes="sectioned" Opening="OnKeepAwakeMenuOpening" Opened="OnKeepAwakeMenuOpened" Closed="OnKeepAwakeMenuClosed">
-                    <MenuItem Classes="menusection" Header="Keep awake" IsEnabled="False" />
-                    <MenuItem Header="{Binding KeepAwake.WhileWorkText}" ToggleType="Radio" IsChecked="{Binding KeepAwake.WhileClaudeHasWork, Mode=OneWay}"
-                              Command="{Binding KeepAwake.ChooseCommand}" CommandParameter="{x:Static settings:KeepAwakeWhen.ClaudeHasWork}" />
-                    <MenuItem Header="Whenever Deventry is running" ToggleType="Radio" IsChecked="{Binding KeepAwake.WhileDeventryRuns, Mode=OneWay}"
-                              Command="{Binding KeepAwake.ChooseCommand}" CommandParameter="{x:Static settings:KeepAwakeWhen.DeventryRuns}" />
-                    <!-- Once only, after a minute's countdown (DESIGN.md §9, "When Claude is done"); one clears the other. Both
-                         titles say who has the work, as the cup's tip does (DESIGN.md §18, "Words") -->
-                    <MenuItem Classes="menusection" Header="{Binding KeepAwake.WhenDoneText}" IsEnabled="False" />
-                    <MenuItem Header="Shut down" ToggleType="CheckBox" IsChecked="{Binding WhenDone.ShutsDown, Mode=OneWay}"
-                              Command="{Binding WhenDone.ToggleShutDownCommand}" />
-                    <MenuItem Header="Sleep" ToggleType="CheckBox" IsChecked="{Binding WhenDone.Sleeps, Mode=OneWay}"
-                              Command="{Binding WhenDone.ToggleSleepCommand}" />
-                    <Separator />
-                    <!-- Settings → General, at keeping the computer awake (DESIGN.md §14) -->
-                    <MenuItem Header="Keep-awake settings…" Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}" CommandParameter="General#keepAwake" />
-                    <MenuItem Header="Timed messages settings…" Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}" CommandParameter="Timed messages" />
-                  </ContextMenu>
-                </ToggleButton.ContextMenu>
-              </ToggleButton>
-              <!-- The remote clients (DESIGN.md §18, "Remote clients", "The header's indicator"): one icon while any is on, each
-                   client's state in the tooltip and its menu, which a click or a right-click opens. A click never turns one off. -->
-              <Button Name="RemoteClientsIndicator" Classes="header remoteclients" Padding="8" VerticalAlignment="Center"
-                      IsVisible="{Binding RemoteClients.IsVisible}" Classes.away="{Binding RemoteClients.IsAway}"
-                      Classes.connecting="{Binding RemoteClients.IsConnecting}" Classes.trouble="{Binding RemoteClients.IsTrouble}"
-                      Classes.flicking="{Binding RemoteClients.IsFlicking}" ContextRequested="OnRemoteClientsContextRequested"
-                      ToolTip.Tip="{Binding RemoteClients.Tooltip}" AutomationProperties.Name="{Binding RemoteClients.AccessibleName}">
-                <Panel Width="12" Height="12">
-                  <Path Data="{StaticResource IconRemoteDot}" />
-                  <Path Classes="arc" Classes.lit="{Binding RemoteClients.InnerLit}" Data="{StaticResource IconRemoteInner}" />
-                  <Path Classes="arc" Classes.lit="{Binding RemoteClients.OuterLit}" Data="{StaticResource IconRemoteOuter}" />
-                </Panel>
-                <Button.Flyout>
-                  <!-- Drawn as a menu in sections (Themes/MenuStyles.axaml): a section for each client that's on, then the quiet -->
-                  <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="sectioned">
-                    <StackPanel Width="300">
-                      <ItemsControl ItemsSource="{Binding RemoteClients.Clients}">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="vm:RemoteIndicatorClient">
-                            <StackPanel>
-                              <TextBlock Classes="menusection" Text="{Binding Name}" />
-                              <TextBlock Classes="small muted" Text="{Binding Status}" TextWrapping="Wrap" Margin="39,0,12,4" />
-                              <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" AutomationProperties.Name="{Binding SettingsText}"
-                                      Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).Shell.OpenSettingCommand, FallbackValue={x:Null}}"
-                                      CommandParameter="{Binding SettingsTarget}">
-                                <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                                  <Path Classes="menuicon" Data="{Binding IconKey, Converter={x:Static conversation:ToolIcons.Geometry}}" />
-                                  <TextBlock Grid.Column="1" Text="{Binding SettingsText}" />
-                                </Grid>
-                              </Button>
-                            </StackPanel>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
-                      <Separator />
-                      <TextBlock Classes="menusection" Text="All clients" />
-                      <TextBlock Classes="small muted" Text="{Binding RemoteClients.SharedLine}" TextWrapping="Wrap" Margin="39,0,12,4" />
-                      <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" IsVisible="{Binding RemoteClients.IsNotQuiet}"
-                              Command="{Binding RemoteClients.QuietForAnHourCommand}" AutomationProperties.Name="Quiet for an hour">
-                        <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                          <Path Classes="menuicon" Data="{StaticResource IconMarkPause}" />
-                          <TextBlock Grid.Column="1" Text="Quiet for an hour" />
-                        </Grid>
-                      </Button>
-                      <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" IsVisible="{Binding RemoteClients.IsQuiet}"
-                              Command="{Binding RemoteClients.ResumeCommand}" AutomationProperties.Name="Resume messages">
-                        <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                          <Path Classes="menuicon" Data="{StaticResource IconSettingsRemoteClients}" />
-                          <TextBlock Grid.Column="1" Text="Resume messages" />
-                        </Grid>
-                      </Button>
-                      <Button Classes="flat menuentry" Click="OnRemoteClientsEntryClicked" AutomationProperties.Name="Remote clients settings…"
-                              Command="{Binding Shell.OpenSettingCommand, FallbackValue={x:Null}}" CommandParameter="{x:Static vm:RemoteClientsIndicatorViewModel.AllClientsTarget}">
-                        <Grid ColumnDefinitions="14,*" ColumnSpacing="13">
-                          <Path Classes="menuicon" Data="{StaticResource IconSettings}" />
-                          <TextBlock Grid.Column="1" Text="Remote clients settings…" />
-                        </Grid>
-                      </Button>
-                    </StackPanel>
-                  </Flyout>
-                </Button.Flyout>
-              </Button>
-              <!-- Settings (DESIGN.md §14) -->
-              <Button Name="SettingsButton" Classes="flat" VerticalAlignment="Center" AutomationProperties.Name="Settings"
-                      ToolTip.Tip="{Binding Shell.Tips.Settings, FallbackValue=Settings}" Command="{Binding Shell.OpenSettingsCommand, FallbackValue={x:Null}}"
-                      IsVisible="{Binding Shell, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-                <Path Data="{StaticResource IconSettings}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" StrokeLineCap="Round" Stretch="Uniform"
-                      MaxWidth="13" MaxHeight="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Button>
             </StackPanel>
 
             <!-- The detailed header (DESIGN.md §6): charts of the session and the week, the burn rate and the busiest

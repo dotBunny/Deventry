@@ -265,7 +265,7 @@ public class TimedMessagesTests
         var row = Assert.Single(timed.Rows);
         Assert.Equal($"Morning triage · work · {Formats.Upcoming(at, h.Time)}", row.MenuText);
         Assert.Equal($"Next timed message: Morning triage in work, {Formats.Upcoming(at, h.Time)}.", timed.NextLine);
-        Assert.EndsWith(timed.NextLine!, h.Services.KeepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.Equal($"1 timed message to send:\n{row.MenuText}\nClick to turn it off. Settings → Timed messages keeps it.", timed.ClockTip);
 
         h.OnUiThread(() => timed.Delete(message.Id));
 
@@ -274,6 +274,40 @@ public class TimedMessagesTests
         Assert.Empty(timed.Rows);
         Assert.Null(timed.NextLine);
         Assert.Empty(h.Services.Settings.TimedMessages.Messages);
+    }
+
+    /// <summary>The header's clock, clicked: none is sent, and each is kept to turn on again.</summary>
+    [Fact]
+    public async Task The_clock_names_the_messages_to_send_and_turns_them_all_off()
+    {
+        await using var h = await StartedAsync();
+        var timed = h.Services.TimedMessages;
+        h.OnUiThread(() =>
+        {
+            for (var i = 1; i <= 8; i++)
+            {
+                var message = Once(h, h.Time.GetUtcNow().AddHours(i));
+                message.Name = $"Message {i}";
+                // The last is off already, so it isn't one to send.
+                message.IsOn = i < 8;
+                timed.Save(message);
+            }
+        });
+        var lines = timed.ClockTip.Split('\n');
+        Assert.Equal("7 timed messages to send:", lines[0]);
+        Assert.StartsWith("Message 1 · work · ", lines[1], StringComparison.Ordinal);
+        Assert.Equal(["and 1 more", "Click to turn them off. Settings → Timed messages keeps them."], lines[^2..]);
+
+        h.OnUiThread(() => timed.TurnAllOffCommand.Execute(null));
+
+        Assert.False(timed.HasAny);
+        Assert.Null(h.WakeTimer.WakesAt);
+        Assert.Equal(8, h.Services.Settings.TimedMessages.Messages.Count);
+        h.Time.Advance(TimeSpan.FromHours(2));
+        Assert.Empty(SentTexts(h));
+
+        h.OnUiThread(() => timed.SetOn(h.Services.Settings.TimedMessages.Messages[7].Id, true));
+        Assert.True(timed.HasAny);
     }
 
     [Fact]

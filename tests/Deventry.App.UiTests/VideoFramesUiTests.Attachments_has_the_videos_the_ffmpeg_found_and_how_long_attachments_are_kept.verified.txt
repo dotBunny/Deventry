@@ -7,7 +7,7 @@
 "Make frames from videos"
 "A video you attach becomes frames the agent can look at, with a summary it reads first, since agents can't watch video.  "
 [toggle on] Make frames from videos
-"Path to ffmpeg"
+"Path to FFmpeg"
 "Empty uses the first ffmpeg on your PATH, or one where WinGet, Homebrew or a package manager put it.  "
 [field] "Found by itself"
 [button] Browse…

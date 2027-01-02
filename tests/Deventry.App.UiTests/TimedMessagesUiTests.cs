@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using Deventry.App.Services;
@@ -10,7 +9,7 @@ using Deventry.Core.TimedMessages;
 
 namespace Deventry.App.UiTests;
 
-/// <summary>DESIGN.md §18, "Timed messages": the cup's clock and menu, and Settings → Timed messages.</summary>
+/// <summary>DESIGN.md §18, "Timed messages": the header's clock and menu, and Settings → Timed messages.</summary>
 public class TimedMessagesUiTests
 {
     private const string Text = "Triage the overnight issues.";
@@ -24,7 +23,7 @@ public class TimedMessagesUiTests
     };
 
     [AvaloniaFact]
-    public async Task The_cup_has_its_clock_while_a_message_is_on_and_its_menu_clears_one()
+    public async Task The_header_has_a_clock_while_a_message_is_to_be_sent_and_its_menu_clears_one()
     {
         await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
         h.Shell.Restore(null);
@@ -33,30 +32,24 @@ public class TimedMessagesUiTests
         var window = new MainWindow { DataContext = main, Width = 1200, Height = 800 };
         window.Show();
         UiText.Settle(window);
-        var cup = window.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "KeepAwakeToggle");
-        var clock = cup.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(p => p.Name == "KeepAwakeClock");
+        var clock = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "TimedMessagesButton");
         Assert.False(clock.IsEffectivelyVisible);
+        Assert.Equal(["Add a timed message…", "Timed messages settings…"], Entries(window).Select(i => i.Header as string));
 
         h.Services.TimedMessages.Save(Daily(h));
         h.Services.TimedMessages.Save(Daily(h, "Build check"));
         UiText.Settle(window);
 
         Assert.True(clock.IsEffectivelyVisible);
-        Assert.Contains("Next timed message: Morning triage in work, ", ToolTip.GetTip(cup) as string, StringComparison.Ordinal);
-        var menu = Assert.IsType<ContextMenu>(cup.ContextMenu);
-        menu.Open(cup);
-        UiText.Settle(window);
-        var entries = menu.Items.OfType<MenuItem>().Select(i => i.Header).OfType<string>().ToList();
-        Assert.Equal("Timed messages", entries[0]);
-        Assert.StartsWith("Morning triage · work · ", entries[1], StringComparison.Ordinal);
-        Assert.StartsWith("Build check · work · ", entries[2], StringComparison.Ordinal);
-        Assert.Equal(["Clear all…", "Add a timed message…", "Keep awake"], entries[3..6]);
-        var triage = menu.Items.OfType<MenuItem>().Single(i => (i.Header as string)?.StartsWith("Morning triage", StringComparison.Ordinal) == true);
-        Assert.Equal(["Edit…", "Clear…"], triage.Items.OfType<MenuItem>().Select(i => i.Header as string));
+        Assert.StartsWith("2 timed messages to send:\nMorning triage · work · ", ToolTip.GetTip(clock) as string, StringComparison.Ordinal);
+        var entries = Entries(window);
+        Assert.StartsWith("Morning triage · work · ", entries[0].Header as string, StringComparison.Ordinal);
+        Assert.StartsWith("Build check · work · ", entries[1].Header as string, StringComparison.Ordinal);
+        Assert.Equal(["Clear all…", "Add a timed message…", "Timed messages settings…"], entries[2..].Select(i => i.Header as string));
+        Assert.Equal(["Edit…", "Clear…"], entries[0].Items.OfType<MenuItem>().Select(i => i.Header as string));
 
-        var clear = triage.Items.OfType<MenuItem>().Last();
+        var clear = entries[0].Items.OfType<MenuItem>().Last();
         clear.Command!.Execute(clear.CommandParameter);
-        menu.Close();
 
         // It asks first.
         var confirmation = Assert.IsType<ConfirmationViewModel>(h.Shell.Confirmation);
@@ -67,18 +60,30 @@ public class TimedMessagesUiTests
         Assert.Equal(["Build check"], h.Services.Settings.TimedMessages.Messages.Select(m => m.Name));
         Assert.True(clock.IsEffectivelyVisible);
 
-        // The section is made again each time the menu opens.
-        menu.Open(cup);
-        UiText.Settle(window);
-        Assert.Single(menu.Items.OfType<MenuItem>(), i => (i.Header as string)?.StartsWith("Build check", StringComparison.Ordinal) == true);
-        Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), i => (i.Header as string)?.StartsWith("Morning triage", StringComparison.Ordinal) == true);
-        Assert.DoesNotContain(menu.Items.OfType<MenuItem>(), i => i.Header as string == "Clear all…");
-        menu.Close();
+        // The list is made again each time the menu opens.
+        entries = Entries(window);
+        Assert.StartsWith("Build check · work · ", entries[0].Header as string, StringComparison.Ordinal);
+        Assert.Equal(["Add a timed message…", "Timed messages settings…"], entries[1..].Select(i => i.Header as string));
 
-        h.Services.TimedMessages.DeleteAll();
+        // The clock turns it off, and keeps it.
+        clock.Command!.Execute(null);
         UiText.Settle(window);
         Assert.False(clock.IsEffectivelyVisible);
+        Assert.False(Assert.Single(h.Services.Settings.TimedMessages.Messages).IsOn);
+        Assert.Equal("Build check · work · off", Entries(window)[0].Header);
         window.Close();
+    }
+
+    /// <summary>Opens the header's menu, reads what's under its <b>Timed messages</b>, and closes it.</summary>
+    private static List<MenuItem> Entries(Window window)
+    {
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "MainMenu");
+        var menu = Assert.IsType<MenuFlyout>(button.Flyout);
+        menu.ShowAt(button);
+        UiText.Settle(window);
+        var entries = menu.Items.OfType<MenuItem>().Single(i => i.Header as string == "Timed messages").Items.OfType<MenuItem>().ToList();
+        menu.Hide();
+        return entries;
     }
 
     [AvaloniaFact]

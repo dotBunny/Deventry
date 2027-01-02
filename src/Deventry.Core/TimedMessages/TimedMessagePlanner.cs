@@ -85,7 +85,7 @@ public static class TimedMessagePlanner
         return new TimedMessagePlan(due, skipped, next);
     }
 
-    /// <summary>The next time <paramref name="message"/> is sent after now, for the cup's menu and Settings; null when it isn't.</summary>
+    /// <summary>The next time <paramref name="message"/> is sent after now, for the header's menu and Settings; null when it isn't.</summary>
     public static DateTimeOffset? NextFor(TimedMessage message, IReadOnlyDictionary<string, DateTimeOffset> handled, DateTimeOffset now, DateTimeOffset runningSince,
         TimeZoneInfo zone) =>
         message.IsOn ? message.Schedule.Next(Max(Since(message, handled, runningSince), now), zone) : null;

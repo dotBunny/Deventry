@@ -237,9 +237,9 @@
     <Setter Property="MinHeight" Value="28" />
   </Style>
 
-  <!-- More, after a row's line: a link that shows the rest, and Less once it does. -->
-  <Style Selector="ToggleButton.morelink">
-    <Setter Property="Content" Value="More" />
+  <!-- More, after a row's line: a link that shows the rest, and Less once it does. Show is the same link for text kept
+       private by Privacy mode, such as a path with the user's name in it (controls:PrivateText), and Hide once it shows. -->
+  <Style Selector="ToggleButton.morelink, ToggleButton.showlink">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0" />
@@ -249,18 +249,40 @@
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="VerticalAlignment" Value="Bottom" />
   </Style>
+  <Style Selector="ToggleButton.morelink">
+    <Setter Property="Content" Value="More" />
+  </Style>
   <Style Selector="ToggleButton.morelink:checked">
     <Setter Property="Content" Value="Less" />
+  </Style>
+  <Style Selector="ToggleButton.showlink">
+    <Setter Property="Content" Value="Show" />
+    <!-- A word of the interface's, beside a path in the monospace font too -->
+    <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+  </Style>
+  <Style Selector="ToggleButton.showlink:checked">
+    <Setter Property="Content" Value="Hide" />
+  </Style>
+  <!-- In a text box (controls:PrivateTextBox): at its right end, centered, with room to the edge. -->
+  <Style Selector="ToggleButton.showlink.inbox">
+    <Setter Property="Margin" Value="0,0,8,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="ToggleButton.morelink /template/ ContentPresenter#PART_ContentPresenter,
                    ToggleButton.morelink:pointerover /template/ ContentPresenter#PART_ContentPresenter,
                    ToggleButton.morelink:pressed /template/ ContentPresenter#PART_ContentPresenter,
                    ToggleButton.morelink:checked /template/ ContentPresenter#PART_ContentPresenter,
-                   ToggleButton.morelink:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                   ToggleButton.morelink:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.showlink /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.showlink:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.showlink:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.showlink:checked /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.showlink:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource AccentStatusBrush}" />
   </Style>
-  <Style Selector="ToggleButton.morelink:pointerover /template/ ContentPresenter#PART_ContentPresenter TextBlock">
+  <Style Selector="ToggleButton.morelink:pointerover /template/ ContentPresenter#PART_ContentPresenter TextBlock,
+                   ToggleButton.showlink:pointerover /template/ ContentPresenter#PART_ContentPresenter TextBlock">
     <Setter Property="TextDecorations" Value="Underline" />
   </Style>
   <!-- A link in a row's words, such as Open Settings → Project tools. -->

@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using Deventry.App.Services;
 using Deventry.Core;
 using Deventry.Core.Settings;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Deventry.App.ViewModels.Settings;
@@ -41,15 +43,23 @@ public static class TabOverrideKeys
 }
 
 /// <summary>
-/// Settings → Tabs (DESIGN.md §14): what every tab does, which its Tab settings… can change for it: what happens at a
-/// usage limit, check-ins on long turns and the process monitor; the new tab picker's recent and favorite folders
-/// (DESIGN.md §4, "Opening a tab"); and Claude Code's projects in the sidebar. What a new tab starts with is its agent's
-/// page's (<see cref="ClaudeCodePage"/>, <see cref="CodexPage"/>), and subagents are All agents' (<see cref="AllAgentsPage"/>).
+/// Settings → Tabs (DESIGN.md §14): the agent a new tab starts (DESIGN.md §11, "The default agent"); what every tab does,
+/// which its Tab settings… can change for it: what happens at a usage limit, check-ins on long turns and the process
+/// monitor; the new tab picker's recent and favorite folders (DESIGN.md §4, "Opening a tab"); and Claude Code's projects
+/// in the sidebar. What else a new tab starts with is its agent's page's (<see cref="ClaudeCodePage"/>,
+/// <see cref="CodexPage"/>), and subagents are All agents' (<see cref="AllAgentsPage"/>). Dispose it with the window.
 /// </summary>
-public sealed partial class TabsPage : SettingsPage
+public sealed partial class TabsPage : SettingsPage, IDisposable
 {
     public TabsPage(SettingsContext context) : base(context, SettingsCategory.Tabs)
     {
+        Section("newTabs", "New tabs",
+        [
+            Setting("general.defaultAgent", "Default agent", s => s.General.DefaultAgent, (s, v) => s.General.DefaultAgent = v,
+                "The agent a new tab starts with in a folder that doesn't have a usual one yet.",
+                "A folder's usual agent is the one its last new tab started, and its next new tab starts it again. Until you choose one, new tabs start the agent Deventry opened on: Claude Code, when it's ready. If the one you choose isn't found, they start that agent too.",
+                ["agent", "new tab", "start with", "usual", "which agent", .. AgentsService.AllTypes.SelectMany(a => new[] { a.Name, a.ShortName })]),
+        ], description: "Which agent a new tab starts. Its model, effort and mode are on that agent's page.");
         Section("usageLimits", "At a usage limit",
         [
             Setting("usage.continueAfterLimitReset", "Continue tasks when a usage limit resets", s => s.Usage.ContinueAfterLimitReset, (s, v) => s.Usage.ContinueAfterLimitReset = v,
@@ -106,11 +116,118 @@ public sealed partial class TabsPage : SettingsPage
                 keywords: ["hidden", "removed", "past sessions", "restore", "show again"]),
         ], description: "Work in the folders Claude Code already knows, straight from the sidebar.");
         LoadFavorites();
+        foreach (var runtime in Services.Agents.All)
+        {
+            runtime.Changed += RefreshDefaultAgent;
+        }
     }
 
     public override string IconKey => "IconSettingsTabs";
 
-    public override string Description => "What every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in.";
+    public override string Description => "The agent a new tab starts, what every tab does at a usage limit, on a long turn and with its processes, and the folders you open them in.";
+
+    /// <summary>A reset may have put the default back: the sidebar's labels of folders that remember no agent follow.</summary>
+    protected override void OnReset() => Context.Host?.UsualAgentsChanged();
+
+    // ---- The default agent (DESIGN.md §11, "The default agent") ---------------------------------------------------------
+
+    /// <summary>Every agent Deventry knows, so one added later is offered without a change here.</summary>
+    public IReadOnlyList<Choice> DefaultAgentChoices { get; } = [.. AgentsService.AllTypes.Select(a => new Choice(a.Kind, a.Name))];
+
+    /// <summary>
+    /// <b>Default agent</b>: the agent a new tab starts with where its folder remembers none. Until one is chosen, the agent
+    /// it does start: the one Deventry opened on.
+    /// </summary>
+    public Choice DefaultAgent
+    {
+        get
+        {
+            var kind = (AgentsService.Chosen(Settings.General.DefaultAgent) ?? Services.NewTabAgent).Kind;
+            return DefaultAgentChoices.First(c => c.Value == kind);
+        }
+        set
+        {
+            // The one already shown isn't a choice: the list setting it as it reads must leave the default unchosen.
+            if (value?.Value is { } kind && kind != DefaultAgent.Value)
+            {
+                Set(kind, v => Settings.General.DefaultAgent = v);
+                UsedEverywhereText = null;
+                RefreshDefaultAgent();
+                Context.Host?.UsualAgentsChanged();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Why new tabs don't start the chosen default yet: it hasn't been found, so they start the agent Deventry opened on.
+    /// Null while it can start, when that's the agent anyway, and while none is chosen, which has nothing more to say.
+    /// </summary>
+    public string? DefaultAgentNote
+    {
+        get
+        {
+            if (AgentsService.Chosen(Settings.General.DefaultAgent) is not { } chosen)
+            {
+                return null;
+            }
+            var starts = Services.NewTabAgent;
+            return starts.Kind == chosen.Kind ? null : $"{chosen.Name} wasn't found, so new tabs start {starts.Name} until it is.";
+        }
+    }
+
+    public bool HasDefaultAgentNote => DefaultAgentNote is not null;
+
+    /// <summary>At least one folder remembers an agent of its own, so <b>Use in every folder</b> has something to forget.</summary>
+    public bool CanUseDefaultAgentEverywhere => Services.State.FolderAgents.Count > 0;
+
+    /// <summary>What <b>Use in every folder</b> asks before it does.</summary>
+    public string UseEverywhereText =>
+        $"Every folder's next new tab will start {DefaultAgent.Label}, until you choose another agent in the new tab picker. Tabs that are open keep their agents.";
+
+    /// <summary><b>Use in every folder</b> asks first.</summary>
+    public InlineConfirmation UseEverywhereConfirmation => field ??= new(UseDefaultAgentEverywhereAsync);
+
+    /// <summary>What <b>Use in every folder</b> did, under the row.</summary>
+    [ObservableProperty]
+    public partial string? UsedEverywhereText { get; set; }
+
+    [RelayCommand(CanExecute = nameof(CanUseDefaultAgentEverywhere))]
+    private void UseDefaultAgentEverywhere()
+    {
+        UsedEverywhereText = null;
+        OnPropertyChanged(nameof(UseEverywhereText));
+        UseEverywhereConfirmation.Ask();
+    }
+
+    private Task UseDefaultAgentEverywhereAsync()
+    {
+        var folders = Services.State.FolderAgents.Count;
+        Services.State.FolderAgents.Clear();
+        SaveState();
+        Context.Host?.UsualAgentsChanged();
+        UsedEverywhereText = folders == 1 ? "1 folder forgot its usual agent." : $"{folders} folders forgot their usual agent.";
+        RefreshDefaultAgent();
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The default, or what's known of the agents or the folders' usual agents, changed: what the row says follows.</summary>
+    private void RefreshDefaultAgent()
+    {
+        OnPropertyChanged(nameof(DefaultAgent));
+        OnPropertyChanged(nameof(DefaultAgentNote));
+        OnPropertyChanged(nameof(HasDefaultAgentNote));
+        OnPropertyChanged(nameof(CanUseDefaultAgentEverywhere));
+        OnPropertyChanged(nameof(UseEverywhereText));
+        UseDefaultAgentEverywhereCommand.NotifyCanExecuteChanged();
+    }
+
+    public void Dispose()
+    {
+        foreach (var runtime in Services.Agents.All)
+        {
+            runtime.Changed -= RefreshDefaultAgent;
+        }
+    }
 
     // ---- At a usage limit (DESIGN.md §6) --------------------------------------------------------------------------
 
@@ -192,8 +309,15 @@ public sealed partial class TabsPage : SettingsPage
         OnRemovedPastSessionsChanged();
     }
 
-    /// <summary>Counted again each time the page shows, since the sidebar removes them while the window stays open.</summary>
-    public override void OnShown() => OnRemovedPastSessionsChanged();
+    /// <summary>
+    /// Read again each time the page shows: the sidebar removes past sessions while the window stays open, and an agent
+    /// may have been found or signed in to since.
+    /// </summary>
+    public override void OnShown()
+    {
+        OnRemovedPastSessionsChanged();
+        RefreshDefaultAgent();
+    }
 
     private void OnRemovedPastSessionsChanged()
     {

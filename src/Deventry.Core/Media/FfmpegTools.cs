@@ -29,7 +29,7 @@ public sealed record FfmpegInstallResult(bool Succeeded, string Message);
 
 /// <summary>
 /// Finds the user's ffmpeg and ffprobe, says whether they can be run, and installs them (DESIGN.md §18, "Videos as
-/// frames", "ffmpeg"). Deventry doesn't bundle ffmpeg. It runs the one Settings → Attachments → <b>Path to ffmpeg</b>
+/// frames", "ffmpeg"). Deventry doesn't bundle ffmpeg. It runs the one Settings → Attachments → <b>Path to FFmpeg</b>
 /// names (<see cref="ConfiguredPath"/>), or the first on the user environment's <c>PATH</c>, or one where WinGet,
 /// Homebrew and the package managers put it, since Deventry's <c>PATH</c> is the one it started with and an install
 /// since isn't on it. Never throws.
@@ -53,7 +53,7 @@ public sealed class FfmpegTools(IProcessLauncher launcher, TimeProvider timeProv
 
     private IFileProbe Probe => probe ?? environment?.Probe ?? FileProbe.Instance;
 
-    /// <summary>Settings → Attachments → <b>Path to ffmpeg</b>, read at each check; null or empty finds one.</summary>
+    /// <summary>Settings → Attachments → <b>Path to FFmpeg</b>, read at each check; null or empty finds one.</summary>
     public Func<string?>? ConfiguredPath { get; init; }
 
     private string Exe(string name) => _os == ToolOS.Windows ? name + ".exe" : name;
@@ -74,7 +74,7 @@ public sealed class FfmpegTools(IProcessLauncher launcher, TimeProvider timeProv
 
     /// <summary>
     /// The ffmpeg a video is made into frames with, the ffprobe beside it, and ffmpeg's version, for the composer and
-    /// Settings → Attachments → <b>Path to ffmpeg</b>. A path to nothing, to a folder, to a program that doesn't answer
+    /// Settings → Attachments → <b>Path to FFmpeg</b>. A path to nothing, to a folder, to a program that doesn't answer
     /// as ffmpeg does, or without ffprobe beside it has a problem instead.
     /// </summary>
     public async Task<FfmpegCheck> CheckAsync(CancellationToken cancellationToken = default)

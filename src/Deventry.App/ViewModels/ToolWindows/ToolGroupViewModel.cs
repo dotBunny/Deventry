@@ -70,7 +70,7 @@ public sealed partial class ToolGroupViewModel : ViewModelBase
     /// Over a window that shows a session's data, while it might not be the one the user is looking at (a Project Files tab
     /// or a log has the focus, or tabs are side by side): that session's name, as its pane's header says it.
     /// </summary>
-    public string? SessionLabel => Showing is { Kind.FollowsSession: true } && _dock.NamesSession ? _dock.Session?.DisplayName : null;
+    public string? SessionLabel => Showing is { Kind.FollowsSession: true } && _dock.NamesSession ? _dock.Session?.ShownName : null;
 
     /// <summary>The group color of the session <see cref="SessionLabel"/> names.</summary>
     public Avalonia.Media.Color? SessionColor => _dock.SessionColor;

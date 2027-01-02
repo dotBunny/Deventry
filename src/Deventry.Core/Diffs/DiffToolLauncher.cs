@@ -52,7 +52,7 @@ public sealed class DiffToolLauncher
         _environment = environment;
     }
 
-    /// <summary>Settings → Git → <b>Path to git</b>, which the git difftool preset runs (DESIGN.md §14); null finds git on <c>PATH</c>.</summary>
+    /// <summary>Settings → Git → <b>Path to Git</b>, which the git difftool preset runs (DESIGN.md §14); null finds git on <c>PATH</c>.</summary>
     public string? GitPath { get; init; }
 
     /// <summary>

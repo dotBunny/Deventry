@@ -70,22 +70,25 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
 
     /// <summary>
     /// Looks for every agent after the first, which the launch has found already, in the background, then asks each whether
-    /// it's signed in, for the header's agents.
+    /// it's signed in, for the header's agents. <paramref name="located"/> has been looked for already.
     /// </summary>
-    private static void LocateOtherAgents(AppServices services)
+    private static void LocateOtherAgents(AppServices services, IAgentRuntime? located = null)
     {
         foreach (var runtime in services.Agents.All.Skip(1))
         {
-            _ = LocateAndCheckAsync(services, runtime);
+            _ = LocateAndCheckAsync(services, runtime, isLocated: ReferenceEquals(runtime, located));
         }
     }
 
-    private static async Task LocateAndCheckAsync(AppServices services, IAgentRuntime runtime)
+    private static async Task LocateAndCheckAsync(AppServices services, IAgentRuntime runtime, bool isLocated)
     {
         try
         {
-            // The runtime takes what it found in a step posted to the UI thread: the sign-in is asked of that, after it.
-            await AgentsService.LocateAsync(services, runtime);
+            if (!isLocated)
+            {
+                // The runtime takes what it found in a step posted to the UI thread: the sign-in is asked of that, after it.
+                await AgentsService.LocateAsync(services, runtime);
+            }
             await AgentsService.Ui(runtime.Type).CheckSignInAsync(services);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -97,16 +100,30 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>Claude's service status: the header's dot and the banner (DESIGN.md §18, "Service status").</summary>
     public ServiceStatusesViewModel ServiceStatus { get; } = new(services);
 
-    /// <summary>The header's remote clients icon, beside the cup (DESIGN.md §18, "Remote clients").</summary>
-    public RemoteClientsIndicatorViewModel RemoteClients { get; } = new(services);
+    /// <summary>The remote clients in the header's menu, and the dot on it when one needs the user (DESIGN.md §18, "Remote clients").</summary>
+    public RemoteClientsMenuViewModel RemoteClients { get; } = new(services);
 
-    /// <summary>The header's cup: whether the computer is kept awake, and the switch for it (DESIGN.md §9, "Keeping the computer awake").</summary>
+    /// <summary>The header's <b>Privacy mode</b>, in its menu and beside it while it's on (DESIGN.md §3, "Privacy mode").</summary>
+    public PrivacyService Privacy { get; } = services.Privacy;
+
+    /// <summary>Whether the computer is kept awake, which the header's cup says, and when, which its menu does (DESIGN.md §9, "Keeping the computer awake").</summary>
     public KeepAwakeService KeepAwake { get; } = services.KeepAwake;
 
-    /// <summary>The timed messages, for the cup's clock and menu (DESIGN.md §18, "Timed messages").</summary>
+    /// <summary>The header's cup, clicked: the computer may sleep, and isn't shut down or put to sleep once Claude is done.</summary>
+    [RelayCommand]
+    private void LetSleep()
+    {
+        if (WhenDone.CanCancel)
+        {
+            WhenDone.CancelCommand.Execute(null);
+        }
+        KeepAwake.Release();
+    }
+
+    /// <summary>The timed messages, for the header's clock and menu (DESIGN.md §18, "Timed messages").</summary>
     public TimedMessagesService TimedMessages { get; } = services.TimedMessages;
 
-    /// <summary>The cup's <b>When Claude is done</b>, and its banner (DESIGN.md §9, "When Claude is done").</summary>
+    /// <summary>The header menu's <b>When Claude is done</b>, and its banner (DESIGN.md §9, "When Claude is done").</summary>
     public WhenDoneService WhenDone { get; } = services.WhenDone;
 
     /// <summary>The signed-in email and plan, or null when signed out.</summary>
@@ -305,7 +322,10 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>
     /// Asks each agent where it stands (DESIGN.md §11, "The start screen"): the first in the list that's ready opens the
     /// tabs, and with none ready, the start screen shows them all. The first, Claude Code, is asked alone, so a launch that
-    /// opens on it runs none of the others' programs before the window is up: they're looked for in the background.
+    /// opens on it runs none of the others' programs before the window is up: they're looked for in the background. A
+    /// <b>Default agent</b> (Settings → Tabs) that's been chosen and isn't the first is looked for before the tabs open,
+    /// so a folder opened at launch already starts it. Whether it's signed in isn't waited for, as that can take half a
+    /// minute; only without the first is it asked, as it then says whether there's an agent to open on.
     /// </summary>
     private async Task CheckAgentsAsync()
     {
@@ -313,26 +333,54 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         var agents = AgentsService.AllUis.Select(ui => ui.CreateSetup(this)).ToList();
         await agents[0].CheckAsync();
         await RunLaunchUpdatesAsync();
+        var defaultKind = AgentsService.Find(services.Settings.General.DefaultAgent).Kind;
+        var chosen = agents.Skip(1).FirstOrDefault(a => a.Agent.Kind == defaultKind);
         var ready = agents[0].IsReady ? agents[0] : null;
+        IAgentRuntime? unasked = null;
+        if (ready is not null)
+        {
+            unasked = chosen is null ? null : services.Agents.For(chosen.Agent);
+        }
+        else if (chosen is not null)
+        {
+            await chosen.CheckAsync();
+            ready = chosen.IsReady ? chosen : null;
+        }
         if (ready is null)
         {
-            await Task.WhenAll(agents.Skip(1).Select(a => a.CheckAsync()));
+            await Task.WhenAll(agents.Skip(1).Where(a => a != chosen).Select(a => a.CheckAsync()));
             ready = agents.FirstOrDefault(a => a.IsReady);
+            if (ready is null)
+            {
+                CurrentPage = new StartViewModel(services, agents, OpenAsync);
+                return;
+            }
+            agents.ForEach(a => a.Dispose());
         }
         else
         {
-            LocateOtherAgents(services);
-        }
-        if (ready is null)
-        {
-            CurrentPage = new StartViewModel(services, agents, OpenAsync);
-            return;
-        }
-        foreach (var agent in agents)
-        {
-            agent.Dispose();
+            // Their panels first, which would each ask whether an agent found now is signed in.
+            agents.ForEach(a => a.Dispose());
+            await LocateDefaultAgentAsync(unasked);
+            LocateOtherAgents(services, located: unasked);
         }
         await OpenAsync(ready);
+    }
+
+    /// <summary>Finds the chosen <b>Default agent</b>, which is all new tabs need to start with it (<see cref="AppServices.NewTabAgent"/>).</summary>
+    private async Task LocateDefaultAgentAsync(IAgentRuntime? chosen)
+    {
+        try
+        {
+            if (chosen is not null)
+            {
+                await AgentsService.LocateAsync(services, chosen);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Not found: new tabs start the agent Deventry opens on.
+        }
     }
 
     /// <summary>Says what the launch is doing, while its card is all there is: an update before any agent starts.</summary>
@@ -401,7 +449,7 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
         {
             return Task.CompletedTask;
         }
-        services.NewTabAgent = ready.Agent;
+        services.OpenedOnAgent = ready.Agent;
         _shell = new ShellViewModel(services, ShowSignIn);
         _shell.TabStatusChanged += () => _tabsChanged?.Invoke();
         // The header follows the selected tab's account (DESIGN.md §4, "Accounts").
@@ -487,7 +535,7 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
             var usage = new UsageViewModel(services, tracker)
             {
                 // The detailed header's busiest tabs, by name (DESIGN.md §6, "Detailed header").
-                TabName = id => _shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.DisplayName,
+                TabName = id => _shell?.AllTabs.FirstOrDefault(t => t.Id == id)?.ShownName,
             };
             tracker.TurnRecorded += id => _shell?.OnTurnRecorded(id);
             // An API key's spend warnings (DESIGN.md §4, "Accounts").

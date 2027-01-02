@@ -26,7 +26,7 @@ public sealed partial class TabViewModel
     {
         var body = RemoteMessages.TurnLine(_conversation.TurnTasksSummary?.Text, result.Result, AgentShortName);
         _services.Notifications.Notify(NotificationKind.TurnFinished, DisplayName, body, Id);
-        _shell.Announce($"{DisplayName}: {AgentShortName} finished.");
+        _shell.Announce($"{ShownName}: {AgentShortName} finished.");
         TellRemoteTurnFinished(result);
     }
 
@@ -37,7 +37,7 @@ public sealed partial class TabViewModel
         var remote = prompt is null ? null : ToRemotePrompt(prompt);
         var body = prompt is null ? $"{AgentShortName} is waiting for you." : PromptText(prompt);
         _services.Notifications.Notify(NotificationKind.NeedsInput, DisplayName, body, Id);
-        _shell.Announce($"{DisplayName}: {body}");
+        _shell.Announce($"{ShownName}: {Shown(body, $"{AgentShortName} is waiting for you.")}");
         if (remote is not null)
         {
             Remote.OnPromptWaiting(this, remote);
@@ -52,7 +52,7 @@ public sealed partial class TabViewModel
     private void NotifyProcessError(string body)
     {
         _services.Notifications.Notify(NotificationKind.ProcessError, DisplayName, body, Id);
-        _shell.Announce($"{DisplayName}: {body}");
+        _shell.Announce($"{ShownName}: {Shown(body, $"{AgentShortName} stopped with an error.")}");
         Remote.OnTabFailed(this, body, needsSignIn: false);
     }
 

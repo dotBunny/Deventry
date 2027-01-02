@@ -37,7 +37,7 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         [
             Setting("general.keepAwake", "Keep this computer awake", s => s.General.KeepAwake, (s, v) => s.General.KeepAwake = v,
                 "So a task a usage limit stopped can carry on by itself when the limit resets.",
-                "Only sleep is held off: the screen can still turn off, and the screensaver can still start. Closing a laptop's lid may still put it to sleep. The cup in the header turns this on and off, and steams while the computer is kept awake.",
+                "Only sleep is held off: the screen can still turn off, and the screensaver can still start. Closing a laptop's lid may still put it to sleep. Keep awake in the header's ≡ menu is the same switch, and a cup shows beside it while the computer is kept awake.",
                 ["sleep", "caffeinate", "cup", "insomnia"]),
             Setting("general.keepAwakeWhen", "When", s => s.General.KeepAwakeWhen, (s, v) => s.General.KeepAwakeWhen = v,
                 more: "The agents have work to finish while a turn runs, while one keeps tasks running in the background, or while a task waits for a usage limit to reset so it can carry on. Once there's none, the computer can sleep again a couple of minutes later."),
@@ -47,6 +47,13 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
             Setting("remoteClients.keepAwake", "Also while a remote client is on",
                 s => s.RemoteClients.KeepAwake, (s, v) => s.RemoteClients.KeepAwake = v,
                 "A sleeping computer can't answer your bots. The screen can still turn off.", keywords: ["telegram", "discord", "bot", "phone"]),
+        ]);
+        Section("privacy", "Privacy",
+        [
+            Setting("general.privacyMode", "Privacy mode", s => s.General.PrivacyMode, (s, v) => s.General.PrivacyMode = v,
+                "For sharing your screen: hides paths, email addresses and your names, in conversations as everywhere else.",
+                "A path keeps its last name, so you can still tell which file is meant. Only what's drawn changes: turning it off brings everything back, and what you copy is always the real text. In Settings, a path's Show shows that one. Pictures, the system's own menus and file dialogs, and what you send to your agent aren't changed. The header's menu and a shortcut (Settings → Keyboard) turn it on and off too.",
+                ["hide paths", "screen sharing", "streaming", "stream", "record", "redact", "email", "username", "home folder"]),
         ]);
         Section("updates", "Updates and status",
         [
@@ -62,11 +69,12 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         ]);
         _ = RefreshStartAtLoginAsync();
         Services.KeepAwake.PropertyChanged += OnKeepAwakeChanged;
+        Services.Privacy.PropertyChanged += OnPrivacyChanged;
     }
 
     public override string IconKey => "IconSettings";
 
-    public override string Description => "Starting Deventry, keeping the computer awake, and updates.";
+    public override string Description => "Starting Deventry, keeping the computer awake, privacy, and updates.";
 
     // ---- Starting at login (DESIGN.md §9, "Starting at login") ----------------------------------------------------
 
@@ -176,9 +184,16 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         set => Set(value, v => Settings.General.ShowServiceStatus = v);
     }
 
+    /// <summary><b>Privacy mode</b>: the same switch as in the header's menu (DESIGN.md §3, "Privacy mode").</summary>
+    public bool PrivacyMode
+    {
+        get => Settings.General.PrivacyMode;
+        set => Set(value, v => Settings.General.PrivacyMode = v);
+    }
+
     // ---- Keeping the computer awake (DESIGN.md §9, "Keeping the computer awake") ----------------------------------
 
-    /// <summary><b>Keep this computer awake</b>: the same switch as the header's cup.</summary>
+    /// <summary><b>Keep this computer awake</b>: the same switch as the header menu's <b>Keep awake</b>.</summary>
     public bool KeepAwake
     {
         get => Settings.General.KeepAwake;
@@ -238,9 +253,9 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
     }
 
     /// <summary>Why this computer can't be kept awake, or null when it can.</summary>
-    public string? KeepAwakeUnavailableText => Services.KeepAwake.IsAvailable ? null : Services.KeepAwake.Tooltip;
+    public string? KeepAwakeUnavailableText => Services.KeepAwake.UnavailableText;
 
-    /// <summary>The header's cup changed the switch while the window is open: the page follows.</summary>
+    /// <summary>The header's menu or cup changed the switch while the window is open: the page follows.</summary>
     private void OnKeepAwakeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         OnPropertyChanged(nameof(KeepAwake));
@@ -248,7 +263,13 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         OnPropertyChanged(nameof(KeepAwakeWhileDeventryRuns));
     }
 
-    public void Dispose() => Services.KeepAwake.PropertyChanged -= OnKeepAwakeChanged;
+    private void OnPrivacyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => OnPropertyChanged(nameof(PrivacyMode));
+
+    public void Dispose()
+    {
+        Services.KeepAwake.PropertyChanged -= OnKeepAwakeChanged;
+        Services.Privacy.PropertyChanged -= OnPrivacyChanged;
+    }
 
     // ---- Deventry's own updates (DESIGN.md §2, "Updating Deventry") ---------------------------------------------
 

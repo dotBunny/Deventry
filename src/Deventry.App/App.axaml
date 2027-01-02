@@ -356,6 +356,35 @@
         </Animation>
       </Style.Animations>
     </Style>
+    <!-- A private tab (DESIGN.md §4, "Private tabs"): the eye on its row, and the cover in place of its conversation. -->
+    <Style Selector="Path.privateicon, StackPanel.privatecover > Path">
+      <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+      <Setter Property="StrokeThickness" Value="1.2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Width" Value="11" />
+      <Setter Property="Height" Value="11" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="StackPanel.privatecover">
+      <Setter Property="Spacing" Value="6" />
+      <Setter Property="Margin" Value="12" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.privatecover > :is(Control)">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.privatecover > Path">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="StackPanel.privatecover > Button">
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
     <!-- A row's close button shows on hover and on the selected tab, so the list stays quiet and names get the room. -->
     <Style Selector="Button.tab Button.closetab">
       <Setter Property="IsVisible" Value="False" />
@@ -698,15 +727,18 @@
       <StreamGeometry x:Key="IconMedia">M3.5,1.5 L10.5,1.5 L10.5,8 M1.5,3.5 L8.5,3.5 L8.5,10.5 L1.5,10.5 Z M1.5,9 L3.8,6.7 L5.5,8.4 L6.6,7.3 L8.5,9.2</StreamGeometry>
       <StreamGeometry x:Key="IconVideo">M1,2.5 L11,2.5 L11,9.5 L1,9.5 Z M5,4.5 L7.8,6 L5,7.5 Z</StreamGeometry>
       <StreamGeometry x:Key="IconAudio">M4,7.5 A1.5,1.5 0 1 0 4,10.5 A1.5,1.5 0 1 0 4,7.5 M5.5,9 L5.5,1.5 L9.5,3</StreamGeometry>
+      <!-- An eye with a line through it: Privacy mode (DESIGN.md §3) and a private tab (§4) -->
+      <StreamGeometry x:Key="IconPrivacy">M1,6 C2.5,3.6 4.2,2.5 6,2.5 C7.8,2.5 9.5,3.6 11,6 C9.5,8.4 7.8,9.5 6,9.5 C4.2,9.5 2.5,8.4 1,6 Z M6,4.5 A1.5,1.5 0 1 1 6,7.5 A1.5,1.5 0 1 1 6,4.5 M2,10.5 L10,1.5</StreamGeometry>
       <!-- Three lines: the header's menu (DESIGN.md §3). -->
       <StreamGeometry x:Key="IconMenu">M1.5,3 L10.5,3 M1.5,6 L10.5,6 M1.5,9 L10.5,9</StreamGeometry>
       <!-- Three dots down: a tool window's options (DESIGN.md §3, "Tool windows"). Filled. -->
       <StreamGeometry x:Key="IconMoreVertical">M6,1.5 A1,1 0 1 0 6,3.5 A1,1 0 1 0 6,1.5 Z M6,5 A1,1 0 1 0 6,7 A1,1 0 1 0 6,5 Z M6,8.5 A1,1 0 1 0 6,10.5 A1,1 0 1 0 6,8.5 Z</StreamGeometry>
-      <!-- The header's cup (DESIGN.md §9, "Keeping the computer awake"), and the steam over it while the computer is kept awake. -->
+      <!-- The header's cup (DESIGN.md §9, "Keeping the computer awake"), and the steam over it. -->
       <StreamGeometry x:Key="IconCup">M1.5,5 L8,5 L8,8.5 C8,10 7,11 5.5,11 L4,11 C2.5,11 1.5,10 1.5,8.5 Z M8,6 L9,6 C10.1,6 10.6,6.6 10.6,7.3 C10.6,8 10.1,8.6 9,8.6 L8,8.6</StreamGeometry>
-      <!-- A timed message (DESIGN.md §18, "Timed messages"): a clock, and a clock's hands in the cup's body -->
+      <!-- A timed message (DESIGN.md §18, "Timed messages"): a clock -->
       <StreamGeometry x:Key="IconClock">M6,1 A5,5 0 1 1 6,11 A5,5 0 1 1 6,1 Z M6,3.3 L6,6 L8,7.2</StreamGeometry>
-      <StreamGeometry x:Key="IconCupClock">M4.3,6.95 L4.3,8.55 L5.65,8.55</StreamGeometry>
+      <!-- Shutting down or sleeping once Claude is done (DESIGN.md §9) -->
+      <StreamGeometry x:Key="IconPower">M6,1.2 L6,5.8 M3.4,2.9 A4.3,4.3 0 1 0 8.6,2.9</StreamGeometry>
       <StreamGeometry x:Key="IconSteam">M3.6,0.8 C2.9,1.7 4.3,2.4 3.6,3.5 M6.1,0.8 C5.4,1.7 6.8,2.4 6.1,3.5</StreamGeometry>
       <StreamGeometry x:Key="IconChevronDown">M3,4.5 L6,7.5 L9,4.5</StreamGeometry>
       <StreamGeometry x:Key="IconChevronRight">M4.5,3 L7.5,6 L4.5,9</StreamGeometry>
@@ -833,12 +865,9 @@
       <StreamGeometry x:Key="IconSettingsAppearance">M6,3.6 A2.4,2.4 0 1 1 6,8.4 A2.4,2.4 0 1 1 6,3.6 M6,0.8 L6,1.8 M6,10.2 L6,11.2 M0.8,6 L1.8,6 M10.2,6 L11.2,6 M2.3,2.3 L3,3 M9,9 L9.7,9.7 M2.3,9.7 L3,9 M9,3 L9.7,2.3</StreamGeometry>
       <StreamGeometry x:Key="IconSettingsConversation">M1.5,2 L10.5,2 L10.5,8 L5.2,8 L2.8,10.4 L2.8,8 L1.5,8 Z M3.8,4.4 L8.2,4.4 M3.8,6 L6.6,6</StreamGeometry>
       <StreamGeometry x:Key="IconSettingsNotifications">M3,8.4 L3,5.6 A3,3 0 0 1 9,5.6 L9,8.4 L10.2,9.6 L1.8,9.6 Z M5,11 L7,11 M6,1.2 L6,2.6</StreamGeometry>
-      <!-- Remote clients (DESIGN.md §18): a broadcast glyph, a dot with two arcs on each side, for them all (All clients, and
-           the header's indicator, which lights its parts up in turn), and a paper plane for Telegram; Deventry's own drawings. -->
+      <!-- Remote clients (DESIGN.md §18): a broadcast glyph, a dot with two arcs on each side, for them all (All clients,
+           and its entry in the header's menu), and a paper plane for Telegram; Deventry's own drawings. -->
       <StreamGeometry x:Key="IconSettingsRemoteClients">M4.9,6 A1.1,1.1 0 1 1 7.1,6 A1.1,1.1 0 1 1 4.9,6 M4.16,4.16 A2.6,2.6 0 0 0 4.16,7.84 M7.84,4.16 A2.6,2.6 0 0 1 7.84,7.84 M2.75,2.75 A4.6,4.6 0 0 0 2.75,9.25 M9.25,2.75 A4.6,4.6 0 0 1 9.25,9.25</StreamGeometry>
-      <StreamGeometry x:Key="IconRemoteDot">M4.9,6 A1.1,1.1 0 1 1 7.1,6 A1.1,1.1 0 1 1 4.9,6</StreamGeometry>
-      <StreamGeometry x:Key="IconRemoteInner">M4.16,4.16 A2.6,2.6 0 0 0 4.16,7.84 M7.84,4.16 A2.6,2.6 0 0 1 7.84,7.84</StreamGeometry>
-      <StreamGeometry x:Key="IconRemoteOuter">M2.75,2.75 A4.6,4.6 0 0 0 2.75,9.25 M9.25,2.75 A4.6,4.6 0 0 1 9.25,9.25</StreamGeometry>
       <StreamGeometry x:Key="IconSettingsTelegram">M11,1.2 L1,5.4 L4.6,6.8 L11,1.2 L6.4,9.6 L4.6,6.8 M4.6,6.8 L4.6,10.6 L6.4,9.6</StreamGeometry>
       <StreamGeometry x:Key="IconSettingsDiscord">M3,2 H9 A1.5,1.5 0 0 1 10.5,3.5 V7 A1.5,1.5 0 0 1 9,8.5 H5.6 L3.4,10.4 V8.5 H3 A1.5,1.5 0 0 1 1.5,7 V3.5 A1.5,1.5 0 0 1 3,2 Z M4.4,5.3 A0.5,0.5 0 1 1 4.41,5.3 M7.6,5.3 A0.5,0.5 0 1 1 7.61,5.3</StreamGeometry>
       <StreamGeometry x:Key="IconSettingsKeyboard">M1,3 L11,3 L11,9.5 L1,9.5 Z M3,5 L3.1,5 M5,5 L5.1,5 M7,5 L7.1,5 M9,5 L9.1,5 M3.6,7.4 L8.4,7.4</StreamGeometry>

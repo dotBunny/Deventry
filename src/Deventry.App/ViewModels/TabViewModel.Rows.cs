@@ -85,14 +85,14 @@ public sealed partial class TabViewModel
     /// <summary>A sub-thread whose thread is collapsed: its row, and everything under it, are out of the sidebar.</summary>
     public bool IsFoldedAway => ThreadHead is { AreRowsCollapsed: true };
 
-    /// <summary>The subagents' rows are under the tab's: there are some, and they aren't folded away.</summary>
-    public bool ShowsSubagentRows => HasSubagentRows && !AreRowsCollapsed;
+    /// <summary>The subagents' rows are under the tab's: there are some, they aren't folded away, and the tab isn't private.</summary>
+    public bool ShowsSubagentRows => HasSubagentRows && !AreRowsCollapsed && !IsPrivate;
 
-    /// <summary>The project runs are under the tab's row: there are some, and they aren't folded away.</summary>
-    public bool ShowsRuns => ProjectTools.Runs.HasRuns && !AreRowsCollapsed;
+    /// <summary>The project runs are under the tab's row: there are some, they aren't folded away, and the tab isn't private.</summary>
+    public bool ShowsRuns => ProjectTools.Runs.HasRuns && !AreRowsCollapsed && !IsPrivate;
 
-    /// <summary>The editor logs are under the tab's row: there are some, and they aren't folded away (DESIGN.md §18, "Editor logs").</summary>
-    public bool ShowsLogs => ProjectTools.HasLogs && !AreRowsCollapsed;
+    /// <summary>The editor logs are under the tab's row: there are some, they aren't folded away, and the tab isn't private (DESIGN.md §18, "Editor logs").</summary>
+    public bool ShowsLogs => ProjectTools.HasLogs && !AreRowsCollapsed && !IsPrivate;
 
     /// <summary><b>Collapse tab</b> or <b>Expand tab</b>: the menu's item, the palette's and the chevron's name.</summary>
     public string CollapseMenuText => AreRowsCollapsed ? "Expand tab" : "Collapse tab";
@@ -179,7 +179,7 @@ public sealed partial class TabViewModel
             {
                 if (subThread.Status is TabStatus.NeedsInput or TabStatus.Error)
                 {
-                    lines.Add($"{subThread.DisplayName} · {subThread.StatusTip}");
+                    lines.Add(subThread.IsPrivate ? $"{subThread.ShownName} · {subThread.PrivateDetail}" : $"{subThread.DisplayName} · {subThread.StatusTip}");
                 }
             }
             foreach (var row in SubagentRows)

@@ -15,11 +15,11 @@ Everything you can change in Deventry is in the Settings window: its pages down 
 
 Any of these opens Settings:
 
-- **Settings** at the header's right, the sliders before the window's buttons.
+- **Settings…** in the **≡** menu at the header's left.
 - `Ctrl/Cmd+,`.
 - **Settings** in the [command palette](../tabs/the-command-palette.md) (`Ctrl/Cmd+Shift+P`). The palette also lists each page by name, so typing "keyboard" there opens Settings on Keyboard.
 - On macOS, **Settings…** in the app menu.
-- A feature's own menu, which opens Settings at that feature's settings and picks them out for a moment: **Joulene settings…** in [Deventry](../joulene/joulene-on-the-composer.md)'s right-click menu, **Keep-awake settings…** in the right-click menu of the header's cup, **Diff tool settings…** in a changed file's, and **Edit suffixes…** in **Suffixes ▾**.
+- A feature's own menu, which opens Settings at that feature's settings and picks them out for a moment: **Joulene settings…** in [Deventry](../joulene/joulene-on-the-composer.md)'s right-click menu, **Keep-awake settings…** in the **≡** menu under **Keep awake**, **Diff tool settings…** in a changed file's, and **Edit suffixes…** in **Suffixes ▾**.
 
 Settings opens on the page you left it on. It's a window of its own that stays open beside the main window, so you can change a setting and see what it does as you work. Asking for it again while it's open brings it to the front. Esc or `Ctrl/Cmd+W` closes it, and `Ctrl/Cmd+F` goes to the search box.
 
@@ -50,6 +50,12 @@ Each setting is a row: its name, a line saying what it does, and **More** when t
 - **A changed setting** has a short colored bar at its left. Point at it, or move to it with Tab, for its **Reset**, which puts just that setting back. **Reset** appears in a space kept for it beside the setting's switch or list, so nothing moves as it does.
 - **This computer** by a setting means [settings sync](../history/settings-sync.md) leaves it as it is on each machine. When a whole section or page stays on this machine, it says so once, by the section's heading or the page's title.
 - **1 tab has its own** by a setting means a tab changed it for itself in its [Tab settings…](../tabs/tab-settings.md). Point at it for which tabs.
+
+## Sharing your screen
+
+{% include unreleased.html %}
+
+A path on your computer often has your user name in it. While **Privacy mode** is on, the paths in Settings show as dots, each with **Show** at its end to read that one. See [Sharing your screen](sharing-your-screen.md#paths-in-settings).
 
 ## Searching
 

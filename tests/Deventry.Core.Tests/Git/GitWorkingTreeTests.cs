@@ -276,7 +276,7 @@ public sealed class GitWorkingTreeTests : IDisposable
         Assert.Equal(["-c", "core.quotepath=false", "--no-optional-locks", "check-ignore"], launcher.Started[0].Arguments.Take(4));
     }
 
-    /// <summary>Settings → Git → Path to git (DESIGN.md §14): read as each run starts, and empty for git from PATH.</summary>
+    /// <summary>Settings → Git → Path to Git (DESIGN.md §14): read as each run starts, and empty for git from PATH.</summary>
     [Fact]
     public async Task Git_runs_from_the_path_set_read_as_each_run_starts()
     {

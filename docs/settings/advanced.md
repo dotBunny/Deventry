@@ -1,7 +1,7 @@
 ---
 title: Advanced
 parent: Settings
-nav_order: 8
+nav_order: 9
 summary: "Settings → Advanced is for the things you reach for when something isn't working: protocol logging, Deventry's folders and Diagnostics."
 ---
 

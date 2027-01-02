@@ -33,13 +33,13 @@ public class KeepAwakeTests
         var keepAwake = h.Services.KeepAwake;
         Assert.False(h.SleepBlocker.IsBlocking);
         Assert.False(keepAwake.IsKeepingAwake);
-        Assert.Equal("This computer can sleep.\nClick to keep it awake while Claude has work to finish.\nRight-click to choose when.", keepAwake.Tooltip);
-        Assert.Equal("Keep this computer awake", keepAwake.AccessibleName);
+        Assert.True(keepAwake.IsOff);
+        Assert.Null(keepAwake.MenuNote);
         Assert.StartsWith("Keep this computer awake is off.", keepAwake.Describe(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Whenever_Deventry_runs_it_holds_from_the_start_and_the_cup_turns_it_off()
+    public async Task Whenever_Deventry_runs_it_holds_from_the_start_until_its_turned_off()
     {
         await using var h = While(KeepAwakeWhen.DeventryRuns);
         // Deventry starting with it on holds sleep off from the start, and lets go as it closes.
@@ -56,9 +56,9 @@ public class KeepAwakeTests
         var keepAwake = h.Services.KeepAwake;
         Assert.True(h.SleepBlocker.IsBlocking);
         Assert.Equal(
-            "Keeping this computer awake. The screen can still turn off.\nWhile Deventry runs, as Settings → General says.\nClick to let it sleep.\nRight-click to choose when.",
+            "Keeping this computer awake. The screen can still turn off.\nWhile Deventry runs, as Settings → General says.\nClick to let it sleep.",
             keepAwake.Tooltip);
-        Assert.Equal("Keep this computer awake: keeping it awake", keepAwake.AccessibleName);
+        Assert.Null(keepAwake.MenuNote);
 
         keepAwake.IsOn = false;
 
@@ -78,15 +78,15 @@ public class KeepAwakeTests
         var codex = h.Shell.SelectedTab!;
         await TabTestHarness.Eventually(() => codex.Status == TabStatus.Idle && codex.IsSettled, "the Codex tab to start");
 
-        Assert.StartsWith("This computer can sleep: Codex has no work to finish.", h.Services.KeepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.Equal("This computer can sleep: Codex has no work to finish.", h.Services.KeepAwake.MenuNote);
         Assert.Equal("Codex is done", h.Services.WhenDone.Who.IsDone);
 
         await InlineDispatcher.RunAsync(() => h.Shell.OpenFolderAsync(h.WorkFolder, agent: Deventry.Agents.ClaudeCode.ClaudeCodeAgent.Instance));
         await TabTestHarness.Eventually(() => h.Shell.SelectedTab is { Status: TabStatus.Idle, IsSettled: true } claude && claude != codex, "the Claude Code tab to start");
 
-        Assert.StartsWith("This computer can sleep: the agents have no work to finish.", h.Services.KeepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.Equal("This computer can sleep: the agents have no work to finish.", h.Services.KeepAwake.MenuNote);
         Assert.Equal("The agents are done", WorkingAgents.Capitalize(h.Services.WhenDone.Who.IsDone));
-        // The cup's menu says it too
+        // The header's menu says it too.
         Assert.Equal(("Only while the agents have work to finish", "When the agents are done"), (h.Services.KeepAwake.WhileWorkText, h.Services.KeepAwake.WhenDoneText));
     }
 
@@ -122,11 +122,12 @@ public class KeepAwakeTests
         var tab = await h.OpenTabAsync();
         var keepAwake = h.Services.KeepAwake;
         Assert.False(h.SleepBlocker.IsBlocking);
-        Assert.StartsWith("This computer can sleep: Claude has no work to finish.", keepAwake.Tooltip, StringComparison.Ordinal);
+        Assert.Equal("This computer can sleep: Claude has no work to finish.", keepAwake.MenuNote);
 
         tab.ComposerText = "go";
         await tab.SendCommand.ExecuteAsync(null);
         await TabTestHarness.Eventually(() => h.SleepBlocker.IsBlocking, "the turn to keep it awake");
+        Assert.Null(keepAwake.MenuNote);
         Assert.Contains("While Claude has work to finish: 1 tab working.", keepAwake.Tooltip, StringComparison.Ordinal);
 
         h.Transport.EmitTurn();
@@ -188,7 +189,7 @@ public class KeepAwakeTests
     }
 
     [Fact]
-    public async Task The_cups_menu_chooses_when_and_turns_it_on()
+    public async Task The_headers_menu_chooses_when_and_turns_it_on()
     {
         await using var h = new TabTestHarness();
         var keepAwake = h.Services.KeepAwake;
@@ -203,11 +204,77 @@ public class KeepAwakeTests
         keepAwake.ChooseCommand.Execute(KeepAwakeWhen.ClaudeHasWork);
         Assert.True(keepAwake.WhileClaudeHasWork);
         Assert.False(h.SleepBlocker.IsBlocking);
-        Assert.Equal("This computer can sleep: Claude has no work to finish.\nClick to let it sleep.\nRight-click to choose when.", keepAwake.Tooltip);
+        Assert.False(keepAwake.IsOff);
+        Assert.Equal("This computer can sleep: Claude has no work to finish.", keepAwake.MenuNote);
+    }
+
+    /// <summary>The header's cup, clicked: the computer may sleep, whatever held it off, until something new asks.</summary>
+    [Fact]
+    public async Task Letting_it_sleep_lets_go_for_every_reason_until_something_new_asks()
+    {
+        await using var h = While(KeepAwakeWhen.DeventryRuns);
+        h.Services.SaveSettings();
+        var keepAwake = h.Services.KeepAwake;
+        keepAwake.SetRemoteClientOn(true);
+        keepAwake.SetConnectedTabs(2);
+        Assert.Contains("A remote client is on", keepAwake.Tooltip, StringComparison.Ordinal);
+
+        keepAwake.Release();
+
+        Assert.False(h.Services.Settings.General.KeepAwake);
+        Assert.False(h.SleepBlocker.IsBlocking);
+        // What held it still going on, or ending, doesn't bring it back, and nor does another setting being saved.
+        keepAwake.SetConnectedTabs(1);
+        h.Services.Settings.Appearance.Zoom = 110;
+        h.Services.SaveSettings();
+        Assert.False(h.SleepBlocker.IsBlocking);
+
+        // Another tab connecting does.
+        keepAwake.SetConnectedTabs(2);
+        Assert.True(h.SleepBlocker.IsBlocking);
+        keepAwake.Release();
+        Assert.False(h.SleepBlocker.IsBlocking);
+
+        // And a timed message coming due, which ends after the tab's turn and a little longer.
+        keepAwake.SetTimedMessages(due: true, working: 0);
+        Assert.True(h.SleepBlocker.IsBlocking);
+        keepAwake.Release();
+        keepAwake.SetTimedMessages(due: false, working: 1);
+        Assert.True(h.SleepBlocker.IsBlocking);
+        keepAwake.Release();
+        keepAwake.SetTimedMessages(due: false, working: 0);
+        Assert.False(h.SleepBlocker.IsBlocking);
+
+        // And turning it on, here or in Settings.
+        h.Services.Settings.General.KeepAwake = true;
+        h.Services.SaveSettings();
+        Assert.True(h.SleepBlocker.IsBlocking);
+        keepAwake.Release();
+        keepAwake.ChooseCommand.Execute(KeepAwakeWhen.DeventryRuns);
+        Assert.True(h.SleepBlocker.IsBlocking);
     }
 
     [Fact]
-    public async Task Settings_General_has_the_same_switch_follows_the_cup_and_resets_to_off()
+    public async Task The_cup_cancels_shutting_down_too()
+    {
+        await using var h = new TabTestHarness();
+        var tab = await h.OpenTabAsync();
+        tab.ComposerText = "go";
+        await tab.SendCommand.ExecuteAsync(null);
+        await TabTestHarness.Eventually(() => tab.Status == TabStatus.Working, "the turn");
+        await using var main = new MainWindowViewModel(h.Services);
+        h.OnUiThread(() => h.Services.WhenDone.ToggleShutDownCommand.Execute(null));
+        Assert.True(h.SleepBlocker.IsBlocking);
+        Assert.EndsWith("\nClick to cancel that and let it sleep.", h.Services.KeepAwake.Tooltip, StringComparison.Ordinal);
+
+        h.OnUiThread(() => main.LetSleepCommand.Execute(null));
+
+        Assert.False(h.Services.WhenDone.ShutsDown);
+        Assert.False(h.SleepBlocker.IsBlocking);
+    }
+
+    [Fact]
+    public async Task Settings_General_has_the_same_switch_follows_the_header_and_resets_to_off()
     {
         await using var h = new TabTestHarness();
         using var settings = new SettingsViewModel(h.Services, null);
@@ -220,7 +287,7 @@ public class KeepAwakeTests
         Assert.True(h.SleepBlocker.IsBlocking);
         Assert.Null(general.KeepAwakeUnavailableText);
 
-        // The cup turns it off while the window is open: the page follows.
+        // The header turns it off while the window is open: the page follows.
         changed.Clear();
         h.Services.KeepAwake.IsOn = false;
         Assert.False(general.KeepAwake);

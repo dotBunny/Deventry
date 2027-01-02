@@ -27,7 +27,7 @@ public sealed partial class ShellViewModel
         }
         tab.SetIsThread(true);
         ThreadsChanged(tab);
-        Announce($"{tab.DisplayName} is a thread.");
+        Announce($"{tab.ShownName} is a thread.");
     }
 
     /// <summary><b>Stop being a thread</b>: its sub-threads carry on as ordinary tabs.</summary>
@@ -60,6 +60,10 @@ public sealed partial class ShellViewModel
         }
         tab.SetThreadHead(head);
         head.AttachSubThread(tab);
+        if (head.IsPrivate)
+        {
+            tab.SetPrivate(true);
+        }
         // The new sub-thread's row shows, under a collapsed thread too (DESIGN.md §4, "Sidebar").
         head.ExpandRows();
         ThreadsChanged(tab);

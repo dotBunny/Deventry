@@ -196,12 +196,13 @@ public sealed class AppServices : IAsyncDisposable
         };
         Agents = new AgentRuntimes(AgentsService.AllTypes, agentContext);
         SkillCatalogs = agentContext.SkillCatalogs;
+        Privacy = new PrivacyService(this);
         Agents.ClaudeCode().Locate = path => Locator.LocateAsync(path);
         Agents.ClaudeCode().Variables = () => ClaudeVariables;
-        // Settings → Git → Path to git, read as each run starts (DESIGN.md §14).
+        // Settings → Git → Path to Git, read as each run starts (DESIGN.md §14).
         Git = new GitWorkingTree(launcher, timeProvider, environment: UserEnvironment, logger: Loggers.CreateLogger("Git")) { ConfiguredPath = () => Settings.Git.Path };
         MentionFolders = new MentionFolderReader(Git, timeProvider);
-        // Settings → Attachments → Path to ffmpeg, read at each check (DESIGN.md §18, "Videos as frames").
+        // Settings → Attachments → Path to FFmpeg, read at each check (DESIGN.md §18, "Videos as frames").
         Ffmpeg = new FfmpegTools(launcher, timeProvider, UserEnvironment) { ConfiguredPath = () => Settings.Attachments.FfmpegPath };
         VideoFrames = new VideoFrameMaker(launcher, timeProvider, Ffmpeg, new ContactSheets(), Loggers.CreateLogger("VideoFrames"));
         Library = new LibraryService(this);
@@ -247,6 +248,7 @@ public sealed class AppServices : IAsyncDisposable
             }
             Notifications.OnSettingsChanged();
             KeepAwake.OnSettingsChanged();
+            Privacy.OnSettingsChanged();
             RemoteClients.OnSettingsChanged();
             foreach (var status in ServiceStatuses)
             {
@@ -436,11 +438,14 @@ public sealed class AppServices : IAsyncDisposable
 
     /// <summary>
     /// Keeping the computer from sleeping (DESIGN.md §9, "Keeping the computer awake"): Settings → General's <b>Keep
-    /// this computer awake</b>, which the header's cup turns on and off, and tabs connected to the Claude app.
+    /// this computer awake</b>, which the header's menu turns on and off, and tabs connected to the Claude app.
     /// </summary>
     public KeepAwakeService KeepAwake { get; }
 
-    /// <summary>Shutting down or sleeping once Claude is done: the header cup's menu (DESIGN.md §9, "When Claude is done").</summary>
+    /// <summary>Privacy mode: what's hidden while the user shares their screen (DESIGN.md §3, "Privacy mode").</summary>
+    public PrivacyService Privacy { get; }
+
+    /// <summary>Shutting down or sleeping once Claude is done: the header's menu (DESIGN.md §9, "When Claude is done").</summary>
     public WhenDoneService WhenDone { get; }
 
     /// <summary>The timed messages, sent at their times while Deventry runs (DESIGN.md §18, "Timed messages").</summary>
@@ -695,10 +700,24 @@ public sealed class AppServices : IAsyncDisposable
     }
 
     /// <summary>
-    /// The agent a new tab starts with where its folder remembers none (DESIGN.md §11, "The start screen"): the one
-    /// Deventry opened on, Claude Code unless it wasn't ready and another was.
+    /// The agent a new tab starts with where its folder remembers none (DESIGN.md §11, "The default agent"): Settings →
+    /// Tabs' <b>Default agent</b> once one is chosen and can start, otherwise the one Deventry opened on. Read as each
+    /// tab or picker needs it, so a change in Settings applies to the next.
     /// </summary>
-    public IAgentType NewTabAgent { get; set; } = AgentsService.Default;
+    public IAgentType NewTabAgent
+    {
+        get
+        {
+            var chosen = AgentsService.Chosen(Settings.General.DefaultAgent);
+            return chosen is not null && AgentsService.CanStart(this, chosen) ? chosen : OpenedOnAgent;
+        }
+    }
+
+    /// <summary>
+    /// The agent Deventry opened on (DESIGN.md §11, "The start screen"): the first that was ready, Claude Code unless it
+    /// wasn't and another was.
+    /// </summary>
+    public IAgentType OpenedOnAgent { get; set; } = AgentsService.Default;
 
     /// <summary>The variable the Default account's token comes from (<c>CLAUDE_CODE_OAUTH_TOKEN</c>), or null.</summary>
     public string? ClaudeEnvironmentToken { get; private set; }
@@ -994,6 +1013,7 @@ public sealed class AppServices : IAsyncDisposable
         TimedMessages.Dispose();
         WhenDone.Dispose();
         KeepAwake.Dispose();
+        Privacy.Dispose();
         foreach (var status in ServiceStatuses)
         {
             status.Dispose();

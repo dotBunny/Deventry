@@ -26,6 +26,7 @@ On Windows and Linux, `Ctrl` is the command key. On macOS the command key is `Cm
 | Collapse or expand the sidebar | `Ctrl+B` | `Cmd+B` | [The sidebar](../tabs/the-sidebar.md) |
 | Open from History | `Ctrl+Shift+H` | `Cmd+Shift+H` | [History](../history/history.md) |
 | Settings | `Ctrl+,` | `Cmd+,` | [The Settings window](../settings/the-settings-window.md) |
+| Privacy mode | `Ctrl+Shift+.` | `Cmd+Shift+.` | [Sharing your screen](../settings/sharing-your-screen.md) |
 | Zoom in | `Ctrl++` | `Cmd++` | [Accessibility](../settings/accessibility.md) |
 | Zoom out | `Ctrl+-` | `Cmd+-` | |
 | Reset zoom | `Ctrl+0` | `Cmd+0` | |

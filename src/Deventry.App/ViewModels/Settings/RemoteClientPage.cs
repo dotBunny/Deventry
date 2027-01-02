@@ -99,8 +99,8 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
     public override string Description => Type.Description;
 
     /// <summary>
-    /// Beside its name in the sidebar: <i>Off</i> while it isn't used, and otherwise its state, as the header's icon
-    /// ranks it: <i>Connected</i>, <i>Connecting…</i>, or <i>Not paired</i> and <i>Needs you</i> in the caution colors.
+    /// Beside its name in the sidebar: <i>Off</i> while it isn't used, and otherwise its state:
+    /// <i>Connected</i>, <i>Connecting…</i>, or <i>Not paired</i> and <i>Needs you</i> in the caution colors.
     /// </summary>
     public override string? NavTag => !IsOn ? "Off" : Remote.StateOf(Kind) switch
     {

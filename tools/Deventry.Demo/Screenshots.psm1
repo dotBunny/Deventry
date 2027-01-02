@@ -666,6 +666,15 @@ function Open-Menu($deventry, [IntPtr] $window, $element, [string] $entry) {
     $script:menuRoot
 }
 
+# Opens Settings from the header's menu (DESIGN.md §3). Get-OtherWindow finds its window.
+function Open-SettingsWindow($deventry, [IntPtr] $window) {
+    $entry = "Settings$([char] 0x2026)"
+    $menu = Open-Menu $deventry $window (Find-ByText $window 'Menu') $entry
+    Send-Click (Find-ByText $menu $entry)
+    # A menu in a window of its own closes first, so it isn't taken for Settings.
+    if ($menu -ne $window) { Wait-Until { [WindowShot]::OtherWindow($deventry.Id, $window) -ne $menu } 'the menu to close' 20 }
+}
+
 # Waits while the pointer is over Deventry, where a window of it shows past the user's: what's under it would show lit.
 function Wait-PointerAway([IntPtr] $hwnd, [string] $path) {
     $deadline = (Get-Date).AddSeconds(5)
@@ -893,6 +902,6 @@ function Stop-Deventry($deventry) {
 
 Export-ModuleMember -Function Get-Root, Get-Parent, Find-ByText, Find-ByPrefix, Find-ByType, Find-ById, Find-Lowest, Find-LowestByText, Show-Tree, Invoke-ByText, Invoke-Element,
     Select-TreeItem, Select-ListItem, Select-Page, Show-Element, Set-ElementText, Set-Toggle, Send-Click, Send-RightClick, Send-Message, Show-Tip, Hide-Tip, Send-Keys,
-    Send-WindowKey, Send-Command, Send-ElementCommand, Set-Step, Get-OtherWindow, Set-WindowSize, Open-Menu, Hide-ToolWindows, Wait-PointerAway, Wait-Settled,
+    Send-WindowKey, Send-Command, Send-ElementCommand, Set-Step, Get-OtherWindow, Set-WindowSize, Open-Menu, Open-SettingsWindow, Hide-ToolWindows, Wait-PointerAway, Wait-Settled,
     Set-Themes, Set-Appearance, Save-Window, Get-Bounds, Save-Rect, Save-Elements, Save-Element, Close-Window,
     Wait-Until, Build-Deventry, New-DemoContent, Start-Deventry, Stop-Deventry

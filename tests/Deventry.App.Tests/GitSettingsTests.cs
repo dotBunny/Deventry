@@ -119,16 +119,17 @@ public class GitSettingsTests
         page.GitPath = $"  {gitPath} ";
         await page.Checking;
         Assert.Equal(gitPath, h.Services.Settings.Git.Path);
-        Assert.Equal($"git 2.50.1.windows.1 at {gitPath}", page.GitFoundText);
+        Assert.Equal(("git 2.50.1.windows.1 at ", gitPath), (page.GitFoundPrefix, page.GitFoundPath));
         Assert.Null(page.GitProblem);
         Assert.Equal(gitPath, launcher.Started.Last(s => s.Arguments is ["--version"]).FileName);
         Assert.True(page.FindSetting("git.path")!.IsChanged);
+        Assert.Equal("Path to Git", page.FindSetting("git.path")!.Title);
 
         // Nothing there, a folder, or a program that isn't git: the row says so.
         page.GitPath = Path.Combine(git, "missing");
         await page.Checking;
         Assert.Equal("There's no file at that path.", page.GitProblem);
-        Assert.Null(page.GitFoundText);
+        Assert.Null(page.GitFoundPath);
         page.GitPath = git;
         await page.Checking;
         Assert.Equal("That's a folder. Choose the git program in it.", page.GitProblem);
@@ -148,7 +149,7 @@ public class GitSettingsTests
         await page.Checking;
     }
 
-    /// <summary>Every git Deventry runs is the one Path to git names, from the next run on (DESIGN.md §14).</summary>
+    /// <summary>Every git Deventry runs is the one Path to Git names, from the next run on (DESIGN.md §14).</summary>
     [Fact]
     public async Task Every_git_Deventry_runs_uses_the_path_set()
     {

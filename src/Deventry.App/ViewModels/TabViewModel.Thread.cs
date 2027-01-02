@@ -45,12 +45,13 @@ public sealed partial class WaitingSubThread(TabViewModel subThread, string text
 {
     public TabViewModel SubThread => subThread;
 
-    public string Name => subThread.DisplayName;
+    public string Name => subThread.ShownName;
 
-    /// <summary>What it asks, as its notification says it: "Allow this command? npm test".</summary>
-    public string Text => text;
+    /// <summary>What it asks, as its notification says it: "Allow this command? npm test". A private one's isn't said.</summary>
+    public string Text => subThread.IsPrivate ? subThread.PrivateDetail : text;
 
-    public bool CanAnswer => permission is not null;
+    /// <summary>Not for a private one: allowing what can't be read would be a guess.</summary>
+    public bool CanAnswer => permission is not null && !subThread.IsPrivate;
 
     [RelayCommand]
     private void Allow() => permission?.AllowCommand.Execute(null);
@@ -62,7 +63,7 @@ public sealed partial class WaitingSubThread(TabViewModel subThread, string text
 /// <summary>One of the group's threads, in a tab's <b>Assign to thread</b> submenu.</summary>
 public sealed record ThreadMenuItem(TabViewModel Thread, IRelayCommand<TabViewModel> Assign)
 {
-    public string Name => Thread.DisplayName;
+    public string Name => Thread.ShownName;
 }
 
 /// <summary>
@@ -341,7 +342,7 @@ public sealed partial class TabViewModel
             // A sub-thread waiting on the user comes out from under its collapsed thread (DESIGN.md §4, "Sidebar").
             ExpandRows();
         }
-        if (e.PropertyName is nameof(Status) or nameof(DisplayName) or nameof(RowsUrgency))
+        if (e.PropertyName is nameof(Status) or nameof(ShownName) or nameof(RowsUrgency))
         {
             SubThreadsChanged();
         }

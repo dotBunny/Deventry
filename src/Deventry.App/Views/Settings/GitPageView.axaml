@@ -30,13 +30,13 @@
     <c:SettingsSection Key="git">
       <c:SettingRow Key="git.path" IsStacked="True">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBox Classes="mono" Text="{Binding GitPath, UpdateSourceTrigger=LostFocus}" PlaceholderText="Found on your PATH" AutomationProperties.Name="Path to git" />
+          <c:PrivateTextBox Classes="mono" Text="{Binding GitPath, UpdateSourceTrigger=LostFocus}" PlaceholderText="Found on your PATH" AutomationProperties.Name="Path to Git" />
           <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseGitPathCommand}" />
         </Grid>
         <c:SettingRow.Details>
           <StackPanel Spacing="4">
-            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding GitFoundText}"
-                       IsVisible="{Binding GitFoundText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <c:PrivateText Classes="muted small" TextWrapping="Wrap" Prefix="{Binding GitFoundPrefix}" Value="{Binding GitFoundPath}"
+                          Subject="where Git was found" IsVisible="{Binding GitFoundPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Classes="small warning" TextWrapping="Wrap" Text="{Binding GitProblem}"
                        IsVisible="{Binding GitProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>

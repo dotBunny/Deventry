@@ -12,7 +12,7 @@ public sealed record GitCloneResult(string? Path, string? Error)
 
 /// <summary>
 /// <b>Clone a repository…</b> (DESIGN.md §4, "Opening a tab"): <c>git clone &lt;url&gt;</c> into <c>&lt;parent&gt;/&lt;name&gt;</c>, with
-/// the git every other git Deventry runs uses (<see cref="GitWorkingTree"/>: Settings → Git → <b>Path to git</b>, the
+/// the git every other git Deventry runs uses (<see cref="GitWorkingTree"/>: Settings → Git → <b>Path to Git</b>, the
 /// user environment). It never asks for a password: a repository that needs one fails with git's message instead.
 /// </summary>
 public sealed class GitClone(GitWorkingTree git)

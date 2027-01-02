@@ -1,6 +1,6 @@
 ﻿"General"
 "This computer"
-"Starting Deventry, keeping the computer awake, and updates."
+"Starting Deventry, keeping the computer awake, privacy, and updates."
 "Starting and closing"
 [button] Reset to defaults
 "Start Deventry when I log in"
@@ -34,6 +34,11 @@
 "Also while a remote client is on"
 "A sleeping computer can't answer your bots. The screen can still turn off."
 [toggle on] Also while a remote client is on
+"Privacy"
+[button] Reset to defaults
+"Privacy mode"
+"For sharing your screen: hides paths, email addresses and your names, in conversations as everywhere else.  "
+[toggle] Privacy mode
 "Updates and status"
 [button] Reset to defaults
 "Show the agents' service status"
