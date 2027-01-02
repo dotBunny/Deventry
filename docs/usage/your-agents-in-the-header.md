@@ -17,6 +17,8 @@ An agent shows when it's signed in, or when a tab of it is open. One that's sign
 
 Deventry asks the agents besides Claude Code whether they're signed in once the window is up, so their lines can take a moment to appear.
 
+If Google Antigravity's line says **Status unavailable**, click it and choose **Retry** to check your sign-in again. With no Antigravity tab open, you can [retry in Settings](../antigravity/index.md#adding-antigravity).
+
 ## One agent, or several
 
 - **One agent** is a card: its status dot and name above its session's bar and percent, and **Week** above a smaller bar and percent for the week. An agent with no limits says who it's signed in as instead. Its plan is in its details.

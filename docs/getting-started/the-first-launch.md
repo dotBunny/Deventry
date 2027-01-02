@@ -19,6 +19,7 @@ The start screen says *Choose an agent to start with*. Its **Agent** list has ev
 |---|---|
 | **Ready** | Found and signed in. |
 | **Sign-in needed** | Found, and not signed in. |
+| **Status unavailable** | Google Antigravity was found but couldn't confirm whether you're signed in. Choose **Retry** to check again. |
 | **Needs an update** | Found, but older than Deventry needs. |
 | **Can't be used** | Found, but it didn't answer, or it's an install Deventry can't start. |
 | **Not installed** | Not found. |

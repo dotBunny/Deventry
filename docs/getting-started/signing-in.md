@@ -57,6 +57,8 @@ If you signed in from a terminal, choose **I've already signed in**. Deventry as
 
 **Sign in** on the start screen, or in Settings → Agents → **Google Antigravity**, runs Antigravity's own `agy login`: your browser opens, and you sign in with your Google account. With a `GEMINI_API_KEY` variable in your environment, Antigravity is signed in already. See [Google Antigravity](../antigravity/index.md#adding-antigravity).
 
+If you see **Status unavailable**, choose **Retry**. Deventry checks whether you're signed in without starting a new sign-in.
+
 ## Without an account
 
 **Try the demo**, at the foot of the start screen, opens Deventry on made-up projects, with stand-ins for the agents, in a window of its own: see [Trying the demo](trying-the-demo.md).

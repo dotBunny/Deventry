@@ -19,11 +19,11 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
     /// <summary>Its own update, for one that's too old for Deventry.</summary>
     public const string UpdateCommand = "agy update";
 
+    internal const string UnavailableText = "Status unavailable. Antigravity couldn't say whether it's signed in.";
+
     private readonly AppServices _services;
 
-    // Bumped by every look at the sign-in, so an earlier one that finishes later doesn't undo it.
-    private int _signInChecks;
-    private bool? _signedIn;
+    private AntigravityAuth? _auth;
     private bool _looking;
     private bool _signingIn;
     private bool _signingOut;
@@ -32,7 +32,7 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
     {
         _services = services;
         services.Agents.Antigravity().Changed += OnAntigravityChanged;
-        _signedIn = Runtime.SignedIn;
+        _auth = Runtime.Auth;
         UpdateState();
     }
 
@@ -46,7 +46,12 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
 
     private void OnAntigravityChanged()
     {
-        _signedIn = Runtime.SignedIn;
+        if (!ReferenceEquals(_auth, Runtime.Auth) || Runtime.SignInUnavailable || Runtime.SignedIn == false)
+        {
+            _auth = Runtime.Auth;
+            Problem = null;
+            SignOut.Cancel();
+        }
         UpdateState();
     }
 
@@ -56,37 +61,30 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
         try
         {
             var found = await Runtime.LocateAntigravityAsync();
-            await WhenRuntimeHasAsync(found);
+            if (!ReferenceEquals(Runtime.Found, found))
+            {
+                return;
+            }
         }
         catch (Exception ex)
         {
             Problem = $"Couldn't look for Google Antigravity CLI: {ex.Message}";
+            return;
         }
         await CheckSignInAsync();
-    }
-
-    /// <summary>Once the runtime has taken <paramref name="found"/>, or anything since.</summary>
-    private Task WhenRuntimeHasAsync(AntigravityLocateResult found)
-    {
-        if (ReferenceEquals(Runtime.Found, found))
-        {
-            return Task.CompletedTask;
-        }
-        var taken = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        void OnChanged()
-        {
-            Runtime.Changed -= OnChanged;
-            taken.TrySetResult();
-        }
-        Runtime.Changed += OnChanged;
-        return taken.Task;
     }
 
     private void UpdateState()
     {
         Version = (Runtime.Install ?? Runtime.Found?.Install)?.Version.ToString();
         State = Runtime.Install is not null
-            ? _signedIn switch { null => AgentSetupState.Looking, true => AgentSetupState.Ready, false => AgentSetupState.SignedOut }
+            ? Runtime.SignedIn switch
+            {
+                true => AgentSetupState.Ready,
+                false => AgentSetupState.SignedOut,
+                null when Runtime.SignInUnavailable => AgentSetupState.StatusUnavailable,
+                _ => AgentSetupState.Looking,
+            }
             : Runtime.Found switch
             {
                 null => AgentSetupState.Looking,
@@ -113,6 +111,7 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
     {
         OnPropertyChanged(nameof(CanSignIn));
         OnPropertyChanged(nameof(CanSignOut));
+        OnPropertyChanged(nameof(RetrySignInCheck));
         OnPropertyChanged(nameof(IsSigningIn));
         OnPropertyChanged(nameof(SignInText));
     }
@@ -125,6 +124,7 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
         AgentSetupState.NeedsUpdate => "Google Antigravity CLI needs an update.",
         AgentSetupState.Unusable => "Deventry can't use this Google Antigravity CLI.",
         AgentSetupState.SignedOut => "Google Antigravity CLI is installed, but not signed in. Sign in with your Google account.",
+        AgentSetupState.StatusUnavailable => SignInText,
         _ => Runtime.Account?.Email is { } email ? $"Signed in to Google as {email}." : "Signed in.",
     };
 
@@ -187,16 +187,19 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
 
     // ---- Signed in -----------------------------------------------------------------------------------------------------
 
-    public bool CanSignIn => IsInstalled && _signedIn != true && !_signingIn && !_signingOut;
+    public bool CanSignIn => IsInstalled && Runtime.SignedIn == false && !_signingIn && !_signingOut;
 
-    public bool CanSignOut => IsInstalled && _signedIn == true && !_signingIn && !_signingOut;
+    public bool CanSignOut => IsInstalled && Runtime.SignedIn == true && !_signingIn && !_signingOut;
+
+    public IAsyncRelayCommand? RetrySignInCheck => Runtime.SignInUnavailable ? CheckSignInAgainCommand : null;
 
     /// <summary>Antigravity's sign-in is open in the browser.</summary>
     public bool IsSigningIn => _signingIn;
 
     /// <summary>Who Antigravity says it's signed in as, or how; or that it isn't.</summary>
     public string SignInText => !IsInstalled ? "Antigravity signs in once Deventry has found it."
-        : _signedIn switch
+        : Runtime.SignInUnavailable ? UnavailableText
+        : Runtime.SignedIn switch
         {
             null => "Antigravity hasn't said whether it's signed in yet.",
             false => "Antigravity isn't signed in.",
@@ -219,23 +222,10 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
     public InlineConfirmation SignOut => field ??= new InlineConfirmation(SignOutAsync);
 
     /// <summary>Asks Antigravity whether it's signed in, and as whom.</summary>
-    internal async Task CheckSignInAsync()
+    internal Task CheckSignInAsync()
     {
-        var check = ++_signInChecks;
-        if (Runtime.Install is null)
-        {
-            _signedIn = null;
-            UpdateState();
-            return;
-        }
-        var status = await Runtime.CheckSignInAsync();
-        if (check != _signInChecks)
-        {
-            return;
-        }
-        Problem = status is null ? "Antigravity couldn't say whether it's signed in. Try again, or run agy login in a terminal." : null;
-        _signedIn = status?.SignedIn ?? false;
-        UpdateState();
+        Problem = null;
+        return Runtime.CheckSignInAsync();
     }
 
     /// <summary><b>I've already signed in</b>: for a sign-in done in a terminal, asks Antigravity again.</summary>
@@ -251,11 +241,16 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
             return;
         }
         _signingIn = true;
+        Runtime.InvalidateSignInChecks();
         UpdateActivity();
         Problem = null;
         try
         {
             var result = await Task.Run(() => auth.SignInAsync());
+            if (!ReferenceEquals(auth, Runtime.Auth))
+            {
+                return;
+            }
             if (!result.Succeeded)
             {
                 Problem = result.Text;
@@ -281,18 +276,23 @@ public sealed partial class AntigravitySetupViewModel : AgentSetupViewModel, IAg
             return;
         }
         _signingOut = true;
+        Runtime.InvalidateSignInChecks();
         UpdateActivity();
         Problem = null;
         try
         {
             var result = await auth.SignOutAsync();
+            if (!ReferenceEquals(auth, Runtime.Auth))
+            {
+                return;
+            }
             if (!result.Succeeded)
             {
                 Problem = result.Text;
                 return;
             }
-            await CheckSignInAsync();
-            if (_signedIn == true)
+            var status = await Runtime.CheckSignInAsync();
+            if (ReferenceEquals(auth, Runtime.Auth) && status?.SignedIn == true && Runtime.SignedIn == true)
             {
                 Problem = "Antigravity still has another way to sign in, such as an API key in your environment.";
             }

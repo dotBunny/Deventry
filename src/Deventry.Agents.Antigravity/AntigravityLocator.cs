@@ -62,7 +62,7 @@ public sealed class AntigravityLocator(IProcessLauncher launcher, TimeProvider t
             };
             result = await ProcessRunner.RunAsync(launcher, spec, VersionTimeout, timeProvider, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is TimeoutException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        catch (Exception ex) when (AntigravityCommand.IsRunFailure(ex))
         {
             return new AntigravityLocateResult(null, AntigravityInstallProblem.VersionUnreadable, $"Running '{path} --version' failed: {ex.Message}", path);
         }

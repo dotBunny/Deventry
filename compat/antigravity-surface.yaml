@@ -48,14 +48,14 @@ items:
     usedIn: src/Deventry.Agents.Antigravity/AntigravityLocator.cs, src/Deventry.Agents.Antigravity/AntigravityUpdates.cs
     docs: https://antigravity.google/docs/cli/reference/
     test: AntigravityInstallTests
-    fallback: "The first version number in its output is used. With none, Settings says the version couldn't be read and the agent isn't ready."
-  - id: "agy login; agy login --status (exits 0 signed in, 1 otherwise); agy logout"
+    fallback: "The first version number in its output is used. With none, Settings says the version couldn't be read. Only a previously usable install at that same path stays available."
+  - id: "agy login; agy login --status (exits 0 signed in, 1 signed out); agy logout"
     kind: command
     status: documented
     usedIn: src/Deventry.Agents.Antigravity/AntigravityAuth.cs
     docs: https://antigravity.google/docs/install
     test: AntigravityInstallTests
-    fallback: "Another exit code is neither signed in nor out: the header says nothing of the account, and tabs still start. What it prints is shown as it is, and an address in it is taken as the account's."
+    fallback: "Another exit code, a timeout or a failure to run the status check shows Status unavailable with Retry. Deventry doesn't open on that result or interrupt running tabs. Only a confirmed sign-in supplies the account's address."
   - id: "agy usage --json"
     kind: command
     status: documented
