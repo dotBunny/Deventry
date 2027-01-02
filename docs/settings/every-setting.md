@@ -17,7 +17,7 @@ The columns:
 - **Syncs** says whether **Sync Deventry's settings through the library** carries it to your other machines ([Settings sync](../history/settings-sync.md)). **No** means it stays on this machine, and Settings marks it **This computer**.
 - **Per tab** says whether [Tab settings…](../tabs/tab-settings.md) can change it for one tab, and under what name. **Own switch** means each tab has a switch of its own, which this setting sets for tabs you open from now on. **No** means every tab uses it.
 
-The **Path to** settings, for each agent, Git and FFmpeg, show their paths as dots until you click **Show** ([The Settings window](the-settings-window.md#paths-stay-hidden-until-you-ask)).
+While **Privacy mode** is on, the settings that hold a path show it as dots until you click **Show** ([Sharing your screen](sharing-your-screen.md#paths-in-settings)).
 
 ## General
 
@@ -34,6 +34,7 @@ None of this page syncs, and a tab can't change it for itself.
 | **When**: **Only while an agent has work to finish** or **Whenever Deventry is running** | Keeping the computer awake | Only while the agent has work to finish | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
 | **Also while tabs are connected to the Claude app** | Keeping the computer awake | On | [The Claude app](../away/the-claude-app.md) |
 | **Also while a remote client is on** | Keeping the computer awake | On | [Remote clients](../away/remote-clients.md#keeping-the-computer-awake) |
+| **Privacy mode** | Privacy | Off | [Sharing your screen](sharing-your-screen.md) |
 | **Show the agents' service status** | Updates and status | On | [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md) |
 | **Check for Deventry updates automatically** | Updates and status | On | [Deventry's updates](../updates/deventrys-updates.md) |
 | **Include pre-releases** | Updates and status | Off | [Deventry's updates](../updates/deventrys-updates.md) |

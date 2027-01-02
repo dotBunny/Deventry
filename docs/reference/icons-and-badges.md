@@ -46,6 +46,7 @@ A collapsed group shows only the most urgent status of its tabs.
 | A green disc with a check cut out of it, in the mark's place | Every file the agent changed in this session is ticked as reviewed (*All changed files reviewed*) | [Reviewed files](../changes/reviewed-files.md) |
 | A pin | The tab is pinned, so it comes back every launch | [Names, marks and pins](../tabs/names-marks-and-pins.md) |
 | A sync icon | *Synced to the session library*, with how much the session takes there (*· 312 MB*) | [Syncing a tab](../history/syncing-a-tab.md) |
+| A crossed-out eye with *Private tab* | You made the tab private, so its row says only how it stands. On the rail the eye takes the letter's place | [Private tabs](../settings/sharing-your-screen.md#private-tabs) |
 | A thread icon before the name | A thread, or a sub-thread indented under it | [Making a thread](../threads/making-a-thread.md) |
 | An agent's icon before the name | The tab's agent, when it isn't its folder group's usual. On a group's label, the agent its **+** opens, while more than one agent is set up | [The sidebar](../tabs/the-sidebar.md#agent-icons) |
 | A branch icon with a name | The tab works in a worktree of that name | [Worktree tabs](../tabs/worktree-tabs.md) |
@@ -97,6 +98,7 @@ It shows, under a line, only while one of these does.
 
 | Icon | What it means | More |
 |---|---|---|
+| A crossed-out eye beside the menu | Privacy mode is on. A click turns it off | [Privacy mode](../settings/sharing-your-screen.md#privacy-mode) |
 | The session and Fable's meters | How much of your plan's limits you've used, with a warning color near the limit; the week is on the agent's card | [The usage header](../usage/the-usage-header.md) |
 | CPU and memory totals | Every tab's processes added up, while the process monitor is on | [Processes](../tabs/processes.md) |
 | A cup | **Keep this computer awake**: accent-colored while it's on, and steaming while sleep is held off | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |

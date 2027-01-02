@@ -129,6 +129,7 @@ Everything Deventry does, by what you'd want to do, each with the page that expl
 |---|---|---|
 | Change how it looks, light or dark | [Styles and themes](../settings/styles-and-themes.md) |  |
 | Zoom, reduce motion or use a screen reader | [Accessibility](../settings/accessibility.md) |  |
+| Hide your paths, your names or a whole tab when you share your screen | [Sharing your screen](../settings/sharing-your-screen.md) |  |
 | Change the shortcuts | [Keyboard shortcuts](../reference/keyboard-shortcuts.md) |  |
 | Give one tab settings of its own | [Tab settings](../tabs/tab-settings.md) |  |
 | Play a game against Joulene | [Games with Joulene](../joulene/games-with-joulene.md) |  |

@@ -29,6 +29,7 @@ In the order the menu has them.
 |---|---|---|
 | **Open beside** | Shows the tab beside the one you're in. Shown for a tab that isn't on screen. | [Split panes](split-panes.md) |
 | **Close pane** | Takes a tab off the screen and leaves it open. Shown for a tab in a pane. | [Split panes](split-panes.md) |
+| **Private tab** | A check item: hides the tab's name, what it's doing and its conversation, for when you share your screen. **Rename** goes while it's ticked. | [Sharing your screen](../settings/sharing-your-screen.md#private-tabs) |
 | **Steps ▸** | Folds each chain of the agent's steps in this tab into one line, or shows them all: **Default** (what Settings does), **Folded** or **All**. | [Tool calls](../conversation/tool-calls.md#one-tab-its-own-way) |
 | **Collapse tab** or **Expand tab** | Folds away the rows under the tab, such as its sub-threads, subagents, editor logs and project runs, or brings them back. Shown while the tab has rows under it. | [Collapsing a tab](the-sidebar.md#collapsing-a-tab) |
 | **Move up**, **Move down** | Move the tab one place in its group. | [Below](#move-up-and-move-down) |

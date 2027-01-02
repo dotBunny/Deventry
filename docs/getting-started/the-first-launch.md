@@ -87,7 +87,7 @@ For every agent, Deventry looks at:
 
 - Your `PATH`. On macOS and Linux that is the `PATH` your login shell builds, unless you started Deventry from a terminal.
 - The folders the agent installs to, such as `~/.local/bin` for Claude Code's own installer. Deventry looks there after your `PATH`, so it finds an agent installed while it's open.
-- The path on the agent's page in Settings → Agents (**Path to Claude**, **Path to Codex**, **Path to Copilot** or **Path to Antigravity**), when you've set one. Leave it empty to find the agent automatically, and the line under it says where it was found. A path shows as dots until you click **Show**, so sharing your screen doesn't share your user name ([Paths stay hidden until you ask](../settings/the-settings-window.md#paths-stay-hidden-until-you-ask)). After changing it, choose **Check now** to use that copy for new tabs without restarting Deventry. If **Path to Claude** stops working and Deventry then finds Claude Code by looking, from **Check again** or **Install Claude Code**, it clears the path.
+- The path on the agent's page in Settings → Agents (**Path to Claude**, **Path to Codex**, **Path to Copilot** or **Path to Antigravity**), when you've set one. Leave it empty to find the agent automatically, and the line under it says where it was found. After changing it, choose **Check now** to use that copy for new tabs without restarting Deventry. If **Path to Claude** stops working and Deventry then finds Claude Code by looking, from **Check again** or **Install Claude Code**, it clears the path.
 
 Deventry never runs the Claude desktop app's files, even when **Path to Claude** points at one.
 

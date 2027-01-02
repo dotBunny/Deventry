@@ -43,9 +43,9 @@ Each frame is scaled to fit **Largest side** (1280 pixels). A smaller video isn'
 
 ## ffmpeg
 
-Deventry doesn't come with ffmpeg: it uses yours. Settings → Attachments → **Path to FFmpeg** finds it on your `PATH`, or where WinGet, Homebrew or a package manager put it, with `ffprobe` beside it, and says which it found and its version. The path shows as dots until you click **Show**, so sharing your screen doesn't share your user name ([Paths stay hidden until you ask](../settings/the-settings-window.md#paths-stay-hidden-until-you-ask)).
+Deventry doesn't come with ffmpeg: it uses yours. Settings → Attachments → **Path to FFmpeg** finds it on your `PATH`, or where WinGet, Homebrew or a package manager put it, with `ffprobe` beside it, and says which it found and its version.
 
-{% include shot.html name="guide/settings/attachments" alt="Settings → Attachments: Make frames from videos, Path to FFmpeg with the ffmpeg found and its version, its path hidden as dots behind Show, Look again and Get ffmpeg, then One frame every, At most, Largest side and Skip frames that barely change." %}
+{% include shot.html name="guide/settings/attachments" alt="Settings → Attachments: Make frames from videos, Path to FFmpeg with the ffmpeg found and its version, its path, Look again and Get ffmpeg, then One frame every, At most, Largest side and Skip frames that barely change." %}
 
 Without it, a video you attach is refused with *Claude can't watch video, and Deventry needs ffmpeg to make frames from clip.mp4 for it.*, and **Set up ffmpeg** opens the setting. There:
 

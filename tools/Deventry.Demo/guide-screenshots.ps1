@@ -13,7 +13,8 @@ no tokens) four times:
 - as the demo is, after visiting every tab so each shows its model and any reviewed icon, for the shots that leave it
   alone: the new tab picker, the sidebar, a tab's info card, the command palette, a Tool calls card, the composer, the
   Changed files, Scratch pad, Media and Project tool windows, a Files tab, the Usage window, the Settings window on General,
-  Appearance, Remote clients' Telegram, a search, Unreal Engine's page in Project tools, About and Accounts, and a tab's Tab settings;
+  Appearance, Remote clients' Telegram, a search, Unreal Engine's page in Project tools, About and Accounts, a tab's Tab settings,
+  and Privacy mode with a private tab;
 - with a stand-in for the Unreal editor open on starfall (deventry-demo --stand-in-editor, run as UnrealEditor.exe),
   for its log under the tab and in the main area;
 - and last, for the shots that change it by sending prompts: a usage limit (LIMIT), a turn that changed files (EDIT_FILE),
@@ -192,7 +193,7 @@ if (Test-Wanted 'getting-started/sign-in') {
 # As the demo is.
 if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'tabs/command-palette', 'conversation/tool-calls',
     'conversation/scratch-pad', 'conversation/media', 'conversation/media-cleared', 'composer/composer', 'changes/changed-files', 'project-tools/project-page', 'usage/usage-window', 'usage/usage-window-agents', 'usage/token-breakdown', 'usage/header-agents', 'usage/agent-details',
-    'usage/tokens-window', 'settings/settings-window', 'settings/appearance', 'settings/search', 'settings/project-tools', 'settings/attachments', 'settings/about', 'accounts/settings-accounts', 'accounts/ollama-account', 'away/remote-clients', 'away/remote-clients-discord',
+    'usage/tokens-window', 'settings/settings-window', 'settings/appearance', 'settings/search', 'settings/project-tools', 'settings/attachments', 'settings/about', 'settings/privacy-mode', 'accounts/settings-accounts', 'accounts/ollama-account', 'away/remote-clients', 'away/remote-clients-discord',
     'tabs/tab-settings', 'project-files/files-tab', 'project-files/markdown-preview') {
     Use-Deventry @{} {
         Show-Tabs
@@ -411,6 +412,28 @@ if (Test-Wanted 'getting-started/new-tab', 'tabs/sidebar', 'tabs/info-card', 'ta
             $about = Get-OtherWindow $deventry $window 'the About window' -size 720, 720
             Save-Window $about $path
             Close-Other $about
+        }
+
+        # Privacy mode (DESIGN.md §3) with a private tab (§4) beside it: the eye in the header, the folders in the
+        # conversation's paths as dots, and a row that says nothing of its tab. Both are turned off again for the shots after.
+        Shot 'settings/privacy-mode' {
+            param($path)
+            Hide-ToolWindows $window
+            Select-Tab 'Grappling hook'
+            Send-RightClick (Find-ByText $window 'Stamina drains twice on clients')
+            $menu = Get-OtherWindow $deventry $window 'the tab menu'
+            Send-Click (Find-ByText $menu 'Private tab')
+            Wait-Until { -not (Find-ByText $window 'Stamina drains twice on clients' -Optional) } 'the tab to be covered' 20
+            $menu = Open-Menu $deventry $window (Find-ByText $window 'Menu') 'Privacy mode'
+            Send-Click (Find-ByText $menu 'Privacy mode')
+            Wait-Until { Find-ByText $window 'Turn off Privacy mode' -Optional } 'the eye in the header' 20
+            Wait-Settled $window 1000
+            Save-Window $window $path
+            Invoke-ByText $window 'Turn off Privacy mode'
+            Send-RightClick (Find-ByText $window 'Private tab')
+            $menu = Get-OtherWindow $deventry $window 'the tab menu'
+            Send-Click (Find-ByText $menu 'Private tab')
+            Wait-Until { Find-ByText $window 'Stamina drains twice on clients' -Optional } 'the tab to show again' 20
         }
 
         Shot 'accounts/settings-accounts' {

@@ -78,7 +78,7 @@ The start screen and Settings → Agents → **Codex** say what Deventry found:
 - **Codex isn't installed.** Choose **Install Codex**. It runs Codex's own installer and shows what it prints. If it fails, its last lines are under it: it may not have reached `chatgpt.com`, through a proxy or a firewall for example, and on macOS and Linux it needs `curl`. Run the command [Adding Codex](../codex/adding-codex.md#installing-codex) gives in a terminal to see more, or install Codex another way its docs describe, then choose **Check now**.
 - **Codex *version* is installed. Deventry needs a later one.** The message names both versions. Choose **Update now** if it's offered, or update Codex the way you installed it: [Your agents' updates](../updates/agents-updates.md#codex) has the command for each.
 - **Running `codex --version` failed, or its version couldn't be read.** Run `codex --version` in a terminal. If that fails too, reinstall Codex.
-- **The wrong Codex.** With two of them, such as npm's and the installer's, Deventry uses the first on your `PATH`. The line under **Path to Codex** says which, once you click its **Show**. Type the other's path to use that one.
+- **The wrong Codex.** With two of them, such as npm's and the installer's, Deventry uses the first on your `PATH`. The line under **Path to Codex** says which. Type the other's path to use that one.
 
 On Windows, Codex tabs that ask before every command and edit aren't broken: no Codex sandbox is ready. See [Codex's sandbox on Windows](../codex/adding-codex.md#codexs-sandbox-on-windows).
 

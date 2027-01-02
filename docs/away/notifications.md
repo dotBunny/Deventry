@@ -26,7 +26,7 @@ Every switch is on by default. They're under **Notify me when** in Settings → 
 | **A project action finishes** | A long [project action](../project-tools/using-project-tools.md), such as a build, ended or failed. | *Build editor failed (exit code 6).* A job you stopped doesn't notify. |
 | **A timed message is sent or skipped** | A [timed message](timed-messages.md) was sent to its tab, is waiting for you to trust the folder, couldn't be sent, or was skipped because the computer slept through its time. | *Timed message sent: Morning triage in starfall*, or why it wasn't. |
 
-A tab's notification carries the tab's name as its title.
+A tab's notification carries the tab's name as its title. For a [private tab](../settings/sharing-your-screen.md#private-tabs) it says *Private tab*, and that something happened rather than what. While [Privacy mode](../settings/sharing-your-screen.md#privacy-mode) is on, paths and your names are dots in every notification.
 
 **Check-ins** have their switch on another page: Settings → Tabs → Check-ins on long turns → **Notify me when a check-in is sent**, off by default, which a tab can override in [Tab settings](../tabs/tab-settings.md). See [Check-ins on long turns](../composer/check-ins-on-long-turns.md).
 

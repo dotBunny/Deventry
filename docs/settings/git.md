@@ -1,7 +1,7 @@
 ---
 title: Git
 parent: Settings
-nav_order: 7
+nav_order: 8
 summary: "Settings → Git, the first page under Source control, holds the branch on tab rows, cleaning up worktrees, the git Deventry runs, and what the Files tab shows of git."
 ---
 
@@ -23,10 +23,6 @@ Deventry runs git to ask about your repositories: for Changed files and the diff
 By default it runs the first `git` on your `PATH`, as a terminal would. To use another, type its path in **Path to Git** or click **Browse…**. It's used from the next time Deventry runs git.
 
 Under the box, Settings says which git it found and its version, such as *git 2.47.1.windows.2 at C:\Program Files\Git\cmd\git.exe*. When it can't use the one you named, it says why instead: there's no file at that path, it's a folder, or it isn't git.
-
-{% include unreleased.html %}
-
-The path in the box, and the one in that line, show as dots until you click **Show**, so sharing your screen doesn't share your user name. **Hide** covers it again, and it's hidden each time you open the page. See [Paths stay hidden until you ask](the-settings-window.md#paths-stay-hidden-until-you-ask).
 
 The agent's own git commands, which it runs in its Bash tool, use the git Claude Code finds, whatever this says.
 

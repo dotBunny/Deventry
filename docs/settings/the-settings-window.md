@@ -51,16 +51,11 @@ Each setting is a row: its name, a line saying what it does, and **More** when t
 - **This computer** by a setting means [settings sync](../history/settings-sync.md) leaves it as it is on each machine. When a whole section or page stays on this machine, it says so once, by the section's heading or the page's title.
 - **1 tab has its own** by a setting means a tab changed it for itself in its [Tab settings…](../tabs/tab-settings.md). Point at it for which tabs.
 
-## Paths stay hidden until you ask
+## Sharing your screen
 
 {% include unreleased.html %}
 
-A path on your computer often has your user name in it, so the settings that show one keep it hidden while you share your screen or record it. **Path to Claude**, **Path to Codex**, **Path to Copilot**, **Path to Antigravity**, **Path to Git** and **Path to FFmpeg** show their path as dots, and so does the line under each that says where Deventry found the program: *Found at ••••••••*, or *git 2.47.1.windows.2 at ••••••••*.
-
-- **Show** is the word at the end of the box or the line, in the same color as **More**. Click it to read the path, and **Hide** covers it again. A box with nothing in it has no **Show**.
-- **Nothing is kept.** The paths are hidden each time you open the page and again when you leave it. **Show** changes no setting, so they're hidden before you start sharing next time too.
-- **A hidden box can't be copied from.** Click **Show** first if you mean to copy a path.
-- **Typing works as always.** Type or paste a path into a hidden box and it goes in as dots. Like any box on this page, it takes effect when you leave it.
+A path on your computer often has your user name in it. While **Privacy mode** is on, the paths in Settings show as dots, each with **Show** at its end to read that one. See [Sharing your screen](sharing-your-screen.md#paths-in-settings).
 
 ## Searching
 
