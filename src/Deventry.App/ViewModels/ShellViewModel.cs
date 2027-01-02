@@ -220,7 +220,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IAsyncDisposable
     }
 
     /// <summary>
-    /// Whose work it is, as the cup's tip and menu say it: the tabs' agents (DESIGN.md §18, "Words"). Again as tabs come
+    /// Whose work it is, as the cup's tip and the header's menu say it: the tabs' agents (DESIGN.md §18, "Words"). Again as tabs come
     /// and go, not only as their work changes, so restored tabs that haven't worked yet count.
     /// </summary>
     private void RefreshWho()

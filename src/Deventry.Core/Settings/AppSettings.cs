@@ -466,7 +466,7 @@ public sealed class GeneralSettings
 
     /// <summary>
     /// Keep this computer from sleeping, as <see cref="KeepAwakeWhen"/> says (DESIGN.md §9, "Keeping the computer
-    /// awake"). Only system sleep: the screen can still turn off. Off by default; the header's cup turns it on and off.
+    /// awake"). Only system sleep: the screen can still turn off. Off by default; the header's menu turns it on and off.
     /// </summary>
     public bool KeepAwake { get; set; }
 

@@ -1,6 +1,6 @@
 namespace Deventry.Core.Power;
 
-/// <summary>What the computer does once Claude is done: the header cup's <b>When Claude is done</b> (DESIGN.md §9).</summary>
+/// <summary>What the computer does once Claude is done: the header menu's <b>When Claude is done</b> (DESIGN.md §9).</summary>
 public enum WhenDone
 {
     Nothing,

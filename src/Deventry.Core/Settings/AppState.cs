@@ -88,7 +88,7 @@ public sealed class AppState : IJsonOnDeserialized
     /// </summary>
     public Dictionary<string, DateTimeOffset> TimedMessagesHandled { get; set; } = [];
 
-    /// <summary>The time each timed message was last skipped for, by its id, until it's next sent: the cup's menu says so.</summary>
+    /// <summary>The time each timed message was last skipped for, by its id, until it's next sent: the header's menu says so.</summary>
     public Dictionary<string, DateTimeOffset> TimedMessagesSkipped { get; set; } = [];
 
     /// <summary>The account a folder opened for the first time uses; null for the Default account.</summary>

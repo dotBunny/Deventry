@@ -295,6 +295,7 @@ public partial class MainWindow : Window
         {
             return;
         }
+        FillTimedMessages(_viewModel, shell);
         foreach (var item in _remoteMenuItems)
         {
             menu.Items.Remove(item);
@@ -340,45 +341,21 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>The timed messages' section of the cup's menu, as it was last made.</summary>
-    private readonly List<object> _timedMenuItems = [];
-
-    /// <summary>The section was made for the menu open now: a right-click makes it as the menu opens.</summary>
-    private bool _timedMenuMade;
+    /// <summary>The timed messages in the header's menu, as they were last made.</summary>
+    private readonly List<MenuItem> _timedMenuItems = [];
 
     /// <summary>
-    /// The menu opened without a right-click, as the command channel and tests open it, which doesn't say it's opening:
-    /// its section is made now.
+    /// The timed messages in the header's menu (DESIGN.md §18, "Timed messages"), each opening <b>Edit…</b> and <b>Clear…</b>,
+    /// with a skipped one's reason under it; then <b>Clear all…</b> with more than one. Made again each time it opens.
     /// </summary>
-    private void OnKeepAwakeMenuOpened(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void FillTimedMessages(MainWindowViewModel main, ShellViewModel shell)
     {
-        if (!_timedMenuMade)
-        {
-            OnKeepAwakeMenuOpening(sender, new CancelEventArgs());
-        }
-    }
-
-    private void OnKeepAwakeMenuClosed(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => _timedMenuMade = false;
-
-    /// <summary>
-    /// The cup's menu opens (DESIGN.md §18, "Timed messages", "The header's cup"): first the timed messages, each opening
-    /// <b>Edit…</b> and <b>Clear…</b>, with a skipped one's reason under it; then <b>Clear all…</b> with more than one, and
-    /// <b>Add a timed message…</b>; then keeping awake. Made again each time, from the messages as they are.
-    /// </summary>
-    private void OnKeepAwakeMenuOpening(object? sender, CancelEventArgs e)
-    {
-        if (sender is not ContextMenu menu || _viewModel is not { Shell: { } shell } main)
-        {
-            return;
-        }
-        _timedMenuMade = true;
         foreach (var item in _timedMenuItems)
         {
-            menu.Items.Remove(item);
+            TimedMessagesEntry.Items.Remove(item);
         }
         _timedMenuItems.Clear();
         var rows = main.TimedMessages.Rows;
-        _timedMenuItems.Add(new MenuItem { Classes = { "menusection" }, Header = "Timed messages", IsEnabled = false });
         foreach (var row in rows)
         {
             var entry = new MenuItem { Header = row.MenuText };
@@ -394,16 +371,9 @@ public partial class MainWindow : Window
         {
             _timedMenuItems.Add(new MenuItem { Header = "Clear all…", Command = shell.ClearAllTimedMessagesCommand });
         }
-        _timedMenuItems.Add(new MenuItem
-        {
-            Header = "Add a timed message…",
-            Command = shell.NewTimedMessageCommand,
-            Icon = new Avalonia.Controls.Shapes.Path { Classes = { "menuicon" }, Data = this.FindResource("IconClock") as Geometry },
-        });
-        _timedMenuItems.Add(new Separator());
         for (var i = 0; i < _timedMenuItems.Count; i++)
         {
-            menu.Items.Insert(i, _timedMenuItems[i]);
+            TimedMessagesEntry.Items.Insert(i, _timedMenuItems[i]);
         }
     }
 }

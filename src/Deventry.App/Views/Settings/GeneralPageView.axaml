@@ -43,7 +43,7 @@
       </c:SettingRow>
     </c:SettingsSection>
 
-    <!-- Keeping the computer awake (DESIGN.md §9): the header's cup is the same switch -->
+    <!-- Keeping the computer awake (DESIGN.md §9): the header menu's Keep awake is the same switch -->
     <c:SettingsSection Key="keepAwake">
       <c:SettingRow Key="general.keepAwake">
         <ToggleSwitch IsChecked="{Binding KeepAwake}" />

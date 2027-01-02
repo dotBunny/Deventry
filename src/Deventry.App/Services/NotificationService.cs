@@ -25,7 +25,7 @@ public enum NotificationKind
     TimedMessage,
     /// <summary>
     /// The computer shuts down or sleeps in a minute, Claude being done (DESIGN.md §9, "When Claude is done"): always
-    /// sent, as the user asked for it from the cup's menu.
+    /// sent, as the user asked for it from the header's menu.
     /// </summary>
     WhenDone,
 }

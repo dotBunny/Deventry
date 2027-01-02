@@ -8,7 +8,7 @@ public sealed class TimedMessage
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
-    /// <summary>"Morning triage": what the cup's menu, the notifications and the message's card call it.</summary>
+    /// <summary>"Morning triage": what the header's menu, the notifications and the message's card call it.</summary>
     public string Name { get; set; } = "";
 
     /// <summary>The project's folder the tab opens in.</summary>

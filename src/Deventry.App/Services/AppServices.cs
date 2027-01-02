@@ -438,14 +438,14 @@ public sealed class AppServices : IAsyncDisposable
 
     /// <summary>
     /// Keeping the computer from sleeping (DESIGN.md §9, "Keeping the computer awake"): Settings → General's <b>Keep
-    /// this computer awake</b>, which the header's cup turns on and off, and tabs connected to the Claude app.
+    /// this computer awake</b>, which the header's menu turns on and off, and tabs connected to the Claude app.
     /// </summary>
     public KeepAwakeService KeepAwake { get; }
 
     /// <summary>Privacy mode: what's hidden while the user shares their screen (DESIGN.md §3, "Privacy mode").</summary>
     public PrivacyService Privacy { get; }
 
-    /// <summary>Shutting down or sleeping once Claude is done: the header cup's menu (DESIGN.md §9, "When Claude is done").</summary>
+    /// <summary>Shutting down or sleeping once Claude is done: the header's menu (DESIGN.md §9, "When Claude is done").</summary>
     public WhenDoneService WhenDone { get; }
 
     /// <summary>The timed messages, sent at their times while Deventry runs (DESIGN.md §18, "Timed messages").</summary>

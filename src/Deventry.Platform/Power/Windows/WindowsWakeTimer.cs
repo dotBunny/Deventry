@@ -181,7 +181,7 @@ public sealed partial class WindowsWakeTimer : IWakeTimer
 internal static class WindowsPowerPlan
 {
     /// <summary>
-    /// What Settings and the cup say when the power plan won't wake for Deventry: <b>Allow wake timers</b> off or only for
+    /// What Settings says when the power plan won't wake for Deventry: <b>Allow wake timers</b> off or only for
     /// important ones, plugged in or, with a battery, on it. Null when it will.
     /// </summary>
     internal static string? CaveatFor(uint? plugged, uint? onBattery, bool hasBattery)

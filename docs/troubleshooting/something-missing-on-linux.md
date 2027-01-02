@@ -15,7 +15,7 @@ Deventry shows notifications through `notify-send`, which also reports a click o
 
 ## Keeping the computer awake: `systemd-inhibit`
 
-**Keep this computer awake** and the header's cup hold off sleep with `systemd-inhibit`. Without it, the cup is disabled and says *Deventry can't keep this computer awake here: systemd-inhibit wasn't found.* The setting is disabled too, and so is keeping it awake for tabs connected to the Claude app. Settings → Advanced → **Diagnostics** says whether the computer is being kept awake, or why not. See [Keeping the computer awake](../away/keeping-the-computer-awake.md).
+**Keep this computer awake** holds off sleep with `systemd-inhibit`. Without it, **Keep awake** in the **≡** menu is disabled, and a line under it says *Deventry can't keep this computer awake here: systemd-inhibit wasn't found.* The setting is disabled too, and so is keeping it awake for tabs connected to the Claude app. Settings → Advanced → **Diagnostics** says whether the computer is being kept awake, or why not. See [Keeping the computer awake](../away/keeping-the-computer-awake.md).
 
 ## Passwords: `secret-tool`
 

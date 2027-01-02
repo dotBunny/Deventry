@@ -19,7 +19,7 @@ Any of these opens Settings:
 - `Ctrl/Cmd+,`.
 - **Settings** in the [command palette](../tabs/the-command-palette.md) (`Ctrl/Cmd+Shift+P`). The palette also lists each page by name, so typing "keyboard" there opens Settings on Keyboard.
 - On macOS, **Settings…** in the app menu.
-- A feature's own menu, which opens Settings at that feature's settings and picks them out for a moment: **Joulene settings…** in [Deventry](../joulene/joulene-on-the-composer.md)'s right-click menu, **Keep-awake settings…** in the right-click menu of the header's cup, **Diff tool settings…** in a changed file's, and **Edit suffixes…** in **Suffixes ▾**.
+- A feature's own menu, which opens Settings at that feature's settings and picks them out for a moment: **Joulene settings…** in [Deventry](../joulene/joulene-on-the-composer.md)'s right-click menu, **Keep-awake settings…** in the **≡** menu under **Keep awake**, **Diff tool settings…** in a changed file's, and **Edit suffixes…** in **Suffixes ▾**.
 
 Settings opens on the page you left it on. It's a window of its own that stays open beside the main window, so you can change a setting and see what it does as you work. Asking for it again while it's open brings it to the front. Esc or `Ctrl/Cmd+W` closes it, and `Ctrl/Cmd+F` goes to the search box.
 

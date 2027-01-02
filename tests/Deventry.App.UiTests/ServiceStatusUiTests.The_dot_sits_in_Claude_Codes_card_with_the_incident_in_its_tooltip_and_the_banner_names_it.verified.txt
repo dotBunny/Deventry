@@ -3,7 +3,6 @@
 [button] Claude Code: me@example.com
   "Claude Code"
   "me@example.com"
-[toggle] Keep this computer awake
 "Claude is having problems: Elevated errors on claude.ai, Claude Code, Claude Cowork and the Claude API (investigating)"
 [button] Status page
 [button] Dismiss

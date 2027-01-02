@@ -57,7 +57,7 @@ See [Notifications](../away/notifications.md) and [The Dock and taskbar icon](..
 
 ## Keeping the computer awake
 
-[Keeping the computer awake](../away/keeping-the-computer-awake.md) uses the OS's own call on Windows, `caffeinate` on macOS, and `systemd-inhibit` on Linux. Without `systemd-inhibit`, the header's cup and the setting are disabled and say why.
+[Keeping the computer awake](../away/keeping-the-computer-awake.md) uses the OS's own call on Windows, `caffeinate` on macOS, and `systemd-inhibit` on Linux. Without `systemd-inhibit`, the setting and the **≡** menu's **Keep awake** are disabled and say why.
 
 ## Starting at login
 

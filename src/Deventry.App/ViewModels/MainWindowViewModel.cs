@@ -106,13 +106,24 @@ public sealed partial class MainWindowViewModel(AppServices services, string? in
     /// <summary>The header's <b>Privacy mode</b>, in its menu and beside it while it's on (DESIGN.md §3, "Privacy mode").</summary>
     public PrivacyService Privacy { get; } = services.Privacy;
 
-    /// <summary>The header's cup: whether the computer is kept awake, and the switch for it (DESIGN.md §9, "Keeping the computer awake").</summary>
+    /// <summary>Whether the computer is kept awake, which the header's cup says, and when, which its menu does (DESIGN.md §9, "Keeping the computer awake").</summary>
     public KeepAwakeService KeepAwake { get; } = services.KeepAwake;
 
-    /// <summary>The timed messages, for the cup's clock and menu (DESIGN.md §18, "Timed messages").</summary>
+    /// <summary>The header's cup, clicked: the computer may sleep, and isn't shut down or put to sleep once Claude is done.</summary>
+    [RelayCommand]
+    private void LetSleep()
+    {
+        if (WhenDone.CanCancel)
+        {
+            WhenDone.CancelCommand.Execute(null);
+        }
+        KeepAwake.Release();
+    }
+
+    /// <summary>The timed messages, for the header's clock and menu (DESIGN.md §18, "Timed messages").</summary>
     public TimedMessagesService TimedMessages { get; } = services.TimedMessages;
 
-    /// <summary>The cup's <b>When Claude is done</b>, and its banner (DESIGN.md §9, "When Claude is done").</summary>
+    /// <summary>The header menu's <b>When Claude is done</b>, and its banner (DESIGN.md §9, "When Claude is done").</summary>
     public WhenDoneService WhenDone { get; } = services.WhenDone;
 
     /// <summary>The signed-in email and plan, or null when signed out.</summary>

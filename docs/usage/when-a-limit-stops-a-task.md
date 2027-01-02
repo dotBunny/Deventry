@@ -18,7 +18,7 @@ When a plan usage limit stops the agent in the middle of a task, the tab waits f
 - **The tab's row** says *Usage limit · continues at 15:45* in place of the model, and the tab's info card has a **Usage limit** row with the bar's text.
 - **The Dock or taskbar icon** shows an hourglass until the limit resets, or, with your system's own way, a bar filling up to the reset: see [The Dock and taskbar icon](../away/the-dock-and-taskbar-icon.md).
 
-A computer that sleeps through the reset misses it, so turn on **Keep this computer awake** (Settings → General, or the cup in the header) to hold sleep off while a tab waits: see [Keeping the computer awake](../away/keeping-the-computer-awake.md).
+A computer that sleeps through the reset misses it, so turn on **Keep this computer awake** (Settings → General, or **Keep awake** in the **≡** menu) to hold sleep off while a tab waits: see [Keeping the computer awake](../away/keeping-the-computer-awake.md).
 
 ## Continuing
 

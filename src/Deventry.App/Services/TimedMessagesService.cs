@@ -3,11 +3,12 @@ using Deventry.App.ViewModels;
 using Deventry.Core;
 using Deventry.Core.TimedMessages;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 
 namespace Deventry.App.Services;
 
-/// <summary>A timed message as the cup's menu and Settings show it (DESIGN.md §18, "Timed messages").</summary>
+/// <summary>A timed message as the header's menu and Settings show it (DESIGN.md §18, "Timed messages").</summary>
 /// <param name="Project">The folder's name, <i>starfall</i>.</param>
 /// <param name="When">When it's sent, in words: <i>Weekdays at 7:00 AM</i>.</param>
 /// <param name="Next">The next time it's sent, <i>tomorrow at 7:00 AM</i>, or null when it isn't again.</param>
@@ -18,10 +19,13 @@ public sealed record TimedMessageRow(TimedMessage Message, string Project, strin
 
     public bool IsOn => Message.IsOn;
 
-    /// <summary>Its line in the cup's menu: <i>Morning triage · starfall · tomorrow at 7:00 AM</i>.</summary>
+    /// <summary>Its line in the header's menu and its clock's tip: <i>Morning triage · starfall · tomorrow at 7:00 AM</i>.</summary>
     public string MenuText => $"{Name} · {Project} · {(!IsOn ? "off" : Next ?? "not again")}";
 
     public bool HasSkipped => Skipped is not null;
+
+    /// <summary>It's on, with a time still to come.</summary>
+    public bool IsQueued => IsOn && Next is not null;
 }
 
 /// <summary>
@@ -70,17 +74,45 @@ public sealed partial class TimedMessagesService : ObservableObject, IDisposable
 
     private TimeProvider Time => _services.Time;
 
-    /// <summary>Any timed message is on: the cup has its clock.</summary>
+    /// <summary>Any timed message is still to be sent: the header has its clock.</summary>
     [ObservableProperty]
     public partial bool HasAny { get; private set; }
 
-    /// <summary>Every timed message, as the cup's menu and Settings show them.</summary>
+    /// <summary>Every timed message, as the header's menu and Settings show them.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<TimedMessageRow> Rows { get; private set; } = [];
 
-    /// <summary><i>Next timed message: Morning triage in starfall, tomorrow at 7:00 AM.</i>, for the cup's tip; null with none.</summary>
-    [ObservableProperty]
-    public partial string? NextLine { get; private set; }
+    /// <summary><i>Next timed message: Morning triage in starfall, tomorrow at 7:00 AM.</i>, for Diagnostics; null with none.</summary>
+    public string? NextLine { get; private set; }
+
+    /// <summary>How many of them the clock's tip names.</summary>
+    private const int NamedInTip = 6;
+
+    /// <summary>The tip of the header's clock: each message still to be sent, and what a click does.</summary>
+    public string ClockTip
+    {
+        get
+        {
+            var queued = Rows.Where(r => r.IsQueued).Select(r => r.MenuText).ToList();
+            return string.Join("\n",
+            [
+                queued.Count == 1 ? "1 timed message to send:" : $"{queued.Count} timed messages to send:",
+                .. queued.Take(NamedInTip),
+                .. queued.Count > NamedInTip ? [$"and {queued.Count - NamedInTip} more"] : Array.Empty<string>(),
+                queued.Count == 1 ? "Click to turn it off. Settings → Timed messages keeps it." : "Click to turn them off. Settings → Timed messages keeps them.",
+            ]);
+        }
+    }
+
+    /// <summary>The header's clock, clicked: none of them is sent, and Settings keeps each, turned off.</summary>
+    [RelayCommand]
+    private void TurnAllOff()
+    {
+        foreach (var row in Rows.Where(r => r.IsQueued).ToList())
+        {
+            SetOn(row.Message.Id, false);
+        }
+    }
 
     /// <summary>The tabs are up: from now on, messages are sent.</summary>
     public void Start(ShellViewModel shell)
@@ -128,7 +160,7 @@ public sealed partial class TimedMessagesService : ObservableObject, IDisposable
         }
     }
 
-    /// <summary><b>Clear…</b> in the cup's menu, and <b>Delete</b> in Settings: it won't be sent again.</summary>
+    /// <summary><b>Clear…</b> in the header's menu, and <b>Delete</b> in Settings: it won't be sent again.</summary>
     public void Delete(string id)
     {
         if (Messages.RemoveAll(m => m.Id == id) == 0)
@@ -169,7 +201,7 @@ public sealed partial class TimedMessagesService : ObservableObject, IDisposable
 
     /// <summary>
     /// Settings → Timed messages opens on an editor for <paramref name="message"/>: a new one, or a copy of one to change.
-    /// The cup's menu, a group's menu and the command palette ask, then open the page.
+    /// The header's menu, a group's menu and the command palette ask, then open the page.
     /// </summary>
     public void RequestEditor(TimedMessage message)
     {
@@ -360,7 +392,7 @@ public sealed partial class TimedMessagesService : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>The cup's clock, menu and tip, and Settings' rows.</summary>
+    /// <summary>The header's clock and menu, and Settings' rows.</summary>
     private void Refresh(TimedMessagePlan? plan)
     {
         var now = Time.GetUtcNow();
@@ -374,11 +406,11 @@ public sealed partial class TimedMessagesService : ObservableObject, IDisposable
             _services.State.TimedMessagesSkipped.TryGetValue(m.Id, out var skipped)
                 ? $"Skipped the one {Formats.When(skipped, Time)}: the computer was asleep."
                 : null))];
-        HasAny = Messages.Any(m => m.IsOn);
+        HasAny = Rows.Any(r => r.IsQueued);
         NextLine = plan?.Next is { } coming
             ? $"Next timed message: {coming.Message.Name} in {Formats.FolderName(coming.Message.Folder)}, {Formats.Upcoming(coming.At, Time)}."
             : null;
-        _services.KeepAwake.SetNextTimedMessage(NextLine);
+        OnPropertyChanged(nameof(ClockTip));
     }
 
     /// <summary>For Settings → Advanced → Diagnostics.</summary>

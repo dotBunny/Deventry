@@ -16,7 +16,7 @@ A message is sent only while Deventry is running. One whose time comes while Dev
 Any of these opens Settings → **Timed messages** on a new message:
 
 - **Add a timed message…** in a project group's menu, with the group's folder filled in.
-- **Add a timed message…** in the cup's menu (right-click the cup in the usage header).
+- **Add a timed message…** in the **≡** menu at the header's left, under **Timed messages**.
 - **Add a timed message…** in the command palette.
 - **Add a timed message…** on the Settings page itself.
 
@@ -24,7 +24,7 @@ Any of these opens Settings → **Timed messages** on a new message:
 
 Then fill in:
 
-- **Name**, such as *Morning triage*. The cup's menu, the notifications and the message's card use it.
+- **Name**, such as *Morning triage*. The **≡** menu, the notifications and the message's card use it.
 - **Project**: the folder the tab opens in, from your open groups and recent folders, or **Browse…**.
 - **Message**: what the agent is asked, as you'd type it in the message box.
 - **Agent**, once you have more than one set up, such as [Codex](../codex/index.md): which agent's tab the message opens. A new message starts with the folder's usual agent. The modes and models below are that agent's.
@@ -56,15 +56,19 @@ Deventry wakes the computer a minute before the time, so the network is back by 
 - **Windows** lets Deventry wake the computer if your power plan allows it: **Allow wake timers**, in Control Panel → Power Options → Change plan settings → Change advanced power settings → Sleep. Windows' own plans allow it when plugged in, but not on battery. Settings → Timed messages tells you when your plan won't wake for Deventry.
 - **macOS and Linux** need an administrator to set a wake, so Settings → Timed messages has **Install the wake helper…**, which asks for an administrator's password once. It installs a small script that can only set or clear one wake within the next month, and a rule that lets you run that script, and nothing else, without a password: a sudoers rule on macOS, a polkit rule on Linux, which also needs `rtcwake`. **Remove the wake helper…** takes it away again.
 
-If the computer couldn't be woken, a message noticed when it wakes is still sent if it's under half an hour late. Later than that it's skipped, with a notification, and the cup's menu says so until it's next sent.
+If the computer couldn't be woken, a message noticed when it wakes is still sent if it's under half an hour late. Later than that it's skipped, with a notification, and the **≡** menu says so until it's next sent.
 
-## The cup
+## The clock
 
-While any timed message is on, the [cup](keeping-the-computer-awake.md#the-cup) in the usage header has a clock's two hands in its body, and its tooltip ends with the next one: *Next timed message: Morning triage in starfall, tomorrow at 7:00 AM.*
+While any timed message is still to be sent, a clock sits beside **≡** in the header. Point at it to see them: *2 timed messages to send*, each with its project and its time.
 
-{% include shot.html name="guide/away/timed-messages-cup" alt="The cup's menu, in two sections. Timed messages: Morning triage · starfall · Mon at 7:00 AM, then Add a timed message…. Keep awake: Only while the agents have work to finish and Whenever Deventry is running. When the agents are done: Shut down and Sleep. Then Keep-awake settings… and Timed messages settings…." %}
+Click it to turn them all off, so nothing is sent. They aren't deleted: turn one on again with its switch in Settings → **Timed messages**.
 
-Right-click it for the **Timed messages** section of its menu: each message, with when it's next sent, opening **Edit…** and **Clear…**. **Clear…** asks first, then deletes the message. With more than one, **Clear all…** deletes them all.
+## In the menu
+
+{% include shot.html name="guide/away/timed-messages-menu" alt="The header's menu's Timed messages, open: Morning triage · starfall · Mon at 7:00 AM, which opens Edit… and Clear…, then Add a timed message… and Timed messages settings…." %}
+
+**≡** → **Timed messages** lists them, each with when it's next sent, opening **Edit…** and **Clear…**. **Clear…** asks first, then deletes the message. With more than one, **Clear all…** deletes them all.
 
 ## Changing and deleting them
 
@@ -76,11 +80,11 @@ Timed messages belong to this computer and don't sync to your others, so two mac
 
 | Setting | Default | Where |
 |---|---|---|
-| The messages | None | Settings → Timed messages, or the cup's menu |
+| The messages | None | Settings → Timed messages, or **≡** → **Timed messages** |
 | **A timed message is sent or skipped** | On | Settings → Notifications |
 
 ## See also
 
-- [Keeping the computer awake](keeping-the-computer-awake.md), whose cup they share.
+- [Keeping the computer awake](keeping-the-computer-awake.md), which Deventry does for each message.
 - [Remote clients](remote-clients.md), to answer a timed tab's prompts from your phone.
 - [Notifications](notifications.md).

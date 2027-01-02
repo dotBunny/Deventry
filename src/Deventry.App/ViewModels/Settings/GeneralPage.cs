@@ -37,7 +37,7 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
         [
             Setting("general.keepAwake", "Keep this computer awake", s => s.General.KeepAwake, (s, v) => s.General.KeepAwake = v,
                 "So a task a usage limit stopped can carry on by itself when the limit resets.",
-                "Only sleep is held off: the screen can still turn off, and the screensaver can still start. Closing a laptop's lid may still put it to sleep. The cup in the header turns this on and off, and steams while the computer is kept awake.",
+                "Only sleep is held off: the screen can still turn off, and the screensaver can still start. Closing a laptop's lid may still put it to sleep. Keep awake in the header's ≡ menu is the same switch, and a cup shows beside it while the computer is kept awake.",
                 ["sleep", "caffeinate", "cup", "insomnia"]),
             Setting("general.keepAwakeWhen", "When", s => s.General.KeepAwakeWhen, (s, v) => s.General.KeepAwakeWhen = v,
                 more: "The agents have work to finish while a turn runs, while one keeps tasks running in the background, or while a task waits for a usage limit to reset so it can carry on. Once there's none, the computer can sleep again a couple of minutes later."),
@@ -193,7 +193,7 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
 
     // ---- Keeping the computer awake (DESIGN.md §9, "Keeping the computer awake") ----------------------------------
 
-    /// <summary><b>Keep this computer awake</b>: the same switch as the header's cup.</summary>
+    /// <summary><b>Keep this computer awake</b>: the same switch as the header menu's <b>Keep awake</b>.</summary>
     public bool KeepAwake
     {
         get => Settings.General.KeepAwake;
@@ -253,9 +253,9 @@ public sealed partial class GeneralPage : SettingsPage, IDisposable
     }
 
     /// <summary>Why this computer can't be kept awake, or null when it can.</summary>
-    public string? KeepAwakeUnavailableText => Services.KeepAwake.IsAvailable ? null : Services.KeepAwake.Tooltip;
+    public string? KeepAwakeUnavailableText => Services.KeepAwake.UnavailableText;
 
-    /// <summary>The header's cup changed the switch while the window is open: the page follows.</summary>
+    /// <summary>The header's menu or cup changed the switch while the window is open: the page follows.</summary>
     private void OnKeepAwakeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         OnPropertyChanged(nameof(KeepAwake));

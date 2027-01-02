@@ -19,7 +19,7 @@ public readonly record struct WorkLeft(ClaudeWork Claude, int WaitingOnYou, int 
 }
 
 /// <summary>
-/// <b>When Claude is done</b>, in the header cup's menu (DESIGN.md §9): <b>Shut down</b> or <b>Sleep</b>, once nothing is
+/// <b>When Claude is done</b>, in the header's menu (DESIGN.md §9): <b>Shut down</b> or <b>Sleep</b>, once nothing is
 /// left: no tab working, waiting for a usage limit to reset or waiting on the user, no project job running, and no timed
 /// message due within the hour (or, for sleep on a computer Deventry can wake, about to go). First a minute's countdown,
 /// which the banner, a notification and the remote clients show, any of them cancelling it. Once only: it's off once it
@@ -62,7 +62,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
     /// <summary>What shuts the computer down or puts it to sleep.</summary>
     public IComputerPower Power { get; }
 
-    /// <summary>What happens once Claude is done: nothing, unless the cup's menu says.</summary>
+    /// <summary>What happens once Claude is done: nothing, unless the header's menu says.</summary>
     public WhenDone Choice { get; private set; }
 
     public bool ShutsDown => Choice == WhenDone.ShutDown;
@@ -77,7 +77,7 @@ public sealed partial class WhenDoneService : ObservableObject, IDisposable
     /// <summary>Why it couldn't be turned on, or couldn't happen, for the banner until it's dismissed.</summary>
     public string? Problem { get; private set; }
 
-    // ---- The cup's menu ---------------------------------------------------------------------------------------------
+    // ---- The header's menu ------------------------------------------------------------------------------------------
 
     /// <summary><b>Shut down</b>: on, or off again.</summary>
     [RelayCommand(CanExecute = nameof(CanShutDown))]

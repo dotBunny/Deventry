@@ -101,13 +101,14 @@ It shows, under a line, only while one of these does.
 | A crossed-out eye beside the menu | Privacy mode is on. A click turns it off | [Privacy mode](../settings/sharing-your-screen.md#privacy-mode) |
 | The session and Fable's meters | How much of your plan's limits you've used, with a warning color near the limit; the week is on the agent's card | [The usage header](../usage/the-usage-header.md) |
 | CPU and memory totals | Every tab's processes added up, while the process monitor is on | [Processes](../tabs/processes.md) |
-| A cup | **Keep this computer awake**: accent-colored while it's on, and steaming while sleep is held off | [Keeping the computer awake](../away/keeping-the-computer-awake.md) |
+| A steaming cup beside the menu | The computer is being kept awake. Point at it to see why, and click it to let it sleep | [Keeping the computer awake](../away/keeping-the-computer-awake.md#the-cup) |
+| A clock beside the menu | A timed message is still to be sent. Point at it to see which, and click it to turn them all off, which keeps them in Settings | [Timed messages](../away/timed-messages.md#the-clock) |
 | A green dot | The agent's provider is operational | [An agent is having problems](../troubleshooting/an-agent-is-having-problems.md) |
 | An amber dot | A service is degraded, or under maintenance | |
 | A red dot | A service is in an outage | |
 | A grey dot | The status is unknown, or hasn't been checked yet | |
 | Deventry's logo, first | The window's icon: on Windows a click opens the window menu, and a double-click closes the window; on a Mac it drags the window | [A tour of the window](../getting-started/a-tour-of-the-window.md#the-header) |
-| Three lines, after the logo | The menu: **User Guide**, **Ask on Discord**, **Report an issue**, your remote clients, **Settings…**, **Privacy mode** and **About Deventry** | [A tour of the window](../getting-started/a-tour-of-the-window.md#the-header) |
+| Three lines, after the logo | The menu: **User Guide**, **Ask on Discord**, **Report an issue**, your remote clients, **Keep awake**, **When the agents are done**, **Timed messages**, **Settings…**, **Privacy mode** and **About Deventry** | [A tour of the window](../getting-started/a-tour-of-the-window.md#the-header) |
 | A dot on the three lines | A remote client has stopped, or has no account paired. Point at the menu to see which | [Remote clients](../away/remote-clients.md#in-the-menu) |
 
 A banner under the header says what's wrong while an agent's provider has an incident. A line under the meters says so when usage is on pace to hit a limit.

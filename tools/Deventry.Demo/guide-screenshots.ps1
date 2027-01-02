@@ -715,8 +715,8 @@ if (Test-Wanted 'usage/limit', 'conversation/turn-end', 'permissions/permission-
 }
 
 # A timed message (DESIGN.md §18, "Timed messages"), made as starfall's group menu makes one: Settings opens on the
-# editor, with the group's folder in it. Then the cup's menu, which lists it.
-if (Test-Wanted 'away/timed-messages', 'away/timed-messages-cup') {
+# editor, with the group's folder in it. Then the header's menu, whose Timed messages lists it.
+if (Test-Wanted 'away/timed-messages', 'away/timed-messages-menu') {
     Use-Deventry @{} {
         Shot 'away/timed-messages' {
             param($path)
@@ -737,14 +737,17 @@ if (Test-Wanted 'away/timed-messages', 'away/timed-messages-cup') {
             Close-Other $settings
         }
 
-        Shot 'away/timed-messages-cup' {
+        Shot 'away/timed-messages-menu' {
             param($path)
-            Send-RightClick (Find-ByText $window 'Keep this computer awake')
-            $menu = Get-OtherWindow $deventry $window "the cup's menu"
-            Wait-Until { Find-ByText $menu 'Timed messages' -Optional } 'the timed messages in the menu' 20
-            Wait-Settled $menu
-            Save-Window $menu $path
-            Send-WindowKey $menu 'Escape'
+            $add = "Add a timed message$([char] 0x2026)"
+            $menu = Open-Menu $deventry $window (Find-ByText $window 'Menu') 'Timed messages'
+            Send-Click (Find-ByText $menu 'Timed messages')
+            $under = Get-OtherWindow $deventry $menu 'the timed messages'
+            Wait-Until { Find-ByText $under $add -Optional } 'the timed messages in the menu' 20
+            Wait-Settled $under
+            Save-Window $under $path
+            Send-WindowKey $under 'Escape'
+            Send-WindowKey $window 'Escape'
         }
     }
 }

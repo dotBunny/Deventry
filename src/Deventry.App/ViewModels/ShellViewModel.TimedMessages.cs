@@ -43,7 +43,7 @@ public sealed partial class ShellViewModel
         return OpenSettingsAtAsync(SettingsCategory.TimedMessages);
     }
 
-    /// <summary><b>Add a timed message…</b>: the cup's menu and the command palette.</summary>
+    /// <summary><b>Add a timed message…</b>: the header's menu and the command palette.</summary>
     [RelayCommand]
     private Task NewTimedMessageAsync() => OpenTimedMessageEditorAsync(TimedMessagesService.NewMessage(null));
 
@@ -52,12 +52,12 @@ public sealed partial class ShellViewModel
     private Task NewTimedMessageInGroupAsync(TabGroupViewModel? group) =>
         group is null ? Task.CompletedTask : OpenTimedMessageEditorAsync(TimedMessagesService.NewMessage(group.Folder));
 
-    /// <summary><b>Edit…</b> under a message in the cup's menu.</summary>
+    /// <summary><b>Edit…</b> under a message in the header's menu.</summary>
     [RelayCommand]
     private Task EditTimedMessageAsync(TimedMessageRow? row) =>
         row is null ? Task.CompletedTask : OpenTimedMessageEditorAsync(row.Message.Clone());
 
-    /// <summary><b>Clear…</b> under a message in the cup's menu: asks, then deletes it.</summary>
+    /// <summary><b>Clear…</b> under a message in the header's menu: asks, then deletes it.</summary>
     [RelayCommand]
     private void ClearTimedMessage(TimedMessageRow? row)
     {
@@ -72,7 +72,7 @@ public sealed partial class ShellViewModel
         });
     }
 
-    /// <summary><b>Clear all…</b> in the cup's menu.</summary>
+    /// <summary><b>Clear all…</b> in the header's menu.</summary>
     [RelayCommand]
     private void ClearAllTimedMessages() =>
         Confirm("Clear every timed message?", "None of them will be sent again.", "Clear all", () =>
